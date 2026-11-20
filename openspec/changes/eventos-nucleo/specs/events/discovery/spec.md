@@ -1,0 +1,130 @@
+## Purpose
+
+Lets anyone find upcoming eventos of the universidad: the listing with its filters, the month calendar, the ficha of each evento, eventos in search and the Portada block.
+
+## ADDED Requirements
+
+### Requirement: Only public eventos are shown
+Every surface in this capability SHALL show only eventos that are publicly visible under the shared publication status (see moderation/publication). Deleted eventos SHALL never be shown.
+
+#### Scenario: Evento in revisión previa
+- **WHEN** an evento is `En revisión previa`
+- **THEN** it does not appear in the listing, the calendar, search or the Portada, and its ficha answers as not found to everyone but its author
+
+### Requirement: Eventos listing
+`/eventos` SHALL list one entry per upcoming fecha of every public evento, ordered by start time. «Upcoming» means a fecha that has not ended, or, without an end, that started less than 3 hours ago. An evento with several upcoming fechas SHALL appear once per fecha, and each entry links to the same ficha with that fecha selected.
+
+When the viewer has a facultad, the entries of that facultad SHALL come first, and entries of other facultades SHALL show the chip «Facultad cercana». The viewer's facultad is:
+- for a signed-in viewer, the facultades of their carreras;
+- otherwise, the facultad chosen in «¿Qué estudiás?» on this device.
+
+The listing SHALL load more entries on demand. Each entry SHALL show:
+- the cover;
+- the title, tipo and facultad;
+- the fecha and start time;
+- the place, or «Virtual»;
+- the Me interesa count;
+- «Gratis» when it applies.
+
+Signed-out visitors SHALL be able to browse the listing.
+
+#### Scenario: Ciclo with three fechas
+- **WHEN** a public evento has fechas on 17 Oct, 14 Nov and 12 Dec, and today is 1 Oct
+- **THEN** the listing shows three entries in date order, each linking to the same ficha
+
+#### Scenario: Viewer from FI
+- **WHEN** a signed-in student of an FI carrera opens `/eventos`
+- **THEN** FI entries come first, and an FCE entry shows «Facultad cercana»
+
+#### Scenario: Past fecha
+- **WHEN** a fecha ended yesterday
+- **THEN** it does not appear in the listing
+
+### Requirement: Listing filters
+The listing SHALL offer these filters, combinable and kept in the URL so the view can be shared:
+- **Mi facultad**, shown only when the viewer has a facultad. It keeps eventos of that facultad whose audiencia is «Mi facultad», plus every evento whose audiencia is «Toda la UNJu» or «Abierto a todos».
+- **Esta semana**: fechas from today through Sunday.
+- **Fin de semana**: fechas on the coming Saturday and Sunday.
+- **Tipo**: one or more tipos.
+- **Horario**: mañana (before 13:00), tarde (13:00 to 18:59) or noche (19:00 and later), by start time.
+- **Gratis**.
+- **Guardados**: the viewer's saved eventos (see events/interest). It needs a session.
+
+A «Me interesan» tab SHALL list the eventos the viewer marked (see events/interest), and it needs a session. A filter that leaves nothing SHALL show an empty state with a way to clear the filters.
+
+#### Scenario: Weekend filter
+- **WHEN** a visitor applies Fin de semana on a Wednesday
+- **THEN** only fechas on the coming Saturday and Sunday are shown, and the URL holds the filter
+
+#### Scenario: Mi facultad and audiencia
+- **WHEN** an FI student applies Mi facultad
+- **THEN** FI eventos for «Mi facultad» and every «Toda la UNJu» or «Abierto a todos» evento are shown, and an FCE evento for «Mi facultad» is not
+
+#### Scenario: Guardados while signed out
+- **WHEN** a signed-out visitor activates Guardados
+- **THEN** they are asked to sign in and returned to the listing with the filter applied
+
+### Requirement: Destacado
+The listing SHALL show as Destacado the public evento with the most Me interesa among those with a fecha in the next 7 days. Ties go to the earliest fecha. When no evento has a fecha in the next 7 days, no Destacado SHALL be shown. The Destacado SHALL NOT be chosen by hand.
+
+#### Scenario: Most marked evento
+- **WHEN** two eventos this week have 12 and 30 Me interesa
+- **THEN** the one with 30 is the Destacado
+
+### Requirement: Month calendar
+`/eventos/calendario` SHALL show a month grid with each day's public fechas, starting on the current month, with «Mes anterior» and «Mes siguiente». Each day SHALL show up to 2 titles, colored by tipo, and a «Ver todo el día» control when there are more. Days before today SHALL appear dimmed. The listing filters SHALL apply to the calendar too.
+
+#### Scenario: Busy day
+- **WHEN** a day has 4 fechas
+- **THEN** it shows 2 titles and «Ver todo el día», which lists all 4
+
+#### Scenario: Earlier month
+- **WHEN** a visitor moves to the previous month
+- **THEN** its fechas are shown, dimmed because they already passed
+
+### Requirement: Ficha of an evento
+`/eventos/[id]` SHALL show:
+- the flyers, with the cover first;
+- the title, tipo, «Gratis» or the price note, and the facultad;
+- the description;
+- «Quién organiza» (see events/publishing);
+- the place with «Abrir en el mapa», a link to a Google Maps search for the place and the facultad;
+- the online link, when there is one;
+- «Inscribirme», only when there is a registration link. It opens that link in a new tab and says it leads to the organizer's form;
+- the cupo, when there is one, marked as informative;
+- the Me interesa count;
+- Me interesa, Guardar, Compartir and Reportar.
+
+The fecha selected from the listing (or the next upcoming one) SHALL be shown as «Esta fecha», and the other upcoming fechas under «Otras fechas». When no fecha is upcoming, the ficha SHALL stay reachable and say «Ya pasó», without «Inscribirme».
+
+Compartir SHALL use the device's share sheet when the browser offers one, and otherwise copy the link and confirm it.
+
+#### Scenario: Ficha opened from the second fecha
+- **WHEN** a visitor opens the 14 Nov entry of a three-fecha evento
+- **THEN** the ficha shows 14 Nov as «Esta fecha», and 12 Dec under «Otras fechas»
+
+#### Scenario: Past evento from a shared link
+- **WHEN** someone opens the ficha of an evento whose last fecha was last week
+- **THEN** the ficha loads, says «Ya pasó», and shows no «Inscribirme»
+
+#### Scenario: No registration link
+- **WHEN** an evento has no registration link
+- **THEN** its ficha shows no «Inscribirme»
+
+#### Scenario: Share on desktop without a share sheet
+- **WHEN** a visitor activates Compartir in a browser without a share sheet
+- **THEN** the ficha's link is copied and the page confirms it
+
+### Requirement: Eventos in search
+Search (`/buscar` and its suggestions) SHALL include public eventos with an upcoming fecha whose title or description matches the query, as their own group, with each result linking to its ficha. Past eventos SHALL NOT appear.
+
+#### Scenario: Searching «programación»
+- **WHEN** a visitor searches «programación» and an upcoming evento is titled «Jornada de Programación Competitiva»
+- **THEN** the results include an Eventos group with that evento
+
+### Requirement: Portada block
+The Portada SHALL show «Próximamente en la FI» (named after the viewer's facultad when known), with up to 3 upcoming public eventos of the viewer's facultad, or of the universidad when no facultad is known. It links to `/eventos/calendario` as «Ver calendario». When there are none, the block SHALL NOT be shown.
+
+#### Scenario: FI student opens the Portada
+- **WHEN** an FI student opens `/` and FI has 5 upcoming eventos
+- **THEN** the block shows the next 3 and «Ver calendario»

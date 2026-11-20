@@ -1,0 +1,202 @@
+Test-first throughout: for each task, write or extend the tests, see them fail for the right reason, implement, and see them pass. Backend e2e tests run on `devs_project_e2e`. UI tests follow `docs/agents/e2e.md`.
+
+## 1. Data model
+
+- [ ] 1.1 Write a Vitest migration test (`vitest.migration.config.ts`) for `eventos_nucleo`. It checks:
+  - the `events`, `event_dates`, `event_images`, `event_interests` and `event_saves` tables, with their keys, FKs and cascades (design «Data model»);
+  - the `EventCategory`, `EventAudience` and `EventModality` enums;
+  - `EVENT` in `ModerationTargetType`;
+  - the `event_id` columns on `ModerationCase`, `Report` and `ModerationEvent`, with their CHECK constraints accepting exactly one target;
+  - that existing casos, reportes and history rows keep every value.
+
+  Add the Prisma models and the migration. Verify the test passes and that `prisma migrate deploy` applies on `devs_project_e2e`.
+- [ ] 1.2 Write `openspec/changes/eventos-nucleo/rollback.sql`: it aborts when any evento exists, drops the new columns and tables, and recreates `ModerationTargetType` without `EVENT`. Verify it on a scratch copy of `devs_project_e2e`: it applies cleanly after the migration, and a re-run of the migration succeeds.
+
+## 2. Publishing API
+
+- [ ] 2.1 Write Vitest unit tests for the pure helpers:
+  - title normalization (case, accents, repeated spaces);
+  - the upcoming rule (end, or start + 3 h);
+  - Horario buckets at 12:59, 13:00, 18:59 and 19:00 in `America/Argentina/Jujuy`;
+  - Esta semana and Fin de semana bounds around midnight;
+  - shortener hostname matching (`bit.ly` matches, `bit.ly.example.com` does not).
+
+  Implement the helpers. Verify the tests pass.
+- [ ] 2.2 Write e2e tests for `POST /events`, covering every scenario of events/publishing «What an evento holds», «An evento is always signed» and «Publishing an evento»:
+  - title and description limits;
+  - a required tipo and a valid facultad;
+  - place required unless Virtual;
+  - `https` links only;
+  - 1–10 fechas, future and less than a year away;
+  - end after start;
+  - a silenced account is refused;
+  - a signed-out request is refused.
+
+  Implement the `events` module, DTOs and service. Verify the tests pass.
+- [ ] 2.3 Write e2e tests for images, covering events/publishing «Flyers»:
+  - up to 3 images;
+  - 5 MB and mime limits;
+  - a text file renamed `.png` refused with nothing stored;
+  - stored files are 4:5 WebP;
+  - the order is kept, with the first one as the cover;
+  - an edit that replaces images keeps the old ones until the new ones are written.
+
+  Implement `EventImageService`. Verify the tests pass.
+- [ ] 2.4 Write e2e tests for events/publishing «Automatic checks before publishing an evento» and «Revisión previa for eventos»:
+  - the 6th creation in 24 h is refused with the retry time, and edits do not count;
+  - the duplicate rule is refused with the existing id, while a different first fecha or a deleted duplicate is accepted;
+  - a new or unverified account, or one with a retiro in the last 90 days, goes to `PENDING_REVIEW` with its reason;
+  - 2 or more eventos `REMOVED` goes to `PENDING_REVIEW`;
+  - a shortened link goes to `PENDING_REVIEW`.
+
+  Implement them. Verify the tests pass.
+- [ ] 2.5 Write e2e tests for `PATCH /events/:id` and `DELETE /events/:id`, covering «Editing an evento» and «Deleting an evento»:
+  - only the author edits or deletes;
+  - an edit keeps `PUBLISHED`, unless the account meets a condition or the edit adds a shortened link;
+  - an edit does not change `interest_count`;
+  - past fechas may stay;
+  - a delete hides the evento everywhere, its ficha answers 404, and its casos and history still reference it.
+
+  Implement them. Verify the tests pass.
+- [ ] 2.6 Write e2e tests for the author's eventos in the Mis envíos data, covering «Authors manage their eventos in Mis envíos»: each evento's first upcoming fecha, status with reason, Me interesa count, and deleted ones absent. Implement it. Verify the tests pass.
+
+## 3. Moderation integration
+
+- [ ] 3.1 Write e2e tests for reporting an evento, covering moderation/cases «Reporting published content»:
+  - the same reasons, with «no relacionado con la vida universitaria» as the evento label;
+  - a report joins or opens one caso;
+  - own, non-public and second reports are refused;
+  - ocultamiento preventivo applies on the shared thresholds.
+
+  Implement the `EVENT` target in the reports and cases services. Verify the tests pass.
+- [ ] 3.2 Write e2e tests for moderation/scope «Facultad of a caso» for eventos:
+  - an FI moderator sees an FI evento caso, and an FCE moderator does not;
+  - editing the evento's facultad moves the open caso;
+  - admins see all of them.
+
+  Also cover moderation decisions on an evento caso:
+  - retiro, restore, approve and reject of revisión previa;
+  - an appeal of a retiro from Mis envíos;
+  - each recorded in the history.
+
+  Implement them. Verify the tests pass.
+- [ ] 3.3 Write a test that the Casos API returns an evento caso with cover, title, tipo, facultad, every fecha, place, links and author, covering events/publishing «Evento casos in the moderation panel». Implement it. Verify the test passes.
+
+## 4. Discovery and interest API
+
+- [ ] 4.1 Write e2e tests for the listing endpoint, covering events/discovery «Only public eventos are shown», «Eventos listing» and «Listing filters»:
+  - one entry per upcoming fecha, in start order;
+  - the viewer's facultad first, and «Facultad cercana» for the rest;
+  - the facultad comes from the viewer's carreras, or from the device's facultad parameter;
+  - each filter and combinations of them;
+  - Mi facultad combined with audiencia;
+  - Guardados and «Me interesan» refused without a session;
+  - keyset pagination with no gaps or repeats across pages;
+  - non-public and deleted eventos absent.
+
+  Implement it. Verify the tests pass.
+- [ ] 4.2 Write e2e tests for the Destacado (most interest in the next 7 days, ties to the earliest fecha, none when empty) and for the month endpoint (the fechas of a given month, with the filters applied). Implement them. Verify the tests pass.
+- [ ] 4.3 Write e2e tests for the ficha endpoint, covering events/discovery «Ficha of an evento»:
+  - every field;
+  - the selected fecha and the other upcoming ones;
+  - a past evento still readable with a «ya pasó» flag;
+  - non-public eventos 404 for everyone but the author.
+
+  Implement it. Verify the tests pass.
+- [ ] 4.4 Write e2e tests for events/interest:
+  - mark and unmark are idempotent;
+  - the count matches the rows after 10 concurrent toggles from different accounts;
+  - an author marking their own evento is refused;
+  - marking a fully past evento is refused;
+  - no response lists who marked;
+  - saving does not change the count;
+  - marks are kept through a retiro and restore, and not counted while the evento is not public.
+
+  Implement them. Verify the tests pass.
+- [ ] 4.5 Write e2e tests that search returns upcoming public eventos matching the title or description as their own group, and never past ones (events/discovery «Eventos in search»), and for the Portada data (up to 3 upcoming eventos of the viewer's facultad or the universidad). Implement them in the `discovery` module. Verify the tests pass.
+
+## 5. Publishing interface
+
+- [ ] 5.1 Write Vitest tests for the Crear evento form at `/eventos/nuevo`:
+  - every field and its validation message;
+  - adding and removing fechas, up to 10;
+  - modalidad hiding the place for Virtual;
+  - up to 3 images, with the first as the cover and a preview;
+  - the required confirmation;
+  - the immediate-publication text and the `/normas` link;
+  - the revisión previa confirmation with its reason;
+  - the duplicate refusal linking to the existing evento;
+  - a signed-out visitor sent to sign in and back.
+
+  Build it in the `(focus)` shell following the canvas «Crear evento». Verify the tests pass.
+- [ ] 5.2 Write Vitest tests for the local draft: saved, offered once on return, and cleared on publish and on logout, so another account on the same device sees none. Implement it following the change 5b pattern. Verify the tests pass.
+- [ ] 5.3 Write Vitest tests for `/eventos/[id]/editar` (prefilled, saves, refuses for non-authors) and for delete with confirmation. Also cover the Mis envíos rows for eventos: status with reason, first fecha, count, edit link and «Apelar» on a retiro. Implement them. Verify the tests pass.
+- [ ] 5.4 Update `/normas` with the eventos rules, per moderation/publication «Contributors are told the publication rules». Extend its test: the eventos section is present, and there is no Clasificados or verified-organizers section. Verify the test passes.
+
+## 6. Discovery interface
+
+- [ ] 6.1 Write Vitest tests for the generated cover (title on the tipo color for each of the 7 tipos) and for the evento card (cover, title, tipo, facultad, fecha, place or «Virtual», count, «Gratis», «Facultad cercana»). Implement them from the canvas. Verify the tests pass.
+- [ ] 6.2 Write Vitest tests for `/eventos`:
+  - the Destacado;
+  - filters kept in the URL;
+  - Mi facultad hidden without a facultad;
+  - Guardados and «Me interesan» asking for sign-in;
+  - the empty state with clear-filters;
+  - load more.
+
+  Implement them. Verify the tests pass.
+- [ ] 6.3 Write Vitest tests for `/eventos/calendario`: the month grid, previous and next, 2 titles per day plus «Ver todo el día», past days dimmed, and filters applied. Implement it. Verify the tests pass.
+- [ ] 6.4 Write Vitest tests for `/eventos/[id]`:
+  - flyers;
+  - «Esta fecha» and «Otras fechas»;
+  - «Ya pasó» without «Inscribirme»;
+  - «Inscribirme» only with a link, opening a new tab;
+  - the informative cupo;
+  - «Abrir en el mapa» URL;
+  - «Quién organiza» linking to the profile with «Publicado por la comunidad»;
+  - Me interesa and Guardar toggles, hidden from the author;
+  - Compartir using the share sheet or copy-link with a confirmation;
+  - Reportar with the evento reason label.
+
+  Implement it. Verify the tests pass.
+- [ ] 6.5 Write Vitest tests for:
+  - the menu: Inicio · Materias · Experiencias · Eventos, current destination on `/eventos/*`, no Eventos in the bottom bar, no Clasificados;
+  - the Eventos group in search results;
+  - the Portada block (up to 3, named after the facultad, hidden when empty).
+
+  Implement them. Verify the tests pass.
+- [ ] 6.6 Write a Vitest test for the evento caso preview in the moderation panel (cover, title, fechas, place, links as text, author). Implement it. Verify the test passes.
+
+## 7. UI end-to-end tests and docs
+
+- [ ] 7.1 Write `tests/eventos.e2e.ts` with the `e2e` library and deterministic steps only:
+  - an established student publishes an evento and finds it in the listing and its ficha;
+  - a second student marks Me interesa, and the count rises;
+  - the Fin de semana filter;
+  - the author edits the place.
+
+  Seed through the guarded `_e2e` support. Verify `npx e2e run tests/eventos.e2e.ts` passes, and no server is left on ports 3100 or 3101.
+- [ ] 7.2 Update the docs:
+  - `docs/README_MODERACION.md`: an Eventos line in §3.2, the §3.1 row, and a note that §10 arrives in 6b;
+  - `docs/README_DATABASE.md`: the new tables and the rollback;
+  - `docs/README_FRONTEND.md`: the routes;
+  - `docs/README_PROJECT_MANAGEMENT.md`: Eventos núcleo in progress, and 6b Organizadores pending.
+
+  Verify the links resolve and the docs match the specs.
+
+## 8. Verification
+
+- [ ] 8.1 Through a Devin worker, run backend and frontend lint, typecheck, build and test suites, with logs in `.audit-logs/`. Run the backend e2e suite in two batches, plus the migration suite and `npx e2e run`. Verify everything is green except the known pre-existing failures: the two tsc errors and the five lint warnings.
+- [ ] 8.2 In the running app at 390 px and 1440 px:
+  - publish an evento with two fechas and a flyer;
+  - see both fechas in the listing and the calendar;
+  - open the ficha from the second fecha;
+  - mark Me interesa from another account;
+  - report it, and see the caso as an FI moderator.
+
+  Verify each step behaves as the specs say.
+- [ ] 8.3 Run `graphify update .` and `openspec validate eventos-nucleo --strict`. Verify both succeed.
+
+## 9. Code review
+
+- [ ] 9.1 Review the change with a fresh read-only reviewer (Devin on Fable 5.2, `git diff <branch point>...HEAD`), triage, fix the confirmed findings and re-review the fixes. Record the outcome here.
