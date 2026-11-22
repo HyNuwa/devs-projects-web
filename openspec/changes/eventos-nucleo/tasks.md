@@ -2,15 +2,16 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
 
 ## 1. Data model
 
-- [ ] 1.1 Write a Vitest migration test (`vitest.migration.config.ts`) for `eventos_nucleo`. It checks:
+- [x] 1.1 Write a Vitest migration test (`vitest.migration.config.ts`) for `eventos_nucleo`. It checks:
   - the `events`, `event_dates`, `event_images`, `event_interests` and `event_saves` tables, with their keys, FKs and cascades (design «Data model»);
   - the `EventCategory`, `EventAudience` and `EventModality` enums;
   - `EVENT` in `ModerationTargetType`;
-  - the `event_id` columns on `ModerationCase`, `Report` and `ModerationEvent`, with their CHECK constraints accepting exactly one target;
+  - the `event_id` FKs on `ModerationCase` and `Report`, with their CHECK constraints accepting exactly one target;
+  - `ModerationEvent.event_id` with no FK, and a CHECK that ties it to `target_type = 'EVENT'` and clears the other target ids (design «Data model»);
   - that existing casos, reportes and history rows keep every value.
 
   Add the Prisma models and the migration. Verify the test passes and that `prisma migrate deploy` applies on `devs_project_e2e`.
-- [ ] 1.2 Write `openspec/changes/eventos-nucleo/rollback.sql`: it aborts when any evento exists, drops the new columns and tables, and recreates `ModerationTargetType` without `EVENT`. Verify it on a scratch copy of `devs_project_e2e`: it applies cleanly after the migration, and a re-run of the migration succeeds.
+- [x] 1.2 Write `openspec/changes/eventos-nucleo/rollback.sql`: it aborts when any evento exists, drops the new columns and tables, and recreates `ModerationTargetType` without `EVENT`. Verify it on a scratch copy of `devs_project_e2e`: it applies cleanly after the migration, and a re-run of the migration succeeds.
 
 ## 2. Publishing API
 

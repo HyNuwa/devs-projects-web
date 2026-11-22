@@ -35,14 +35,15 @@ What exists today:
   - `normalized_title`, which holds the title lowercased, without accents, with spaces collapsed, for the duplicate check;
   - `deleted_at` for soft delete, plus `created_at` and `updated_at`.
 - `event_dates`:
-  - `id`, `event_id` (`ON DELETE CASCADE`), `starts_at` and `ends_at`, both nullable `timestamptz` in UTC;
+  - `id`, `event_id` (`ON DELETE CASCADE`), `starts_at` (`timestamptz`, required) and `ends_at` (nullable, after `starts_at`), both in UTC;
   - an index on `(starts_at)` for the listing and the calendar.
   - The duplicate check uses the earliest `starts_at` of the evento.
 - `event_images`: `id`, `event_id` (cascade), `position` from 0 to 2, unique `(event_id, position)`, and `path`.
 - `event_interests` and `event_saves`: `(event_id, user_id)` as the primary key, plus `created_at`. Both cascade on the evento's id, but soft delete keeps the rows (see events/interest). A denormalized `interest_count` on `events` keeps Destacado and sorting cheap. It is updated in the same transaction as the toggle.
 - **Moderation:**
   - `EVENT` is added to `ModerationTargetType`;
-  - nullable `event_id` FKs are added on `ModerationCase`, `Report` and `ModerationEvent`, mirroring the existing per-target columns, with their CHECK constraints extended to allow exactly one target;
+  - nullable `event_id` FKs (`ON DELETE CASCADE`) are added on `ModerationCase` and `Report`, mirroring the existing per-target columns, and their `*_exactly_one_target_check` constraints are rewritten to include `event_id` and an `EVENT` clause;
+  - `ModerationEvent` gets a nullable `event_id` **without an FK**, like its other target ids, so the history survives deletion and no cascade hits its append-only trigger. Most history rows have no target (sanciones, role and catálogo events), so it cannot take an «exactly one target» rule. A CHECK on the new column alone keeps it consistent: `(target_type = 'EVENT') = (event_id IS NOT NULL)`, and when `event_id` is set the other three target ids are null. No existing row can fail it;
   - appeals reach the evento through their caso.
 - **Why one `events` row with N `event_dates`** instead of one row per fecha: one ficha, one flyer set and one interest count, which 6b's `HOST` threshold needs. The listing simply unnests the dates.
 

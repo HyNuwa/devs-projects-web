@@ -154,6 +154,9 @@ model User {
   careerRequests          CareerRequest[]          @relation("CareerRequestAuthor")
   resolvedCareerRequests  CareerRequest[]          @relation("CareerRequestResolver")
   supportedCareerRequests CareerRequestSupporter[]
+  events                  Event[]                  @relation("EventAuthor")
+  eventInterests          EventInterest[]
+  eventSaves              EventSave[]
 
   @@map("users")
 }
@@ -212,6 +215,7 @@ model Faculty {
   subjects       Subject[]
   moderators     ModeratorScope[]
   careerRequests CareerRequest[]
+  events         Event[]
 
   @@unique([universityId, name])
   @@unique([universityId, shortName])
@@ -563,6 +567,135 @@ model ExamExperience {
   @@map("exam_experiences")
 }
 
+// ─── EVENTOS ─────────────────────────────────────────────────
+// See openspec/specs/events. Raw SQL in the migration adds: positive capacity,
+// non-negative interest count, an end after the start, image positions 0–2, and the
+// EVENT target CHECKs on casos, reportes and the history.
+
+enum EventCategory {
+  COMPETITION
+  WORKSHOP
+  TALK
+  INSTITUTIONAL
+  STUDENT_CENTER
+  SPORTS_CULTURE
+  GROUP_TUTORING
+}
+
+enum EventAudience {
+  FACULTY
+  UNIVERSITY
+  OPEN
+}
+
+enum EventModality {
+  IN_PERSON
+  VIRTUAL
+  HYBRID
+}
+
+/// An evento of university life: one ficha with one or more fechas. Always signed
+/// by its author. `deletedAt` soft-deletes it; its casos and history stay.
+model Event {
+  id              String            @id @default(uuid()) @db.Uuid
+  authorId        String            @map("author_id") @db.Uuid
+  facultyId       String            @map("faculty_id") @db.Uuid
+  title           String            @db.VarChar(120)
+  description     String            @db.VarChar(2000)
+  category        EventCategory
+  audience        EventAudience
+  modality        EventModality
+  place           String?           @db.VarChar(200)
+  onlineUrl       String?           @map("online_url") @db.VarChar(500)
+  registrationUrl String?           @map("registration_url") @db.VarChar(500)
+  /// Informative cupo; DevsProject takes no registrations.
+  capacity        Int?
+  isFree          Boolean           @default(false) @map("is_free")
+  priceNote       String?           @map("price_note") @db.VarChar(80)
+  status          PublicationStatus @default(PUBLISHED)
+  /// Revisión previa reason code, from the shared set plus the evento ones.
+  reviewReason    String?           @map("review_reason") @db.VarChar(40)
+  hiddenAt        DateTime?         @map("hidden_at")
+  /// Title lowercased, without accents, spaces collapsed: the duplicate check.
+  normalizedTitle String            @map("normalized_title") @db.VarChar(120)
+  /// Denormalized Me interesa count, written only in the toggle transaction.
+  interestCount   Int               @default(0) @map("interest_count")
+  deletedAt       DateTime?         @map("deleted_at")
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+
+  author          User             @relation("EventAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  faculty         Faculty          @relation(fields: [facultyId], references: [id], onDelete: Restrict)
+  dates           EventDate[]
+  images          EventImage[]
+  interests       EventInterest[]
+  saves           EventSave[]
+  moderationCases ModerationCase[]
+  reports         Report[]
+
+  @@index([authorId, createdAt])
+  @@index([facultyId])
+  @@index([status, deletedAt])
+  @@map("events")
+}
+
+/// One fecha of an evento, in UTC. Without an end, it counts as upcoming until
+/// three hours after its start.
+model EventDate {
+  id       String    @id @default(uuid()) @db.Uuid
+  eventId  String    @map("event_id") @db.Uuid
+  startsAt DateTime  @map("starts_at") @db.Timestamptz(3)
+  endsAt   DateTime? @map("ends_at") @db.Timestamptz(3)
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([startsAt])
+  @@index([eventId])
+  @@map("event_dates")
+}
+
+/// A flyer: a 4:5 WebP under public/uploads/events. Position 0 is the cover.
+model EventImage {
+  id        String   @id @default(uuid()) @db.Uuid
+  eventId   String   @map("event_id") @db.Uuid
+  position  Int      @db.SmallInt
+  path      String   @db.VarChar(500)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, position])
+  @@map("event_images")
+}
+
+/// A public Me interesa mark. Kept through a soft delete.
+model EventInterest {
+  eventId   String   @map("event_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, userId])
+  @@index([userId, createdAt])
+  @@map("event_interests")
+}
+
+/// A private bookmark. Never counts toward Me interesa.
+model EventSave {
+  eventId   String   @map("event_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, userId])
+  @@index([userId, createdAt])
+  @@map("event_saves")
+}
+
 // ─── BADGES ──────────────────────────────────────────────────
 
 /// Rarity of an insignia (README_PUNTOS_E_INSIGNIAS §6.1).
@@ -715,6 +848,7 @@ enum ModerationTargetType {
   MATERIAL
   COURSE_REVIEW
   EXAM_EXPERIENCE
+  EVENT
 }
 
 enum ModerationCaseKind {
@@ -786,6 +920,7 @@ model ModerationCase {
   materialId       String?              @map("material_id") @db.Uuid
   courseReviewId   String?              @map("course_review_id") @db.Uuid
   examExperienceId String?              @map("exam_experience_id") @db.Uuid
+  eventId          String?              @map("event_id") @db.Uuid
   highPriority     Boolean              @default(false) @map("high_priority")
   openedAt         DateTime             @default(now()) @map("opened_at")
   closedAt         DateTime?            @map("closed_at")
@@ -800,6 +935,7 @@ model ModerationCase {
   material       Material?       @relation(fields: [materialId], references: [id], onDelete: Cascade)
   courseReview   CourseReview?   @relation(fields: [courseReviewId], references: [id], onDelete: Cascade)
   examExperience ExamExperience? @relation(fields: [examExperienceId], references: [id], onDelete: Cascade)
+  event          Event?          @relation(fields: [eventId], references: [id], onDelete: Cascade)
   decidedBy      User?           @relation("ModerationCaseDecidedBy", fields: [decidedById], references: [id], onDelete: Restrict)
   reports        Report[]
   sanctions      Sanction[]
@@ -810,6 +946,7 @@ model ModerationCase {
   @@index([materialId])
   @@index([courseReviewId])
   @@index([examExperienceId])
+  @@index([eventId])
   @@map("moderation_cases")
 }
 
@@ -824,6 +961,7 @@ model Report {
   materialId       String?              @map("material_id") @db.Uuid
   courseReviewId   String?              @map("course_review_id") @db.Uuid
   examExperienceId String?              @map("exam_experience_id") @db.Uuid
+  eventId          String?              @map("event_id") @db.Uuid
   createdAt        DateTime             @default(now()) @map("created_at")
   resolvedAt       DateTime?            @map("resolved_at")
   /// Filed by a reporter with the Reportes prioritarios privilege at that moment
@@ -835,10 +973,12 @@ model Report {
   material       Material?       @relation(fields: [materialId], references: [id], onDelete: Cascade)
   courseReview   CourseReview?   @relation(fields: [courseReviewId], references: [id], onDelete: Cascade)
   examExperience ExamExperience? @relation(fields: [examExperienceId], references: [id], onDelete: Cascade)
+  event          Event?          @relation(fields: [eventId], references: [id], onDelete: Cascade)
 
   @@unique([reporterId, materialId])
   @@unique([reporterId, courseReviewId])
   @@unique([reporterId, examExperienceId])
+  @@unique([reporterId, eventId])
   @@index([caseId])
   @@map("reports")
 }
@@ -853,6 +993,7 @@ model ModerationEvent {
   materialId       String?               @map("material_id") @db.Uuid
   courseReviewId   String?               @map("course_review_id") @db.Uuid
   examExperienceId String?               @map("exam_experience_id") @db.Uuid
+  eventId          String?               @map("event_id") @db.Uuid
   targetUserId     String?               @map("target_user_id") @db.Uuid
   caseId           String?               @map("case_id") @db.Uuid
   reason           String?               @db.VarChar(1000)

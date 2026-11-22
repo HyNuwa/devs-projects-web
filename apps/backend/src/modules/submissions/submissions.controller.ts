@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Controller,
   Get,
   Param,
@@ -57,6 +58,9 @@ export class SubmissionsController {
         return this.subjects.resubmitReview(id, req.user.id);
       case 'EXAM_EXPERIENCE':
         return this.subjects.resubmitExam(id, req.user.id);
+      case 'EVENT':
+        // Eventos have no resubmission: their author corrects them by editing.
+        throw new BadRequestException('Eventos cannot be resubmitted');
     }
   }
 }

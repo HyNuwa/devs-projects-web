@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { assertAppealInScope } from './scope';
 
-import { Prisma } from '../../generated/prisma';
+import { type ModerationTargetType, Prisma } from '../../generated/prisma';
 import { PrismaService } from '../../prisma/prisma.service';
 import { DecisionsService } from './decisions.service';
 import {
@@ -24,10 +24,11 @@ export type AppealInput =
   { kind: 'RETIRO'; caseId: string } | { kind: 'SANCTION'; sanctionId: string };
 
 type ContentColumns = {
-  targetType?: 'MATERIAL' | 'COURSE_REVIEW' | 'EXAM_EXPERIENCE';
+  targetType?: ModerationTargetType;
   materialId?: string | null;
   courseReviewId?: string | null;
   examExperienceId?: string | null;
+  eventId?: string | null;
 };
 
 const contentSelect = {

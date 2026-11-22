@@ -12,6 +12,9 @@ export type TargetSnapshot = {
 
 type Client = Prisma.TransactionClient;
 
+const EVENT_PENDING =
+  'Event moderation targets are implemented in eventos-nucleo task 3.1';
+
 /** Loads what moderation needs to know about a material, reseña or experiencia. */
 export async function loadTarget(
   client: Client,
@@ -66,6 +69,8 @@ export async function loadTarget(
       });
       return exam && { ...entrySnapshot(exam), label: 'Experiencia de final' };
     }
+    case 'EVENT':
+      throw new Error(EVENT_PENDING);
   }
 }
 
@@ -105,6 +110,8 @@ export async function updateTargetStatus(
       return client.courseReview.update({ where: { id: target.id }, data });
     case 'EXAM_EXPERIENCE':
       return client.examExperience.update({ where: { id: target.id }, data });
+    case 'EVENT':
+      throw new Error(EVENT_PENDING);
   }
 }
 
@@ -129,6 +136,8 @@ export async function updateTargetStatusFrom(
       return (
         (await client.examExperience.updateMany({ where, data })).count > 0
       );
+    case 'EVENT':
+      throw new Error(EVENT_PENDING);
   }
 }
 
@@ -141,5 +150,7 @@ export function targetWhere(target: ModerationTarget) {
       return { courseReviewId: target.id };
     case 'EXAM_EXPERIENCE':
       return { examExperienceId: target.id };
+    case 'EVENT':
+      throw new Error(EVENT_PENDING);
   }
 }
