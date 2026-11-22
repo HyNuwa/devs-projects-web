@@ -44,7 +44,7 @@ Signed-out visitors SHALL be able to browse the listing.
 The listing SHALL offer these filters, combinable and kept in the URL so the view can be shared:
 - **Mi facultad**, shown only when the viewer has a facultad. It keeps eventos of that facultad whose audiencia is «Mi facultad», plus every evento whose audiencia is «Toda la UNJu» or «Abierto a todos».
 - **Esta semana**: fechas from today through Sunday.
-- **Fin de semana**: fechas on the coming Saturday and Sunday.
+- **Fin de semana**: fechas on the coming Saturday and Sunday. On a Saturday or Sunday, the current weekend: from today through Sunday.
 - **Tipo**: one or more tipos.
 - **Horario**: mañana (before 13:00), tarde (13:00 to 18:59) or noche (19:00 and later), by start time.
 - **Gratis**.

@@ -15,7 +15,7 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
 
 ## 2. Publishing API
 
-- [ ] 2.1 Write Vitest unit tests for the pure helpers:
+- [x] 2.1 Write Vitest unit tests for the pure helpers:
   - title normalization (case, accents, repeated spaces);
   - the upcoming rule (end, or start + 3 h);
   - Horario buckets at 12:59, 13:00, 18:59 and 19:00 in `America/Argentina/Jujuy`;
@@ -23,7 +23,7 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
   - shortener hostname matching (`bit.ly` matches, `bit.ly.example.com` does not).
 
   Implement the helpers. Verify the tests pass.
-- [ ] 2.2 Write e2e tests for `POST /events`, covering every scenario of events/publishing «What an evento holds», «An evento is always signed» and «Publishing an evento»:
+- [x] 2.2 Write e2e tests for `POST /events`, covering every scenario of events/publishing «What an evento holds», «An evento is always signed» and «Publishing an evento»:
   - title and description limits;
   - a required tipo and a valid facultad;
   - place required unless Virtual;

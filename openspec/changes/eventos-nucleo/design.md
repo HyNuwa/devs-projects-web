@@ -65,7 +65,8 @@ Images reuse the avatar approach rather than `FileStorageService`, because flyer
 
 - **Rate limit:** 5 creations per account per rolling 24 hours, counted from `events.created_at`. This follows the per-account count that materials use, not the IP-based `rate-limit` guard.
 - **Duplicates:** a match on the same author, `normalized_title` and earliest `starts_at` among non-deleted eventos in `PUBLISHED`, `PENDING_REVIEW` or `HIDDEN`. The response is 409 with the existing evento's id.
-- **URL shorteners:** a fixed host list in code (`bit.ly`, `tinyurl.com`, `cutt.ly`, `goo.gl`, `t.co`, `is.gd`, `ow.ly`, `rb.gy`, `shorturl.at`), matched on the URL's hostname.
+- **URL shorteners:** a fixed host list in code (`bit.ly`, `tinyurl.com`, `cutt.ly`, `goo.gl`, `t.co`, `is.gd`, `ow.ly`, `rb.gy`, `shorturl.at`), matched on the URL's hostname or any subdomain of it (`www.bit.ly` matches, `bit.ly.example.com` does not).
+- **Input guards beyond the spec:** `POST /events` requires `confirmed: true`, refuses fechas without a time zone so a time never depends on the server's zone, and limits the place to 200 characters, the column size.
 - **Revisión previa** reuses the shared account conditions from the publication service, and adds two:
   - «2 or more of this author's eventos `REMOVED`»;
   - «a link through a shortener».
