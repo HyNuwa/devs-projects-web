@@ -59,7 +59,7 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
   - a delete hides the evento everywhere, its ficha answers 404, and its casos and history still reference it.
 
   Implement them. Verify the tests pass.
-- [ ] 2.6 Write e2e tests for the author's eventos in the Mis envíos data, covering «Authors manage their eventos in Mis envíos»: each evento's first upcoming fecha, status with reason, Me interesa count, and deleted ones absent. Implement it. Verify the tests pass.
+- [x] 2.6 Write e2e tests for the author's eventos in the Mis envíos data, covering «Authors manage their eventos in Mis envíos»: each evento's first upcoming fecha, status with reason, Me interesa count, and deleted ones absent. Implement it. Verify the tests pass.
 
 ## 3. Moderation integration
 

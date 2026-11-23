@@ -4,10 +4,11 @@ import type { ModerationTargetType } from '@/lib/report-client';
 export type PublicationStatus = 'PUBLISHED' | 'PENDING_REVIEW' | 'REJECTED' | 'HIDDEN' | 'REMOVED';
 
 export type Submission = {
-  type: ModerationTargetType;
+  type: ModerationTargetType | 'EVENT';
   id: string;
   title: string;
-  subject: { id: string; code: string | null; name: string };
+  /** Null for eventos, which belong to a facultad rather than a materia. */
+  subject: { id: string; code: string | null; name: string } | null;
   isAnonymous: boolean;
   status: PublicationStatus;
   reason: string | null;
@@ -26,6 +27,8 @@ export type Submission = {
       answeredAt: string | null;
     } | null;
   } | null;
+  /** Only for eventos: the start of the first fecha still upcoming, and Me interesa. */
+  event: { firstUpcomingAt: string | null; interestCount: number } | null;
 };
 
 export async function getMySubmissions(): Promise<Submission[]> {

@@ -65,6 +65,7 @@ const TYPE_LABEL: Record<Submission['type'], string> = {
   MATERIAL: 'Material',
   COURSE_REVIEW: 'Reseña de cursada',
   EXAM_EXPERIENCE: 'Experiencia de final',
+  EVENT: 'Evento',
 };
 
 const dateFormat = new Intl.DateTimeFormat('es-AR', {
@@ -76,10 +77,14 @@ const dateFormat = new Intl.DateTimeFormat('es-AR', {
 function publicHref(submission: Submission) {
   if (submission.status !== 'PUBLISHED') return null;
   if (submission.type === 'MATERIAL') return `/materiales/${submission.id}`;
+  if (submission.type === 'EVENT') return `/eventos/${submission.id}`;
   return `${submission.type === 'COURSE_REVIEW' ? '/resenas' : '/finales'}/${submission.id}`;
 }
 
 function editHref(submission: Submission) {
+  if (submission.type === 'EVENT' || !submission.subject) {
+    return `/eventos/${encodeURIComponent(submission.id)}/editar`;
+  }
   const subject = submission.subject.code ?? submission.subject.id;
   const form = submission.type === 'COURSE_REVIEW' ? 'resenar' : 'final';
   return `/materias/${encodeURIComponent(subject)}/${form}?editar=${encodeURIComponent(submission.id)}`;
@@ -157,7 +162,8 @@ function SubmissionItem({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">
-            {TYPE_LABEL[submission.type]} · {submission.subject.name}
+            {TYPE_LABEL[submission.type]}
+            {submission.subject ? ` · ${submission.subject.name}` : null}
           </p>
           <h3 className="mt-1 text-lg font-extrabold tracking-[-0.02em]">
             {href ? (
@@ -219,6 +225,19 @@ function SubmissionItem({
             </Button>
           </div>
         )
+      ) : null}
+
+      {submission.type === 'EVENT' &&
+      submission.status !== 'REMOVED' &&
+      submission.status !== 'REJECTED' ? (
+        <div>
+          <Button asChild size="sm" variant="outline">
+            <Link href={editHref(submission)}>
+              <Pencil aria-hidden="true" className="size-4" />
+              Editar
+            </Link>
+          </Button>
+        </div>
       ) : null}
     </li>
   );
