@@ -70,7 +70,7 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
   - ocultamiento preventivo applies on the shared thresholds.
 
   Implement the `EVENT` target in the reports and cases services. Verify the tests pass.
-- [ ] 3.2 Write e2e tests for moderation/scope «Facultad of a caso» for eventos:
+- [x] 3.2 Write e2e tests for moderation/scope «Facultad of a caso» for eventos:
   - an FI moderator sees an FI evento caso, and an FCE moderator does not;
   - editing the evento's facultad moves the open caso;
   - admins see all of them.

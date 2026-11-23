@@ -17,6 +17,7 @@ import {
   isAppealAboutAnonymousContent,
 } from './sanction-rules';
 import { type Actor, SanctionsService } from './sanctions.service';
+import { targetIdSelect } from './targets';
 
 const EXPLANATION_MAX = 1000;
 
@@ -31,12 +32,7 @@ type ContentColumns = {
   eventId?: string | null;
 };
 
-const contentSelect = {
-  targetType: true,
-  materialId: true,
-  courseReviewId: true,
-  examExperienceId: true,
-} as const;
+const contentSelect = targetIdSelect;
 
 const contentAnonymitySelect = {
   ...contentSelect,
@@ -288,6 +284,7 @@ export class AppealsService {
           materialId: moderationCase.materialId,
           courseReviewId: moderationCase.courseReviewId,
           examExperienceId: moderationCase.examExperienceId,
+          eventId: moderationCase.eventId,
         },
       };
     }

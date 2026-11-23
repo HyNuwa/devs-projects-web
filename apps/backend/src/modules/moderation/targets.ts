@@ -1,4 +1,8 @@
-import type { Prisma, PublicationStatus } from '../../generated/prisma';
+import type {
+  ModerationTargetType,
+  Prisma,
+  PublicationStatus,
+} from '../../generated/prisma';
 import type { ModerationTarget } from './publication-policy.service';
 
 export type TargetSnapshot = {
@@ -183,6 +187,32 @@ export async function updateTargetStatusFrom(
         ).count > 0
       );
   }
+}
+
+/** The content columns of a caso or a history row, to select with `targetOf`. */
+export const targetIdSelect = {
+  targetType: true,
+  materialId: true,
+  courseReviewId: true,
+  examExperienceId: true,
+  eventId: true,
+} as const;
+
+/** The content a caso is about, from its content columns. */
+export function targetOf(row: {
+  targetType: ModerationTargetType;
+  materialId: string | null;
+  courseReviewId: string | null;
+  examExperienceId: string | null;
+  eventId: string | null;
+}): ModerationTarget {
+  return {
+    type: row.targetType,
+    id: (row.materialId ??
+      row.courseReviewId ??
+      row.examExperienceId ??
+      row.eventId)!,
+  };
 }
 
 /** The `where` that finds rows pointing at a target (casos, reportes). */

@@ -65,13 +65,14 @@ describe('where builders', () => {
     expect(findMany).not.toHaveBeenCalled();
   });
 
-  it('limit casos to the facultad of their content materia', () => {
+  it('limit casos to the facultad of their content materia, or of the evento', () => {
     const subject = { subject: { facultyId: { in: [fi] } } };
     expect(caseWhere([fi])).toEqual({
       OR: [
         { material: { is: subject } },
         { courseReview: { is: subject } },
         { examExperience: { is: subject } },
+        { event: { is: { facultyId: { in: [fi] } } } },
       ],
     });
   });

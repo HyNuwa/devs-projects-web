@@ -16,10 +16,11 @@ export function anonymousHistoryFor(role: Role): AnonymousHistory {
   return role === 'ADMIN' || role === 'SUPERADMIN' ? 'include' : 'exclude';
 }
 
-/** Casos whose content is not anonymous: a material, or a signed reseña or experiencia. */
+/** Casos whose content is not anonymous: a material, an evento, or a signed reseña or experiencia. */
 export const SIGNED_CASE: Prisma.ModerationCaseWhereInput = {
   OR: [
     { materialId: { not: null } },
+    { eventId: { not: null } },
     { courseReview: { is: { isAnonymous: false } } },
     { examExperience: { is: { isAnonymous: false } } },
   ],

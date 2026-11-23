@@ -22,7 +22,13 @@ import {
   type ModerationTarget,
   targetColumns,
 } from './publication-policy.service';
-import { loadTarget, targetWhere, updateTargetStatusFrom } from './targets';
+import {
+  loadTarget,
+  targetIdSelect,
+  targetOf,
+  targetWhere,
+  updateTargetStatusFrom,
+} from './targets';
 import { canSanction } from './sanction-rules';
 import { type Actor, SanctionsService } from './sanctions.service';
 import { nextStatusFor } from './transitions';
@@ -69,21 +75,13 @@ export class DecisionsService {
         kind: true,
         status: true,
         decision: true,
-        targetType: true,
-        materialId: true,
-        courseReviewId: true,
-        examExperienceId: true,
+        ...targetIdSelect,
         reports: { select: { reporterId: true } },
       },
     });
     if (!moderationCase) throw new NotFoundException('Caso no encontrado');
 
-    const target: ModerationTarget = {
-      type: moderationCase.targetType,
-      id: (moderationCase.materialId ??
-        moderationCase.courseReviewId ??
-        moderationCase.examExperienceId)!,
-    };
+    const target = targetOf(moderationCase);
     const snapshot = await loadTarget(this.prisma, target);
     if (!snapshot) throw new NotFoundException('El contenido ya no existe');
 
@@ -296,10 +294,7 @@ export class DecisionsService {
       where: { id: input.caseId },
       select: {
         id: true,
-        targetType: true,
-        materialId: true,
-        courseReviewId: true,
-        examExperienceId: true,
+        ...targetIdSelect,
         revertedAt: true,
       },
     });
@@ -314,12 +309,7 @@ export class DecisionsService {
       await voidWarning();
       return;
     }
-    const target: ModerationTarget = {
-      type: moderationCase.targetType,
-      id: (moderationCase.materialId ??
-        moderationCase.courseReviewId ??
-        moderationCase.examExperienceId)!,
-    };
+    const target = targetOf(moderationCase);
     const snapshot = await loadTarget(tx, target);
     if (!snapshot) throw new NotFoundException('El contenido ya no existe');
 
