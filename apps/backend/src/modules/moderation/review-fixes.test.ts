@@ -59,6 +59,7 @@ function prismaDouble() {
     },
     courseReview: { findMany: vi.fn().mockResolvedValue([]) },
     examExperience: { findMany: vi.fn().mockResolvedValue([]) },
+    event: { findMany: vi.fn().mockResolvedValue([]) },
     subject: { update: vi.fn() },
   };
   prisma.$transaction.mockImplementation(

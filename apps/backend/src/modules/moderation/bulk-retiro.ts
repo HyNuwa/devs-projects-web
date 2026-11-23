@@ -17,7 +17,7 @@ export async function retireAllPublished(
   input: { authorId: string; actorId: string; reason: string; now: Date },
 ) {
   const { authorId, actorId, reason, now } = input;
-  const [materials, reviews, exams] = await Promise.all([
+  const [materials, reviews, exams, events] = await Promise.all([
     tx.material.findMany({
       where: { authorId, publicationStatus: 'PUBLISHED', isDeleted: false },
       select: { id: true, title: true, subjectId: true },
@@ -30,12 +30,17 @@ export async function retireAllPublished(
       where: { userId: authorId, publicationStatus: 'PUBLISHED' },
       select: { id: true, subjectId: true, isAnonymous: true },
     }),
+    tx.event.findMany({
+      where: { authorId, status: 'PUBLISHED', deletedAt: null },
+      select: { id: true },
+    }),
   ]);
 
   const items: Array<{
     target: ModerationTarget;
     label: string;
-    subjectId: string;
+    /** Undefined for an evento, which has a facultad instead of a materia. */
+    subjectId: string | undefined;
     isAnonymous: boolean;
   }> = [
     ...materials.map((m) => ({
@@ -55,6 +60,14 @@ export async function retireAllPublished(
       label: 'Experiencia de final',
       subjectId: e.subjectId,
       isAnonymous: e.isAnonymous,
+    })),
+    // Eventos earn no points and have no author_facing_reason: Mis envíos reads
+    // their reason from the closed REMOVE caso below.
+    ...events.map((e) => ({
+      target: { type: 'EVENT' as const, id: e.id },
+      label: 'Evento',
+      subjectId: undefined,
+      isAnonymous: false,
     })),
   ];
 
@@ -83,7 +96,7 @@ export async function retireAllPublished(
     });
     await points.withdrawn(tx, { ...target, isAnonymous });
     if (target.type === 'MATERIAL') await closeObsolete(tx, target.id);
-    if (target.type === 'MATERIAL') {
+    if (target.type === 'MATERIAL' && subjectId) {
       await tx.subject.update({
         where: { id: subjectId },
         data: { materialCount: { decrement: 1 } },

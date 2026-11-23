@@ -81,7 +81,7 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
   - each recorded in the history.
 
   Implement them. Verify the tests pass.
-- [ ] 3.3 Write a test that the Casos API returns an evento caso with cover, title, tipo, facultad, every fecha, place, links and author, covering events/publishing «Evento casos in the moderation panel». Implement it. Verify the test passes.
+- [x] 3.3 Write a test that the Casos API returns an evento caso with cover, title, tipo, facultad, every fecha, place, links and author, covering events/publishing «Evento casos in the moderation panel». Implement it. Verify the test passes.
 
 ## 4. Discovery and interest API
 
