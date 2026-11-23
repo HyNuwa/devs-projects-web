@@ -2,13 +2,16 @@ import {
   Body,
   Controller,
   Delete,
+  Get,
   HttpCode,
   Param,
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
   Request,
   UploadedFiles,
+  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import {
@@ -19,17 +22,52 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
+import { Public } from '../../common/decorators/public.decorator';
 import { RequiresActiveAccount } from '../moderation/active-account.guard';
 import { CreateEventDto } from './dto/create-event.dto';
+import { ListEventsQueryDto } from './dto/list-events-query.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
+import { EventListingService } from './event-listing.service';
 import { EventUploadInterceptor } from './event-upload.interceptor';
 import { EventsService } from './events.service';
+import {
+  OptionalSessionGuard,
+  type SessionUser,
+} from './optional-session.guard';
 
 @ApiTags('Events')
 @ApiBearerAuth()
 @Controller('events')
 export class EventsController {
-  constructor(private readonly events: EventsService) {}
+  constructor(
+    private readonly events: EventsService,
+    private readonly listing: EventListingService,
+  ) {}
+
+  @Get()
+  @Public()
+  @UseGuards(OptionalSessionGuard)
+  @ApiOperation({
+    summary: 'Listado de eventos',
+    description:
+      'Una entrada por cada fecha próxima de cada evento público: primero las de tus facultades, después por inicio, de a 20. Seguí `nextCursor` para la página siguiente.',
+  })
+  @ApiResponse({ status: 200, description: '`{ items, nextCursor }`' })
+  @ApiResponse({
+    status: 400,
+    description:
+      'Filtro, facultad o cursor inválidos, o Mi facultad sin facultad',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Guardados o «Me interesan» sin sesión',
+  })
+  list(
+    @Request() req: { user?: SessionUser | null },
+    @Query() query: ListEventsQueryDto,
+  ) {
+    return this.listing.list(req.user ?? null, query);
+  }
 
   @Post()
   @RequiresActiveAccount()

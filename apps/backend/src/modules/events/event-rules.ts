@@ -8,7 +8,7 @@ export const EVENT_TIME_ZONE = 'America/Argentina/Jujuy';
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
 /** A fecha without an end counts as upcoming until this long after its start. */
-const OPEN_FECHA_GRACE_MS = 3 * HOUR_MS;
+export const OPEN_FECHA_GRACE_MS = 3 * HOUR_MS;
 
 /** Lowercased, without accents, trimmed and with spaces collapsed: the duplicate check. */
 export function normalizeEventTitle(title: string) {
@@ -30,12 +30,21 @@ export function isUpcomingFecha({ startsAt, endsAt }: Fecha, now: Date) {
 
 export type Horario = 'MORNING' | 'AFTERNOON' | 'NIGHT';
 
+/** The start hours of each Horario on the Jujuy clock, `[from, to)`. */
+export const HORARIO_HOURS: Readonly<
+  Record<Horario, { from: number; to: number }>
+> = {
+  MORNING: { from: 0, to: 13 },
+  AFTERNOON: { from: 13, to: 19 },
+  NIGHT: { from: 19, to: 24 },
+};
+
 /** Mañana before 13:00, tarde 13:00 to 18:59, noche from 19:00, by start time. */
 export function horarioOf(startsAt: Date): Horario {
   const { hour } = jujuyClock(startsAt);
-  if (hour < 13) return 'MORNING';
-  if (hour < 19) return 'AFTERNOON';
-  return 'NIGHT';
+  return (Object.keys(HORARIO_HOURS) as Horario[]).find(
+    (horario) => hour < HORARIO_HOURS[horario].to,
+  )!;
 }
 
 /** A half-open range of instants, `[from, to)`. */

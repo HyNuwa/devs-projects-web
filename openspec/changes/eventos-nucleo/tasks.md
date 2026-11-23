@@ -85,7 +85,7 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
 
 ## 4. Discovery and interest API
 
-- [ ] 4.1 Write e2e tests for the listing endpoint, covering events/discovery «Only public eventos are shown», «Eventos listing» and «Listing filters»:
+- [x] 4.1 Write e2e tests for the listing endpoint, covering events/discovery «Only public eventos are shown», «Eventos listing» and «Listing filters»:
   - one entry per upcoming fecha, in start order;
   - the viewer's facultad first, and «Facultad cercana» for the rest;
   - the facultad comes from the viewer's carreras, or from the device's facultad parameter;
