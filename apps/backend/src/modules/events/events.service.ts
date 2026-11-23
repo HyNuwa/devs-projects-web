@@ -1,11 +1,30 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  HttpException,
+  HttpStatus,
+  Injectable,
+} from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 
 import type { Prisma } from '../../generated/prisma';
 import { PrismaService } from '../../prisma/prisma.service';
+import { PublicationPolicy } from '../moderation/publication-policy.service';
+import {
+  type EventPriorReviewReason,
+  eventPriorReviewReason,
+} from '../moderation/rules';
 import type { CreateEventDto, EventDateDto } from './dto/create-event.dto';
 import { EventImageService } from './event-image.service';
-import { normalizeEventTitle } from './event-rules';
+import {
+  jujuyDateTimeLabel,
+  normalizeEventTitle,
+  usesUrlShortener,
+} from './event-rules';
+
+// openspec events/publishing «Automatic checks before publishing an evento».
+const DAILY_CREATION_LIMIT = 5;
+const CREATION_WINDOW_MS = 24 * 3_600_000;
 
 const eventSelect = {
   id: true,
@@ -63,6 +82,7 @@ export class EventsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly images: EventImageService,
+    private readonly publicationPolicy: PublicationPolicy,
   ) {}
 
   async create(
@@ -78,16 +98,20 @@ export class EventsService {
     const id = randomUUID();
     const images = await this.images.prepare(id, files);
 
-    // TODO(2.4): the creation limit, the duplicate check and revisión previa decide
-    // the status; until then every evento takes the straight publish path.
-    const event = await this.images.saveWith(images, (tx) =>
-      tx.event.create({
+    // Every check runs after validation and before any flyer is written.
+    const normalizedTitle = normalizeEventTitle(dto.title);
+    await this.assertCreationLimit(authorId, now);
+    await this.assertNotDuplicate(authorId, normalizedTitle, dto.dates);
+    const reason = await this.priorReviewFor(authorId, dto, now);
+
+    const event = await this.images.saveWith(images, async (tx) => {
+      const created = await tx.event.create({
         data: {
           id,
           authorId,
           facultyId: dto.facultyId,
           title: dto.title,
-          normalizedTitle: normalizeEventTitle(dto.title),
+          normalizedTitle,
           description: dto.description,
           category: dto.category,
           audience: dto.audience,
@@ -98,7 +122,8 @@ export class EventsService {
           capacity: dto.capacity ?? null,
           isFree: dto.isFree ?? false,
           priceNote: dto.priceNote ?? null,
-          status: 'PUBLISHED',
+          status: reason ? 'PENDING_REVIEW' : 'PUBLISHED',
+          reviewReason: reason,
           dates: {
             create: dto.dates.map(({ startsAt, endsAt }) => ({
               startsAt: new Date(startsAt),
@@ -110,10 +135,98 @@ export class EventsService {
           },
         },
         select: eventSelect,
-      }),
-    );
+      });
+      if (reason) {
+        await this.publicationPolicy.openPriorReview(
+          tx,
+          { type: 'EVENT', id },
+          authorId,
+          reason,
+          created.title,
+        );
+      }
+      return created;
+    });
 
-    return { event, outcome: 'PUBLISHED' as const, reason: null };
+    return reason
+      ? { event, outcome: 'PENDING_REVIEW' as const, reason }
+      : { event, outcome: 'PUBLISHED' as const, reason: null };
+  }
+
+  /** 5 creations per rolling 24 hours, whatever happened to them since. */
+  private async assertCreationLimit(authorId: string, now: Date) {
+    const since = new Date(now.getTime() - CREATION_WINDOW_MS);
+    const recent = await this.prisma.event.findMany({
+      where: { authorId, createdAt: { gte: since } },
+      orderBy: { createdAt: 'desc' },
+      take: DAILY_CREATION_LIMIT,
+      select: { createdAt: true },
+    });
+    if (recent.length >= DAILY_CREATION_LIMIT) {
+      // A slot frees up when the oldest of these leaves the 24-hour window.
+      const oldest = recent[DAILY_CREATION_LIMIT - 1].createdAt;
+      const retryAt = new Date(oldest.getTime() + CREATION_WINDOW_MS);
+      throw new HttpException(
+        {
+          code: 'EVENT_LIMIT',
+          retryAt: retryAt.toISOString(),
+          message: `Llegaste al límite de ${DAILY_CREATION_LIMIT} eventos por día. Podés volver a publicar desde el ${jujuyDateTimeLabel(retryAt)}.`,
+        },
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+  }
+
+  /** Same author, title and first fecha as a live evento of theirs. */
+  private async assertNotDuplicate(
+    authorId: string,
+    normalizedTitle: string,
+    dates: EventDateDto[],
+  ) {
+    const firstStart = Math.min(
+      ...dates.map(({ startsAt }) => new Date(startsAt).getTime()),
+    );
+    const candidates = await this.prisma.event.findMany({
+      where: {
+        authorId,
+        normalizedTitle,
+        deletedAt: null,
+        status: { in: ['PUBLISHED', 'PENDING_REVIEW', 'HIDDEN'] },
+      },
+      select: {
+        id: true,
+        dates: {
+          select: { startsAt: true },
+          orderBy: { startsAt: 'asc' },
+          take: 1,
+        },
+      },
+    });
+    const existing = candidates.find(
+      (candidate) => candidate.dates[0]?.startsAt.getTime() === firstStart,
+    );
+    if (existing) {
+      throw new ConflictException({
+        code: 'DUPLICATE_EVENT',
+        eventId: existing.id,
+        message: 'Ya publicaste este evento para esa fecha',
+      });
+    }
+  }
+
+  private async priorReviewFor(
+    authorId: string,
+    dto: CreateEventDto,
+    now: Date,
+  ): Promise<EventPriorReviewReason | null> {
+    const [shared, removedEvents] = await Promise.all([
+      this.publicationPolicy.priorReviewFor(authorId, now),
+      this.prisma.event.count({ where: { authorId, status: 'REMOVED' } }),
+    ]);
+    const usesShortener = [dto.onlineUrl, dto.registrationUrl].some(
+      (url) => url !== undefined && usesUrlShortener(url),
+    );
+    return eventPriorReviewReason(shared, { removedEvents, usesShortener });
   }
 
   private async assertFacultyExists(facultyId: string) {

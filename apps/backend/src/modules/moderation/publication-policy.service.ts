@@ -2,7 +2,11 @@ import { Injectable } from '@nestjs/common';
 
 import type { ModerationTargetType, Prisma } from '../../generated/prisma';
 import { PrismaService } from '../../prisma/prisma.service';
-import { type PriorReviewReason, priorReviewReason } from './rules';
+import {
+  type EventPriorReviewReason,
+  type PriorReviewReason,
+  priorReviewReason,
+} from './rules';
 
 export type ModerationTarget = { type: ModerationTargetType; id: string };
 
@@ -13,6 +17,7 @@ export function targetColumns(target: ModerationTarget) {
     materialId: target.type === 'MATERIAL' ? target.id : undefined,
     courseReviewId: target.type === 'COURSE_REVIEW' ? target.id : undefined,
     examExperienceId: target.type === 'EXAM_EXPERIENCE' ? target.id : undefined,
+    eventId: target.type === 'EVENT' ? target.id : undefined,
   };
 }
 
@@ -33,10 +38,21 @@ export class PublicationPolicy {
       orderBy: { statusChangedAt: 'desc' },
       select: { statusChangedAt: true },
     } as const;
-    const [author, ...lastRetired] = await Promise.all([
+    const [author, eventRetiro, ...lastRetired] = await Promise.all([
       this.prisma.user.findUniqueOrThrow({
         where: { id: authorId },
         select: { createdAt: true, emailVerified: true },
+      }),
+      // Eventos keep no status date: their retiro is the caso that retired them,
+      // counted even when the author deleted the evento afterwards.
+      this.prisma.moderationCase.findFirst({
+        where: {
+          decision: 'REMOVE',
+          revertedAt: null,
+          event: { authorId, status: 'REMOVED' },
+        },
+        orderBy: { closedAt: 'desc' },
+        select: { closedAt: true },
       }),
       this.prisma.material.findFirst({
         where: { authorId, publicationStatus: 'REMOVED' },
@@ -52,8 +68,10 @@ export class PublicationPolicy {
       }),
     ]);
     const lastRemovalAt =
-      lastRetired
-        .map((entry) => entry?.statusChangedAt ?? null)
+      [
+        ...lastRetired.map((entry) => entry?.statusChangedAt ?? null),
+        eventRetiro?.closedAt ?? null,
+      ]
         .filter((date): date is Date => date !== null)
         .sort((a, b) => b.getTime() - a.getTime())[0] ?? null;
 
@@ -65,7 +83,7 @@ export class PublicationPolicy {
     tx: Prisma.TransactionClient,
     target: ModerationTarget,
     authorId: string,
-    reason: PriorReviewReason | 'RESUBMITTED',
+    reason: EventPriorReviewReason | 'RESUBMITTED',
     label: string,
     action: 'PRIOR_REVIEW_OPENED' | 'RESUBMITTED' = 'PRIOR_REVIEW_OPENED',
   ) {

@@ -34,6 +34,29 @@ export function priorReviewReason(
   return null;
 }
 
+// openspec events/publishing «Revisión previa for eventos».
+const REPEATED_EVENT_REMOVALS = 2;
+
+/** The shared reasons plus the two that only eventos have. */
+export type EventPriorReviewReason =
+  PriorReviewReason | 'REPEATED_EVENT_REMOVALS' | 'URL_SHORTENER';
+
+/**
+ * Why an evento must wait for revisión previa. When several apply, the shared
+ * reason wins, then the author's eventos retirados, then the shortened link:
+ * what the account did comes before what this evento holds.
+ */
+export function eventPriorReviewReason(
+  shared: PriorReviewReason | null,
+  evento: { removedEvents: number; usesShortener: boolean },
+): EventPriorReviewReason | null {
+  if (shared) return shared;
+  if (evento.removedEvents >= REPEATED_EVENT_REMOVALS)
+    return 'REPEATED_EVENT_REMOVALS';
+  if (evento.usesShortener) return 'URL_SHORTENER';
+  return null;
+}
+
 /** Only verified accounts older than 7 days can trigger ocultamiento preventivo. */
 export function isQualifiedReporter(reporter: Account, now: Date) {
   return (

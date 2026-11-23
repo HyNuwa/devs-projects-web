@@ -43,7 +43,7 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
   - an edit that replaces images keeps the old ones until the new ones are written.
 
   Implement `EventImageService`. Verify the tests pass.
-- [ ] 2.4 Write e2e tests for events/publishing «Automatic checks before publishing an evento» and «Revisión previa for eventos»:
+- [x] 2.4 Write e2e tests for events/publishing «Automatic checks before publishing an evento» and «Revisión previa for eventos»:
   - the 6th creation in 24 h is refused with the retry time, and edits do not count;
   - the duplicate rule is refused with the existing id, while a different first fecha or a deleted duplicate is accepted;
   - a new or unverified account, or one with a retiro in the last 90 days, goes to `PENDING_REVIEW` with its reason;

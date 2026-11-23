@@ -88,6 +88,13 @@ export function usesUrlShortener(url: string) {
   );
 }
 
+/** «18/10 a las 17:30» on the Jujuy clock, for messages to the author. */
+export function jujuyDateTimeLabel(instant: Date) {
+  const { day, month, hour, minute } = jujuyClock(instant);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(day)}/${pad(month)} a las ${pad(hour)}:${pad(minute)}`;
+}
+
 // ─── Jujuy calendar ──────────────────────────────────────────────
 
 type CalendarDate = { year: number; month: number; day: number };
