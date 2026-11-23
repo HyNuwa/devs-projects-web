@@ -7,15 +7,18 @@ export type TargetSnapshot = {
   hiddenAt: Date | null;
   isAnonymous: boolean;
   label: string;
-  subjectId: string;
+  /**
+   * The materia of a material, reseña or experiencia; undefined for an evento,
+   * so Prisma lookups that only run for materials keep their `string` type.
+   */
+  subjectId: string | undefined;
+  /** The facultad of an evento; null for content that has a materia. */
+  facultyId: string | null;
 };
 
 type Client = Prisma.TransactionClient;
 
-const EVENT_PENDING =
-  'Event moderation targets are implemented in eventos-nucleo task 3.1';
-
-/** Loads what moderation needs to know about a material, reseña or experiencia. */
+/** Loads what moderation needs to know about a material, reseña, experiencia or evento. */
 export async function loadTarget(
   client: Client,
   target: ModerationTarget,
@@ -41,6 +44,7 @@ export async function loadTarget(
         isAnonymous: false,
         label: material.title,
         subjectId: material.subjectId,
+        facultyId: null,
       };
     }
     case 'COURSE_REVIEW': {
@@ -69,8 +73,28 @@ export async function loadTarget(
       });
       return exam && { ...entrySnapshot(exam), label: 'Experiencia de final' };
     }
-    case 'EVENT':
-      throw new Error(EVENT_PENDING);
+    case 'EVENT': {
+      const event = await client.event.findUnique({
+        where: { id: target.id },
+        select: {
+          authorId: true,
+          facultyId: true,
+          status: true,
+          hiddenAt: true,
+          deletedAt: true,
+        },
+      });
+      if (!event || event.deletedAt) return null;
+      return {
+        authorId: event.authorId,
+        publicationStatus: event.status,
+        hiddenAt: event.hiddenAt,
+        isAnonymous: false,
+        label: 'Evento',
+        subjectId: undefined,
+        facultyId: event.facultyId,
+      };
+    }
   }
 }
 
@@ -87,6 +111,7 @@ function entrySnapshot(entry: {
     isAnonymous: entry.isAnonymous,
     publicationStatus: entry.publicationStatus,
     hiddenAt: entry.hiddenAt,
+    facultyId: null,
   };
 }
 
@@ -96,6 +121,15 @@ type StatusChange = {
   hiddenAt?: Date | null;
   authorFacingReason?: string | null;
 };
+
+/**
+ * An evento keeps its status in `status` and has no `status_changed_at` or
+ * `author_facing_reason`: both are dropped, and Mis envíos reads an evento's
+ * change time and reason from its casos instead.
+ */
+function eventStatus({ publicationStatus, hiddenAt }: StatusChange) {
+  return { status: publicationStatus, hiddenAt };
+}
 
 /** Writes a publication status change on the right model. */
 export async function updateTargetStatus(
@@ -111,7 +145,10 @@ export async function updateTargetStatus(
     case 'EXAM_EXPERIENCE':
       return client.examExperience.update({ where: { id: target.id }, data });
     case 'EVENT':
-      throw new Error(EVENT_PENDING);
+      return client.event.update({
+        where: { id: target.id },
+        data: eventStatus(data),
+      });
   }
 }
 
@@ -137,7 +174,14 @@ export async function updateTargetStatusFrom(
         (await client.examExperience.updateMany({ where, data })).count > 0
       );
     case 'EVENT':
-      throw new Error(EVENT_PENDING);
+      return (
+        (
+          await client.event.updateMany({
+            where: { id: target.id, status: from },
+            data: eventStatus(data),
+          })
+        ).count > 0
+      );
   }
 }
 
@@ -151,6 +195,6 @@ export function targetWhere(target: ModerationTarget) {
     case 'EXAM_EXPERIENCE':
       return { examExperienceId: target.id };
     case 'EVENT':
-      throw new Error(EVENT_PENDING);
+      return { eventId: target.id };
   }
 }

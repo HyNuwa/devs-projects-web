@@ -67,6 +67,21 @@ const caseInclude = {
       ...entryStatus,
     },
   },
+  event: {
+    select: {
+      id: true,
+      authorId: true,
+      title: true,
+      description: true,
+      category: true,
+      place: true,
+      onlineUrl: true,
+      registrationUrl: true,
+      status: true,
+      hiddenAt: true,
+      faculty: { select: { id: true, name: true, shortName: true } },
+    },
+  },
   reports: {
     where: { status: 'OPEN' },
     orderBy: { createdAt: 'asc' },
@@ -93,11 +108,26 @@ type CaseTarget = {
   label: string;
   status: PublicationStatus;
   hiddenAt: Date | null;
-  subject: { id: string; code: string | null; name: string };
+  /** Null for an evento, which belongs to a facultad instead (in `content`). */
+  subject: { id: string; code: string | null; name: string } | null;
   content: Record<string, unknown>;
 };
 
 function caseTarget(record: CaseRecord): CaseTarget {
+  if (record.event) {
+    const { authorId, status, hiddenAt, ...rest } = record.event;
+    return {
+      type: 'EVENT',
+      id: rest.id,
+      authorId,
+      isAnonymous: false,
+      label: 'Evento',
+      status,
+      hiddenAt,
+      subject: null,
+      content: rest,
+    };
+  }
   if (record.material) {
     const { authorId, title, publicationStatus, hiddenAt, subject, ...rest } =
       record.material;
@@ -228,6 +258,7 @@ export class CasesService {
           materialId: columns.materialId,
           courseReviewId: columns.courseReviewId,
           examExperienceId: columns.examExperienceId,
+          eventId: columns.eventId,
         },
         orderBy: { closedAt: 'desc' },
         select: {

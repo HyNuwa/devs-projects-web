@@ -63,7 +63,7 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
 
 ## 3. Moderation integration
 
-- [ ] 3.1 Write e2e tests for reporting an evento, covering moderation/cases «Reporting published content»:
+- [x] 3.1 Write e2e tests for reporting an evento, covering moderation/cases «Reporting published content»:
   - the same reasons, with «no relacionado con la vida universitaria» as the evento label;
   - a report joins or opens one caso;
   - own, non-public and second reports are refused;
