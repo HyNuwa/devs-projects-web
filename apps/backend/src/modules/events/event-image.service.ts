@@ -95,13 +95,15 @@ export class EventImageService {
   }
 
   /**
-   * Replaces an evento's flyers. The new files are written first and the old
-   * ones deleted only once the rows point at the new ones, so a failed edit
-   * never leaves the evento without its images.
+   * Replaces an evento's flyers; no files removes them all. The new files are
+   * written first and the old ones deleted only once the rows point at the new
+   * ones, so a failed edit never leaves the evento without its images. `persist`
+   * runs in the same transaction as the rows.
    */
   async replace(
     eventId: string,
     files: Express.Multer.File[],
+    persist?: (tx: Prisma.TransactionClient) => Promise<unknown>,
   ): Promise<StoredEventImage[]> {
     const images = await this.prepare(eventId, files);
     const old = await this.prisma.eventImage.findMany({
@@ -111,6 +113,7 @@ export class EventImageService {
     const stored = images.map(({ position, path }) => ({ position, path }));
 
     await this.saveWith(images, async (tx) => {
+      await persist?.(tx);
       await tx.eventImage.deleteMany({ where: { eventId } });
       await tx.eventImage.createMany({
         data: stored.map((image) => ({ eventId, ...image })),
@@ -122,6 +125,9 @@ export class EventImageService {
         (error: unknown) =>
           this.logger.warn(`No se pudo borrar ${oldPath}: ${String(error)}`),
       );
+    }
+    if (stored.length === 0) {
+      await fs.rmdir(this.folder(eventId)).catch(() => undefined);
     }
     return stored;
   }

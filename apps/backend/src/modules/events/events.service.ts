@@ -1,9 +1,11 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   HttpException,
   HttpStatus,
   Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 
@@ -15,8 +17,10 @@ import {
   eventPriorReviewReason,
 } from '../moderation/rules';
 import type { CreateEventDto, EventDateDto } from './dto/create-event.dto';
+import type { UpdateEventDto } from './dto/update-event.dto';
 import { EventImageService } from './event-image.service';
 import {
+  type Fecha,
   jujuyDateTimeLabel,
   normalizeEventTitle,
   usesUrlShortener,
@@ -25,6 +29,14 @@ import {
 // openspec events/publishing «Automatic checks before publishing an evento».
 const DAILY_CREATION_LIMIT = 5;
 const CREATION_WINDOW_MS = 24 * 3_600_000;
+
+/** A rejected evento cannot be resubmitted; a retired one goes through an appeal. */
+const NOT_EDITABLE_MESSAGES = {
+  REMOVED:
+    'Este evento fue retirado y no se puede editar. Si no estás de acuerdo, podés apelar el retiro.',
+  REJECTED:
+    'Este evento fue rechazado en la revisión previa y no se puede editar.',
+} as const;
 
 const eventSelect = {
   id: true,
@@ -55,15 +67,29 @@ const eventSelect = {
   },
 } satisfies Prisma.EventSelect;
 
+const instant = (value: string | null | undefined) =>
+  value ? new Date(value).getTime() : null;
+
 /**
- * When an evento is created, each fecha starts in the future and less than one
- * year away. Edits may keep fechas that already passed, so this is not in the DTO.
+ * Each fecha starts in the future and less than one year away. Edits may keep,
+ * unchanged, a fecha in `started` (one the evento has that already started), so
+ * this is not in the DTO.
  */
-function newFechaProblems(dates: EventDateDto[], now: Date) {
+function fechaProblems(
+  dates: EventDateDto[],
+  now: Date,
+  started: Fecha[] = [],
+) {
   const yearAway = new Date(now);
   yearAway.setUTCFullYear(yearAway.getUTCFullYear() + 1);
-  return dates.flatMap(({ startsAt }, index) => {
+  return dates.flatMap(({ startsAt, endsAt }, index) => {
     const start = new Date(startsAt).getTime();
+    const kept = started.some(
+      (fecha) =>
+        fecha.startsAt.getTime() === start &&
+        (fecha.endsAt?.getTime() ?? null) === instant(endsAt),
+    );
+    if (kept) return [];
     const field = `dates.${index}.startsAt`;
     if (start <= now.getTime()) {
       return [`${field}: la fecha ${index + 1} tiene que empezar en el futuro`];
@@ -76,6 +102,31 @@ function newFechaProblems(dates: EventDateDto[], now: Date) {
     return [];
   });
 }
+
+/** The editable fields of an evento, as stored; an edit replaces them all. */
+function eventFields(dto: CreateEventDto) {
+  return {
+    facultyId: dto.facultyId,
+    title: dto.title,
+    normalizedTitle: normalizeEventTitle(dto.title),
+    description: dto.description,
+    category: dto.category,
+    audience: dto.audience,
+    modality: dto.modality,
+    place: dto.place ?? null,
+    onlineUrl: dto.onlineUrl ?? null,
+    registrationUrl: dto.registrationUrl ?? null,
+    capacity: dto.capacity ?? null,
+    isFree: dto.isFree ?? false,
+    priceNote: dto.priceNote ?? null,
+  };
+}
+
+const dateRows = (dates: EventDateDto[]) =>
+  dates.map(({ startsAt, endsAt }) => ({
+    startsAt: new Date(startsAt),
+    endsAt: endsAt ? new Date(endsAt) : null,
+  }));
 
 @Injectable()
 export class EventsService {
@@ -91,7 +142,7 @@ export class EventsService {
     files: Express.Multer.File[] = [],
     now = new Date(),
   ) {
-    const problems = newFechaProblems(dto.dates, now);
+    const problems = fechaProblems(dto.dates, now);
     if (problems.length > 0) throw new BadRequestException(problems);
     await this.assertFacultyExists(dto.facultyId);
 
@@ -99,37 +150,24 @@ export class EventsService {
     const images = await this.images.prepare(id, files);
 
     // Every check runs after validation and before any flyer is written.
-    const normalizedTitle = normalizeEventTitle(dto.title);
+    const fields = eventFields(dto);
     await this.assertCreationLimit(authorId, now);
-    await this.assertNotDuplicate(authorId, normalizedTitle, dto.dates);
-    const reason = await this.priorReviewFor(authorId, dto, now);
+    await this.assertNotDuplicate(authorId, fields.normalizedTitle, dto.dates);
+    const reason = await this.priorReviewFor(
+      authorId,
+      [dto.onlineUrl, dto.registrationUrl],
+      now,
+    );
 
     const event = await this.images.saveWith(images, async (tx) => {
       const created = await tx.event.create({
         data: {
           id,
           authorId,
-          facultyId: dto.facultyId,
-          title: dto.title,
-          normalizedTitle,
-          description: dto.description,
-          category: dto.category,
-          audience: dto.audience,
-          modality: dto.modality,
-          place: dto.place ?? null,
-          onlineUrl: dto.onlineUrl ?? null,
-          registrationUrl: dto.registrationUrl ?? null,
-          capacity: dto.capacity ?? null,
-          isFree: dto.isFree ?? false,
-          priceNote: dto.priceNote ?? null,
+          ...fields,
           status: reason ? 'PENDING_REVIEW' : 'PUBLISHED',
           reviewReason: reason,
-          dates: {
-            create: dto.dates.map(({ startsAt, endsAt }) => ({
-              startsAt: new Date(startsAt),
-              endsAt: endsAt ? new Date(endsAt) : null,
-            })),
-          },
+          dates: { create: dateRows(dto.dates) },
           images: {
             create: images.map(({ position, path }) => ({ position, path })),
           },
@@ -151,6 +189,128 @@ export class EventsService {
     return reason
       ? { event, outcome: 'PENDING_REVIEW' as const, reason }
       : { event, outcome: 'PUBLISHED' as const, reason: null };
+  }
+
+  /**
+   * openspec events/publishing «Editing an evento»: the same rules as publishing,
+   * except that fechas which already started may stay, and the creation limit
+   * does not apply. Images sent replace the whole set; none keeps it.
+   */
+  async update(
+    authorId: string,
+    id: string,
+    dto: UpdateEventDto,
+    files: Express.Multer.File[] = [],
+    now = new Date(),
+  ) {
+    const current = await this.findOwnEvent(authorId, id, 'editar');
+    if (current.status === 'REMOVED' || current.status === 'REJECTED') {
+      throw new ConflictException({
+        code: 'EVENT_NOT_EDITABLE',
+        message: NOT_EDITABLE_MESSAGES[current.status],
+      });
+    }
+    if (dto.removeImages && files.length > 0) {
+      throw new BadRequestException([
+        'removeImages: no podés quitar las imágenes y subir otras a la vez',
+      ]);
+    }
+    const started = current.dates.filter(
+      ({ startsAt }) => startsAt.getTime() <= now.getTime(),
+    );
+    const problems = fechaProblems(dto.dates, now, started);
+    if (problems.length > 0) throw new BadRequestException(problems);
+    await this.assertFacultyExists(dto.facultyId);
+
+    const fields = eventFields(dto);
+    await this.assertNotDuplicate(
+      authorId,
+      fields.normalizedTitle,
+      dto.dates,
+      id,
+    );
+    // Only a published evento goes back, and only for a link it did not have.
+    const known = [current.onlineUrl, current.registrationUrl];
+    const reason =
+      current.status === 'PUBLISHED'
+        ? await this.priorReviewFor(
+            authorId,
+            [dto.onlineUrl, dto.registrationUrl].filter(
+              (url) => url !== undefined && !known.includes(url),
+            ),
+            now,
+          )
+        : null;
+
+    const persist = async (tx: Prisma.TransactionClient) => {
+      await tx.event.update({
+        where: { id },
+        data: {
+          ...fields,
+          ...(reason
+            ? { status: 'PENDING_REVIEW' as const, reviewReason: reason }
+            : {}),
+          dates: { deleteMany: {}, create: dateRows(dto.dates) },
+        },
+      });
+      if (reason) {
+        await this.publicationPolicy.openPriorReview(
+          tx,
+          { type: 'EVENT', id },
+          authorId,
+          reason,
+          fields.title,
+        );
+      }
+    };
+    if (files.length > 0 || dto.removeImages) {
+      await this.images.replace(id, files, persist);
+    } else {
+      await this.prisma.$transaction(persist);
+    }
+
+    const event = await this.prisma.event.findUniqueOrThrow({
+      where: { id },
+      select: eventSelect,
+    });
+    return reason
+      ? { event, outcome: 'PENDING_REVIEW' as const, reason }
+      : { event, outcome: 'UPDATED' as const, reason: null };
+  }
+
+  /**
+   * openspec events/publishing «Deleting an evento»: a soft delete, in any
+   * status. The row, its fechas, flyers, marks, casos, reportes and history stay.
+   */
+  async remove(authorId: string, id: string, now = new Date()) {
+    await this.findOwnEvent(authorId, id, 'eliminar');
+    await this.prisma.event.update({
+      where: { id },
+      data: { deletedAt: now },
+    });
+  }
+
+  /** A deleted evento is not found; only its author may change it. */
+  private async findOwnEvent(
+    authorId: string,
+    id: string,
+    action: 'editar' | 'eliminar',
+  ) {
+    const event = await this.prisma.event.findFirst({
+      where: { id, deletedAt: null },
+      select: {
+        authorId: true,
+        status: true,
+        onlineUrl: true,
+        registrationUrl: true,
+        dates: { select: { startsAt: true, endsAt: true } },
+      },
+    });
+    if (!event) throw new NotFoundException('Evento no encontrado');
+    if (event.authorId !== authorId) {
+      throw new ForbiddenException(`Solo el autor puede ${action} este evento`);
+    }
+    return event;
   }
 
   /** 5 creations per rolling 24 hours, whatever happened to them since. */
@@ -177,17 +337,19 @@ export class EventsService {
     }
   }
 
-  /** Same author, title and first fecha as a live evento of theirs. */
+  /** Same author, title and first fecha as another live evento of theirs. */
   private async assertNotDuplicate(
     authorId: string,
     normalizedTitle: string,
     dates: EventDateDto[],
+    editedId?: string,
   ) {
     const firstStart = Math.min(
       ...dates.map(({ startsAt }) => new Date(startsAt).getTime()),
     );
     const candidates = await this.prisma.event.findMany({
       where: {
+        ...(editedId ? { id: { not: editedId } } : {}),
         authorId,
         normalizedTitle,
         deletedAt: null,
@@ -214,16 +376,17 @@ export class EventsService {
     }
   }
 
+  /** Whether the account, or one of `links`, sends the evento to revisión previa. */
   private async priorReviewFor(
     authorId: string,
-    dto: CreateEventDto,
+    links: (string | undefined)[],
     now: Date,
   ): Promise<EventPriorReviewReason | null> {
     const [shared, removedEvents] = await Promise.all([
       this.publicationPolicy.priorReviewFor(authorId, now),
       this.prisma.event.count({ where: { authorId, status: 'REMOVED' } }),
     ]);
-    const usesShortener = [dto.onlineUrl, dto.registrationUrl].some(
+    const usesShortener = links.some(
       (url) => url !== undefined && usesUrlShortener(url),
     );
     return eventPriorReviewReason(shared, { removedEvents, usesShortener });

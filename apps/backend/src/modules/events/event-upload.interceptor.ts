@@ -86,7 +86,7 @@ function readPayload(body: Record<string, unknown> | undefined) {
 }
 
 /**
- * The transport of `POST /events` (design «Images»): `application/json` passes
+ * The transport of `POST /events` and `PATCH /events/:id` (design «Images»): `application/json` passes
  * through; `multipart/form-data` carries the evento as JSON in a `payload` part
  * and up to 3 `images` parts, in order, as `req.files`.
  */

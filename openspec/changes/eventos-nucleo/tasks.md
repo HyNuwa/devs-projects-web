@@ -51,7 +51,7 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
   - a shortened link goes to `PENDING_REVIEW`.
 
   Implement them. Verify the tests pass.
-- [ ] 2.5 Write e2e tests for `PATCH /events/:id` and `DELETE /events/:id`, covering «Editing an evento» and «Deleting an evento»:
+- [x] 2.5 Write e2e tests for `PATCH /events/:id` and `DELETE /events/:id`, covering «Editing an evento» and «Deleting an evento»:
   - only the author edits or deletes;
   - an edit keeps `PUBLISHED`, unless the account meets a condition or the edit adds a shortened link;
   - an edit does not change `interest_count`;
