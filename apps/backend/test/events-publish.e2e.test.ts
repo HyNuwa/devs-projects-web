@@ -238,6 +238,64 @@ describe('POST /events (e2e)', () => {
       );
     });
 
+    it('refuses gratis sent as the text "false", storing nothing', async () => {
+      await expectRefused(validEvent({ isFree: 'false' }), 'isFree');
+    });
+
+    it('publishes the same evento sent as multipart without images', async () => {
+      const startsAt = iso(inDays(7));
+      const body = validEvent({ dates: [{ startsAt }] });
+      const author = await createUser(prisma);
+
+      const response = await request(app.getHttpServer())
+        .post('/api/v1/events')
+        .set('Authorization', bearer(app, author))
+        .field('payload', JSON.stringify(body));
+
+      expect(response.status).toBe(201);
+      expect(response.body).toMatchObject({
+        outcome: 'PUBLISHED',
+        reason: null,
+        event: {
+          authorId: author.id,
+          title: body.title,
+          place: 'Aula 15',
+          isFree: false,
+          status: 'PUBLISHED',
+          dates: [{ startsAt, endsAt: null }],
+          images: [],
+        },
+      });
+      const stored = await prisma.event.findMany({
+        where: { authorId: author.id },
+        include: { images: true },
+      });
+      expect(stored).toHaveLength(1);
+      expect(stored[0].images).toEqual([]);
+
+      const asJson = await publish(body);
+      const comparable = ({
+        event: {
+          id: _id,
+          authorId: _authorId,
+          createdAt: _createdAt,
+          updatedAt: _updatedAt,
+          dates,
+          ...event
+        },
+        ...rest
+      }: {
+        event: Record<string, unknown> & { dates: { id: string }[] };
+      }) => ({
+        ...rest,
+        event: { ...event, dates: dates.map(({ id: _id, ...d }) => d) },
+      });
+      expect(asJson.response.status).toBe(201);
+      expect(comparable(response.body)).toEqual(
+        comparable(asJson.response.body),
+      );
+    });
+
     it('refuses a silenced account, saying until when', async () => {
       const silenced = await createUser(prisma, 'USER', {
         isMuted: true,

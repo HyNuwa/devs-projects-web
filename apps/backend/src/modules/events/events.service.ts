@@ -1,8 +1,10 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 
 import type { Prisma } from '../../generated/prisma';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { CreateEventDto, EventDateDto } from './dto/create-event.dto';
+import { EventImageService } from './event-image.service';
 import { normalizeEventTitle } from './event-rules';
 
 const eventSelect = {
@@ -27,6 +29,10 @@ const eventSelect = {
   dates: {
     select: { id: true, startsAt: true, endsAt: true },
     orderBy: { startsAt: 'asc' },
+  },
+  images: {
+    select: { position: true, path: true },
+    orderBy: { position: 'asc' },
   },
 } satisfies Prisma.EventSelect;
 
@@ -54,41 +60,58 @@ function newFechaProblems(dates: EventDateDto[], now: Date) {
 
 @Injectable()
 export class EventsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly images: EventImageService,
+  ) {}
 
-  async create(authorId: string, dto: CreateEventDto, now = new Date()) {
+  async create(
+    authorId: string,
+    dto: CreateEventDto,
+    files: Express.Multer.File[] = [],
+    now = new Date(),
+  ) {
     const problems = newFechaProblems(dto.dates, now);
     if (problems.length > 0) throw new BadRequestException(problems);
     await this.assertFacultyExists(dto.facultyId);
 
+    const id = randomUUID();
+    const images = await this.images.prepare(id, files);
+
     // TODO(2.4): the creation limit, the duplicate check and revisión previa decide
     // the status; until then every evento takes the straight publish path.
-    const event = await this.prisma.event.create({
-      data: {
-        authorId,
-        facultyId: dto.facultyId,
-        title: dto.title,
-        normalizedTitle: normalizeEventTitle(dto.title),
-        description: dto.description,
-        category: dto.category,
-        audience: dto.audience,
-        modality: dto.modality,
-        place: dto.place ?? null,
-        onlineUrl: dto.onlineUrl ?? null,
-        registrationUrl: dto.registrationUrl ?? null,
-        capacity: dto.capacity ?? null,
-        isFree: dto.isFree ?? false,
-        priceNote: dto.priceNote ?? null,
-        status: 'PUBLISHED',
-        dates: {
-          create: dto.dates.map(({ startsAt, endsAt }) => ({
-            startsAt: new Date(startsAt),
-            endsAt: endsAt ? new Date(endsAt) : null,
-          })),
+    const event = await this.images.saveWith(images, (tx) =>
+      tx.event.create({
+        data: {
+          id,
+          authorId,
+          facultyId: dto.facultyId,
+          title: dto.title,
+          normalizedTitle: normalizeEventTitle(dto.title),
+          description: dto.description,
+          category: dto.category,
+          audience: dto.audience,
+          modality: dto.modality,
+          place: dto.place ?? null,
+          onlineUrl: dto.onlineUrl ?? null,
+          registrationUrl: dto.registrationUrl ?? null,
+          capacity: dto.capacity ?? null,
+          isFree: dto.isFree ?? false,
+          priceNote: dto.priceNote ?? null,
+          status: 'PUBLISHED',
+          dates: {
+            create: dto.dates.map(({ startsAt, endsAt }) => ({
+              startsAt: new Date(startsAt),
+              endsAt: endsAt ? new Date(endsAt) : null,
+            })),
+          },
+          images: {
+            create: images.map(({ position, path }) => ({ position, path })),
+          },
         },
-      },
-      select: eventSelect,
-    });
+        select: eventSelect,
+      }),
+    );
 
     return { event, outcome: 'PUBLISHED' as const, reason: null };
   }

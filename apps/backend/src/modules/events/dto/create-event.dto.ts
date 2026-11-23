@@ -152,6 +152,8 @@ export class CreateEventDto {
 
   @ApiPropertyOptional({ default: false })
   @IsOptional()
+  // The raw value: implicit conversion would turn "false" or 1 into true.
+  @Transform(({ obj }: { obj: { isFree?: unknown } }) => obj.isFree)
   @IsBoolean()
   isFree?: boolean;
 

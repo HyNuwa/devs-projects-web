@@ -34,7 +34,7 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
   - a signed-out request is refused.
 
   Implement the `events` module, DTOs and service. Verify the tests pass.
-- [ ] 2.3 Write e2e tests for images, covering events/publishing «Flyers»:
+- [x] 2.3 Write e2e tests for images, covering events/publishing «Flyers»:
   - up to 3 images;
   - 5 MB and mime limits;
   - a text file renamed `.png` refused with nothing stored;

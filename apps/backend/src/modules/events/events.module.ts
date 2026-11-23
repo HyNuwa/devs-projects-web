@@ -1,12 +1,21 @@
 import { Module } from '@nestjs/common';
+import * as path from 'node:path';
 
 import { ModerationCoreModule } from '../moderation/moderation-core.module';
+import { EVENT_IMAGE_ROOT, EventImageService } from './event-image.service';
 import { EventsController } from './events.controller';
 import { EventsService } from './events.service';
 
 @Module({
   imports: [ModerationCoreModule],
   controllers: [EventsController],
-  providers: [EventsService],
+  providers: [
+    EventsService,
+    EventImageService,
+    {
+      provide: EVENT_IMAGE_ROOT,
+      useFactory: () => path.join(process.cwd(), 'public', 'uploads', 'events'),
+    },
+  ],
 })
 export class EventsModule {}

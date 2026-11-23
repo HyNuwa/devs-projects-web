@@ -59,6 +59,7 @@ One query over `event_dates` joined to public `events`. It filters on the visibi
 
 Images reuse the avatar approach rather than `FileStorageService`, because flyers are small, public and never previewed as documents. An `EventImageService` uses `sharp` to resize each upload to 1080×1350 (`fit: cover`, centered) as WebP at quality 82, under `public/uploads/events/<eventId>/<position>-<random>.webp`.
 - **Validation:** multer enforces the 5 MB limit and the mime types. `sharp().metadata()` must succeed, or the whole request fails with nothing written.
+- **Transport:** `POST /events` accepts `application/json` (an evento without images) or `multipart/form-data` with a `payload` part holding the same JSON and up to 3 `images` parts in order. The payload is parsed as JSON and validated by the same DTO, so booleans and arrays keep their JSON types, and the evento and its images are written together or not at all. `PATCH /events/:id` (task 2.5) uses the same shape.
 - **Replacing images on edit** writes the new files first and then deletes the old ones, so a failed edit never leaves an evento without its images.
 
 ### Checks and revisión previa
