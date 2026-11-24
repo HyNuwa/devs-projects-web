@@ -3,6 +3,7 @@ import { Pool } from 'pg';
 
 import { PrismaClient } from '../../src/generated/prisma';
 import { rebuildPoints } from '../../src/modules/ranking/rebuild-points';
+import { databaseSession } from '../../src/prisma/database-session';
 
 /**
  * Rebuilds every account's points with the ledger's rules (openspec change
@@ -17,7 +18,7 @@ if (!databaseUrl) {
 }
 
 async function main() {
-  const pool = new Pool({ connectionString: databaseUrl });
+  const pool = new Pool(databaseSession(databaseUrl));
   const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
   try {
     const report = await rebuildPoints(prisma, { apply });

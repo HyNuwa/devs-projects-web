@@ -123,8 +123,8 @@ export class EventListingService {
     }
 
     const own = Prisma.sql`(m.faculty_id = ANY(${faculties}::uuid[]))`;
-    // The pg adapter sends a Date as a wall clock read in the session zone, as
-    // it does when it writes `starts_at`, so comparisons match the stored fechas.
+    // The pg adapter sends a Date as its UTC wall clock and the session runs in
+    // UTC (see `databaseSession`), so the cast gives the instant itself.
     const at = (instant: Date) => Prisma.sql`${instant}::timestamptz`;
     const graceStart = new Date(now.getTime() - OPEN_FECHA_GRACE_MS);
     const conditions: Prisma.Sql[] = [
@@ -140,8 +140,8 @@ export class EventListingService {
     }
     if (query.time) {
       const { from, to } = HORARIO_HOURS[HORARIOS[query.time]];
-      // The UTC wall clock Prisma wrote, then the Jujuy clock of that instant.
-      const hour = Prisma.sql`EXTRACT(HOUR FROM (d.starts_at AT TIME ZONE current_setting('TimeZone')) AT TIME ZONE 'UTC' AT TIME ZONE ${EVENT_TIME_ZONE})`;
+      // The Jujuy clock of the instant.
+      const hour = Prisma.sql`EXTRACT(HOUR FROM d.starts_at AT TIME ZONE ${EVENT_TIME_ZONE})`;
       conditions.push(
         Prisma.sql`${hour} >= ${from}::int AND ${hour} < ${to}::int`,
       );

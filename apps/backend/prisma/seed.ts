@@ -6,6 +6,7 @@ import { normalizeSearchKey } from '../src/common/search/search-key';
 import { seedModeration } from './seed-moderation';
 import { seedSanctions } from './seed-sanctions';
 import { rebuildPoints } from '../src/modules/ranking/rebuild-points';
+import { databaseSession } from '../src/prisma/database-session';
 import {
   FI_UNJU_FACULTY_ID,
   UNJU_UNIVERSITY_ID,
@@ -14,7 +15,7 @@ import {
 const connectionString =
   process.env.DATABASE_URL ||
   'postgresql://postgres:1234@localhost:5433/devs_project?schema=public';
-const pool = new Pool({ connectionString });
+const pool = new Pool(databaseSession(connectionString));
 const adapter = new PrismaPg(pool);
 
 const prisma = new PrismaClient({ adapter });

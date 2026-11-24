@@ -1,4 +1,5 @@
 import { Client } from 'pg';
+import { databaseSession } from '../../src/prisma/database-session';
 import {
   applySearchKeyBackfill,
   planSearchKeyBackfill,
@@ -13,7 +14,7 @@ if (!databaseUrl) {
 }
 
 async function main() {
-  const client = new Client({ connectionString: databaseUrl });
+  const client = new Client(databaseSession(databaseUrl));
   await client.connect();
 
   try {

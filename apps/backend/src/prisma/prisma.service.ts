@@ -2,6 +2,7 @@ import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
 import { PrismaClient } from '../generated/prisma/index';
+import { databaseSession } from './database-session';
 
 @Injectable()
 export class PrismaService
@@ -9,8 +10,7 @@ export class PrismaService
   implements OnModuleInit, OnModuleDestroy
 {
   constructor() {
-    const connectionString = process.env.DATABASE_URL;
-    const pool = new Pool({ connectionString });
+    const pool = new Pool(databaseSession(process.env.DATABASE_URL));
     const adapter = new PrismaPg(pool);
 
     super({
