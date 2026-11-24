@@ -7,19 +7,31 @@ import {
 import { Prisma } from '../../generated/prisma';
 import { PrismaService } from '../../prisma/prisma.service';
 import { UNJU_UNIVERSITY_ID } from '../institutions/institutions.constants';
-import { publicVisibilitySql } from '../moderation/visibility';
-import type { ListEventsQueryDto } from './dto/list-events-query.dto';
+import type {
+  EventFiltersQueryDto,
+  ListEventsQueryDto,
+  MonthEventsQueryDto,
+  ViewerFacultyQueryDto,
+} from './dto/list-events-query.dto';
 import {
-  EVENT_TIME_ZONE,
-  HORARIO_HOURS,
-  type Horario,
+  filterConditions,
+  instantSql as at,
+  ownFacultySql,
+  selectEntries,
+  toEntry,
+} from './event-entries';
+import {
+  jujuyDayKey,
+  jujuyMonth,
+  jujuyMonthRange,
+  monthKey,
   OPEN_FECHA_GRACE_MS,
-  thisWeekRange,
-  weekendRange,
 } from './event-rules';
 import type { SessionUser } from './optional-session.guard';
 
 export const EVENT_LISTING_PAGE_SIZE = 20;
+/** The Destacado looks at fechas starting in `[now, now + 7 days)`. */
+export const FEATURED_WINDOW_MS = 7 * 24 * 3_600_000;
 
 /** The keyset of the last entry of a page, valid for the same viewer and filters. */
 type Cursor = {
@@ -27,24 +39,6 @@ type Cursor = {
   own: boolean;
   startsAt: Date;
   dateId: string;
-};
-
-type ListingRow = {
-  dateId: string;
-  eventId: string;
-  startsAt: Date;
-  endsAt: Date | null;
-  title: string;
-  category: string;
-  modality: string;
-  place: string | null;
-  interestCount: number;
-  isFree: boolean;
-  facultyId: string;
-  facultyName: string;
-  facultyShortName: string;
-  cover: string | null;
-  own: boolean;
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -85,16 +79,11 @@ function decodeCursor(raw: string): Cursor {
   return { facultyFirst: f, own: o, startsAt: new Date(s), dateId: i };
 }
 
-const HORARIOS: Record<NonNullable<ListEventsQueryDto['time']>, Horario> = {
-  morning: 'MORNING',
-  afternoon: 'AFTERNOON',
-  night: 'NIGHT',
-};
-
 /**
  * The eventos listing (openspec events/discovery «Eventos listing» and
  * «Listing filters», design «Listing query»): one entry per upcoming fecha of
- * every public evento, the viewer's facultades first, then by start.
+ * every public evento, the viewer's facultades first, then by start. It also
+ * answers the Destacado («Destacado») and the month calendar («Month calendar»).
  */
 @Injectable()
 export class EventListingService {
@@ -104,6 +93,124 @@ export class EventListingService {
     viewer: SessionUser | null,
     query: ListEventsQueryDto,
     now = new Date(),
+  ) {
+    const { faculties, own } = await this.filterScope(viewer, query);
+    const facultyFirst = faculties.length > 0;
+    const cursor = query.cursor ? decodeCursor(query.cursor) : null;
+    if (cursor && cursor.facultyFirst !== facultyFirst) {
+      throw new BadRequestException([INVALID_CURSOR]);
+    }
+
+    const graceStart = new Date(now.getTime() - OPEN_FECHA_GRACE_MS);
+    const conditions = [
+      ...filterConditions(query, { viewerId: viewer?.id, own, now }),
+      Prisma.sql`(d.ends_at > ${at(now)} OR (d.ends_at IS NULL AND d.starts_at > ${at(graceStart)}))`,
+    ];
+    if (cursor) {
+      const after = Prisma.sql`(d.starts_at, d.id) > (${at(cursor.startsAt)}, ${cursor.dateId}::uuid)`;
+      conditions.push(
+        !facultyFirst
+          ? after
+          : cursor.own
+            ? Prisma.sql`(NOT ${own} OR ${after})`
+            : Prisma.sql`(NOT ${own} AND ${after})`,
+      );
+    }
+
+    const rows = await selectEntries(this.prisma, {
+      own,
+      where: conditions,
+      orderBy: Prisma.sql`own DESC, d.starts_at, d.id`,
+      limit: EVENT_LISTING_PAGE_SIZE + 1,
+    });
+
+    const page = rows.slice(0, EVENT_LISTING_PAGE_SIZE);
+    const last = page.at(-1);
+    return {
+      items: page.map((row) => toEntry(row, facultyFirst)),
+      nextCursor:
+        rows.length > EVENT_LISTING_PAGE_SIZE && last
+          ? encodeCursor({
+              facultyFirst,
+              own: last.own,
+              startsAt: last.startsAt,
+              dateId: last.dateId,
+            })
+          : null,
+    };
+  }
+
+  /**
+   * The public evento with the most Me interesa among those with a fecha
+   * starting in the next 7 days; ties go to the earliest such fecha, then to
+   * the lower evento id. Its entry is that earliest fecha.
+   */
+  async featured(
+    viewer: SessionUser | null,
+    query: ViewerFacultyQueryDto,
+    now = new Date(),
+  ) {
+    const faculties = await this.viewerFaculties(viewer?.id, query.faculty);
+    const own = ownFacultySql(faculties);
+    const windowEnd = new Date(now.getTime() + FEATURED_WINDOW_MS);
+    // Ordered by count first, the first row is the winner's earliest fecha.
+    const [row] = await selectEntries(this.prisma, {
+      own,
+      where: [
+        ...filterConditions({}, { own, now }),
+        Prisma.sql`d.starts_at >= ${at(now)} AND d.starts_at < ${at(windowEnd)}`,
+      ],
+      orderBy: Prisma.sql`m.interest_count DESC, d.starts_at, m.id, d.id`,
+      limit: 1,
+    });
+    return {
+      featured: row ? toEntry(row, faculties.length > 0) : null,
+    };
+  }
+
+  /**
+   * Every fecha of public eventos starting in a Jujuy calendar month, past ones
+   * included, grouped by the Jujuy day it starts on, with the listing filters.
+   * Only days with fechas are returned, each with all of them by start.
+   */
+  async month(
+    viewer: SessionUser | null,
+    query: MonthEventsQueryDto,
+    now = new Date(),
+  ) {
+    const { faculties, own } = await this.filterScope(viewer, query);
+    const month = query.month
+      ? {
+          year: Number(query.month.slice(0, 4)),
+          month: Number(query.month.slice(5)),
+        }
+      : jujuyMonth(now);
+    const { from, to } = jujuyMonthRange(month);
+    const rows = await selectEntries(this.prisma, {
+      own,
+      where: [
+        ...filterConditions(query, { viewerId: viewer?.id, own, now }),
+        Prisma.sql`d.starts_at >= ${at(from)} AND d.starts_at < ${at(to)}`,
+      ],
+      orderBy: Prisma.sql`d.starts_at, d.id`,
+    });
+
+    const days: { date: string; entries: ReturnType<typeof toEntry>[] }[] = [];
+    for (const row of rows) {
+      const date = jujuyDayKey(row.startsAt);
+      if (days.at(-1)?.date !== date) days.push({ date, entries: [] });
+      days.at(-1)!.entries.push(toEntry(row, faculties.length > 0));
+    }
+    return { month: monthKey(month), days };
+  }
+
+  /**
+   * The viewer's facultades and the «Listing filters» rules that need them:
+   * Guardados and «Me interesan» need a session, Mi facultad a facultad.
+   */
+  private async filterScope(
+    viewer: SessionUser | null,
+    query: EventFiltersQueryDto,
   ) {
     if ((query.saved || query.interested) && !viewer) {
       throw new UnauthorizedException(
@@ -116,119 +223,7 @@ export class EventListingService {
         'mine: elegí tu facultad para filtrar por Mi facultad',
       ]);
     }
-    const facultyFirst = faculties.length > 0;
-    const cursor = query.cursor ? decodeCursor(query.cursor) : null;
-    if (cursor && cursor.facultyFirst !== facultyFirst) {
-      throw new BadRequestException([INVALID_CURSOR]);
-    }
-
-    const own = Prisma.sql`(m.faculty_id = ANY(${faculties}::uuid[]))`;
-    // The pg adapter sends a Date as its UTC wall clock and the session runs in
-    // UTC (see `databaseSession`), so the cast gives the instant itself.
-    const at = (instant: Date) => Prisma.sql`${instant}::timestamptz`;
-    const graceStart = new Date(now.getTime() - OPEN_FECHA_GRACE_MS);
-    const conditions: Prisma.Sql[] = [
-      publicVisibilitySql(now),
-      Prisma.sql`(d.ends_at > ${at(now)} OR (d.ends_at IS NULL AND d.starts_at > ${at(graceStart)}))`,
-    ];
-    if (query.when) {
-      const range =
-        query.when === 'week' ? thisWeekRange(now) : weekendRange(now);
-      conditions.push(
-        Prisma.sql`d.starts_at >= ${at(range.from)} AND d.starts_at < ${at(range.to)}`,
-      );
-    }
-    if (query.time) {
-      const { from, to } = HORARIO_HOURS[HORARIOS[query.time]];
-      // The Jujuy clock of the instant.
-      const hour = Prisma.sql`EXTRACT(HOUR FROM d.starts_at AT TIME ZONE ${EVENT_TIME_ZONE})`;
-      conditions.push(
-        Prisma.sql`${hour} >= ${from}::int AND ${hour} < ${to}::int`,
-      );
-    }
-    if (query.category) {
-      conditions.push(
-        Prisma.sql`m.category::text = ANY(${query.category}::text[])`,
-      );
-    }
-    if (query.free) conditions.push(Prisma.sql`m.is_free`);
-    if (query.mine) {
-      conditions.push(Prisma.sql`(m.audience <> 'FACULTY' OR ${own})`);
-    }
-    if (query.saved) {
-      conditions.push(
-        Prisma.sql`EXISTS (SELECT 1 FROM event_saves s WHERE s.event_id = m.id AND s.user_id = ${viewer!.id}::uuid)`,
-      );
-    }
-    if (query.interested) {
-      conditions.push(
-        Prisma.sql`EXISTS (SELECT 1 FROM event_interests i WHERE i.event_id = m.id AND i.user_id = ${viewer!.id}::uuid)`,
-      );
-    }
-    if (cursor) {
-      const after = Prisma.sql`(d.starts_at, d.id) > (${at(cursor.startsAt)}, ${cursor.dateId}::uuid)`;
-      conditions.push(
-        !facultyFirst
-          ? after
-          : cursor.own
-            ? Prisma.sql`(NOT ${own} OR ${after})`
-            : Prisma.sql`(NOT ${own} AND ${after})`,
-      );
-    }
-
-    // `m` exposes `status` as `publication_status`, so the shared rule applies as is.
-    const rows = await this.prisma.$queryRaw<ListingRow[]>`
-      SELECT d.id AS "dateId", m.id AS "eventId",
-        d.starts_at AS "startsAt", d.ends_at AS "endsAt",
-        m.title, m.category::text AS category, m.modality::text AS modality,
-        m.place, m.interest_count AS "interestCount", m.is_free AS "isFree",
-        f.id AS "facultyId", f.name AS "facultyName", f.short_name AS "facultyShortName",
-        cover.path AS cover, ${own} AS own
-      FROM event_dates d
-      JOIN (
-        SELECT e.*, e.status AS publication_status
-        FROM events e
-        WHERE e.deleted_at IS NULL
-      ) m ON m.id = d.event_id
-      JOIN faculties f ON f.id = m.faculty_id
-      LEFT JOIN event_images cover ON cover.event_id = m.id AND cover.position = 0
-      WHERE ${Prisma.join(conditions, ' AND ')}
-      ORDER BY own DESC, d.starts_at, d.id
-      LIMIT ${EVENT_LISTING_PAGE_SIZE + 1}
-    `;
-
-    const page = rows.slice(0, EVENT_LISTING_PAGE_SIZE);
-    const last = page.at(-1);
-    return {
-      items: page.map((row) => ({
-        eventId: row.eventId,
-        dateId: row.dateId,
-        startsAt: row.startsAt,
-        endsAt: row.endsAt,
-        title: row.title,
-        category: row.category,
-        faculty: {
-          id: row.facultyId,
-          name: row.facultyName,
-          shortName: row.facultyShortName,
-        },
-        cover: row.cover,
-        modality: row.modality,
-        place: row.modality === 'VIRTUAL' ? null : row.place,
-        interestCount: row.interestCount,
-        isFree: row.isFree,
-        nearby: facultyFirst && !row.own,
-      })),
-      nextCursor:
-        rows.length > EVENT_LISTING_PAGE_SIZE && last
-          ? encodeCursor({
-              facultyFirst,
-              own: last.own,
-              startsAt: last.startsAt,
-              dateId: last.dateId,
-            })
-          : null,
-    };
+    return { faculties, own: ownFacultySql(faculties) };
   }
 
   /**

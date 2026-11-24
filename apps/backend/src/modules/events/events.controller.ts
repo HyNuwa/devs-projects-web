@@ -25,7 +25,11 @@ import {
 import { Public } from '../../common/decorators/public.decorator';
 import { RequiresActiveAccount } from '../moderation/active-account.guard';
 import { CreateEventDto } from './dto/create-event.dto';
-import { ListEventsQueryDto } from './dto/list-events-query.dto';
+import {
+  ListEventsQueryDto,
+  MonthEventsQueryDto,
+  ViewerFacultyQueryDto,
+} from './dto/list-events-query.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
 import { EventListingService } from './event-listing.service';
 import { EventUploadInterceptor } from './event-upload.interceptor';
@@ -67,6 +71,51 @@ export class EventsController {
     @Query() query: ListEventsQueryDto,
   ) {
     return this.listing.list(req.user ?? null, query);
+  }
+
+  // Fixed paths stay above any `:id` route so they never read as an id.
+  @Get('featured')
+  @Public()
+  @UseGuards(OptionalSessionGuard)
+  @ApiOperation({
+    summary: 'Destacado',
+    description:
+      'El evento público con más «Me interesa» entre los que tienen una fecha que empieza en los próximos 7 días; los empates van a la fecha más temprana. Devuelve la entrada de esa fecha, o `null` si no hay ninguno.',
+  })
+  @ApiResponse({ status: 200, description: '`{ featured }`' })
+  @ApiResponse({ status: 400, description: 'Facultad inválida' })
+  featured(
+    @Request() req: { user?: SessionUser | null },
+    @Query() query: ViewerFacultyQueryDto,
+  ) {
+    return this.listing.featured(req.user ?? null, query);
+  }
+
+  @Get('month')
+  @Public()
+  @UseGuards(OptionalSessionGuard)
+  @ApiOperation({
+    summary: 'Calendario del mes',
+    description:
+      'Las fechas de eventos públicos que empiezan en un mes del calendario de Jujuy, también las que ya pasaron, con los filtros del listado. Solo los días con fechas, en orden, cada uno con todas sus fechas por inicio.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: '`{ month, days: [{ date, entries }] }`',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Mes, filtro o facultad inválidos, o Mi facultad sin facultad',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Guardados o «Me interesan» sin sesión',
+  })
+  month(
+    @Request() req: { user?: SessionUser | null },
+    @Query() query: MonthEventsQueryDto,
+  ) {
+    return this.listing.month(req.user ?? null, query);
   }
 
   @Post()

@@ -3,6 +3,10 @@ import { describe, expect, it } from 'vitest';
 import {
   horarioOf,
   isUpcomingFecha,
+  jujuyDayKey,
+  jujuyMonth,
+  jujuyMonthRange,
+  monthKey,
   normalizeEventTitle,
   thisWeekRange,
   URL_SHORTENER_HOSTS,
@@ -192,6 +196,38 @@ describe('weekendRange (Fin de semana: the coming or current Saturday and Sunday
       from: at('2026-12-05T03:00:00Z'),
       to: at('2026-12-07T03:00:00Z'),
     });
+  });
+});
+
+describe('Jujuy calendar months (the month calendar)', () => {
+  it('takes the month from the Jujuy clock, not the UTC one', () => {
+    // Mon 30 Nov 2026, 23:30 in Jujuy, already 1 Dec in UTC.
+    expect(jujuyMonth(at('2026-12-01T02:30:00Z'))).toEqual({
+      year: 2026,
+      month: 11,
+    });
+    expect(jujuyMonth(at('2026-12-01T03:00:00Z'))).toEqual({
+      year: 2026,
+      month: 12,
+    });
+  });
+
+  it('runs from the 1st at 00:00 to the 1st of the next month at 00:00 in Jujuy', () => {
+    expect(jujuyMonthRange({ year: 2026, month: 2 })).toEqual({
+      from: at('2026-02-01T03:00:00Z'),
+      to: at('2026-03-01T03:00:00Z'),
+    });
+    expect(jujuyMonthRange({ year: 2026, month: 12 })).toEqual({
+      from: at('2026-12-01T03:00:00Z'),
+      to: at('2027-01-01T03:00:00Z'),
+    });
+  });
+
+  it('names the month and the Jujuy day of an instant', () => {
+    expect(monthKey({ year: 2026, month: 3 })).toBe('2026-03');
+    // Thu 31 Dec 2026, 23:30 in Jujuy, already 2027 in UTC.
+    expect(jujuyDayKey(at('2027-01-01T02:30:00Z'))).toBe('2026-12-31');
+    expect(jujuyDayKey(at('2027-01-01T03:30:00Z'))).toBe('2027-01-01');
   });
 });
 

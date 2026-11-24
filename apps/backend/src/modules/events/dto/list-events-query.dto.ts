@@ -7,6 +7,7 @@ import {
   IsIn,
   IsOptional,
   IsString,
+  Matches,
   MaxLength,
 } from 'class-validator';
 
@@ -41,11 +42,8 @@ const queryList = ({
   return Array.isArray(raw) ? raw : [raw];
 };
 
-/**
- * `GET /events` (openspec events/discovery «Eventos listing» and «Listing
- * filters»). Every filter combines with the others.
- */
-export class ListEventsQueryDto {
+/** The viewer's facultad when the device knows it; `GET /events/featured` takes only this. */
+export class ViewerFacultyQueryDto {
   @ApiPropertyOptional({
     example: 'FI',
     description:
@@ -55,7 +53,13 @@ export class ListEventsQueryDto {
   @IsString()
   @MaxLength(20)
   faculty?: string;
+}
 
+/**
+ * The «Listing filters» (openspec events/discovery), shared by the listing and
+ * the month calendar. Every filter combines with the others.
+ */
+export class EventFiltersQueryDto extends ViewerFacultyQueryDto {
   @ApiPropertyOptional({
     description:
       'Mi facultad: eventos «Mi facultad» de tus facultades, y todos los de «Toda la UNJu» o «Abierto a todos». Necesita una facultad.',
@@ -110,7 +114,23 @@ export class ListEventsQueryDto {
   @Transform(queryBoolean)
   @IsBoolean()
   interested?: boolean;
+}
 
+/** `GET /events/month` (openspec events/discovery «Month calendar»): the listing filters, without a cursor. */
+export class MonthEventsQueryDto extends EventFiltersQueryDto {
+  @ApiPropertyOptional({
+    example: '2026-11',
+    description: 'Mes del calendario de Jujuy, AAAA-MM; sin él, el mes actual',
+  })
+  @IsOptional()
+  @Matches(/^[1-9]\d{3}-(0[1-9]|1[0-2])$/, {
+    message: '$property: elegí un mes con el formato AAAA-MM',
+  })
+  month?: string;
+}
+
+/** `GET /events` (openspec events/discovery «Eventos listing» and «Listing filters»). */
+export class ListEventsQueryDto extends EventFiltersQueryDto {
   @ApiPropertyOptional({
     description:
       'El `nextCursor` de la página anterior, con el mismo visitante y filtros',

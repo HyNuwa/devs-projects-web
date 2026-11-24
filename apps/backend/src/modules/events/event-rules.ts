@@ -73,6 +73,40 @@ export function weekendRange(now: Date): InstantRange {
   };
 }
 
+/** A month of the Jujuy calendar; `month` runs from 1 to 12. */
+export type CalendarMonth = { year: number; month: number };
+
+/** The Jujuy calendar month `now` falls in. */
+export function jujuyMonth(now: Date): CalendarMonth {
+  const { year, month } = jujuyDate(now);
+  return { year, month };
+}
+
+/** From the 1st at 00:00 in Jujuy to the 1st of the next month at 00:00. */
+export function jujuyMonthRange({ year, month }: CalendarMonth): InstantRange {
+  return {
+    from: startOfJujuyDay({ year, month, day: 1 }),
+    to: startOfJujuyDay(
+      month === 12
+        ? { year: year + 1, month: 1, day: 1 }
+        : { year, month: month + 1, day: 1 },
+    ),
+  };
+}
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+/** `YYYY-MM`. */
+export function monthKey({ year, month }: CalendarMonth) {
+  return `${year}-${pad2(month)}`;
+}
+
+/** The Jujuy day an instant falls on, `YYYY-MM-DD`. */
+export function jujuyDayKey(instant: Date) {
+  const { year, month, day } = jujuyDate(instant);
+  return `${monthKey({ year, month })}-${pad2(day)}`;
+}
+
 /**
  * Design «Checks and revisión previa»: matched on the URL's hostname, which is
  * the shortener or one of its subdomains.
