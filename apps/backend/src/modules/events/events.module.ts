@@ -5,6 +5,7 @@ import { ModerationCoreModule } from '../moderation/moderation-core.module';
 import { EventFichaService } from './event-ficha.service';
 import { EVENT_IMAGE_ROOT, EventImageService } from './event-image.service';
 import { EventListingService } from './event-listing.service';
+import { EventMarksService } from './event-marks.service';
 import { EventsController } from './events.controller';
 import { EventsService } from './events.service';
 
@@ -15,6 +16,7 @@ import { EventsService } from './events.service';
     EventsService,
     EventListingService,
     EventFichaService,
+    EventMarksService,
     EventImageService,
     {
       provide: EVENT_IMAGE_ROOT,

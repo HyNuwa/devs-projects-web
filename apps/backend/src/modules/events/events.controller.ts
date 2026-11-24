@@ -8,6 +8,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
   Query,
   Request,
   UploadedFiles,
@@ -34,6 +35,7 @@ import {
 import { UpdateEventDto } from './dto/update-event.dto';
 import { EventFichaService } from './event-ficha.service';
 import { EventListingService } from './event-listing.service';
+import { EventMarksService } from './event-marks.service';
 import { EventUploadInterceptor } from './event-upload.interceptor';
 import { EventsService } from './events.service';
 import {
@@ -49,6 +51,7 @@ export class EventsController {
     private readonly events: EventsService,
     private readonly listing: EventListingService,
     private readonly fichas: EventFichaService,
+    private readonly marks: EventMarksService,
   ) {}
 
   @Get()
@@ -195,5 +198,65 @@ export class EventsController {
     @Param('id', ParseUUIDPipe) id: string,
   ) {
     await this.events.remove(req.user.id, id);
+  }
+
+  @Put(':id/interest')
+  @ApiOperation({
+    summary: 'Marcar «Me interesa»',
+    description:
+      'Idempotente: marcar de nuevo no cambia nada. Devuelve tu marca y la cantidad de interesados, nunca quiénes son.',
+  })
+  @ApiResponse({ status: 200, description: '`{ interested, interestCount }`' })
+  @ApiResponse({ status: 403, description: '`OWN_EVENT`: es tu evento' })
+  @ApiResponse({ status: 404, description: 'Evento no encontrado' })
+  @ApiResponse({
+    status: 409,
+    description: '`EVENT_PAST`: todas sus fechas ya pasaron',
+  })
+  mark(
+    @Request() req: { user: { id: string } },
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.marks.mark(req.user.id, id);
+  }
+
+  @Delete(':id/interest')
+  @ApiOperation({
+    summary: 'Quitar «Me interesa»',
+    description: 'Idempotente, también en un evento que ya pasó.',
+  })
+  @ApiResponse({ status: 200, description: '`{ interested, interestCount }`' })
+  @ApiResponse({ status: 404, description: 'Evento no encontrado' })
+  unmark(
+    @Request() req: { user: { id: string } },
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.marks.unmark(req.user.id, id);
+  }
+
+  @Put(':id/save')
+  @ApiOperation({
+    summary: 'Guardar un evento',
+    description:
+      'Idempotente y privado: aparece en tus Guardados y no cambia «Me interesa».',
+  })
+  @ApiResponse({ status: 200, description: '`{ saved }`' })
+  @ApiResponse({ status: 404, description: 'Evento no encontrado' })
+  save(
+    @Request() req: { user: { id: string } },
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.marks.save(req.user.id, id);
+  }
+
+  @Delete(':id/save')
+  @ApiOperation({ summary: 'Quitar de Guardados', description: 'Idempotente.' })
+  @ApiResponse({ status: 200, description: '`{ saved }`' })
+  @ApiResponse({ status: 404, description: 'Evento no encontrado' })
+  unsave(
+    @Request() req: { user: { id: string } },
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.marks.unsave(req.user.id, id);
   }
 }

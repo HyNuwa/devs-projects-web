@@ -104,7 +104,7 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
   - non-public eventos 404 for everyone but the author.
 
   Implement it. Verify the tests pass.
-- [ ] 4.4 Write e2e tests for events/interest:
+- [x] 4.4 Write e2e tests for events/interest:
   - mark and unmark are idempotent;
   - the count matches the rows after 10 concurrent toggles from different accounts;
   - an author marking their own evento is refused;
