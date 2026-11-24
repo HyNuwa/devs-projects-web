@@ -97,7 +97,7 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
 
   Implement it. Verify the tests pass.
 - [x] 4.2 Write e2e tests for the Destacado (most interest in the next 7 days, ties to the earliest fecha, none when empty) and for the month endpoint (the fechas of a given month, with the filters applied). Implement them. Verify the tests pass.
-- [ ] 4.3 Write e2e tests for the ficha endpoint, covering events/discovery «Ficha of an evento»:
+- [x] 4.3 Write e2e tests for the ficha endpoint, covering events/discovery «Ficha of an evento»:
   - every field;
   - the selected fecha and the other upcoming ones;
   - a past evento still readable with a «ya pasó» flag;

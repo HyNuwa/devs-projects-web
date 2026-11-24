@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import * as path from 'node:path';
 
 import { ModerationCoreModule } from '../moderation/moderation-core.module';
+import { EventFichaService } from './event-ficha.service';
 import { EVENT_IMAGE_ROOT, EventImageService } from './event-image.service';
 import { EventListingService } from './event-listing.service';
 import { EventsController } from './events.controller';
@@ -13,6 +14,7 @@ import { EventsService } from './events.service';
   providers: [
     EventsService,
     EventListingService,
+    EventFichaService,
     EventImageService,
     {
       provide: EVENT_IMAGE_ROOT,

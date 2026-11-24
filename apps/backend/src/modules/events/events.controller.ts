@@ -25,12 +25,14 @@ import {
 import { Public } from '../../common/decorators/public.decorator';
 import { RequiresActiveAccount } from '../moderation/active-account.guard';
 import { CreateEventDto } from './dto/create-event.dto';
+import { EventFichaQueryDto } from './dto/event-ficha-query.dto';
 import {
   ListEventsQueryDto,
   MonthEventsQueryDto,
   ViewerFacultyQueryDto,
 } from './dto/list-events-query.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
+import { EventFichaService } from './event-ficha.service';
 import { EventListingService } from './event-listing.service';
 import { EventUploadInterceptor } from './event-upload.interceptor';
 import { EventsService } from './events.service';
@@ -46,6 +48,7 @@ export class EventsController {
   constructor(
     private readonly events: EventsService,
     private readonly listing: EventListingService,
+    private readonly fichas: EventFichaService,
   ) {}
 
   @Get()
@@ -116,6 +119,25 @@ export class EventsController {
     @Query() query: MonthEventsQueryDto,
   ) {
     return this.listing.month(req.user ?? null, query);
+  }
+
+  @Get(':id')
+  @Public()
+  @UseGuards(OptionalSessionGuard)
+  @ApiOperation({
+    summary: 'Ficha de un evento',
+    description:
+      'Un evento público, para cualquiera; uno que no es público, solo para su autor. `selectedDate` es la fecha `date` si es una fecha próxima del evento, si no la próxima; `otherDates`, las demás fechas próximas. Sin fechas próximas, `isPast` y `lastDate`. Solo el autor recibe `status` y `reviewReason`.',
+  })
+  @ApiResponse({ status: 200, description: 'La ficha' })
+  @ApiResponse({ status: 400, description: 'Id o fecha inválidos' })
+  @ApiResponse({ status: 404, description: 'Evento no encontrado' })
+  ficha(
+    @Request() req: { user?: SessionUser | null },
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() query: EventFichaQueryDto,
+  ) {
+    return this.fichas.ficha(req.user ?? null, id, query.date);
   }
 
   @Post()

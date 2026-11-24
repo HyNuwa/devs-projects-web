@@ -13,13 +13,20 @@ import { createUser } from '../support/e2e-app';
 export type Faculty = { id: string; name: string; shortName: string };
 export type SeedFecha = { startsAt: Date; endsAt?: Date | null };
 export type SeedEventOptions = {
+  /** Another author than the fixtures' one. */
+  authorId?: string;
   dates?: SeedFecha[];
   category?: EventCategory;
   audience?: EventAudience;
   modality?: EventModality;
   place?: string | null;
+  onlineUrl?: string | null;
+  registrationUrl?: string | null;
+  capacity?: number | null;
   isFree?: boolean;
+  priceNote?: string | null;
   status?: PublicationStatus;
+  reviewReason?: string | null;
   hiddenAt?: Date;
   deletedAt?: Date;
   /** The denormalized Me interesa count, written as is. */
