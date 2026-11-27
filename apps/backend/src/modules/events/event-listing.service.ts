@@ -16,20 +16,24 @@ import type {
 import {
   filterConditions,
   instantSql as at,
+  nextUpcomingSql,
   ownFacultySql,
+  searchKeySql,
   selectEntries,
   toEntry,
+  upcomingSql,
 } from './event-entries';
 import {
   jujuyDayKey,
   jujuyMonth,
   jujuyMonthRange,
   monthKey,
-  OPEN_FECHA_GRACE_MS,
 } from './event-rules';
 import type { SessionUser } from './optional-session.guard';
 
 export const EVENT_LISTING_PAGE_SIZE = 20;
+/** The Portada block shows up to this many upcoming fechas. */
+export const PORTADA_EVENTS_SIZE = 3;
 /** The Destacado looks at fechas starting in `[now, now + 7 days)`. */
 export const FEATURED_WINDOW_MS = 7 * 24 * 3_600_000;
 
@@ -101,10 +105,9 @@ export class EventListingService {
       throw new BadRequestException([INVALID_CURSOR]);
     }
 
-    const graceStart = new Date(now.getTime() - OPEN_FECHA_GRACE_MS);
     const conditions = [
       ...filterConditions(query, { viewerId: viewer?.id, own, now }),
-      Prisma.sql`(d.ends_at > ${at(now)} OR (d.ends_at IS NULL AND d.starts_at > ${at(graceStart)}))`,
+      upcomingSql(now),
     ];
     if (cursor) {
       const after = Prisma.sql`(d.starts_at, d.id) > (${at(cursor.startsAt)}, ${cursor.dateId}::uuid)`;
@@ -205,6 +208,84 @@ export class EventListingService {
   }
 
   /**
+   * The Portada block («Portada block»): the next public eventos of the
+   * viewer's facultades, or of the whole universidad without one, each once
+   * with its next upcoming fecha. `faculty` names the block: the viewer's
+   * first facultad.
+   */
+  async upcoming(
+    viewer: SessionUser | null,
+    query: ViewerFacultyQueryDto,
+    now = new Date(),
+  ) {
+    const faculties = await this.viewerFaculties(viewer?.id, query.faculty);
+    const own = ownFacultySql(faculties);
+    const [rows, faculty] = await Promise.all([
+      selectEntries(this.prisma, {
+        own,
+        where: [
+          ...filterConditions({}, { own, now }),
+          upcomingSql(now),
+          nextUpcomingSql(now),
+          ...(faculties.length > 0 ? [own] : []),
+        ],
+        orderBy: Prisma.sql`d.starts_at, d.id`,
+        limit: PORTADA_EVENTS_SIZE,
+      }),
+      faculties.length > 0
+        ? this.prisma.faculty.findUniqueOrThrow({
+            where: { id: faculties[0] },
+            select: { id: true, name: true, shortName: true },
+          })
+        : null,
+    ]);
+    return {
+      faculty,
+      entries: rows.map((row) => toEntry(row, faculties.length > 0)),
+    };
+  }
+
+  /**
+   * Eventos in search («Eventos in search»): public eventos with an upcoming
+   * fecha whose title or description holds `searchKey` (a `normalizeSearchKey`
+   * result), one per evento with its next fecha; title matches first, then by
+   * that fecha. With `facultyId`, only eventos of that facultad.
+   */
+  async search(
+    searchKey: string,
+    limit: number,
+    facultyId?: string,
+    now = new Date(),
+  ) {
+    const own = ownFacultySql([]);
+    const inTitle = Prisma.sql`(strpos(m.normalized_title, ${searchKey}::text) > 0)`;
+    const inDescription = Prisma.sql`(strpos(${searchKeySql(Prisma.sql`m.description`)}, ${searchKey}::text) > 0)`;
+    const rows = await selectEntries(this.prisma, {
+      own,
+      where: [
+        ...filterConditions({}, { own, now }),
+        upcomingSql(now),
+        nextUpcomingSql(now),
+        Prisma.sql`(${inTitle} OR ${inDescription})`,
+        ...(facultyId ? [Prisma.sql`m.faculty_id = ${facultyId}::uuid`] : []),
+      ],
+      orderBy: Prisma.sql`${inTitle} DESC, d.starts_at, m.id`,
+      limit,
+    });
+    return rows.map((row) => ({
+      id: row.eventId,
+      title: row.title,
+      category: row.category,
+      faculty: {
+        id: row.facultyId,
+        name: row.facultyName,
+        shortName: row.facultyShortName,
+      },
+      nextDate: { id: row.dateId, startsAt: row.startsAt, endsAt: row.endsAt },
+    }));
+  }
+
+  /**
    * The viewer's facultades and the «Listing filters» rules that need them:
    * Guardados and «Me interesan» need a session, Mi facultad a facultad.
    */
@@ -227,8 +308,8 @@ export class EventListingService {
   }
 
   /**
-   * The facultades of the viewer's carreras; without carreras, the UNJu facultad
-   * chosen on the device, if any.
+   * The facultades of the viewer's carreras, in the order the carreras were
+   * declared; without carreras, the UNJu facultad chosen on the device, if any.
    */
   private async viewerFaculties(
     userId: string | undefined,
@@ -237,6 +318,7 @@ export class EventListingService {
     if (userId) {
       const plans = await this.prisma.userStudyPlan.findMany({
         where: { userId },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
         select: {
           studyPlan: { select: { career: { select: { facultyId: true } } } },
         },

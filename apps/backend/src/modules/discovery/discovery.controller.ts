@@ -1,6 +1,19 @@
-import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Query,
+  Request,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Public } from '../../common/decorators/public.decorator';
+import { ViewerFacultyQueryDto } from '../events/dto/list-events-query.dto';
+import {
+  OptionalSessionGuard,
+  type SessionUser,
+} from '../events/optional-session.guard';
 import { DiscoverySuggestionsQueryDto } from './dto/discovery-suggestions-query.dto';
 import { DiscoverySuggestionsResponseDto } from './dto/discovery-suggestions-response.dto';
 import {
@@ -73,6 +86,26 @@ export class DiscoveryController {
   @ApiResponse({ status: 400, description: 'Consulta de sugerencias inválida' })
   getSuggestions(@Query() query: DiscoverySuggestionsQueryDto) {
     return this.discoveryService.getSuggestions(query);
+  }
+
+  @Get('upcoming-events')
+  @Public()
+  @UseGuards(OptionalSessionGuard)
+  @ApiOperation({
+    summary: 'Próximos eventos de la Portada',
+    description:
+      'Hasta 3 fechas próximas de eventos públicos de tus facultades, o de toda la universidad si no se conoce ninguna, las más cercanas primero. `faculty` es tu primera facultad, o `null`; sin entradas, la Portada no muestra el bloque.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: '`{ faculty: { id, name, shortName } | null, entries }`',
+  })
+  @ApiResponse({ status: 400, description: 'Facultad inválida' })
+  getUpcomingEvents(
+    @Request() req: { user?: SessionUser | null },
+    @Query() query: ViewerFacultyQueryDto,
+  ) {
+    return this.discoveryService.getUpcomingEvents(req.user ?? null, query);
   }
 
   @Get('course-reviews')

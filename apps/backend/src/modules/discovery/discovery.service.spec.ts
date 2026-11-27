@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from '../../prisma/prisma.service';
+import { EventListingService } from '../events/event-listing.service';
 import { DiscoveryService } from './discovery.service';
 
 describe('DiscoveryService', () => {
@@ -17,6 +18,10 @@ describe('DiscoveryService', () => {
       providers: [
         DiscoveryService,
         { provide: PrismaService, useValue: prisma },
+        {
+          provide: EventListingService,
+          useValue: { search: jest.fn().mockResolvedValue([]) },
+        },
       ],
     }).compile();
 
@@ -51,7 +56,7 @@ describe('DiscoveryService', () => {
       limit: 4,
     });
 
-    expect(Object.keys(result)).toEqual(['subjects', 'materials']);
+    expect(Object.keys(result)).toEqual(['subjects', 'materials', 'events']);
     expect(result).toEqual({
       subjects: [
         {
@@ -74,6 +79,7 @@ describe('DiscoveryService', () => {
           },
         },
       ],
+      events: [],
     });
     expect(prisma.subject.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -115,6 +121,7 @@ describe('DiscoveryService', () => {
     await expect(service.getSuggestions({ q: 'álgebra' })).resolves.toEqual({
       subjects: [],
       materials: [],
+      events: [],
     });
   });
 
@@ -124,6 +131,6 @@ describe('DiscoveryService', () => {
 
     await expect(
       service.getSuggestions({ q: 'sin coincidencias' }),
-    ).resolves.toEqual({ subjects: [], materials: [] });
+    ).resolves.toEqual({ subjects: [], materials: [], events: [] });
   });
 });

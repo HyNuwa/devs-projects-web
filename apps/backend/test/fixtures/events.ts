@@ -15,6 +15,9 @@ export type SeedFecha = { startsAt: Date; endsAt?: Date | null };
 export type SeedEventOptions = {
   /** Another author than the fixtures' one. */
   authorId?: string;
+  /** By default a unique «Evento …» title. */
+  title?: string;
+  description?: string;
   dates?: SeedFecha[];
   category?: EventCategory;
   audience?: EventAudience;
@@ -112,8 +115,8 @@ export async function eventFixtures(prisma: PrismaService) {
     faculty: Faculty,
     options: SeedEventOptions = {},
   ): Promise<SeededEvent> {
-    const title = `Evento ${randomUUID().slice(0, 8)}`;
     const {
+      title = `Evento ${randomUUID().slice(0, 8)}`,
       dates = [{ startsAt: new Date(Date.now() + 7 * 86_400_000) }],
       images = [],
       ...extra

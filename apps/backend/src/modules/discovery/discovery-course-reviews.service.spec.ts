@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from '../../prisma/prisma.service';
+import { EventListingService } from '../events/event-listing.service';
 import { DiscoveryCourseReviewSort } from './dto/discovery-course-reviews.dto';
 import { DiscoveryService } from './discovery.service';
 
@@ -60,6 +61,10 @@ describe('DiscoveryService course-review discovery', () => {
       providers: [
         DiscoveryService,
         { provide: PrismaService, useValue: prisma },
+        {
+          provide: EventListingService,
+          useValue: { search: jest.fn().mockResolvedValue([]) },
+        },
       ],
     }).compile();
 

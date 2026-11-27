@@ -6,6 +6,7 @@ import {
   EVENT_TIME_ZONE,
   HORARIO_HOURS,
   type Horario,
+  OPEN_FECHA_GRACE_MS,
   thisWeekRange,
   weekendRange,
 } from './event-rules';
@@ -38,6 +39,45 @@ export type EntryRow = {
 // UTC (see `databaseSession`), so the cast gives the instant itself.
 export const instantSql = (instant: Date) =>
   Prisma.sql`${instant}::timestamptz`;
+
+/** `isUpcomingFecha` for the fecha aliased `alias`. */
+export function upcomingSql(now: Date, alias = 'd') {
+  const d = Prisma.raw(alias);
+  const graceStart = new Date(now.getTime() - OPEN_FECHA_GRACE_MS);
+  return Prisma.sql`(${d}.ends_at > ${instantSql(now)} OR (${d}.ends_at IS NULL AND ${d}.starts_at > ${instantSql(graceStart)}))`;
+}
+
+/** The fecha `d` is the evento's next upcoming one: no upcoming fecha starts before it. */
+export function nextUpcomingSql(now: Date) {
+  return Prisma.sql`NOT EXISTS (
+    SELECT 1 FROM event_dates earlier
+    WHERE earlier.event_id = d.event_id AND ${upcomingSql(now, 'earlier')}
+      AND (earlier.starts_at, earlier.id) < (d.starts_at, d.id)
+  )`;
+}
+
+const ACCENT_FOLDS: Record<string, string> = {
+  a: 'ÁÀÂÄÃÅáàâäãå',
+  e: 'ÉÈÊËéèêë',
+  i: 'ÍÌÎÏíìîï',
+  o: 'ÓÒÔÖÕóòôöõ',
+  u: 'ÚÙÛÜúùûü',
+  n: 'Ññ',
+  c: 'Çç',
+  y: 'Ýýÿ',
+};
+const ACCENTED = Object.values(ACCENT_FOLDS).join('');
+const UNACCENTED = Object.entries(ACCENT_FOLDS)
+  .map(([plain, accented]) => plain.repeat([...accented].length))
+  .join('');
+
+/**
+ * `normalizeSearchKey` in SQL for a column without a stored key: accents and
+ * combining marks dropped, lowercased, spaces collapsed.
+ */
+export function searchKeySql(column: Prisma.Sql) {
+  return Prisma.sql`lower(regexp_replace(regexp_replace(translate(${column}, ${ACCENTED}::text, ${UNACCENTED}::text), ${'[\u0300-\u036f]'}::text, '', 'g'), ${'\\s+'}::text, ' ', 'g'))`;
+}
 
 /** Whether the fecha's evento belongs to one of the viewer's facultades. */
 export const ownFacultySql = (faculties: string[]) =>

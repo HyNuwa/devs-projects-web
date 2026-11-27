@@ -23,5 +23,6 @@ import { EventsService } from './events.service';
       useFactory: () => path.join(process.cwd(), 'public', 'uploads', 'events'),
     },
   ],
+  exports: [EventListingService],
 })
 export class EventsModule {}

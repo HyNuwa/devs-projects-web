@@ -114,7 +114,7 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
   - marks are kept through a retiro and restore, and not counted while the evento is not public.
 
   Implement them. Verify the tests pass.
-- [ ] 4.5 Write e2e tests that search returns upcoming public eventos matching the title or description as their own group, and never past ones (events/discovery «Eventos in search»), and for the Portada data (up to 3 upcoming eventos of the viewer's facultad or the universidad). Implement them in the `discovery` module. Verify the tests pass.
+- [x] 4.5 Write e2e tests that search returns upcoming public eventos matching the title or description as their own group, and never past ones (events/discovery «Eventos in search»), and for the Portada data (up to 3 upcoming eventos of the viewer's facultad or the universidad). Implement them in the `discovery` module. Verify the tests pass.
 
 ## 5. Publishing interface
 
