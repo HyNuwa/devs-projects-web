@@ -118,7 +118,7 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
 
 ## 5. Publishing interface
 
-- [ ] 5.1 Write Vitest tests for the Crear evento form at `/eventos/nuevo`:
+- [x] 5.1 Write Vitest tests for the Crear evento form at `/eventos/nuevo`:
   - every field and its validation message;
   - adding and removing fechas, up to 10;
   - modalidad hiding the place for Virtual;

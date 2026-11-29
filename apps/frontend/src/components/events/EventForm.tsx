@@ -1,0 +1,802 @@
+'use client';
+
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Check, Eye, LoaderCircle } from 'lucide-react';
+import Link from 'next/link';
+import { useState } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+import { z } from 'zod';
+
+import { ChoiceLabel } from '@/components/community/CommunityFormPrimitives';
+import { FormField, FormSection } from '@/components/experiences/forms/FormSection';
+import { RestrictionNotice } from '@/components/moderation/RestrictionNotice';
+import { Button, Input } from '@/components/ui/shadcn';
+import { cn } from '@/components/ui/shadcn/utils';
+import { useAccountRestriction } from '@/hooks/useAccountRestriction';
+import { EVENT_TIME_ZONE, jujuyInstant } from '@/lib/events-client';
+import {
+  EVENT_AUDIENCES,
+  EVENT_CATEGORIES,
+  EVENT_MODALITIES,
+  type EventAudience,
+  type EventCategory,
+  type EventInput,
+  type EventModality,
+} from '@/types/events';
+
+import { EventCover } from './EventCover';
+import { EMPTY_EVENT_DATE, EventDatesField, MAX_EVENT_DATES } from './EventDatesField';
+import { type EventImage, EventImagesField } from './EventImagesField';
+import { eventAudienceLabels, eventCategoryStyles, eventModalityLabels } from './event-labels';
+
+const MAX_TITLE = 120;
+const MAX_DESCRIPTION = 2000;
+const MAX_PLACE = 200;
+const MAX_LINK = 500;
+const MAX_PRICE_NOTE = 80;
+const CONFIRMATION =
+  'Es un evento real y relacionado con la vida universitaria. No es publicidad de un negocio.';
+
+const oneOf = (values: readonly string[], message: string) =>
+  z.string().refine((value) => values.includes(value), message);
+
+function isHttpsLink(value: string) {
+  if (!URL.canParse(value)) return false;
+  const url = new URL(value);
+  return url.protocol === 'https:' && url.hostname.includes('.');
+}
+
+const linkSchema = z
+  .string()
+  .trim()
+  .max(MAX_LINK, `El link puede tener hasta ${MAX_LINK} caracteres.`)
+  .refine(
+    (value) => value === '' || isHttpsLink(value),
+    'Los links tienen que empezar con https://.',
+  );
+
+const instant = (date: string, time: string) => new Date(jujuyInstant(date, time)).getTime();
+
+/** Each fecha starts in the future, less than a year away, and ends after it starts. */
+const datesSchema = z
+  .array(z.object({ date: z.string(), startTime: z.string(), endTime: z.string() }))
+  .min(1, 'Cargá al menos una fecha.')
+  .max(MAX_EVENT_DATES, `Podés cargar hasta ${MAX_EVENT_DATES} fechas.`)
+  .superRefine((rows, context) => {
+    const now = Date.now();
+    const yearAway = new Date(now);
+    yearAway.setUTCFullYear(yearAway.getUTCFullYear() + 1);
+    rows.forEach((row, index) => {
+      const number = index + 1;
+      const issue = (field: 'date' | 'startTime' | 'endTime', message: string) =>
+        context.addIssue({ code: 'custom', message, path: [index, field] });
+      if (!row.date) issue('date', `Elegí el día de la fecha ${number}.`);
+      if (!row.startTime) issue('startTime', `Indicá a qué hora empieza la fecha ${number}.`);
+      if (!row.date || !row.startTime) return;
+      const start = instant(row.date, row.startTime);
+      if (Number.isNaN(start)) return;
+      if (start <= now) issue('date', `La fecha ${number} tiene que empezar en el futuro.`);
+      else if (start >= yearAway.getTime()) {
+        issue('date', `La fecha ${number} tiene que empezar dentro del próximo año.`);
+      }
+      if (row.endTime && instant(row.date, row.endTime) <= start) {
+        issue('endTime', `La fecha ${number} tiene que terminar después de empezar.`);
+      }
+    });
+  });
+
+/** The limits of the backend `CreateEventDto`, with the author-facing messages. */
+const eventSchema = z
+  .object({
+    title: z
+      .string()
+      .trim()
+      .min(5, 'Escribí un nombre de al menos 5 caracteres.')
+      .max(MAX_TITLE, `El nombre puede tener hasta ${MAX_TITLE} caracteres.`),
+    description: z
+      .string()
+      .trim()
+      .min(20, 'Escribí una descripción de al menos 20 caracteres.')
+      .max(MAX_DESCRIPTION, `La descripción puede tener hasta ${MAX_DESCRIPTION} caracteres.`),
+    category: oneOf(EVENT_CATEGORIES, 'Elegí el tipo de evento.'),
+    facultyId: z.string().min(1, 'Elegí la facultad.'),
+    audience: oneOf(EVENT_AUDIENCES, 'Elegí para quiénes es.'),
+    modality: oneOf(EVENT_MODALITIES, 'Elegí la modalidad.'),
+    place: z
+      .string()
+      .trim()
+      .max(MAX_PLACE, `El aula o espacio puede tener hasta ${MAX_PLACE} caracteres.`),
+    onlineUrl: linkSchema,
+    registrationUrl: linkSchema,
+    capacity: z
+      .string()
+      .trim()
+      .refine(
+        (value) => value === '' || (/^\d+$/.test(value) && Number(value) >= 1),
+        'El cupo tiene que ser un número entero mayor que 0.',
+      ),
+    cost: z.enum(['', 'FREE', 'PAID']),
+    priceNote: z
+      .string()
+      .trim()
+      .max(MAX_PRICE_NOTE, `El precio puede tener hasta ${MAX_PRICE_NOTE} caracteres.`),
+    dates: datesSchema,
+    confirmed: z
+      .boolean()
+      .refine(
+        (value) => value,
+        'Confirmá que es un evento real y relacionado con la vida universitaria.',
+      ),
+  })
+  .refine((values) => values.modality === 'VIRTUAL' || values.place.trim() !== '', {
+    message: 'Indicá el aula o espacio, salvo que el evento sea virtual.',
+    path: ['place'],
+    // Shown with the other missing fields, not only once they are fixed.
+    when: () => true,
+  });
+
+export type EventFormValues = z.input<typeof eventSchema>;
+type EventFormOutput = z.output<typeof eventSchema>;
+
+export const EMPTY_EVENT_VALUES: EventFormValues = {
+  title: '',
+  description: '',
+  category: '',
+  facultyId: '',
+  audience: '',
+  modality: '',
+  place: '',
+  onlineUrl: '',
+  registrationUrl: '',
+  capacity: '',
+  cost: '',
+  priceNote: '',
+  dates: [EMPTY_EVENT_DATE],
+  confirmed: false,
+};
+
+/** The `payload` of `POST /events`: empty optional fields are left out. */
+function toEventInput(values: EventFormOutput): EventInput {
+  const modality = values.modality as EventModality;
+  const optional = <T,>(include: boolean, value: T) => (include ? value : undefined);
+  const input: EventInput = {
+    title: values.title,
+    description: values.description,
+    category: values.category as EventCategory,
+    facultyId: values.facultyId,
+    audience: values.audience as EventAudience,
+    modality,
+    place: optional(modality !== 'VIRTUAL', values.place),
+    onlineUrl: optional(modality !== 'IN_PERSON' && values.onlineUrl !== '', values.onlineUrl),
+    registrationUrl: optional(values.registrationUrl !== '', values.registrationUrl),
+    capacity: optional(values.capacity !== '', Number(values.capacity)),
+    isFree: optional(values.cost !== '', values.cost === 'FREE'),
+    priceNote: optional(values.cost === 'PAID' && values.priceNote !== '', values.priceNote),
+    dates: values.dates.map(({ date, startTime, endTime }) => ({
+      startsAt: jujuyInstant(date, startTime),
+      ...(endTime ? { endsAt: jujuyInstant(date, endTime) } : {}),
+    })),
+    confirmed: true,
+  };
+  return Object.fromEntries(
+    Object.entries(input).filter(([, value]) => value !== undefined),
+  ) as EventInput;
+}
+
+const fechaLabel = new Intl.DateTimeFormat('es-AR', {
+  timeZone: EVENT_TIME_ZONE,
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+const selectClass =
+  'min-h-11 w-full rounded-[10px] border-[1.5px] border-foreground bg-card px-3 font-sans text-sm font-bold text-card-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring aria-[invalid=true]:border-destructive';
+
+const textareaClass =
+  'min-h-32 w-full resize-y rounded-xl border-2 border-foreground bg-card px-4 pt-3.5 pb-8 font-sans text-[0.9rem] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring aria-[invalid=true]:border-destructive';
+
+const describedBy = (id: string, hasError: boolean, ...others: string[]) =>
+  cn(...others, hasError && `${id}-error`) || undefined;
+
+export type FacultyOption = { id: string; label: string };
+
+/**
+ * The evento form (openspec events/publishing «What an evento holds» and
+ * «Publishing an evento»), laid out as the canvas «Crear evento»: seven
+ * numbered sections and the «Así se va a ver» card. It validates what the API
+ * validates and hands the payload and the flyers to `onSubmit`; what happens
+ * next (publish, edit, refusals) belongs to the page that renders it.
+ */
+export function EventForm({
+  alert,
+  author,
+  cancelHref,
+  faculties,
+  initialValues = EMPTY_EVENT_VALUES,
+  onSubmit,
+  submitLabel,
+}: {
+  /** A refusal from the server, shown above the publish bar. */
+  alert?: React.ReactNode;
+  author: { name: string; username: string };
+  cancelHref: string;
+  faculties: FacultyOption[];
+  initialValues?: EventFormValues;
+  onSubmit: (input: EventInput, images: File[]) => Promise<void>;
+  submitLabel: string;
+}) {
+  const { blocked: restricted } = useAccountRestriction();
+  const [images, setImages] = useState<EventImage[]>([]);
+  const {
+    control,
+    formState: { errors, isSubmitting },
+    handleSubmit,
+    register,
+    setValue,
+  } = useForm<EventFormValues, unknown, EventFormOutput>({
+    defaultValues: initialValues,
+    mode: 'onBlur',
+    resolver: zodResolver(eventSchema),
+  });
+  const watched = useWatch({ control });
+
+  const title = watched.title ?? '';
+  const description = watched.description ?? '';
+  const category = EVENT_CATEGORIES.find((value) => value === watched.category) ?? null;
+  const modality = watched.modality;
+  const showsPlace = modality !== 'VIRTUAL';
+  const showsOnlineLink = modality === 'VIRTUAL' || modality === 'HYBRID';
+  const dates = watched.dates ?? [];
+  const dateErrors = dates.map((_, index) => {
+    const rowErrors = errors.dates?.[index];
+    return rowErrors
+      ? {
+          date: rowErrors.date?.message,
+          startTime: rowErrors.startTime?.message,
+          endTime: rowErrors.endTime?.message,
+        }
+      : undefined;
+  });
+  const datesError = errors.dates?.message ?? errors.dates?.root?.message;
+
+  const modalityField = register('modality');
+  const costField = register('cost');
+
+  const firstFecha = dates[0];
+  const firstStart =
+    firstFecha?.date && firstFecha.startTime
+      ? new Date(jujuyInstant(firstFecha.date, firstFecha.startTime))
+      : null;
+  const facultyLabel = faculties.find((faculty) => faculty.id === watched.facultyId)?.label;
+  const previewPlace =
+    modality === 'VIRTUAL'
+      ? 'Virtual'
+      : [watched.place?.trim(), facultyLabel].filter(Boolean).join(' · ');
+  const previewTitle = title.trim() || 'Tu evento';
+  const generatedCover = <EventCover category={category} title={title} />;
+
+  const submit = handleSubmit((values) =>
+    onSubmit(
+      toEventInput(values),
+      images.map(({ file }) => file),
+    ),
+  );
+
+  return (
+    <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+      <form aria-label="Crear evento" className="grid min-w-0 gap-3.5" noValidate onSubmit={submit}>
+        <RestrictionNotice />
+        <fieldset aria-label="Datos del evento" className="contents" disabled={restricted}>
+          <FormSection number={1} subtitle="Lo primero que se ve" title="Imagen del evento">
+            <EventImagesField
+              disabled={restricted}
+              generatedCover={generatedCover}
+              onChange={setImages}
+              value={images}
+            />
+          </FormSection>
+
+          <FormSection number={2} title="Qué es">
+            <div className="grid gap-5">
+              <FormField
+                error={errors.title?.message}
+                htmlFor="title"
+                id="title"
+                label="Nombre del evento"
+                requirement="required"
+              >
+                <div className="relative">
+                  <Input
+                    aria-describedby={describedBy('title', Boolean(errors.title), 'title-count')}
+                    aria-invalid={Boolean(errors.title)}
+                    className="pr-20"
+                    id="title"
+                    maxLength={MAX_TITLE}
+                    placeholder="Ej.: Jornada de Programación Competitiva"
+                    {...register('title')}
+                  />
+                  <span
+                    className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 font-sans text-xs font-bold text-muted-foreground"
+                    id="title-count"
+                  >
+                    {`${title.length} / ${MAX_TITLE}`}
+                  </span>
+                </div>
+              </FormField>
+
+              <FormField
+                error={errors.category?.message}
+                group
+                id="category"
+                label="Tipo"
+                requirement="required"
+              >
+                <div className="flex flex-wrap gap-2">
+                  {EVENT_CATEGORIES.map((option) => {
+                    const { Icon, ink, label, tint } = eventCategoryStyles[option];
+                    const checked = category === option;
+                    return (
+                      <label className="cursor-pointer" key={option}>
+                        <input
+                          className="peer sr-only"
+                          type="radio"
+                          value={option}
+                          {...register('category')}
+                        />
+                        <span
+                          className="inline-flex min-h-10 items-center gap-1.5 rounded-full border-[1.5px] border-border bg-card px-3 font-sans text-[0.8125rem] font-extrabold text-foreground transition-colors peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring"
+                          style={
+                            checked
+                              ? { backgroundColor: tint, borderColor: ink, color: ink }
+                              : undefined
+                          }
+                        >
+                          <Icon
+                            aria-hidden="true"
+                            className="size-3.5"
+                            strokeWidth={2.3}
+                            style={{ color: ink }}
+                          />
+                          {label}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </FormField>
+
+              <FormField
+                error={errors.description?.message}
+                help="Contá qué se hace, para quién es y qué hay que llevar."
+                htmlFor="description"
+                id="description"
+                label="Descripción"
+                requirement="required"
+              >
+                <div className="relative">
+                  <textarea
+                    aria-describedby={describedBy(
+                      'description',
+                      Boolean(errors.description),
+                      'description-count',
+                      'description-help',
+                    )}
+                    aria-invalid={Boolean(errors.description)}
+                    className={textareaClass}
+                    id="description"
+                    maxLength={MAX_DESCRIPTION}
+                    placeholder="Qué se hace, para quién es y qué hay que llevar."
+                    {...register('description')}
+                  />
+                  <span
+                    className="pointer-events-none absolute right-3.5 bottom-3 font-sans text-xs font-bold text-muted-foreground"
+                    id="description-count"
+                  >
+                    {`${description.length} / ${MAX_DESCRIPTION}`}
+                  </span>
+                </div>
+              </FormField>
+            </div>
+          </FormSection>
+
+          <FormSection number={3} subtitle="Hasta 10 fechas" title="Cuándo">
+            <Controller
+              control={control}
+              name="dates"
+              render={({ field }) => (
+                <EventDatesField
+                  errors={dateErrors}
+                  onBlur={field.onBlur}
+                  onChange={field.onChange}
+                  value={field.value}
+                />
+              )}
+            />
+            <p className="mt-3 font-sans text-xs font-semibold text-muted-foreground">
+              En hora de Jujuy. Cada fecha aparece en el calendario.
+            </p>
+            {datesError ? (
+              <p className="mt-2 font-sans text-sm font-bold text-destructive-ink">{datesError}</p>
+            ) : null}
+          </FormSection>
+
+          <FormSection number={4} title="Dónde">
+            <div className="grid gap-5 sm:grid-cols-2">
+              <FormField
+                className="sm:col-span-2"
+                error={errors.modality?.message}
+                group
+                id="modality"
+                label="Modalidad"
+                requirement="required"
+              >
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {EVENT_MODALITIES.map((option) => (
+                    <label className="cursor-pointer" key={option}>
+                      <input
+                        className="sr-only"
+                        type="radio"
+                        value={option}
+                        {...modalityField}
+                        onChange={(event) => {
+                          void modalityField.onChange(event);
+                          if (event.target.value === 'VIRTUAL') setValue('place', '');
+                          if (event.target.value === 'IN_PERSON') setValue('onlineUrl', '');
+                        }}
+                      />
+                      <ChoiceLabel checked={modality === option} className="w-full">
+                        {eventModalityLabels[option]}
+                      </ChoiceLabel>
+                    </label>
+                  ))}
+                </div>
+              </FormField>
+
+              <FormField
+                error={errors.facultyId?.message}
+                htmlFor="facultyId"
+                id="facultyId"
+                label="Facultad"
+                requirement="required"
+              >
+                <select
+                  aria-describedby={describedBy('facultyId', Boolean(errors.facultyId))}
+                  aria-invalid={Boolean(errors.facultyId)}
+                  className={selectClass}
+                  id="facultyId"
+                  {...register('facultyId')}
+                >
+                  <option value="">Elegí la facultad</option>
+                  {faculties.map((faculty) => (
+                    <option key={faculty.id} value={faculty.id}>
+                      {faculty.label}
+                    </option>
+                  ))}
+                </select>
+              </FormField>
+
+              {showsPlace ? (
+                <FormField
+                  error={errors.place?.message}
+                  htmlFor="place"
+                  id="place"
+                  label="Aula o espacio"
+                  requirement="required"
+                >
+                  <Input
+                    aria-describedby={describedBy('place', Boolean(errors.place))}
+                    aria-invalid={Boolean(errors.place)}
+                    id="place"
+                    maxLength={MAX_PLACE}
+                    placeholder="Ej.: Aula 15"
+                    {...register('place')}
+                  />
+                </FormField>
+              ) : null}
+
+              {showsOnlineLink ? (
+                <FormField
+                  className="sm:col-span-2"
+                  error={errors.onlineUrl?.message}
+                  help="Meet, Zoom, YouTube o donde se transmita."
+                  htmlFor="onlineUrl"
+                  id="onlineUrl"
+                  label="Link de la transmisión"
+                  requirement="optional"
+                >
+                  <Input
+                    aria-describedby={describedBy(
+                      'onlineUrl',
+                      Boolean(errors.onlineUrl),
+                      'onlineUrl-help',
+                    )}
+                    aria-invalid={Boolean(errors.onlineUrl)}
+                    id="onlineUrl"
+                    inputMode="url"
+                    maxLength={MAX_LINK}
+                    placeholder="https://meet.google.com/…"
+                    type="url"
+                    {...register('onlineUrl')}
+                  />
+                </FormField>
+              ) : null}
+
+              <FormField
+                className="sm:col-span-2"
+                error={errors.audience?.message}
+                group
+                help="Define en qué filtros aparece. Igual lo ve cualquiera que lo busque."
+                id="audience"
+                label="¿Para quiénes es?"
+                requirement="required"
+              >
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {EVENT_AUDIENCES.map((option) => (
+                    <label className="cursor-pointer" key={option}>
+                      <input
+                        className="sr-only"
+                        type="radio"
+                        value={option}
+                        {...register('audience')}
+                      />
+                      <ChoiceLabel checked={watched.audience === option} className="w-full">
+                        {eventAudienceLabels[option]}
+                      </ChoiceLabel>
+                    </label>
+                  ))}
+                </div>
+              </FormField>
+            </div>
+          </FormSection>
+
+          <FormSection number={5} requirement="optional" title="Inscripción y cupo">
+            <div className="grid gap-5 sm:grid-cols-[1fr_1.4fr]">
+              <FormField
+                className="sm:col-span-2"
+                error={errors.registrationUrl?.message}
+                help="Si hay que anotarse, pegá acá tu formulario. DevsProject no toma inscripciones ni cobra entradas."
+                htmlFor="registrationUrl"
+                id="registrationUrl"
+                label="Link de inscripción"
+                requirement="optional"
+              >
+                <Input
+                  aria-describedby={describedBy(
+                    'registrationUrl',
+                    Boolean(errors.registrationUrl),
+                    'registrationUrl-help',
+                  )}
+                  aria-invalid={Boolean(errors.registrationUrl)}
+                  id="registrationUrl"
+                  inputMode="url"
+                  maxLength={MAX_LINK}
+                  placeholder="https://forms.gle/…"
+                  type="url"
+                  {...register('registrationUrl')}
+                />
+              </FormField>
+
+              <FormField
+                error={errors.capacity?.message}
+                help="Informativo: lo controla el organizador."
+                htmlFor="capacity"
+                id="capacity"
+                label="Cupo"
+                requirement="optional"
+              >
+                <div className="flex items-center gap-2">
+                  <Input
+                    aria-describedby={describedBy(
+                      'capacity',
+                      Boolean(errors.capacity),
+                      'capacity-help',
+                    )}
+                    aria-invalid={Boolean(errors.capacity)}
+                    className="max-w-32"
+                    id="capacity"
+                    inputMode="numeric"
+                    min={1}
+                    step={1}
+                    type="number"
+                    {...register('capacity')}
+                  />
+                  <span className="font-sans text-sm font-bold text-muted-foreground">lugares</span>
+                </div>
+              </FormField>
+
+              <div className="grid gap-3">
+                <FormField group id="cost" label="Costo" requirement="optional">
+                  <div className="grid grid-cols-2 gap-2">
+                    {(
+                      [
+                        ['FREE', 'Gratis'],
+                        ['PAID', 'Con costo'],
+                      ] as const
+                    ).map(([option, label]) => (
+                      <label className="cursor-pointer" key={option}>
+                        <input
+                          className="sr-only"
+                          type="radio"
+                          value={option}
+                          {...costField}
+                          onChange={(event) => {
+                            void costField.onChange(event);
+                            if (event.target.value === 'FREE') setValue('priceNote', '');
+                          }}
+                        />
+                        <ChoiceLabel checked={watched.cost === option} className="w-full">
+                          {label}
+                        </ChoiceLabel>
+                      </label>
+                    ))}
+                  </div>
+                </FormField>
+                {watched.cost === 'PAID' ? (
+                  <FormField
+                    error={errors.priceNote?.message}
+                    htmlFor="priceNote"
+                    id="priceNote"
+                    label="Precio"
+                    requirement="optional"
+                  >
+                    <Input
+                      aria-describedby={describedBy('priceNote', Boolean(errors.priceNote))}
+                      aria-invalid={Boolean(errors.priceNote)}
+                      id="priceNote"
+                      maxLength={MAX_PRICE_NOTE}
+                      placeholder="Ej.: $500 la entrada general"
+                      {...register('priceNote')}
+                    />
+                  </FormField>
+                ) : null}
+              </div>
+            </div>
+          </FormSection>
+
+          <FormSection number={6} title="Quién organiza">
+            <div className="flex items-center gap-3 rounded-xl border-[1.5px] border-foreground bg-secondary px-4 py-3">
+              <span
+                aria-hidden="true"
+                className="grid size-[34px] shrink-0 place-items-center rounded-full border-[1.5px] border-foreground bg-card font-sans text-sm font-extrabold text-card-foreground"
+              >
+                {author.name.trim().charAt(0).toUpperCase()}
+              </span>
+              <div className="min-w-0">
+                <p className="font-sans text-sm font-extrabold text-card-foreground">
+                  {author.name}
+                </p>
+                <p className="font-sans text-xs font-semibold text-muted-foreground">
+                  {`@${author.username}`}
+                </p>
+              </div>
+            </div>
+            <p className="mt-3 font-sans text-xs font-semibold text-muted-foreground">
+              Los eventos se publican siempre con tu cuenta, nunca como anónimos.
+            </p>
+          </FormSection>
+
+          <FormSection number={7} title="Publicación">
+            <p className="rounded-xl border-[1.5px] border-primary bg-secondary px-4 py-3 font-sans text-[0.8125rem] font-semibold leading-relaxed text-secondary-foreground">
+              Se publica al instante, salvo que necesite revisión previa. Que esté publicado no
+              significa que sea correcto: si no cumple las{' '}
+              <Link className="text-link underline underline-offset-4" href="/normas">
+                normas
+              </Link>
+              , se puede reportar y moderación puede retirarlo.
+            </p>
+            <div className="mt-4">
+              <label className="flex cursor-pointer items-start gap-2.5" htmlFor="confirmed">
+                <input
+                  aria-describedby={describedBy('confirmed', Boolean(errors.confirmed))}
+                  aria-invalid={Boolean(errors.confirmed)}
+                  className="mt-0.5 size-5 shrink-0 accent-primary"
+                  id="confirmed"
+                  type="checkbox"
+                  {...register('confirmed')}
+                />
+                <span className="font-sans text-[0.8125rem] font-semibold leading-snug text-secondary-foreground">
+                  {CONFIRMATION}
+                </span>
+              </label>
+              {errors.confirmed?.message ? (
+                <p
+                  className="mt-2 font-sans text-sm font-bold text-destructive-ink"
+                  id="confirmed-error"
+                >
+                  {errors.confirmed.message}
+                </p>
+              ) : null}
+            </div>
+          </FormSection>
+
+          {alert}
+
+          <div className="sticky bottom-0 z-30 flex items-center justify-end gap-3 border-t-[1.5px] border-foreground bg-card px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:static lg:border-t-0 lg:bg-transparent lg:p-0">
+            <Button asChild className="hidden sm:inline-flex" variant="outline">
+              <Link href={cancelHref}>Cancelar</Link>
+            </Button>
+            <Button className="w-full sm:w-auto" disabled={isSubmitting} type="submit">
+              {isSubmitting ? (
+                <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+              ) : (
+                <Check aria-hidden="true" className="size-4" />
+              )}
+              {isSubmitting ? 'Publicando…' : submitLabel}
+            </Button>
+          </div>
+        </fieldset>
+      </form>
+
+      <aside aria-label="Así se va a ver" className="grid gap-3.5 lg:sticky lg:top-6">
+        <p className="flex items-center gap-2 font-sans text-xs font-extrabold tracking-[0.14em] text-muted-foreground uppercase">
+          <Eye aria-hidden="true" className="size-4" />
+          Así se va a ver
+        </p>
+        <article className="rounded-2xl border-[1.5px] border-foreground bg-card p-3.5">
+          <div className="relative aspect-square overflow-hidden rounded-2xl border-[1.5px] border-foreground">
+            {images[0] ? (
+              // eslint-disable-next-line @next/next/no-img-element -- a local object URL preview
+              <img
+                alt={`Flyer de ${previewTitle}`}
+                className="size-full object-cover"
+                src={images[0].url}
+              />
+            ) : (
+              generatedCover
+            )}
+          </div>
+          <div className="mt-3 grid gap-1.5">
+            {category ? (
+              <span
+                className="inline-flex items-center gap-1.5 justify-self-start rounded-full px-2.5 py-0.5 font-sans text-[0.6875rem] font-extrabold"
+                style={{
+                  backgroundColor: eventCategoryStyles[category].tint,
+                  color: eventCategoryStyles[category].ink,
+                }}
+              >
+                {eventCategoryStyles[category].label}
+              </span>
+            ) : null}
+            <h3 className="font-sans text-[1.0625rem] leading-tight font-extrabold tracking-[-0.02em] break-words text-card-foreground">
+              {previewTitle}
+            </h3>
+            {firstStart && !Number.isNaN(firstStart.getTime()) ? (
+              <p className="font-sans text-xs font-bold text-secondary-foreground">
+                {fechaLabel.format(firstStart)}
+              </p>
+            ) : null}
+            {previewPlace ? (
+              <p className="font-sans text-xs font-semibold text-muted-foreground">
+                {previewPlace}
+              </p>
+            ) : null}
+            <p className="font-sans text-xs font-bold text-muted-foreground">
+              Nuevo · 0 interesados
+            </p>
+          </div>
+        </article>
+        <div className="rounded-2xl border-[1.5px] border-foreground bg-card px-5 py-4">
+          <h3 className="font-sans text-[1.0625rem] font-extrabold tracking-[-0.02em] text-card-foreground">
+            Un buen evento…
+          </h3>
+          <ul className="mt-3 grid gap-2 font-sans text-[0.8125rem] leading-snug font-medium text-secondary-foreground">
+            {[
+              'tiene un flyer que se lee en chiquito.',
+              'dice para quién es.',
+              'aclara si hay que anotarse.',
+            ].map((tip) => (
+              <li className="flex gap-2" key={tip}>
+                <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
+                {tip}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+    </div>
+  );
+}

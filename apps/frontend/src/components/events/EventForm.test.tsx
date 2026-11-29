@@ -1,0 +1,297 @@
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { useAuthStore } from '@/stores/authStore';
+
+import { EMPTY_EVENT_VALUES, EventForm } from './EventForm';
+import {
+  DESCRIPTION,
+  FI,
+  fecha,
+  fillFecha,
+  fillValidEvent,
+  flyer,
+  jujuyDay,
+  stubObjectUrls,
+} from './event-form.test-helpers';
+
+const onSubmit = vi.fn();
+
+function renderForm(props: Partial<Parameters<typeof EventForm>[0]> = {}) {
+  return render(
+    <EventForm
+      author={{ name: 'Max', username: 'max' }}
+      cancelHref="/eventos"
+      faculties={[FI]}
+      onSubmit={onSubmit}
+      submitLabel="Publicar evento"
+      {...props}
+    />,
+  );
+}
+
+const publish = () => screen.getByRole('button', { name: 'Publicar evento' });
+const preview = () => screen.getByRole('complementary', { name: 'Así se va a ver' });
+
+beforeEach(() => {
+  onSubmit.mockReset();
+  onSubmit.mockResolvedValue(undefined);
+  stubObjectUrls();
+  useAuthStore.setState({ isLoading: false, user: null });
+});
+
+afterEach(cleanup);
+
+describe('EventForm', () => {
+  it('lays the evento out in the seven sections of the canvas, signed by its author', () => {
+    renderForm();
+
+    const titles = [
+      'Imagen del evento',
+      'Qué es',
+      'Cuándo',
+      'Dónde',
+      'Inscripción y cupo',
+      'Quién organiza',
+      'Publicación',
+    ];
+    for (const [index, title] of titles.entries()) {
+      const section = screen.getByRole('region', { name: title });
+      expect(within(section).getByRole('heading', { level: 2 })).toHaveTextContent(
+        `${index + 1}${title}`,
+      );
+    }
+    const organizer = screen.getByRole('region', { name: 'Quién organiza' });
+    expect(within(organizer).getByText('Max')).toBeInTheDocument();
+    expect(within(organizer).getByText('@max')).toBeInTheDocument();
+    expect(screen.getByRole('form', { name: 'Crear evento' })).toBeInTheDocument();
+  });
+
+  it('marks every required field that is missing, without publishing', async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    await user.click(publish());
+
+    for (const message of [
+      'Escribí un nombre de al menos 5 caracteres.',
+      'Elegí el tipo de evento.',
+      'Escribí una descripción de al menos 20 caracteres.',
+      'Elegí el día de la fecha 1.',
+      'Indicá a qué hora empieza la fecha 1.',
+      'Elegí la modalidad.',
+      'Elegí la facultad.',
+      'Indicá el aula o espacio, salvo que el evento sea virtual.',
+      'Elegí para quiénes es.',
+      'Confirmá que es un evento real y relacionado con la vida universitaria.',
+    ]) {
+      expect(await screen.findByText(message)).toBeInTheDocument();
+    }
+    expect(screen.getByLabelText('Nombre del evento')).toHaveAttribute('aria-invalid', 'true');
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('refuses values outside the limits the API enforces', async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    await user.type(screen.getByLabelText('Nombre del evento'), 'Git');
+    await user.type(screen.getByLabelText('Descripción'), 'Muy corta');
+    await fillFecha(user, 1, { date: jujuyDay(-1), start: '17:30' });
+    await user.click(screen.getByRole('button', { name: 'Agregar otra fecha' }));
+    await fillFecha(user, 2, { date: jujuyDay(400), start: '17:30' });
+    await user.click(screen.getByRole('button', { name: 'Agregar otra fecha' }));
+    await fillFecha(user, 3, { date: jujuyDay(10), start: '18:00', end: '17:00' });
+    await user.type(screen.getByLabelText('Link de inscripción'), 'http://forms.example.com/x');
+    await user.type(screen.getByLabelText('Cupo'), '0');
+    await user.click(publish());
+
+    expect(
+      await screen.findByText('Escribí un nombre de al menos 5 caracteres.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Escribí una descripción de al menos 20 caracteres.'),
+    ).toBeInTheDocument();
+    expect(
+      within(fecha(1)).getByText('La fecha 1 tiene que empezar en el futuro.'),
+    ).toBeInTheDocument();
+    expect(
+      within(fecha(2)).getByText('La fecha 2 tiene que empezar dentro del próximo año.'),
+    ).toBeInTheDocument();
+    expect(
+      within(fecha(3)).getByText('La fecha 3 tiene que terminar después de empezar.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Los links tienen que empezar con https://.')).toBeInTheDocument();
+    expect(
+      screen.getByText('El cupo tiene que ser un número entero mayor que 0.'),
+    ).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('caps every text at the length the API accepts', async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    expect(screen.getByLabelText('Nombre del evento')).toHaveAttribute('maxLength', '120');
+    expect(screen.getByLabelText('Descripción')).toHaveAttribute('maxLength', '2000');
+    expect(screen.getByLabelText('Aula o espacio')).toHaveAttribute('maxLength', '200');
+    expect(screen.getByLabelText('Link de inscripción')).toHaveAttribute('maxLength', '500');
+    await user.click(screen.getByLabelText('Con costo'));
+    expect(screen.getByLabelText('Precio')).toHaveAttribute('maxLength', '80');
+    expect(screen.getByText('0 / 120')).toBeInTheDocument();
+    expect(screen.getByText('0 / 2000')).toBeInTheDocument();
+  });
+
+  it('hides and clears the place for Virtual, asking for the online link', async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    await user.click(screen.getByLabelText('Presencial'));
+    expect(screen.queryByLabelText('Link de la transmisión')).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText('Aula o espacio'), 'Aula 15');
+
+    await user.click(screen.getByLabelText('Virtual'));
+    expect(screen.queryByLabelText('Aula o espacio')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Link de la transmisión')).toBeInTheDocument();
+
+    await user.click(screen.getByLabelText('Presencial y virtual'));
+    expect(screen.getByLabelText('Aula o espacio')).toHaveValue('');
+    expect(screen.getByLabelText('Link de la transmisión')).toBeInTheDocument();
+  });
+
+  it('publishes a virtual evento without a place', async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    await fillValidEvent(user);
+    await user.click(screen.getByLabelText('Virtual'));
+    await user.type(
+      screen.getByLabelText('Link de la transmisión'),
+      'https://meet.example.com/git',
+    );
+    await user.click(publish());
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    const [input] = onSubmit.mock.calls[0];
+    expect(input).toMatchObject({ modality: 'VIRTUAL', onlineUrl: 'https://meet.example.com/git' });
+    expect(input).not.toHaveProperty('place');
+  });
+
+  it('requires the confirmation before publishing', async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    await fillValidEvent(user, { confirm: false });
+    await user.click(publish());
+
+    expect(
+      await screen.findByText(
+        'Confirmá que es un evento real y relacionado con la vida universitaria.',
+      ),
+    ).toBeInTheDocument();
+    const confirmation = screen.getByRole('checkbox', {
+      name: 'Es un evento real y relacionado con la vida universitaria. No es publicidad de un negocio.',
+    });
+    expect(confirmation).toHaveAttribute('aria-invalid', 'true');
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    await user.click(confirmation);
+    await user.click(publish());
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+  });
+
+  it('says it is published at once unless it needs revisión previa, and links to the normas', () => {
+    renderForm();
+
+    const publication = screen.getByRole('region', { name: 'Publicación' });
+    expect(
+      within(publication).getByText(/Se publica al instante, salvo que necesite revisión previa\./),
+    ).toBeInTheDocument();
+    expect(within(publication).getByText(/no significa que sea correcto/)).toBeInTheDocument();
+    expect(within(publication).getByRole('link', { name: 'normas' })).toHaveAttribute(
+      'href',
+      '/normas',
+    );
+    expect(
+      screen.getByText(/DevsProject no toma inscripciones ni cobra entradas\./),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Informativo: lo controla el organizador.')).toBeInTheDocument();
+  });
+
+  it('hands every field, with the fechas on the Jujuy clock, and the flyers in order', async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    const cover = flyer('portada.png');
+    const second = flyer('segunda.jpg', 'image/jpeg');
+    await user.upload(screen.getByLabelText('Agregar imagen'), [cover, second]);
+    await fillValidEvent(user);
+    await user.click(screen.getByRole('button', { name: 'Agregar otra fecha' }));
+    const second_day = jujuyDay(14);
+    await fillFecha(user, 2, { date: second_day, start: '10:00' });
+    await user.type(screen.getByLabelText('Link de inscripción'), 'https://forms.example.com/git');
+    await user.type(screen.getByLabelText('Cupo'), '40');
+    await user.click(screen.getByLabelText('Con costo'));
+    await user.type(screen.getByLabelText('Precio'), '$500 la entrada');
+    await user.click(publish());
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit).toHaveBeenCalledWith(
+      {
+        title: 'Taller de Git',
+        description: DESCRIPTION,
+        category: 'WORKSHOP',
+        facultyId: FI.id,
+        audience: 'UNIVERSITY',
+        modality: 'IN_PERSON',
+        place: 'Aula 15',
+        registrationUrl: 'https://forms.example.com/git',
+        capacity: 40,
+        isFree: false,
+        priceNote: '$500 la entrada',
+        dates: [
+          {
+            startsAt: `${jujuyDay(7)}T17:30:00-03:00`,
+            endsAt: `${jujuyDay(7)}T20:30:00-03:00`,
+          },
+          { startsAt: `${second_day}T10:00:00-03:00` },
+        ],
+        confirmed: true,
+      },
+      [cover, second],
+    );
+  });
+
+  it('previews the card with the generated cover, and with the first flyer once added', async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    await user.type(screen.getByLabelText('Nombre del evento'), 'Taller de Git');
+    await user.click(screen.getByLabelText('Taller'));
+    expect(
+      within(preview()).getByRole('img', { name: 'Portada generada: Taller de Git' }),
+    ).toBeInTheDocument();
+    expect(within(preview()).getByText('Taller')).toBeInTheDocument();
+    expect(within(preview()).getByText('Nuevo · 0 interesados')).toBeInTheDocument();
+
+    await user.upload(screen.getByLabelText('Agregar imagen'), flyer('portada.png'));
+    expect(within(preview()).getByRole('img', { name: 'Flyer de Taller de Git' })).toHaveAttribute(
+      'src',
+      'blob:preview-1',
+    );
+    expect(
+      within(preview()).queryByRole('img', { name: /Portada generada/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('starts from the initial values it is given', () => {
+    renderForm({
+      initialValues: { ...EMPTY_EVENT_VALUES, title: 'Taller de Git', modality: 'VIRTUAL' },
+    });
+
+    expect(screen.getByLabelText('Nombre del evento')).toHaveValue('Taller de Git');
+    expect(screen.getByLabelText('Virtual')).toBeChecked();
+    expect(screen.queryByLabelText('Aula o espacio')).not.toBeInTheDocument();
+  });
+});
