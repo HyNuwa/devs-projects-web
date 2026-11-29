@@ -1,14 +1,47 @@
 import { api } from '@/lib/api';
-import type { EventInput, EventPublication } from '@/types/events';
+import type { EditableEvent, EventEdit, EventInput, EventPublication } from '@/types/events';
 
 export const EVENT_TIME_ZONE = 'America/Argentina/Jujuy';
 /** Jujuy keeps UTC-3 all year; the API refuses fechas without an explicit zone. */
 const JUJUY_OFFSET = '-03:00';
 const DAILY_EVENT_LIMIT = 5;
+const MULTIPART = { headers: { 'Content-Type': 'multipart/form-data' } };
+/** Flyers are served by the API server, outside its `/api/v1` prefix. */
+const API_ORIGIN = new URL(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1')
+  .origin;
 
 /** A day (`YYYY-MM-DD`) and time (`HH:mm`) on the Jujuy clock, as the API takes it. */
 export function jujuyInstant(date: string, time: string) {
   return `${date}T${time}:00${JUJUY_OFFSET}`;
+}
+
+const jujuyParts = new Intl.DateTimeFormat('en-CA', {
+  timeZone: EVENT_TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+/** A stored instant as the Jujuy day (`YYYY-MM-DD`) and time (`HH:mm`) the form holds. */
+export function jujuyDateParts(instant: string) {
+  const parts = jujuyParts.formatToParts(new Date(instant));
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((entry) => entry.type === type)?.value ?? '';
+  return {
+    date: `${part('year')}-${part('month')}-${part('day')}`,
+    time: `${part('hour')}:${part('minute')}`,
+  };
+}
+
+/** The evento as JSON in `payload` and the flyers as `images` parts, in order. */
+function eventBody(payload: object, images: readonly File[]) {
+  const body = new FormData();
+  body.append('payload', JSON.stringify(payload));
+  for (const image of images) body.append('images', image);
+  return body;
 }
 
 /**
@@ -19,13 +52,49 @@ export async function createEvent(
   input: EventInput,
   images: readonly File[],
 ): Promise<EventPublication> {
-  const body = new FormData();
-  body.append('payload', JSON.stringify(input));
-  for (const image of images) body.append('images', image);
-  const { data } = await api.post<EventPublication>('/events', body, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  });
+  const { data } = await api.post<EventPublication>('/events', eventBody(input, images), MULTIPART);
   return data;
+}
+
+/** `GET /events/:id/edit`: the author's evento, every fecha and flyer included. */
+export async function getEditableEvent(id: string): Promise<EditableEvent> {
+  const { data } = await api.get<EditableEvent>(`/events/${encodeURIComponent(id)}/edit`);
+  return data;
+}
+
+/**
+ * `PATCH /events/:id`, which replaces every field. Without `images` the flyers
+ * stay; with them they are replaced, in order; an empty set removes them all.
+ */
+export async function updateEvent(
+  id: string,
+  input: EventInput,
+  images?: readonly File[],
+): Promise<EventEdit> {
+  const payload = images?.length === 0 ? { ...input, removeImages: true } : input;
+  const { data } = await api.patch<EventEdit>(
+    `/events/${encodeURIComponent(id)}`,
+    eventBody(payload, images ?? []),
+    MULTIPART,
+  );
+  return data;
+}
+
+/** `DELETE /events/:id`: the author's soft delete. */
+export async function deleteEvent(id: string): Promise<void> {
+  await api.delete(`/events/${encodeURIComponent(id)}`);
+}
+
+/** Where a stored flyer path is served. */
+export function eventImageUrl(path: string) {
+  return new URL(path, API_ORIGIN).toString();
+}
+
+/** A stored flyer downloaded again, to send it back in a new set. */
+export async function fetchEventImage(path: string): Promise<File> {
+  const { data } = await api.get<Blob>(eventImageUrl(path), { responseType: 'blob' });
+  const name = path.split('/').at(-1) ?? 'imagen';
+  return new File([data], name, { type: data.type });
 }
 
 const retryParts = new Intl.DateTimeFormat('es-AR', {

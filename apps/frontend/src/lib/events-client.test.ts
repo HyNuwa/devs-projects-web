@@ -3,9 +3,21 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '@/lib/api';
 import type { EventInput } from '@/types/events';
 
-import { createEvent, eventPublicationRefusal, jujuyInstant } from './events-client';
+import {
+  createEvent,
+  deleteEvent,
+  eventImageUrl,
+  eventPublicationRefusal,
+  fetchEventImage,
+  getEditableEvent,
+  jujuyDateParts,
+  jujuyInstant,
+  updateEvent,
+} from './events-client';
 
-vi.mock('@/lib/api', () => ({ api: { post: vi.fn() } }));
+vi.mock('@/lib/api', () => ({
+  api: { delete: vi.fn(), get: vi.fn(), patch: vi.fn(), post: vi.fn() },
+}));
 
 const input: EventInput = {
   title: 'Taller de Git',
@@ -62,6 +74,112 @@ describe('createEvent', () => {
     const form = vi.mocked(api.post).mock.calls[0][1] as FormData;
     expect(form.getAll('images')).toEqual([]);
     expect(JSON.parse(form.get('payload') as string)).toEqual(input);
+  });
+});
+
+describe('jujuyDateParts', () => {
+  it('reads a stored instant as the Jujuy day and time the form holds', () => {
+    expect(jujuyDateParts('2026-12-05T20:30:00.000Z')).toEqual({
+      date: '2026-12-05',
+      time: '17:30',
+    });
+    expect(jujuyDateParts('2026-12-06T01:15:00.000Z')).toEqual({
+      date: '2026-12-05',
+      time: '22:15',
+    });
+  });
+});
+
+describe('getEditableEvent', () => {
+  it('reads the author’s evento from `GET /events/:id/edit`', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: { id: 'event-1', title: 'Taller de Git' } });
+
+    await expect(getEditableEvent('event-1')).resolves.toEqual({
+      id: 'event-1',
+      title: 'Taller de Git',
+    });
+    expect(api.get).toHaveBeenCalledWith('/events/event-1/edit');
+  });
+});
+
+describe('updateEvent', () => {
+  beforeEach(() => {
+    vi.mocked(api.patch).mockReset();
+    vi.mocked(api.patch).mockResolvedValue({
+      data: { event: { id: 'event-1' }, outcome: 'UPDATED', reason: null },
+    });
+  });
+
+  const sent = () => {
+    const [path, body, config] = vi.mocked(api.patch).mock.calls[0];
+    const form = body as FormData;
+    return {
+      path,
+      config,
+      payload: JSON.parse(form.get('payload') as string) as unknown,
+      images: form.getAll('images'),
+    };
+  };
+
+  it('sends the edit to `PATCH /events/:id` and keeps the flyers when given none', async () => {
+    await expect(updateEvent('event-1', input)).resolves.toEqual({
+      event: { id: 'event-1' },
+      outcome: 'UPDATED',
+      reason: null,
+    });
+
+    expect(sent()).toEqual({
+      path: '/events/event-1',
+      config: { headers: { 'Content-Type': 'multipart/form-data' } },
+      payload: input,
+      images: [],
+    });
+  });
+
+  it('replaces the flyers with the ones given, in order', async () => {
+    const cover = new File(['a'], 'portada.png', { type: 'image/png' });
+    const second = new File(['b'], 'segunda.webp', { type: 'image/webp' });
+
+    await updateEvent('event-1', input, [cover, second]);
+
+    expect(sent()).toMatchObject({ payload: input, images: [cover, second] });
+  });
+
+  it('removes every flyer with `removeImages` when given an empty set', async () => {
+    await updateEvent('event-1', input, []);
+
+    expect(sent()).toMatchObject({ payload: { ...input, removeImages: true }, images: [] });
+  });
+});
+
+describe('deleteEvent', () => {
+  it('deletes through `DELETE /events/:id`', async () => {
+    vi.mocked(api.delete).mockResolvedValue({ status: 204 });
+
+    await deleteEvent('event-1');
+
+    expect(api.delete).toHaveBeenCalledWith('/events/event-1');
+  });
+});
+
+describe('existing flyers', () => {
+  const path = '/uploads/events/event-1/0.webp';
+
+  it('resolves a stored path against the API server', () => {
+    expect(eventImageUrl(path)).toBe('http://localhost:3001/uploads/events/event-1/0.webp');
+  });
+
+  it('downloads a stored flyer as a file it can send again', async () => {
+    const blob = new Blob([new Uint8Array(8)], { type: 'image/webp' });
+    vi.mocked(api.get).mockResolvedValue({ data: blob });
+
+    const file = await fetchEventImage(path);
+
+    expect(api.get).toHaveBeenCalledWith('http://localhost:3001/uploads/events/event-1/0.webp', {
+      responseType: 'blob',
+    });
+    expect(file).toBeInstanceOf(File);
+    expect([file.name, file.type, file.size]).toEqual(['0.webp', 'image/webp', 8]);
   });
 });
 

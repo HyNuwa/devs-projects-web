@@ -279,6 +279,50 @@ export class EventsService {
   }
 
   /**
+   * What the author's edit form starts from: every editable field in the
+   * `CreateEventDto` names, every fecha (the started ones too) and the flyers.
+   * A retirado or rechazado evento answers too; its status says it cannot be
+   * edited. It reads and never writes.
+   */
+  async editable(authorId: string, id: string) {
+    const event = await this.prisma.event.findFirst({
+      where: { id, deletedAt: null },
+      select: {
+        id: true,
+        authorId: true,
+        title: true,
+        description: true,
+        category: true,
+        facultyId: true,
+        audience: true,
+        modality: true,
+        place: true,
+        onlineUrl: true,
+        registrationUrl: true,
+        capacity: true,
+        isFree: true,
+        priceNote: true,
+        dates: {
+          select: { id: true, startsAt: true, endsAt: true },
+          orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
+        },
+        images: {
+          select: { position: true, path: true },
+          orderBy: { position: 'asc' },
+        },
+        status: true,
+        reviewReason: true,
+      },
+    });
+    if (!event) throw new NotFoundException('Evento no encontrado');
+    const { authorId: owner, ...fields } = event;
+    if (owner !== authorId) {
+      throw new ForbiddenException('Solo el autor puede editar este evento');
+    }
+    return fields;
+  }
+
+  /**
    * openspec events/publishing «Deleting an evento»: a soft delete, in any
    * status. The row, its fechas, flyers, marks, casos, reportes and history stay.
    */

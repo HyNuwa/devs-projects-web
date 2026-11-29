@@ -3,7 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Check, Eye, LoaderCircle } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -13,7 +13,7 @@ import { RestrictionNotice } from '@/components/moderation/RestrictionNotice';
 import { Button, Input } from '@/components/ui/shadcn';
 import { cn } from '@/components/ui/shadcn/utils';
 import { useAccountRestriction } from '@/hooks/useAccountRestriction';
-import { EVENT_TIME_ZONE, jujuyInstant } from '@/lib/events-client';
+import { EVENT_TIME_ZONE, jujuyDateParts, jujuyInstant } from '@/lib/events-client';
 import {
   EVENT_AUDIENCES,
   EVENT_CATEGORIES,
@@ -25,8 +25,13 @@ import {
 } from '@/types/events';
 
 import { EventCover } from './EventCover';
-import { EMPTY_EVENT_DATE, EventDatesField, MAX_EVENT_DATES } from './EventDatesField';
-import { type EventImage, EventImagesField } from './EventImagesField';
+import {
+  EMPTY_EVENT_DATE,
+  type EventDateRow,
+  EventDatesField,
+  MAX_EVENT_DATES,
+} from './EventDatesField';
+import { type EventImage, EventImagesField, type StoredEventImage } from './EventImagesField';
 import { eventAudienceLabels, eventCategoryStyles, eventModalityLabels } from './event-labels';
 
 const MAX_TITLE = 120;
@@ -57,86 +62,118 @@ const linkSchema = z
 
 const instant = (date: string, time: string) => new Date(jujuyInstant(date, time)).getTime();
 
-/** Each fecha starts in the future, less than a year away, and ends after it starts. */
-const datesSchema = z
-  .array(z.object({ date: z.string(), startTime: z.string(), endTime: z.string() }))
-  .min(1, 'Cargá al menos una fecha.')
-  .max(MAX_EVENT_DATES, `Podés cargar hasta ${MAX_EVENT_DATES} fechas.`)
-  .superRefine((rows, context) => {
-    const now = Date.now();
-    const yearAway = new Date(now);
-    yearAway.setUTCFullYear(yearAway.getUTCFullYear() + 1);
-    rows.forEach((row, index) => {
-      const number = index + 1;
-      const issue = (field: 'date' | 'startTime' | 'endTime', message: string) =>
-        context.addIssue({ code: 'custom', message, path: [index, field] });
-      if (!row.date) issue('date', `Elegí el día de la fecha ${number}.`);
-      if (!row.startTime) issue('startTime', `Indicá a qué hora empieza la fecha ${number}.`);
-      if (!row.date || !row.startTime) return;
-      const start = instant(row.date, row.startTime);
-      if (Number.isNaN(start)) return;
-      if (start <= now) issue('date', `La fecha ${number} tiene que empezar en el futuro.`);
-      else if (start >= yearAway.getTime()) {
-        issue('date', `La fecha ${number} tiene que empezar dentro del próximo año.`);
-      }
-      if (row.endTime && instant(row.date, row.endTime) <= start) {
-        issue('endTime', `La fecha ${number} tiene que terminar después de empezar.`);
-      }
-    });
+/** A fecha the evento already has that started, as the API stores it. */
+export type StartedFecha = { startsAt: string; endsAt: string | null };
+
+const NO_STARTED_FECHAS: readonly StartedFecha[] = [];
+
+/** A stored fecha as the form holds it, on the Jujuy clock. */
+export function toEventDateRow({ startsAt, endsAt }: StartedFecha): EventDateRow {
+  const start = jujuyDateParts(startsAt);
+  return {
+    date: start.date,
+    startTime: start.time,
+    endTime: endsAt ? jujuyDateParts(endsAt).time : '',
+  };
+}
+
+/** The started fecha a row still holds unchanged, if any. */
+function startedFechaOf(row: EventDateRow, started: readonly StartedFecha[]) {
+  return started.find((fecha) => {
+    const kept = toEventDateRow(fecha);
+    return (
+      kept.date === row.date && kept.startTime === row.startTime && kept.endTime === row.endTime
+    );
   });
+}
+
+/**
+ * Each fecha starts in the future, less than a year away, and ends after it
+ * starts; a fecha that already started may stay as it was (openspec
+ * events/publishing «Editing an evento»).
+ */
+const datesSchemaFor = (started: readonly StartedFecha[]) =>
+  z
+    .array(z.object({ date: z.string(), startTime: z.string(), endTime: z.string() }))
+    .min(1, 'Cargá al menos una fecha.')
+    .max(MAX_EVENT_DATES, `Podés cargar hasta ${MAX_EVENT_DATES} fechas.`)
+    .superRefine((rows, context) => {
+      const now = Date.now();
+      const yearAway = new Date(now);
+      yearAway.setUTCFullYear(yearAway.getUTCFullYear() + 1);
+      rows.forEach((row, index) => {
+        const number = index + 1;
+        const issue = (field: 'date' | 'startTime' | 'endTime', message: string) =>
+          context.addIssue({ code: 'custom', message, path: [index, field] });
+        if (!row.date) issue('date', `Elegí el día de la fecha ${number}.`);
+        if (!row.startTime) issue('startTime', `Indicá a qué hora empieza la fecha ${number}.`);
+        if (!row.date || !row.startTime || startedFechaOf(row, started)) return;
+        const start = instant(row.date, row.startTime);
+        if (Number.isNaN(start)) return;
+        if (start <= now) issue('date', `La fecha ${number} tiene que empezar en el futuro.`);
+        else if (start >= yearAway.getTime()) {
+          issue('date', `La fecha ${number} tiene que empezar dentro del próximo año.`);
+        }
+        if (row.endTime && instant(row.date, row.endTime) <= start) {
+          issue('endTime', `La fecha ${number} tiene que terminar después de empezar.`);
+        }
+      });
+    });
 
 /** The limits of the backend `CreateEventDto`, with the author-facing messages. */
-const eventSchema = z
-  .object({
-    title: z
-      .string()
-      .trim()
-      .min(5, 'Escribí un nombre de al menos 5 caracteres.')
-      .max(MAX_TITLE, `El nombre puede tener hasta ${MAX_TITLE} caracteres.`),
-    description: z
-      .string()
-      .trim()
-      .min(20, 'Escribí una descripción de al menos 20 caracteres.')
-      .max(MAX_DESCRIPTION, `La descripción puede tener hasta ${MAX_DESCRIPTION} caracteres.`),
-    category: oneOf(EVENT_CATEGORIES, 'Elegí el tipo de evento.'),
-    facultyId: z.string().min(1, 'Elegí la facultad.'),
-    audience: oneOf(EVENT_AUDIENCES, 'Elegí para quiénes es.'),
-    modality: oneOf(EVENT_MODALITIES, 'Elegí la modalidad.'),
-    place: z
-      .string()
-      .trim()
-      .max(MAX_PLACE, `El aula o espacio puede tener hasta ${MAX_PLACE} caracteres.`),
-    onlineUrl: linkSchema,
-    registrationUrl: linkSchema,
-    capacity: z
-      .string()
-      .trim()
-      .refine(
-        (value) => value === '' || (/^\d+$/.test(value) && Number(value) >= 1),
-        'El cupo tiene que ser un número entero mayor que 0.',
-      ),
-    cost: z.enum(['', 'FREE', 'PAID']),
-    priceNote: z
-      .string()
-      .trim()
-      .max(MAX_PRICE_NOTE, `El precio puede tener hasta ${MAX_PRICE_NOTE} caracteres.`),
-    dates: datesSchema,
-    confirmed: z
-      .boolean()
-      .refine(
-        (value) => value,
-        'Confirmá que es un evento real y relacionado con la vida universitaria.',
-      ),
-  })
-  .refine((values) => values.modality === 'VIRTUAL' || values.place.trim() !== '', {
-    message: 'Indicá el aula o espacio, salvo que el evento sea virtual.',
-    path: ['place'],
-    // Shown with the other missing fields, not only once they are fixed.
-    when: () => true,
-  });
+const eventSchemaFor = (started: readonly StartedFecha[]) =>
+  z
+    .object({
+      title: z
+        .string()
+        .trim()
+        .min(5, 'Escribí un nombre de al menos 5 caracteres.')
+        .max(MAX_TITLE, `El nombre puede tener hasta ${MAX_TITLE} caracteres.`),
+      description: z
+        .string()
+        .trim()
+        .min(20, 'Escribí una descripción de al menos 20 caracteres.')
+        .max(MAX_DESCRIPTION, `La descripción puede tener hasta ${MAX_DESCRIPTION} caracteres.`),
+      category: oneOf(EVENT_CATEGORIES, 'Elegí el tipo de evento.'),
+      facultyId: z.string().min(1, 'Elegí la facultad.'),
+      audience: oneOf(EVENT_AUDIENCES, 'Elegí para quiénes es.'),
+      modality: oneOf(EVENT_MODALITIES, 'Elegí la modalidad.'),
+      place: z
+        .string()
+        .trim()
+        .max(MAX_PLACE, `El aula o espacio puede tener hasta ${MAX_PLACE} caracteres.`),
+      onlineUrl: linkSchema,
+      registrationUrl: linkSchema,
+      capacity: z
+        .string()
+        .trim()
+        .refine(
+          (value) => value === '' || (/^\d+$/.test(value) && Number(value) >= 1),
+          'El cupo tiene que ser un número entero mayor que 0.',
+        ),
+      cost: z.enum(['', 'FREE', 'PAID']),
+      priceNote: z
+        .string()
+        .trim()
+        .max(MAX_PRICE_NOTE, `El precio puede tener hasta ${MAX_PRICE_NOTE} caracteres.`),
+      dates: datesSchemaFor(started),
+      confirmed: z
+        .boolean()
+        .refine(
+          (value) => value,
+          'Confirmá que es un evento real y relacionado con la vida universitaria.',
+        ),
+    })
+    .refine((values) => values.modality === 'VIRTUAL' || values.place.trim() !== '', {
+      message: 'Indicá el aula o espacio, salvo que el evento sea virtual.',
+      path: ['place'],
+      // Shown with the other missing fields, not only once they are fixed.
+      when: () => true,
+    });
 
-export type EventFormValues = z.input<typeof eventSchema>;
-type EventFormOutput = z.output<typeof eventSchema>;
+type EventSchema = ReturnType<typeof eventSchemaFor>;
+export type EventFormValues = z.input<EventSchema>;
+type EventFormOutput = z.output<EventSchema>;
 
 export const EMPTY_EVENT_VALUES: EventFormValues = {
   title: '',
@@ -155,8 +192,11 @@ export const EMPTY_EVENT_VALUES: EventFormValues = {
   confirmed: false,
 };
 
-/** The `payload` of `POST /events`: empty optional fields are left out. */
-function toEventInput(values: EventFormOutput): EventInput {
+/**
+ * The `payload` of `POST /events`: empty optional fields are left out, and a
+ * started fecha kept as it was goes back with the instants the API has.
+ */
+function toEventInput(values: EventFormOutput, started: readonly StartedFecha[]): EventInput {
   const modality = values.modality as EventModality;
   const optional = <T,>(include: boolean, value: T) => (include ? value : undefined);
   const input: EventInput = {
@@ -172,10 +212,15 @@ function toEventInput(values: EventFormOutput): EventInput {
     capacity: optional(values.capacity !== '', Number(values.capacity)),
     isFree: optional(values.cost !== '', values.cost === 'FREE'),
     priceNote: optional(values.cost === 'PAID' && values.priceNote !== '', values.priceNote),
-    dates: values.dates.map(({ date, startTime, endTime }) => ({
-      startsAt: jujuyInstant(date, startTime),
-      ...(endTime ? { endsAt: jujuyInstant(date, endTime) } : {}),
-    })),
+    dates: values.dates.map((row) => {
+      const kept = startedFechaOf(row, started);
+      if (kept) return { startsAt: kept.startsAt, ...(kept.endsAt ? { endsAt: kept.endsAt } : {}) };
+      const { date, startTime, endTime } = row;
+      return {
+        startsAt: jujuyInstant(date, startTime),
+        ...(endTime ? { endsAt: jujuyInstant(date, endTime) } : {}),
+      };
+    }),
     confirmed: true,
   };
   return Object.fromEntries(
@@ -217,10 +262,14 @@ export function EventForm({
   author,
   cancelHref,
   faculties,
+  formLabel = 'Crear evento',
+  initialImages,
   initialValues = EMPTY_EVENT_VALUES,
   onSaveDraft,
   onSubmit,
+  pendingLabel = 'Publicando…',
   restoredValues,
+  startedDates = NO_STARTED_FECHAS,
   submitLabel,
 }: {
   /** A refusal from the server, shown above the publish bar. */
@@ -228,17 +277,25 @@ export function EventForm({
   author: { name: string; username: string };
   cancelHref: string;
   faculties: FacultyOption[];
+  formLabel?: string;
+  /** The flyers the evento already has, in order. */
+  initialImages?: StoredEventImage[];
   initialValues?: EventFormValues;
   /** Shows «Guardar borrador»: keeps the values unvalidated, false when it could not. */
   onSaveDraft?: (values: EventFormValues) => boolean;
-  onSubmit: (input: EventInput, images: File[]) => Promise<void>;
+  /** The flyers in order: a chosen `File`, or a flyer of `initialImages` as given. */
+  onSubmit: (input: EventInput, images: (File | StoredEventImage)[]) => Promise<void>;
+  pendingLabel?: string;
   /** Values that replace what is typed (a restored draft); the flyers stay. */
   restoredValues?: EventFormValues;
+  /** Fechas of the evento that already started: they may stay unchanged. */
+  startedDates?: readonly StartedFecha[];
   submitLabel: string;
 }) {
   const { blocked: restricted } = useAccountRestriction();
-  const [images, setImages] = useState<EventImage[]>([]);
+  const [images, setImages] = useState<EventImage[]>(() => initialImages ?? []);
   const [draftStatus, setDraftStatus] = useState<'saved' | 'failed' | null>(null);
+  const resolver = useMemo(() => zodResolver(eventSchemaFor(startedDates)), [startedDates]);
   const {
     control,
     formState: { errors, isSubmitting },
@@ -251,7 +308,7 @@ export function EventForm({
   } = useForm<EventFormValues, unknown, EventFormOutput>({
     defaultValues: initialValues,
     mode: 'onBlur',
-    resolver: zodResolver(eventSchema),
+    resolver,
   });
   const watched = useWatch({ control });
 
@@ -302,14 +359,14 @@ export function EventForm({
 
   const submit = handleSubmit((values) =>
     onSubmit(
-      toEventInput(values),
-      images.map(({ file }) => file),
+      toEventInput(values, startedDates),
+      images.map((image) => ('file' in image ? image.file : image)),
     ),
   );
 
   return (
     <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-      <form aria-label="Crear evento" className="grid min-w-0 gap-3.5" noValidate onSubmit={submit}>
+      <form aria-label={formLabel} className="grid min-w-0 gap-3.5" noValidate onSubmit={submit}>
         <RestrictionNotice />
         <fieldset aria-label="Datos del evento" className="contents" disabled={restricted}>
           <FormSection number={1} subtitle="Lo primero que se ve" title="Imagen del evento">
@@ -484,20 +541,30 @@ export function EventForm({
                 label="Facultad"
                 requirement="required"
               >
-                <select
-                  aria-describedby={describedBy('facultyId', Boolean(errors.facultyId))}
-                  aria-invalid={Boolean(errors.facultyId)}
-                  className={selectClass}
-                  id="facultyId"
-                  {...register('facultyId')}
-                >
-                  <option value="">Elegí la facultad</option>
-                  {faculties.map((faculty) => (
-                    <option key={faculty.id} value={faculty.id}>
-                      {faculty.label}
-                    </option>
-                  ))}
-                </select>
+                <Controller
+                  control={control}
+                  name="facultyId"
+                  render={({ field }) => (
+                    <select
+                      aria-describedby={describedBy('facultyId', Boolean(errors.facultyId))}
+                      aria-invalid={Boolean(errors.facultyId)}
+                      className={selectClass}
+                      id="facultyId"
+                      name={field.name}
+                      onBlur={field.onBlur}
+                      onChange={field.onChange}
+                      ref={field.ref}
+                      value={field.value}
+                    >
+                      <option value="">Elegí la facultad</option>
+                      {faculties.map((faculty) => (
+                        <option key={faculty.id} value={faculty.id}>
+                          {faculty.label}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                />
               </FormField>
 
               {showsPlace ? (
@@ -771,7 +838,7 @@ export function EventForm({
               ) : (
                 <Check aria-hidden="true" className="size-4" />
               )}
-              {isSubmitting ? 'Publicando…' : submitLabel}
+              {isSubmitting ? pendingLabel : submitLabel}
             </Button>
           </div>
         </fieldset>

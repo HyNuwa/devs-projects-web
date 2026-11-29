@@ -5,8 +5,15 @@ import { useEffect, useRef, useState } from 'react';
 
 import { cn } from '@/components/ui/shadcn/utils';
 
-/** A flyer chosen in the form, with the object URL of its preview. */
-export type EventImage = { file: File; url: string };
+/** A flyer the evento already has, previewed from where the API serves it. */
+export type StoredEventImage = { path: string; url: string };
+
+/** A flyer chosen in the form, with the object URL of its preview, or one the evento has. */
+export type EventImage = { file: File; url: string } | StoredEventImage;
+
+const revokePreview = (image: EventImage) => {
+  if ('file' in image) URL.revokeObjectURL(image.url);
+};
 
 export const MAX_EVENT_IMAGES = 3;
 const MAX_EVENT_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -38,7 +45,7 @@ export function EventImagesField({
   // The previews still shown when the form goes away.
   useEffect(
     () => () => {
-      for (const image of latest.current) URL.revokeObjectURL(image.url);
+      for (const image of latest.current) revokePreview(image);
     },
     [],
   );
@@ -64,7 +71,7 @@ export function EventImagesField({
   };
 
   const remove = (index: number) => {
-    URL.revokeObjectURL(value[index].url);
+    revokePreview(value[index]);
     setError(null);
     onChange(value.filter((_, at) => at !== index));
   };
@@ -93,7 +100,11 @@ export function EventImagesField({
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- a local object URL preview */}
               <img
-                alt={`Imagen ${index + 1}: ${image.file.name}`}
+                alt={
+                  'file' in image
+                    ? `Imagen ${index + 1}: ${image.file.name}`
+                    : `Imagen ${index + 1}`
+                }
                 className="size-full object-cover"
                 src={image.url}
               />

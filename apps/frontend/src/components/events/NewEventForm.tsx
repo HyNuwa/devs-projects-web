@@ -1,16 +1,14 @@
 'use client';
 
-import { ArrowLeft, Clock } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { Button } from '@/components/ui/shadcn';
 import { getApiError } from '@/lib/apiHelpers';
-import { loginHrefForReturnPath } from '@/lib/auth-return-path';
 import { createEvent, eventPublicationRefusal } from '@/lib/events-client';
-import { type PriorReviewReason, priorReviewReasonText } from '@/lib/publication-outcome';
-import { getInstitutions } from '@/lib/study-plans-client';
+import type { PriorReviewReason } from '@/lib/publication-outcome';
 import { useAuthStore } from '@/stores/authStore';
 import type { EventInput } from '@/types/events';
 
@@ -20,11 +18,18 @@ import {
   readEventDraft,
   saveEventDraft,
 } from './event-draft';
-import { EventForm, type EventFormValues, type FacultyOption } from './EventForm';
+import {
+  type EventRefusal,
+  PendingReviewNotice,
+  RefusalAlert,
+  SessionLoading,
+  SignInPrompt,
+  useFacultyOptions,
+} from './event-page-parts';
+import { EventForm, type EventFormValues } from './EventForm';
+import type { StoredEventImage } from './EventImagesField';
 
 const RETURN_PATH = '/eventos/nuevo';
-
-type Refusal = { message: string; existingId?: string };
 
 /** The saved draft offered to `ownerId`, until restored or discarded. */
 type DraftOffer = { ownerId: string; values: EventDraftValues | null };
@@ -55,36 +60,6 @@ function DraftNotice({ onDiscard, onRestore }: { onDiscard: () => void; onRestor
   );
 }
 
-function CenteredMessage({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="mx-auto grid min-h-[60vh] max-w-[44rem] place-items-center px-5 py-16">
-      {children}
-    </div>
-  );
-}
-
-/** The confirmation of an evento that waits for revisión previa, with its reason. */
-function PendingReviewNotice({ reason }: { reason: PriorReviewReason }) {
-  return (
-    <section className="mx-auto grid max-w-2xl gap-4 px-5 py-14 text-center font-sans">
-      <Clock aria-hidden="true" className="mx-auto size-10 text-primary" />
-      <h1 className="text-4xl font-extrabold tracking-[-0.04em]">En revisión previa</h1>
-      <p className="text-muted-foreground">{priorReviewReasonText[reason]}</p>
-      <p className="font-semibold text-secondary-foreground">
-        Tu evento se va a ver cuando moderación lo revise.
-      </p>
-      <div className="flex flex-wrap justify-center gap-3">
-        <Button asChild>
-          <Link href="/profile/me#mis-envios">Ver mis envíos</Link>
-        </Button>
-        <Button asChild variant="outline">
-          <Link href="/eventos">Volver a eventos</Link>
-        </Button>
-      </div>
-    </section>
-  );
-}
-
 /**
  * «Crear evento» at `/eventos/nuevo` (openspec events/publishing «Publishing an
  * evento»): a signed-out visitor is sent to sign in and back; a published
@@ -96,8 +71,8 @@ export function NewEventForm() {
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const isAuthLoading = useAuthStore((state) => state.isLoading);
-  const [faculties, setFaculties] = useState<FacultyOption[]>([]);
-  const [refusal, setRefusal] = useState<Refusal | null>(null);
+  const faculties = useFacultyOptions();
+  const [refusal, setRefusal] = useState<EventRefusal | null>(null);
   const [pendingReason, setPendingReason] = useState<PriorReviewReason | null>(null);
   const [draftOffer, setDraftOffer] = useState<DraftOffer | null>(null);
   const [restoredValues, setRestoredValues] = useState<EventFormValues>();
@@ -107,32 +82,13 @@ export function NewEventForm() {
     setDraftOffer({ ownerId: user.id, values: readEventDraft(user.id) });
   }
 
-  useEffect(() => {
-    let current = true;
-    void getInstitutions()
-      .then((tree) => {
-        if (!current) return;
-        setFaculties(
-          tree.flatMap((university) =>
-            university.faculties.map((faculty) => ({
-              id: faculty.id,
-              label: `${faculty.name} · ${university.shortName}`,
-            })),
-          ),
-        );
-      })
-      .catch(() => {
-        if (current) setFaculties([]);
-      });
-    return () => {
-      current = false;
-    };
-  }, []);
-
-  const publish = async (input: EventInput, images: File[]) => {
+  const publish = async (input: EventInput, images: (File | StoredEventImage)[]) => {
     setRefusal(null);
     try {
-      const result = await createEvent(input, images);
+      const result = await createEvent(
+        input,
+        images.filter((image): image is File => image instanceof File),
+      );
       clearEventDraft();
       if (result.outcome === 'PENDING_REVIEW') {
         setPendingReason(result.reason);
@@ -144,32 +100,15 @@ export function NewEventForm() {
     }
   };
 
-  if (isAuthLoading) {
-    return (
-      <CenteredMessage>
-        <p aria-live="polite" className="font-sans text-sm text-muted-foreground">
-          Cargando tu sesión…
-        </p>
-      </CenteredMessage>
-    );
-  }
+  if (isAuthLoading) return <SessionLoading />;
 
   if (!user) {
     return (
-      <CenteredMessage>
-        <section className="grid max-w-lg gap-5 border border-border bg-card p-7 text-center">
-          <h1 className="font-sans text-3xl font-bold text-foreground">
-            Iniciá sesión para publicar un evento
-          </h1>
-          <p className="font-sans leading-relaxed text-muted-foreground">
-            Los eventos se publican con tu cuenta. Después de iniciar sesión volvés a este
-            formulario.
-          </p>
-          <Button asChild className="justify-self-center">
-            <Link href={loginHrefForReturnPath(RETURN_PATH)}>Iniciar sesión</Link>
-          </Button>
-        </section>
-      </CenteredMessage>
+      <SignInPrompt
+        description="Los eventos se publican con tu cuenta. Después de iniciar sesión volvés a este formulario."
+        heading="Iniciá sesión para publicar un evento"
+        returnPath={RETURN_PATH}
+      />
     );
   }
 
@@ -221,28 +160,7 @@ export function NewEventForm() {
       ) : null}
 
       <EventForm
-        alert={
-          refusal ? (
-            <p
-              aria-live="assertive"
-              className="rounded-xl border border-destructive bg-destructive/10 p-4 font-sans text-sm font-bold text-destructive-ink"
-              role="alert"
-            >
-              {refusal.message}
-              {refusal.existingId ? (
-                <>
-                  {' '}
-                  <Link
-                    className="text-link underline underline-offset-4"
-                    href={`/eventos/${encodeURIComponent(refusal.existingId)}`}
-                  >
-                    Ver el evento que ya publicaste
-                  </Link>
-                </>
-              ) : null}
-            </p>
-          ) : null
-        }
+        alert={<RefusalAlert refusal={refusal} />}
         author={{ name: user.displayName || user.username, username: user.username }}
         cancelHref="/eventos"
         faculties={faculties}

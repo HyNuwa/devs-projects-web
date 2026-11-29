@@ -299,6 +299,18 @@ describe('EventForm', () => {
     expect(screen.queryByLabelText('Aula o espacio')).not.toBeInTheDocument();
   });
 
+  it.each<[string, FormProps]>([
+    ['initial', { initialValues: { ...EMPTY_EVENT_VALUES, facultyId: FI.id } }],
+    ['restored', { restoredValues: { ...EMPTY_EVENT_VALUES, facultyId: FI.id } }],
+  ])('shows the %s facultad once the facultad list loads after the form', async (_case, values) => {
+    const { rerender } = renderForm({ faculties: [], ...values });
+
+    rerender(form({ faculties: [FI], ...values }));
+
+    await screen.findByRole('option', { name: FI.label });
+    expect(screen.getByLabelText('Facultad')).toHaveValue(FI.id);
+  });
+
   describe('local draft', () => {
     const saveDraft = () => screen.getByRole('button', { name: 'Guardar borrador' });
 

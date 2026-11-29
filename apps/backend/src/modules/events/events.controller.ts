@@ -143,6 +143,23 @@ export class EventsController {
     return this.fichas.ficha(req.user ?? null, id, query.date);
   }
 
+  @Get(':id/edit')
+  @ApiOperation({
+    summary: 'Mi evento, para editarlo',
+    description:
+      'Todos los campos editables con los nombres que usa publicar, todas las fechas (también las que ya empezaron) por inicio, las imágenes por posición, `status` y `reviewReason`. Solo para el autor.',
+  })
+  @ApiResponse({ status: 200, description: 'El evento' })
+  @ApiResponse({ status: 400, description: 'Id inválido' })
+  @ApiResponse({ status: 403, description: 'Solo el autor edita el evento' })
+  @ApiResponse({ status: 404, description: 'Evento no encontrado' })
+  editable(
+    @Request() req: { user: { id: string } },
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.events.editable(req.user.id, id);
+  }
+
   @Post()
   @RequiresActiveAccount()
   @UseInterceptors(EventUploadInterceptor)

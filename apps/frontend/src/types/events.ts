@@ -41,3 +41,36 @@ export type EventInput = {
 
 /** What `POST /events` answers: the evento and whether it waits for revisión previa. */
 export type EventPublication = PublicationOutcome & { event: { id: string } };
+
+/** What `PATCH /events/:id` answers: edited, or sent back to revisión previa. */
+export type EventEdit = (
+  { outcome: 'UPDATED'; reason: null } | Extract<PublicationOutcome, { outcome: 'PENDING_REVIEW' }>
+) & { event: { id: string } };
+
+/** A fecha as the API stores it, in UTC. */
+export type EventFecha = { id: string; startsAt: string; endsAt: string | null };
+
+/** A flyer as the API stores it; position 0 is the cover. */
+export type EventImageRecord = { position: number; path: string };
+
+/** `GET /events/:id/edit`: what the author's edit form starts from. */
+export type EditableEvent = {
+  id: string;
+  title: string;
+  description: string;
+  category: EventCategory;
+  facultyId: string;
+  audience: EventAudience;
+  modality: EventModality;
+  place: string | null;
+  onlineUrl: string | null;
+  registrationUrl: string | null;
+  capacity: number | null;
+  isFree: boolean;
+  priceNote: string | null;
+  /** Every fecha, the ones that already started too, by start. */
+  dates: EventFecha[];
+  images: EventImageRecord[];
+  status: 'PUBLISHED' | 'PENDING_REVIEW' | 'REJECTED' | 'HIDDEN' | 'REMOVED';
+  reviewReason: string | null;
+};

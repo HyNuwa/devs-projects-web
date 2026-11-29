@@ -17,6 +17,8 @@ import { useEffect, useState } from 'react';
 import { Button, EmptyState, ErrorState, FieldError, LoadingState } from '@/components/ui/shadcn';
 import { cn } from '@/components/ui/shadcn/utils';
 import { getApiError } from '@/lib/apiHelpers';
+import { EVENT_TIME_ZONE } from '@/lib/events-client';
+import { priorReviewReasonText } from '@/lib/publication-outcome';
 import {
   getMySubmissions,
   type PublicationStatus,
@@ -73,6 +75,37 @@ const dateFormat = new Intl.DateTimeFormat('es-AR', {
   month: 'short',
   year: 'numeric',
 });
+
+/** A rejected evento cannot be resubmitted, unlike the other contributions. */
+const EVENT_REJECTED_EXPLANATION = 'No se publicó y ya no se puede editar.';
+
+const fechaParts = new Intl.DateTimeFormat('es-AR', {
+  timeZone: EVENT_TIME_ZONE,
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+/** «sáb 5 dic · 17:30», on the Jujuy clock. */
+function fechaLabel(instant: string) {
+  const parts = fechaParts.formatToParts(new Date(instant));
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((entry) => entry.type === type)?.value ?? '';
+  return `${part('weekday')} ${part('day')} ${part('month')} · ${part('hour')}:${part('minute')}`;
+}
+
+/** What the author reads as the reason: revisión previa gives a code, moderation a text. */
+function reasonOf(submission: Submission) {
+  if (!submission.reason) return null;
+  if (submission.type === 'EVENT' && submission.status === 'PENDING_REVIEW') {
+    const text = (priorReviewReasonText as Partial<Record<string, string>>)[submission.reason];
+    return { label: 'Por qué: ', text: text ?? submission.reason };
+  }
+  return { label: 'Motivo de moderación: ', text: submission.reason };
+}
 
 function publicHref(submission: Submission) {
   if (submission.status !== 'PUBLISHED') return null;
@@ -156,6 +189,11 @@ function SubmissionItem({
       ? submission.title
       : `${submission.title}${submission.isAnonymous ? ' · anónima' : ''}`;
   const date = dateFormat.format(new Date(submission.statusChangedAt));
+  const explanation =
+    submission.type === 'EVENT' && submission.status === 'REJECTED'
+      ? EVENT_REJECTED_EXPLANATION
+      : status.explanation;
+  const reason = reasonOf(submission);
 
   return (
     <li className="grid gap-3 rounded-xl border-[1.5px] border-border bg-card p-4">
@@ -186,13 +224,23 @@ function SubmissionItem({
         </span>
       </div>
 
-      {status.explanation ? (
-        <p className="text-sm text-muted-foreground">{status.explanation}</p>
+      {submission.event ? (
+        <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm font-semibold text-secondary-foreground">
+          <span>
+            {submission.event.firstUpcomingAt
+              ? `Próxima fecha: ${fechaLabel(submission.event.firstUpcomingAt)}`
+              : 'Ya pasó'}
+          </span>
+          <span>
+            {`${submission.event.interestCount} ${submission.event.interestCount === 1 ? 'interesado' : 'interesados'}`}
+          </span>
+        </p>
       ) : null}
-      {submission.reason ? (
+      {explanation ? <p className="text-sm text-muted-foreground">{explanation}</p> : null}
+      {reason ? (
         <blockquote className="rounded-lg border-l-4 border-foreground/20 bg-muted px-3 py-2 text-sm">
-          <span className="font-semibold">Motivo de moderación: </span>
-          {submission.reason}
+          <span className="font-semibold">{reason.label}</span>
+          {reason.text}
         </blockquote>
       ) : null}
       <p className="text-xs text-muted-foreground">Actualizado el {date}</p>
