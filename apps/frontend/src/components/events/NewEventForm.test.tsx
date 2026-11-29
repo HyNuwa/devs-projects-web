@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -6,7 +6,17 @@ import { api } from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
 import type { User } from '@/types/auth';
 
-import { FI, fillValidEvent, flyer, jujuyDay, stubObjectUrls } from './event-form.test-helpers';
+import { EVENT_DRAFT_KEY, EVENT_DRAFT_VERSION } from './event-draft';
+import {
+  DESCRIPTION,
+  FI,
+  fecha,
+  fillFecha,
+  fillValidEvent,
+  flyer,
+  jujuyDay,
+  stubObjectUrls,
+} from './event-form.test-helpers';
 import { NewEventForm } from './NewEventForm';
 
 const navigation = vi.hoisted(() => ({ push: vi.fn() }));
@@ -39,6 +49,32 @@ const institutions = [
 
 const refusal = (status: number, data: Record<string, unknown>) => ({ response: { status, data } });
 
+const draftValues = {
+  title: 'Taller de Git',
+  description: DESCRIPTION,
+  category: 'WORKSHOP',
+  facultyId: FI.id,
+  audience: 'UNIVERSITY',
+  modality: 'IN_PERSON',
+  place: 'Aula 15',
+  onlineUrl: '',
+  registrationUrl: 'https://forms.example.com/git',
+  capacity: '40',
+  cost: 'FREE',
+  priceNote: '',
+  dates: [{ date: jujuyDay(7), startTime: '17:30', endTime: '20:30' }],
+};
+
+function storeDraft(ownerId = currentUser.id) {
+  localStorage.setItem(
+    EVENT_DRAFT_KEY,
+    JSON.stringify({ version: EVENT_DRAFT_VERSION, ownerId, values: draftValues }),
+  );
+}
+
+const storedDraft = () => JSON.parse(localStorage.getItem(EVENT_DRAFT_KEY) ?? 'null') as unknown;
+const draftNotice = () => screen.queryByText('Tenés un borrador guardado');
+
 async function publishValidEvent(images: File[] = []) {
   const user = userEvent.setup();
   render(<NewEventForm />);
@@ -55,6 +91,7 @@ beforeEach(() => {
       : Promise.reject(new Error(`Unexpected request: ${path}`)),
   );
   vi.mocked(api.post).mockReset();
+  localStorage.clear();
   stubObjectUrls();
   useAuthStore.setState({ isLoading: false, user: currentUser });
 });
@@ -181,5 +218,130 @@ describe('NewEventForm', () => {
 
     expect(screen.getByText('Cargando tu sesión…')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Iniciar sesión' })).not.toBeInTheDocument();
+  });
+
+  describe('local draft', () => {
+    it('saves what is typed in this browser, without validating it or keeping the images', async () => {
+      const user = userEvent.setup();
+      render(<NewEventForm />);
+
+      await user.upload(screen.getByLabelText('Agregar imagen'), flyer('portada.png'));
+      await user.type(screen.getByLabelText('Nombre del evento'), 'Taller de Git');
+      await fillFecha(user, 1, { date: jujuyDay(7), start: '17:30' });
+      await user.click(screen.getByRole('checkbox', { name: /Es un evento real/ }));
+      await user.click(screen.getByRole('button', { name: 'Guardar borrador' }));
+
+      expect(await screen.findByText('Borrador guardado')).toBeInTheDocument();
+      expect(storedDraft()).toEqual({
+        version: EVENT_DRAFT_VERSION,
+        ownerId: currentUser.id,
+        values: {
+          title: 'Taller de Git',
+          description: '',
+          category: '',
+          facultyId: '',
+          audience: '',
+          modality: '',
+          place: '',
+          onlineUrl: '',
+          registrationUrl: '',
+          capacity: '',
+          cost: '',
+          priceNote: '',
+          dates: [{ date: jujuyDay(7), startTime: '17:30', endTime: '' }],
+        },
+      });
+      expect(screen.queryByText(/Escribí una descripción/)).not.toBeInTheDocument();
+      expect(api.post).not.toHaveBeenCalled();
+    });
+
+    it('offers the saved draft on return and restores it only when asked', async () => {
+      storeDraft();
+      const user = userEvent.setup();
+      render(<NewEventForm />);
+
+      expect(draftNotice()).toBeInTheDocument();
+      expect(screen.getByLabelText('Nombre del evento')).toHaveValue('');
+      await screen.findByRole('option', { name: FI.label });
+
+      await user.click(screen.getByRole('button', { name: 'Restaurar' }));
+
+      expect(screen.getByLabelText('Nombre del evento')).toHaveValue('Taller de Git');
+      expect(screen.getByLabelText('Descripción')).toHaveValue(DESCRIPTION);
+      expect(screen.getByLabelText('Taller')).toBeChecked();
+      expect(within(fecha(1)).getByLabelText('Día')).toHaveValue(jujuyDay(7));
+      expect(within(fecha(1)).getByLabelText('Empieza')).toHaveValue('17:30');
+      expect(within(fecha(1)).getByLabelText('Termina')).toHaveValue('20:30');
+      expect(screen.getByLabelText('Presencial')).toBeChecked();
+      expect(screen.getByLabelText('Facultad')).toHaveValue(FI.id);
+      expect(screen.getByLabelText('Aula o espacio')).toHaveValue('Aula 15');
+      expect(screen.getByLabelText('Toda la UNJu')).toBeChecked();
+      expect(screen.getByLabelText('Link de inscripción')).toHaveValue(
+        'https://forms.example.com/git',
+      );
+      expect(screen.getByLabelText('Cupo')).toHaveValue(40);
+      expect(screen.getByLabelText('Gratis')).toBeChecked();
+      expect(screen.getByRole('checkbox', { name: /Es un evento real/ })).not.toBeChecked();
+      expect(draftNotice()).not.toBeInTheDocument();
+      expect(storedDraft()).toMatchObject({ ownerId: currentUser.id, values: draftValues });
+    });
+
+    it('discards the saved draft when asked', async () => {
+      storeDraft();
+      const user = userEvent.setup();
+      render(<NewEventForm />);
+
+      await user.click(screen.getByRole('button', { name: 'Descartar' }));
+
+      expect(draftNotice()).not.toBeInTheDocument();
+      expect(screen.getByLabelText('Nombre del evento')).toHaveValue('');
+      expect(localStorage.getItem(EVENT_DRAFT_KEY)).toBeNull();
+    });
+
+    it('offers no draft saved by another account, and removes it', () => {
+      storeDraft('author-2');
+      render(<NewEventForm />);
+
+      expect(draftNotice()).not.toBeInTheDocument();
+      expect(localStorage.getItem(EVENT_DRAFT_KEY)).toBeNull();
+    });
+
+    it.each([
+      ['PUBLISHED', () => expect(navigation.push).toHaveBeenCalledWith('/eventos/event-new')],
+      [
+        'PENDING_REVIEW',
+        () => expect(screen.getByRole('heading', { name: 'En revisión previa' })).toBeVisible(),
+      ],
+    ])('clears the draft once the evento is accepted (%s)', async (outcome, accepted) => {
+      storeDraft();
+      vi.mocked(api.post).mockResolvedValue({
+        data: {
+          event: { id: 'event-new' },
+          outcome,
+          reason: outcome === 'PENDING_REVIEW' ? 'URL_SHORTENER' : null,
+        },
+      });
+
+      await publishValidEvent();
+
+      await waitFor(accepted);
+      expect(localStorage.getItem(EVENT_DRAFT_KEY)).toBeNull();
+    });
+
+    it('keeps the draft when the evento is refused', async () => {
+      storeDraft();
+      vi.mocked(api.post).mockRejectedValue(
+        refusal(409, {
+          code: 'DUPLICATE_EVENT',
+          eventId: 'event-old',
+          message: 'Ya publicaste este evento para esa fecha',
+        }),
+      );
+
+      await publishValidEvent();
+
+      expect(await screen.findByRole('alert')).toBeInTheDocument();
+      expect(storedDraft()).toMatchObject({ ownerId: currentUser.id, values: draftValues });
+    });
   });
 });

@@ -3,6 +3,7 @@
 import { create } from 'zustand';
 import { AuthState, LoginPayload, RegisterPayload } from '@/types/auth';
 import { api } from '@/lib/api';
+import { clearEventDraft } from '@/components/events/event-draft';
 import { clearExperienceDraft } from '@/components/experiences/forms/experience-draft';
 
 export const useAuthStore = create<AuthState>((set) => ({
@@ -33,6 +34,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       // ignore logout errors
     }
     clearExperienceDraft();
+    clearEventDraft();
     set({ user: null });
   },
 

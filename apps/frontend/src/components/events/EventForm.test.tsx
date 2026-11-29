@@ -18,17 +18,21 @@ import {
 
 const onSubmit = vi.fn();
 
-function renderForm(props: Partial<Parameters<typeof EventForm>[0]> = {}) {
-  return render(
-    <EventForm
-      author={{ name: 'Max', username: 'max' }}
-      cancelHref="/eventos"
-      faculties={[FI]}
-      onSubmit={onSubmit}
-      submitLabel="Publicar evento"
-      {...props}
-    />,
-  );
+type FormProps = Partial<Parameters<typeof EventForm>[0]>;
+
+const form = (props: FormProps = {}) => (
+  <EventForm
+    author={{ name: 'Max', username: 'max' }}
+    cancelHref="/eventos"
+    faculties={[FI]}
+    onSubmit={onSubmit}
+    submitLabel="Publicar evento"
+    {...props}
+  />
+);
+
+function renderForm(props: FormProps = {}) {
+  return render(form(props));
 }
 
 const publish = () => screen.getByRole('button', { name: 'Publicar evento' });
@@ -293,5 +297,65 @@ describe('EventForm', () => {
     expect(screen.getByLabelText('Nombre del evento')).toHaveValue('Taller de Git');
     expect(screen.getByLabelText('Virtual')).toBeChecked();
     expect(screen.queryByLabelText('Aula o espacio')).not.toBeInTheDocument();
+  });
+
+  describe('local draft', () => {
+    const saveDraft = () => screen.getByRole('button', { name: 'Guardar borrador' });
+
+    it('offers «Guardar borrador» only where the page keeps drafts', () => {
+      renderForm();
+
+      expect(screen.queryByRole('button', { name: 'Guardar borrador' })).not.toBeInTheDocument();
+    });
+
+    it('hands what is typed to the draft without validating or publishing it', async () => {
+      const user = userEvent.setup();
+      const onSaveDraft = vi.fn(() => true);
+      renderForm({ onSaveDraft });
+
+      await user.type(screen.getByLabelText('Nombre del evento'), 'Taller de Git');
+      await user.click(saveDraft());
+
+      expect(onSaveDraft).toHaveBeenCalledWith(
+        expect.objectContaining({ title: 'Taller de Git', description: '' }),
+      );
+      expect(screen.getByText('Borrador guardado')).toBeInTheDocument();
+      expect(screen.queryByText('Elegí el tipo de evento.')).not.toBeInTheDocument();
+      expect(screen.queryByText(/Escribí una descripción/)).not.toBeInTheDocument();
+      expect(onSubmit).not.toHaveBeenCalled();
+
+      await user.type(screen.getByLabelText('Nombre del evento'), ' avanzado');
+      expect(screen.queryByText('Borrador guardado')).not.toBeInTheDocument();
+    });
+
+    it('says when the browser could not keep the draft', async () => {
+      const user = userEvent.setup();
+      renderForm({ onSaveDraft: () => false });
+
+      await user.click(saveDraft());
+
+      expect(
+        screen.getByText('No se pudo guardar el borrador en este navegador.'),
+      ).toBeInTheDocument();
+      expect(screen.queryByText('Borrador guardado')).not.toBeInTheDocument();
+    });
+
+    it('fills in restored values, keeping the flyers already added', async () => {
+      const user = userEvent.setup();
+      const { rerender } = renderForm();
+      await user.upload(screen.getByLabelText('Agregar imagen'), flyer('portada.png'));
+
+      rerender(
+        form({
+          restoredValues: { ...EMPTY_EVENT_VALUES, title: 'Taller de Git', modality: 'VIRTUAL' },
+        }),
+      );
+
+      expect(await screen.findByDisplayValue('Taller de Git')).toBeInTheDocument();
+      expect(screen.getByLabelText('Virtual')).toBeChecked();
+      expect(
+        within(preview()).getByRole('img', { name: 'Flyer de Taller de Git' }),
+      ).toBeInTheDocument();
+    });
   });
 });

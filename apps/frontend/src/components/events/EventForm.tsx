@@ -3,7 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Check, Eye, LoaderCircle } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -209,7 +209,8 @@ export type FacultyOption = { id: string; label: string };
  * «Publishing an evento»), laid out as the canvas «Crear evento»: seven
  * numbered sections and the «Así se va a ver» card. It validates what the API
  * validates and hands the payload and the flyers to `onSubmit`; what happens
- * next (publish, edit, refusals) belongs to the page that renders it.
+ * next (publish, edit, refusals, the local draft) belongs to the page that
+ * renders it.
  */
 export function EventForm({
   alert,
@@ -217,7 +218,9 @@ export function EventForm({
   cancelHref,
   faculties,
   initialValues = EMPTY_EVENT_VALUES,
+  onSaveDraft,
   onSubmit,
+  restoredValues,
   submitLabel,
 }: {
   /** A refusal from the server, shown above the publish bar. */
@@ -226,23 +229,41 @@ export function EventForm({
   cancelHref: string;
   faculties: FacultyOption[];
   initialValues?: EventFormValues;
+  /** Shows «Guardar borrador»: keeps the values unvalidated, false when it could not. */
+  onSaveDraft?: (values: EventFormValues) => boolean;
   onSubmit: (input: EventInput, images: File[]) => Promise<void>;
+  /** Values that replace what is typed (a restored draft); the flyers stay. */
+  restoredValues?: EventFormValues;
   submitLabel: string;
 }) {
   const { blocked: restricted } = useAccountRestriction();
   const [images, setImages] = useState<EventImage[]>([]);
+  const [draftStatus, setDraftStatus] = useState<'saved' | 'failed' | null>(null);
   const {
     control,
     formState: { errors, isSubmitting },
+    getValues,
     handleSubmit,
     register,
+    reset,
     setValue,
+    subscribe,
   } = useForm<EventFormValues, unknown, EventFormOutput>({
     defaultValues: initialValues,
     mode: 'onBlur',
     resolver: zodResolver(eventSchema),
   });
   const watched = useWatch({ control });
+
+  useEffect(() => {
+    if (restoredValues) reset(restoredValues);
+  }, [reset, restoredValues]);
+
+  // «Borrador guardado» only holds until the next change.
+  useEffect(
+    () => subscribe({ formState: { values: true }, callback: () => setDraftStatus(null) }),
+    [subscribe],
+  );
 
   const title = watched.title ?? '';
   const description = watched.description ?? '';
@@ -716,6 +737,31 @@ export function EventForm({
           {alert}
 
           <div className="sticky bottom-0 z-30 flex items-center justify-end gap-3 border-t-[1.5px] border-foreground bg-card px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:static lg:border-t-0 lg:bg-transparent lg:p-0">
+            {onSaveDraft ? (
+              <div className="mr-auto flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                <Button
+                  className="shrink-0 px-2 text-secondary-foreground"
+                  onClick={() => setDraftStatus(onSaveDraft(getValues()) ? 'saved' : 'failed')}
+                  type="button"
+                  variant="ghost"
+                >
+                  Guardar borrador
+                </Button>
+                <p
+                  aria-live="polite"
+                  className={cn(
+                    'font-sans text-xs font-bold',
+                    draftStatus === 'failed' ? 'text-destructive-ink' : 'text-muted-foreground',
+                  )}
+                  role="status"
+                >
+                  {draftStatus === 'saved' ? 'Borrador guardado' : null}
+                  {draftStatus === 'failed'
+                    ? 'No se pudo guardar el borrador en este navegador.'
+                    : null}
+                </p>
+              </div>
+            ) : null}
             <Button asChild className="hidden sm:inline-flex" variant="outline">
               <Link href={cancelHref}>Cancelar</Link>
             </Button>

@@ -14,11 +14,46 @@ import { getInstitutions } from '@/lib/study-plans-client';
 import { useAuthStore } from '@/stores/authStore';
 import type { EventInput } from '@/types/events';
 
-import { EventForm, type FacultyOption } from './EventForm';
+import {
+  clearEventDraft,
+  type EventDraftValues,
+  readEventDraft,
+  saveEventDraft,
+} from './event-draft';
+import { EventForm, type EventFormValues, type FacultyOption } from './EventForm';
 
 const RETURN_PATH = '/eventos/nuevo';
 
 type Refusal = { message: string; existingId?: string };
+
+/** The saved draft offered to `ownerId`, until restored or discarded. */
+type DraftOffer = { ownerId: string; values: EventDraftValues | null };
+
+function DraftNotice({ onDiscard, onRestore }: { onDiscard: () => void; onRestore: () => void }) {
+  return (
+    <section
+      aria-label="Borrador"
+      className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border-[1.5px] border-primary bg-secondary px-4 py-3"
+    >
+      <div className="grid min-w-0 gap-0.5 font-sans">
+        <p className="text-sm font-extrabold text-secondary-foreground">
+          Tenés un borrador guardado
+        </p>
+        <p className="text-xs font-semibold text-muted-foreground">
+          Las imágenes no se guardan en el borrador.
+        </p>
+      </div>
+      <div className="ml-auto flex gap-2">
+        <Button onClick={onRestore} type="button">
+          Restaurar
+        </Button>
+        <Button onClick={onDiscard} type="button" variant="outline">
+          Descartar
+        </Button>
+      </div>
+    </section>
+  );
+}
 
 function CenteredMessage({ children }: { children: React.ReactNode }) {
   return (
@@ -54,7 +89,8 @@ function PendingReviewNotice({ reason }: { reason: PriorReviewReason }) {
  * «Crear evento» at `/eventos/nuevo` (openspec events/publishing «Publishing an
  * evento»): a signed-out visitor is sent to sign in and back; a published
  * evento opens its ficha; revisión previa and the automatic checks are told
- * in place.
+ * in place. The local draft («Local draft») is offered once when the page
+ * opens, never restored silently, and cleared once the evento is accepted.
  */
 export function NewEventForm() {
   const router = useRouter();
@@ -63,6 +99,13 @@ export function NewEventForm() {
   const [faculties, setFaculties] = useState<FacultyOption[]>([]);
   const [refusal, setRefusal] = useState<Refusal | null>(null);
   const [pendingReason, setPendingReason] = useState<PriorReviewReason | null>(null);
+  const [draftOffer, setDraftOffer] = useState<DraftOffer | null>(null);
+  const [restoredValues, setRestoredValues] = useState<EventFormValues>();
+
+  // Read the signed-in account's draft once, when it is known.
+  if (user && draftOffer?.ownerId !== user.id) {
+    setDraftOffer({ ownerId: user.id, values: readEventDraft(user.id) });
+  }
 
   useEffect(() => {
     let current = true;
@@ -90,6 +133,7 @@ export function NewEventForm() {
     setRefusal(null);
     try {
       const result = await createEvent(input, images);
+      clearEventDraft();
       if (result.outcome === 'PENDING_REVIEW') {
         setPendingReason(result.reason);
         return;
@@ -131,6 +175,14 @@ export function NewEventForm() {
 
   if (pendingReason) return <PendingReviewNotice reason={pendingReason} />;
 
+  const ownerId = user.id;
+  const offeredDraft = draftOffer?.ownerId === ownerId ? draftOffer.values : null;
+  const closeOffer = () => setDraftOffer({ ownerId, values: null });
+  const saveDraft = (values: EventFormValues) => {
+    closeOffer();
+    return saveEventDraft(ownerId, values);
+  };
+
   return (
     <div className="mx-auto w-full max-w-[1180px] px-3 py-8 sm:px-6 sm:py-10">
       <Link
@@ -154,6 +206,19 @@ export function NewEventForm() {
           Publicar es gratis.
         </p>
       </header>
+
+      {offeredDraft ? (
+        <DraftNotice
+          onDiscard={() => {
+            clearEventDraft();
+            closeOffer();
+          }}
+          onRestore={() => {
+            setRestoredValues({ ...offeredDraft, confirmed: false });
+            closeOffer();
+          }}
+        />
+      ) : null}
 
       <EventForm
         alert={
@@ -181,7 +246,9 @@ export function NewEventForm() {
         author={{ name: user.displayName || user.username, username: user.username }}
         cancelHref="/eventos"
         faculties={faculties}
+        onSaveDraft={saveDraft}
         onSubmit={publish}
+        restoredValues={restoredValues}
         submitLabel="Publicar evento"
       />
     </div>
