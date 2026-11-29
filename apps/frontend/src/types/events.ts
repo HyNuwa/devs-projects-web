@@ -73,6 +73,17 @@ export type EventEntry = {
   nearby: boolean;
 };
 
+/** A page of `GET /events`; `nextCursor` asks for the next one, with the same filters. */
+export type EventListingPage = { items: EventEntry[]; nextCursor: string | null };
+
+/** `when` of the «Listing filters»: Esta semana or Fin de semana. */
+export const EVENT_LISTING_WHEN = ['week', 'weekend'] as const;
+export type EventListingWhen = (typeof EVENT_LISTING_WHEN)[number];
+
+/** `time` of the «Listing filters»: Horario by the Jujuy start time. */
+export const EVENT_LISTING_TIME = ['morning', 'afternoon', 'night'] as const;
+export type EventListingTime = (typeof EVENT_LISTING_TIME)[number];
+
 /** `GET /events/:id/edit`: what the author's edit form starts from. */
 export type EditableEvent = {
   id: string;

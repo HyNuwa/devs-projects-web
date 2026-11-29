@@ -137,7 +137,7 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
 ## 6. Discovery interface
 
 - [x] 6.1 Write Vitest tests for the generated cover (title on the tipo color for each of the 7 tipos) and for the evento card (cover, title, tipo, facultad, fecha, place or «Virtual», count, «Gratis», «Facultad cercana»). Implement them from the canvas. Verify the tests pass.
-- [ ] 6.2 Write Vitest tests for `/eventos`:
+- [x] 6.2 Write Vitest tests for `/eventos`:
   - the Destacado;
   - filters kept in the URL;
   - Mi facultad hidden without a facultad;

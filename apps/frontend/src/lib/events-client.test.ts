@@ -10,8 +10,10 @@ import {
   eventPublicationRefusal,
   fetchEventImage,
   getEditableEvent,
+  getFeaturedEvent,
   jujuyDateParts,
   jujuyInstant,
+  listEvents,
   updateEvent,
 } from './events-client';
 
@@ -149,6 +151,84 @@ describe('updateEvent', () => {
     await updateEvent('event-1', input, []);
 
     expect(sent()).toMatchObject({ payload: { ...input, removeImages: true }, images: [] });
+  });
+});
+
+describe('listEvents', () => {
+  beforeEach(() => {
+    vi.mocked(api.get).mockReset();
+    vi.mocked(api.get).mockResolvedValue({ data: { items: [], nextCursor: null } });
+  });
+
+  it('reads `GET /events` with the query as given, repeated parameters included', async () => {
+    await expect(
+      listEvents(new URLSearchParams('when=week&category=TALK&category=WORKSHOP&cursor=c1')),
+    ).resolves.toEqual({ items: [], nextCursor: null });
+
+    expect(vi.mocked(api.get).mock.calls).toEqual([
+      ['/events?when=week&category=TALK&category=WORKSHOP&cursor=c1'],
+    ]);
+  });
+
+  it('reads `GET /events` without a query string when there is nothing to send', async () => {
+    await listEvents(new URLSearchParams());
+
+    expect(vi.mocked(api.get).mock.calls).toEqual([['/events']]);
+  });
+
+  it('reads the listing without the device facultad when the API refuses it', async () => {
+    vi.mocked(api.get).mockRejectedValueOnce({ isAxiosError: true, response: { status: 400 } });
+
+    await expect(listEvents(new URLSearchParams('when=week&faculty=XX'))).resolves.toEqual({
+      items: [],
+      nextCursor: null,
+    });
+    expect(vi.mocked(api.get).mock.calls).toEqual([
+      ['/events?when=week&faculty=XX'],
+      ['/events?when=week'],
+    ]);
+  });
+
+  it('does not retry a refusal when no facultad was sent', async () => {
+    const refusal = { isAxiosError: true, response: { status: 400 } };
+    vi.mocked(api.get).mockRejectedValueOnce(refusal);
+
+    await expect(listEvents(new URLSearchParams('when=week'))).rejects.toBe(refusal);
+    expect(vi.mocked(api.get).mock.calls).toEqual([['/events?when=week']]);
+  });
+});
+
+describe('getFeaturedEvent', () => {
+  beforeEach(() => {
+    vi.mocked(api.get).mockReset();
+  });
+
+  it('reads the Destacado from `GET /events/featured` with the device facultad', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: { featured: { eventId: 'event-1' } } });
+
+    await expect(getFeaturedEvent('FI')).resolves.toEqual({ eventId: 'event-1' });
+    expect(vi.mocked(api.get).mock.calls).toEqual([
+      ['/events/featured', { params: { faculty: 'FI' } }],
+    ]);
+  });
+
+  it('sends no facultad without one and answers `null` when there is no Destacado', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: { featured: null } });
+
+    await expect(getFeaturedEvent()).resolves.toBeNull();
+    expect(vi.mocked(api.get).mock.calls).toEqual([['/events/featured', { params: {} }]]);
+  });
+
+  it('reads the Destacado without the device facultad when the API refuses it', async () => {
+    vi.mocked(api.get)
+      .mockRejectedValueOnce({ isAxiosError: true, response: { status: 400 } })
+      .mockResolvedValueOnce({ data: { featured: null } });
+
+    await expect(getFeaturedEvent('XX')).resolves.toBeNull();
+    expect(vi.mocked(api.get).mock.calls).toEqual([
+      ['/events/featured', { params: { faculty: 'XX' } }],
+      ['/events/featured', { params: {} }],
+    ]);
   });
 });
 

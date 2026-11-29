@@ -1,5 +1,12 @@
 import { api } from '@/lib/api';
-import type { EditableEvent, EventEdit, EventInput, EventPublication } from '@/types/events';
+import type {
+  EditableEvent,
+  EventEdit,
+  EventEntry,
+  EventInput,
+  EventListingPage,
+  EventPublication,
+} from '@/types/events';
 
 export const EVENT_TIME_ZONE = 'America/Argentina/Jujuy';
 /** Jujuy keeps UTC-3 all year; the API refuses fechas without an explicit zone. */
@@ -65,6 +72,57 @@ export async function createEvent(
 ): Promise<EventPublication> {
   const { data } = await api.post<EventPublication>('/events', eventBody(input, images), MULTIPART);
   return data;
+}
+
+/**
+ * `GET /events`: a page of the listing. The query goes as given, so a repeated
+ * `category` stays repeated, as the API reads several tipos.
+ */
+export async function listEvents(query: URLSearchParams): Promise<EventListingPage> {
+  const read = async (params: URLSearchParams) => {
+    const search = params.toString();
+    const { data } = await api.get<EventListingPage>(search ? `/events?${search}` : '/events');
+    return data;
+  };
+  try {
+    return await read(query);
+  } catch (error) {
+    if (!query.has('faculty') || !isBadRequest(error)) throw error;
+    const withoutFaculty = new URLSearchParams(query);
+    withoutFaculty.delete('faculty');
+    return read(withoutFaculty);
+  }
+}
+
+/**
+ * The API answers 400 for a device facultad it does not know. The listing then
+ * reads as for a visitor without one rather than failing.
+ */
+function isBadRequest(error: unknown) {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    (error as { response?: { status?: number } }).response?.status === 400
+  );
+}
+
+/**
+ * `GET /events/featured`: the Destacado, or `null`. `faculty` is the
+ * «¿Qué estudiás?» choice of a signed-out visitor.
+ */
+export async function getFeaturedEvent(faculty?: string): Promise<EventEntry | null> {
+  const read = async (params: { faculty?: string }) => {
+    const { data } = await api.get<{ featured: EventEntry | null }>('/events/featured', {
+      params,
+    });
+    return data.featured;
+  };
+  try {
+    return await read(faculty ? { faculty } : {});
+  } catch (error) {
+    if (!faculty || !isBadRequest(error)) throw error;
+    return read({});
+  }
 }
 
 /** `GET /events/:id/edit`: the author's evento, every fecha and flyer included. */
