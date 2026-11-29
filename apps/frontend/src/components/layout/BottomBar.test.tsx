@@ -53,6 +53,26 @@ describe('BottomBar', () => {
     expect(currentLinks[0]).toHaveAccessibleName(current);
   });
 
+  // openspec frontend/app-shell «Unbuilt destinations are hidden».
+  it('keeps its own destinations: no Eventos and no Clasificados', () => {
+    render(<BottomBar />);
+
+    expect(
+      within(bar()).queryByRole('link', { name: /Eventos|Clasificados/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('marks nothing on the Eventos pages, which the bar does not hold', () => {
+    mocks.pathname.mockReturnValue('/eventos/calendario');
+    render(<BottomBar />);
+
+    expect(
+      within(bar())
+        .getAllByRole('link')
+        .some((link) => link.hasAttribute('aria-current')),
+    ).toBe(false);
+  });
+
   it('marks nothing on routes outside the menu', () => {
     mocks.pathname.mockReturnValue('/buscar');
     render(<BottomBar />);

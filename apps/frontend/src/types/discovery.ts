@@ -1,3 +1,4 @@
+import type { EventCategory, EventFecha } from './events';
 import type { FacultyRef as DiscoveryHierarchyFaculty } from './institution';
 import type { MaterialResourceType } from './material';
 
@@ -21,10 +22,23 @@ export interface DiscoveryMaterialSuggestion {
   };
 }
 
+/** A public evento with an upcoming fecha; it links to `/eventos/<id>?date=<nextDate.id>`. */
+export interface DiscoveryEventSuggestion {
+  kind: 'EVENT';
+  id: string;
+  title: string;
+  category: EventCategory;
+  faculty: { id: string; name: string; shortName: string };
+  /** Its next upcoming fecha, in UTC. */
+  nextDate: EventFecha;
+}
+
 /** Bounded groups returned in academic context before individual resources. */
 export interface GroupedDiscoverySuggestions {
   subjects: DiscoverySubjectSuggestion[];
   materials: DiscoveryMaterialSuggestion[];
+  /** The API always sends it; read it as empty when absent. */
+  events?: DiscoveryEventSuggestion[];
 }
 
 export interface DiscoverySubjectLink {

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, BookOpenText, FileText, MessageCircle, Upload } from 'lucide-react';
 
+import { UpcomingEventsBlock } from '@/components/events/UpcomingEventsBlock';
 import { ExperienceCard } from '@/components/experiences/ExperienceCard';
 import { getCourseReviewDiscovery, getMaterialDiscovery } from '@/lib/discovery-client';
 import { resourceTypeLabel } from '@/lib/presentation-labels';
@@ -287,6 +288,8 @@ export function HomepageSupport() {
           </div>
         </div>
       </section>
+
+      <UpcomingEventsBlock />
 
       <section aria-labelledby="home-student-experiences" className="border-b border-border">
         <div className="mx-auto grid max-w-[1180px] gap-10 px-5 py-14 sm:px-10 lg:grid-cols-12 lg:gap-12 lg:py-20">

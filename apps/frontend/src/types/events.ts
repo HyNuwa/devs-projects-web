@@ -73,6 +73,16 @@ export type EventEntry = {
   nearby: boolean;
 };
 
+/**
+ * `GET /discovery/upcoming-events`: up to 3 entries for the Portada, of the
+ * viewer's facultad (`faculty`, the first one) or of the whole universidad
+ * when none is known (`faculty: null`).
+ */
+export type UpcomingEvents = {
+  faculty: { id: string; name: string; shortName: string } | null;
+  entries: EventEntry[];
+};
+
 /** A page of `GET /events`; `nextCursor` asks for the next one, with the same filters. */
 export type EventListingPage = { items: EventEntry[]; nextCursor: string | null };
 

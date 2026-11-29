@@ -7,8 +7,9 @@ import { cn } from '@/components/ui/shadcn/utils';
 
 import { currentDestination, primaryDestinations, uploadDestination } from './navigation';
 
-// The canvas puts the emphasized Subir button in the middle of the bar.
-const [inicio, ...rest] = primaryDestinations;
+// The canvas puts the emphasized Subir button in the middle of the bar. The bar
+// keeps its own destinations and never gains Eventos (openspec frontend/app-shell).
+const [inicio, ...rest] = primaryDestinations.filter(({ id }) => id !== 'eventos');
 const items = [inicio, rest[0], uploadDestination, ...rest.slice(1)];
 
 export function BottomBar() {

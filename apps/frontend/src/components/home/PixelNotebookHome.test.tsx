@@ -80,6 +80,60 @@ describe('PixelNotebookHome', () => {
     );
   });
 
+  // openspec events/discovery «Eventos in search»: the suggestions hold an Eventos group too.
+  it('suggests matching eventos after the recursos, each linking to its ficha', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getGroupedSuggestions).mockResolvedValue({
+      subjects: [],
+      materials: [],
+      events: [
+        {
+          kind: 'EVENT',
+          id: 'event-1',
+          title: 'Jornada de Programación Competitiva',
+          category: 'COMPETITION',
+          faculty: { id: 'faculty-fi', name: 'Facultad de Ingeniería', shortName: 'FI' },
+          nextDate: { id: 'date-2', startsAt: '2026-12-05T20:30:00.000Z', endsAt: null },
+        },
+      ],
+    });
+    render(<PixelNotebookHome />);
+
+    const input = screen.getByRole('searchbox', { name: /buscá materia/i });
+    await user.click(input);
+    await user.type(input, 'programación');
+
+    const eventsHeading = await screen.findByRole('heading', { name: 'Eventos' });
+    const group = eventsHeading.closest('section')!;
+    const link = within(group).getByRole('link');
+    expect(link).toHaveAttribute('href', '/eventos/event-1?date=date-2');
+    expect(link).toHaveTextContent('Jornada de Programación Competitiva');
+    expect(link).toHaveTextContent('Evento · Competencia · SÁB 5 DIC · 17:30');
+    expect(
+      screen.getByRole('heading', { name: 'Recursos' }).compareDocumentPosition(eventsHeading),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(screen.queryByText(/no encontramos coincidencias/i)).not.toBeInTheDocument();
+  });
+
+  it('shows no Eventos group in the suggestions when no evento matches', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getGroupedSuggestions).mockResolvedValue({
+      subjects: [
+        { kind: 'SUBJECT', id: 'subject-1', name: 'Álgebra I', code: 'ALG-1', faculty: fiUnju },
+      ],
+      materials: [],
+      events: [],
+    });
+    render(<PixelNotebookHome />);
+
+    const input = screen.getByRole('searchbox', { name: /buscá materia/i });
+    await user.click(input);
+    await user.type(input, 'álgebra');
+
+    expect(await screen.findByRole('heading', { name: 'Materias' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Eventos' })).not.toBeInTheDocument();
+  });
+
   it('keeps a no-match query visible for revision', async () => {
     const user = userEvent.setup();
     vi.mocked(getGroupedSuggestions).mockResolvedValue({ subjects: [], materials: [] });

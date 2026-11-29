@@ -10,6 +10,7 @@ import type {
   EventMonth,
   EventPublication,
   EventSaveState,
+  UpcomingEvents,
 } from '@/types/events';
 
 export const EVENT_TIME_ZONE = 'America/Argentina/Jujuy';
@@ -92,6 +93,15 @@ export function listEvents(query: URLSearchParams): Promise<EventListingPage> {
  */
 export function getEventsMonth(query: URLSearchParams): Promise<EventMonth> {
   return readWithDeviceFaculty<EventMonth>('/events/month', query);
+}
+
+/**
+ * `GET /discovery/upcoming-events`: the Portada block. `faculty` is the
+ * «¿Qué estudiás?» choice of a signed-out visitor, dropped when the API refuses it.
+ */
+export function getUpcomingEvents(faculty?: string): Promise<UpcomingEvents> {
+  const query = new URLSearchParams(faculty ? { faculty } : {});
+  return readWithDeviceFaculty<UpcomingEvents>('/discovery/upcoming-events', query);
 }
 
 /** Reads `path` with `query`, again without `faculty` when the API refuses it. */

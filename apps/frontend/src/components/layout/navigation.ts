@@ -1,6 +1,13 @@
-import { BookOpen, House, MessagesSquare, Upload, type LucideIcon } from 'lucide-react';
+import {
+  BookOpen,
+  CalendarDays,
+  House,
+  MessagesSquare,
+  Upload,
+  type LucideIcon,
+} from 'lucide-react';
 
-export type DestinationId = 'inicio' | 'materias' | 'experiencias' | 'subir';
+export type DestinationId = 'inicio' | 'materias' | 'experiencias' | 'eventos' | 'subir';
 
 export type Destination = {
   id: DestinationId;
@@ -42,6 +49,14 @@ export const primaryDestinations: readonly Destination[] = [
       '/materias/*/resenar',
       '/materias/*/final',
     ],
+  },
+  // The listing, the calendar, each ficha and the author's publish and edit pages.
+  {
+    id: 'eventos',
+    label: 'Eventos',
+    href: '/eventos',
+    icon: CalendarDays,
+    match: ['/eventos', '/eventos/**'],
   },
 ];
 

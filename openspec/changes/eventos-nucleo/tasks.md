@@ -160,7 +160,7 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
   - Reportar with the evento reason label.
 
   Implement it. Verify the tests pass.
-- [ ] 6.5 Write Vitest tests for:
+- [x] 6.5 Write Vitest tests for:
   - the menu: Inicio · Materias · Experiencias · Eventos, current destination on `/eventos/*`, no Eventos in the bottom bar, no Clasificados;
   - the Eventos group in search results;
   - the Portada block (up to 3, named after the facultad, hidden when empty).
@@ -201,3 +201,14 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
 ## 9. Code review
 
 - [ ] 9.1 Review the change with a fresh read-only reviewer (Devin on Fable 5.2, `git diff <branch point>...HEAD`), triage, fix the confirmed findings and re-review the fixes. Record the outcome here.
+
+## Verification evidence
+
+### Task 6.5
+
+- Implemented the menu destination, separate Eventos groups in search and suggestions, and the faculty-aware Portada block. The mobile bottom bar remains unchanged.
+- Fixed stale Portada results across authentication changes by adding `viewerId` to the fetch effect dependencies; retained cancellation of superseded responses. Real-store tests cover sign-in, sign-out with and without loaded carreras, and a late old-viewer response.
+- Preserved RED: `.audit-logs/eventos-g65-fix-1b-red.xml` (10 tests: 3 failed, 7 passed). GREEN: `eventos-g65-fix-1b-green.xml` (173 passed). Regression: `eventos-g65-fix-1b-regression.xml` (872 passed).
+- After final formatting, an independent verifier used an isolated baseline-1193c53 snapshot plus the 19 intended files: `eventos-g65-independent-focused.xml` (47 files, 421 passed) and `eventos-g65-independent-regression.xml` (98 files, 872 passed), with no failures or errors. Its typecheck passed; the parent also reran the frontend typecheck. All 19 candidate hashes matched the live workspace and the verified snapshot.
+- Independent comparison found the shared listing/calendar viewer resolution and URL-filter behavior unchanged. Risk: item 3 (shared viewer helper extraction); independent verification passed. Native assessment/consent is recorded separately after the work-unit commit.
+- Follow-ups, not acceptance blockers: the UI cap uses `slice(0, 3)` but has no over-limit response fixture; `/buscar` can show the existing material-only no-match message above a non-empty Eventos group. Full-feature verification and review remain in groups 8 and 9.

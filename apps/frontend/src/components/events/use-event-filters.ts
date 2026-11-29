@@ -13,16 +13,12 @@ import { type ListingFilters, listingSearch, readListingFilters } from './listin
 const UNJU_SHORT_NAME = 'UNJU';
 
 /**
- * The «Listing filters» of the URL for the current viewer, shared by `/eventos`
- * and `/eventos/calendario`. The viewer's facultad is the signed-in student's
- * carreras, or the «¿Qué estudiás?» choice of a signed-out visitor, sent as
- * `faculty`; Mi facultad applies only with one. `apply` replaces the URL with
- * `hrefFor(next)`; `applyNeedingSession` sends a signed-out visitor to sign in
- * and back there, as Guardados and «Me interesan» need a session.
+ * Who views the eventos: signed in or not, and the facultad the API is told
+ * about. The signed-in student's facultades are their carreras, which the API
+ * reads itself; a signed-out visitor's is the «¿Qué estudiás?» choice, sent as
+ * `faculty` (`deviceFaculty`). Nothing should be requested before `viewerReady`.
  */
-export function useEventFilters(hrefFor: (filters: ListingFilters) => string) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
+export function useEventViewer() {
   const user = useAuthStore((state) => state.user);
   const authLoading = useAuthStore((state) => state.isLoading);
   const loadUbicacion = useUbicacionStore((store) => store.load);
@@ -39,7 +35,27 @@ export function useEventFilters(hrefFor: (filters: ListingFilters) => string) {
     !signedIn && ubicacion?.universityShortName.toUpperCase() === UNJU_SHORT_NAME
       ? ubicacion.facultyShortName
       : undefined;
-  const hasFaculty = signedIn ? myCareers.length > 0 : deviceFaculty !== undefined;
+
+  return {
+    signedIn,
+    viewerId: user?.id ?? '',
+    viewerReady: !authLoading && ubicacionReady,
+    deviceFaculty,
+    hasFaculty: signedIn ? myCareers.length > 0 : deviceFaculty !== undefined,
+  };
+}
+
+/**
+ * The «Listing filters» of the URL for the current viewer, shared by `/eventos`
+ * and `/eventos/calendario`. Mi facultad applies only when the viewer has a
+ * facultad (see `useEventViewer`). `apply` replaces the URL with
+ * `hrefFor(next)`; `applyNeedingSession` sends a signed-out visitor to sign in
+ * and back there, as Guardados and «Me interesan» need a session.
+ */
+export function useEventFilters(hrefFor: (filters: ListingFilters) => string) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { signedIn, viewerId, viewerReady, deviceFaculty, hasFaculty } = useEventViewer();
 
   const urlFilters = readListingFilters(searchParams);
   const filters: ListingFilters = { ...urlFilters, mine: urlFilters.mine && hasFaculty };
@@ -54,8 +70,8 @@ export function useEventFilters(hrefFor: (filters: ListingFilters) => string) {
 
   return {
     signedIn,
-    viewerId: user?.id ?? '',
-    viewerReady: !authLoading && ubicacionReady,
+    viewerId,
+    viewerReady,
     deviceFaculty,
     hasFaculty,
     filters,
