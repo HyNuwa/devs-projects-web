@@ -119,6 +119,45 @@ describe('ReportDialog', () => {
     );
   });
 
+  it('keeps «No está relacionado con la materia» for content that is not an evento', async () => {
+    const user = userEvent.setup();
+    renderDialog();
+
+    await user.click(screen.getByRole('button', { name: 'Reportar' }));
+
+    expect(
+      screen.getByRole('option', { name: 'No está relacionado con la materia' }),
+    ).toHaveAttribute('value', 'NO_RELACIONADO');
+    expect(
+      screen.queryByRole('option', { name: 'No está relacionado con la vida universitaria' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('reads «No está relacionado con la vida universitaria» for an evento, with the same reason', async () => {
+    const user = userEvent.setup();
+    render(<ReportDialog returnPath="/eventos/event-1" targetId="event-1" targetType="EVENT" />);
+
+    await user.click(screen.getByRole('button', { name: 'Reportar' }));
+    const option = screen.getByRole('option', {
+      name: 'No está relacionado con la vida universitaria',
+    });
+    expect(option).toHaveAttribute('value', 'NO_RELACIONADO');
+    expect(
+      screen.queryByRole('option', { name: 'No está relacionado con la materia' }),
+    ).not.toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText('Motivo'), 'NO_RELACIONADO');
+    await user.click(screen.getByRole('button', { name: 'Enviar reporte' }));
+
+    await waitFor(() =>
+      expect(mocks.post).toHaveBeenCalledWith('/reports', {
+        targetType: 'EVENT',
+        targetId: 'event-1',
+        reason: 'NO_RELACIONADO',
+      }),
+    );
+  });
+
   it('explains a repeated reporte instead of failing silently', async () => {
     const user = userEvent.setup();
     mocks.post.mockRejectedValue({

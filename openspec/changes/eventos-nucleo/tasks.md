@@ -147,7 +147,7 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
 
   Implement them. Verify the tests pass.
 - [x] 6.3 Write Vitest tests for `/eventos/calendario`: the month grid, previous and next, 2 titles per day plus «Ver todo el día», past days dimmed, and filters applied. Implement it. Verify the tests pass.
-- [ ] 6.4 Write Vitest tests for `/eventos/[id]`:
+- [x] 6.4 Write Vitest tests for `/eventos/[id]`:
   - flyers;
   - «Esta fecha» and «Otras fechas»;
   - «Ya pasó» without «Inscribirme»;

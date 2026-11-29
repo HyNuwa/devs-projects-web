@@ -3,10 +3,13 @@ import type {
   EditableEvent,
   EventEdit,
   EventEntry,
+  EventFicha,
   EventInput,
+  EventInterestState,
   EventListingPage,
   EventMonth,
   EventPublication,
+  EventSaveState,
 } from '@/types/events';
 
 export const EVENT_TIME_ZONE = 'America/Argentina/Jujuy';
@@ -166,6 +169,42 @@ export async function updateEvent(
 /** `DELETE /events/:id`: the author's soft delete. */
 export async function deleteEvent(id: string): Promise<void> {
   await api.delete(`/events/${encodeURIComponent(id)}`);
+}
+
+const eventPath = (id: string) => `/events/${encodeURIComponent(id)}`;
+
+/**
+ * `GET /events/:id`: the ficha, with `date` (the fecha picked in the listing)
+ * forwarded as given; the API falls back to the next upcoming fecha.
+ */
+export async function getEventFicha(id: string, date?: string | null): Promise<EventFicha> {
+  const query = date ? `?${new URLSearchParams({ date })}` : '';
+  const { data } = await api.get<EventFicha>(`${eventPath(id)}${query}`);
+  return data;
+}
+
+/** `PUT /events/:id/interest`: marks Me interesa; idempotent. */
+export async function markEventInterest(id: string): Promise<EventInterestState> {
+  const { data } = await api.put<EventInterestState>(`${eventPath(id)}/interest`);
+  return data;
+}
+
+/** `DELETE /events/:id/interest`: unmarks Me interesa; idempotent. */
+export async function unmarkEventInterest(id: string): Promise<EventInterestState> {
+  const { data } = await api.delete<EventInterestState>(`${eventPath(id)}/interest`);
+  return data;
+}
+
+/** `PUT /events/:id/save`: adds the evento to Guardados; the count never changes. */
+export async function saveEvent(id: string): Promise<EventSaveState> {
+  const { data } = await api.put<EventSaveState>(`${eventPath(id)}/save`);
+  return data;
+}
+
+/** `DELETE /events/:id/save`: removes the evento from Guardados. */
+export async function unsaveEvent(id: string): Promise<EventSaveState> {
+  const { data } = await api.delete<EventSaveState>(`${eventPath(id)}/save`);
+  return data;
 }
 
 /** Where a stored flyer path is served. */

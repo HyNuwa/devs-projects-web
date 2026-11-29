@@ -11,7 +11,7 @@ export const reportReasons = [
 
 export type ReportReason = (typeof reportReasons)[number];
 
-export type ModerationTargetType = 'MATERIAL' | 'COURSE_REVIEW' | 'EXAM_EXPERIENCE';
+export type ModerationTargetType = 'MATERIAL' | 'COURSE_REVIEW' | 'EXAM_EXPERIENCE' | 'EVENT';
 
 export const reportReasonLabels: Record<ReportReason, string> = {
   SPAM_O_REPETIDO: 'Spam o contenido repetido',
@@ -21,6 +21,18 @@ export const reportReasonLabels: Record<ReportReason, string> = {
   POSIBLEMENTE_ENGANOSO: 'Información posiblemente engañosa',
   OTRO: 'Otro motivo',
 };
+
+/**
+ * A reason as the reporter reads it: for an evento, `NO_RELACIONADO` reads
+ * «vida universitaria» instead of «materia», with the same value (openspec
+ * moderation/cases «Reporting published content»).
+ */
+export function reportReasonLabel(reason: ReportReason, targetType: ModerationTargetType) {
+  if (targetType === 'EVENT' && reason === 'NO_RELACIONADO') {
+    return 'No está relacionado con la vida universitaria';
+  }
+  return reportReasonLabels[reason];
+}
 
 /** Files a reporte; visibility is decided by moderation, never by the client. */
 export async function createReport(input: {

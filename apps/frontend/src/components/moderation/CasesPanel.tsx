@@ -3,6 +3,7 @@
 import {
   BookOpen,
   CalendarClock,
+  CalendarDays,
   Eye,
   EyeOff,
   FileText,
@@ -45,12 +46,14 @@ const TYPE_LABEL = {
   MATERIAL: 'Material',
   COURSE_REVIEW: 'Reseña de cursada',
   EXAM_EXPERIENCE: 'Experiencia de final',
+  EVENT: 'Evento',
 } as const;
 
 const TYPE_ICON = {
   MATERIAL: FileText,
   COURSE_REVIEW: MessagesSquare,
   EXAM_EXPERIENCE: BookOpen,
+  EVENT: CalendarDays,
 } as const;
 
 function hoursSince(date: string) {

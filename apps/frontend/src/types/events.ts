@@ -94,6 +94,56 @@ export type EventListingWhen = (typeof EVENT_LISTING_WHEN)[number];
 export const EVENT_LISTING_TIME = ['morning', 'afternoon', 'night'] as const;
 export type EventListingTime = (typeof EVENT_LISTING_TIME)[number];
 
+/** The signed author of an evento, as every signed contribution exposes it. */
+export type EventOrganizer = {
+  id: string;
+  username: string;
+  displayName: string | null;
+  avatarUrl: string | null;
+};
+
+/** The viewer's own marks on an evento; `null` in the ficha for a signed-out visitor. */
+export type EventViewerState = { isAuthor: boolean; interested: boolean; saved: boolean };
+
+/** `GET /events/:id`: the ficha (the backend `EventFichaService.ficha`). */
+export type EventFicha = {
+  id: string;
+  title: string;
+  category: EventCategory;
+  isFree: boolean;
+  priceNote: string | null;
+  faculty: { id: string; name: string; shortName: string };
+  description: string;
+  organizer: EventOrganizer;
+  modality: EventModality;
+  /** Always `null` for a Virtual evento. */
+  place: string | null;
+  onlineUrl: string | null;
+  registrationUrl: string | null;
+  capacity: number | null;
+  interestCount: number;
+  /** Every flyer by position; the first is the cover. */
+  images: EventImageRecord[];
+  /** «Esta fecha»: the one asked for in `date`, or the next upcoming one; `null` once past. */
+  selectedDate: EventFecha | null;
+  /** «Otras fechas»: the other upcoming fechas, by start. */
+  otherDates: EventFecha[];
+  /** «Ya pasó»: no fecha is upcoming. */
+  isPast: boolean;
+  /** The last fecha of a past evento, else `null`. */
+  lastDate: EventFecha | null;
+  viewer: EventViewerState | null;
+  /** Only for the author: the publication status and the revisión previa code. */
+  status?: EditableEvent['status'];
+  reviewReason?: string | null;
+};
+
+/** What `PUT` and `DELETE /events/:id/interest` answer: the mark and the new count. */
+export type EventInterestState = { interested: boolean; interestCount: number };
+
+/** What `PUT` and `DELETE /events/:id/save` answer. */
+export type EventSaveState = { saved: boolean };
+
 /** `GET /events/:id/edit`: what the author's edit form starts from. */
 export type EditableEvent = {
   id: string;

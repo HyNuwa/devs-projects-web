@@ -10,16 +10,21 @@ import {
   eventPublicationRefusal,
   fetchEventImage,
   getEditableEvent,
+  getEventFicha,
   getEventsMonth,
   getFeaturedEvent,
   jujuyDateParts,
   jujuyInstant,
   listEvents,
+  markEventInterest,
+  saveEvent,
+  unmarkEventInterest,
+  unsaveEvent,
   updateEvent,
 } from './events-client';
 
 vi.mock('@/lib/api', () => ({
-  api: { delete: vi.fn(), get: vi.fn(), patch: vi.fn(), post: vi.fn() },
+  api: { delete: vi.fn(), get: vi.fn(), patch: vi.fn(), post: vi.fn(), put: vi.fn() },
 }));
 
 const input: EventInput = {
@@ -279,6 +284,74 @@ describe('deleteEvent', () => {
     await deleteEvent('event-1');
 
     expect(api.delete).toHaveBeenCalledWith('/events/event-1');
+  });
+});
+
+describe('getEventFicha', () => {
+  beforeEach(() => {
+    vi.mocked(api.get).mockReset();
+    vi.mocked(api.get).mockResolvedValue({ data: { id: 'event-1', title: 'Taller de Git' } });
+  });
+
+  it('reads `GET /events/:id` without a fecha', async () => {
+    await expect(getEventFicha('event-1')).resolves.toEqual({
+      id: 'event-1',
+      title: 'Taller de Git',
+    });
+    expect(vi.mocked(api.get).mock.calls).toEqual([['/events/event-1']]);
+  });
+
+  it('forwards the selected fecha as `date`, as given', async () => {
+    await getEventFicha('event-1', 'date-2');
+
+    expect(vi.mocked(api.get).mock.calls).toEqual([['/events/event-1?date=date-2']]);
+  });
+
+  it('keeps a malformed id inside its path segment', async () => {
+    await getEventFicha('a/b?c', 'x y');
+
+    expect(vi.mocked(api.get).mock.calls).toEqual([['/events/a%2Fb%3Fc?date=x+y']]);
+  });
+});
+
+describe('Me interesa and Guardar', () => {
+  beforeEach(() => {
+    vi.mocked(api.put).mockReset();
+    vi.mocked(api.delete).mockReset();
+  });
+
+  it('marks through `PUT /events/:id/interest` and answers the new count', async () => {
+    vi.mocked(api.put).mockResolvedValue({ data: { interested: true, interestCount: 5 } });
+
+    await expect(markEventInterest('event-1')).resolves.toEqual({
+      interested: true,
+      interestCount: 5,
+    });
+    expect(vi.mocked(api.put).mock.calls).toEqual([['/events/event-1/interest']]);
+  });
+
+  it('unmarks through `DELETE /events/:id/interest`', async () => {
+    vi.mocked(api.delete).mockResolvedValue({ data: { interested: false, interestCount: 4 } });
+
+    await expect(unmarkEventInterest('event-1')).resolves.toEqual({
+      interested: false,
+      interestCount: 4,
+    });
+    expect(vi.mocked(api.delete).mock.calls).toEqual([['/events/event-1/interest']]);
+  });
+
+  it('saves through `PUT /events/:id/save`', async () => {
+    vi.mocked(api.put).mockResolvedValue({ data: { saved: true } });
+
+    await expect(saveEvent('event-1')).resolves.toEqual({ saved: true });
+    expect(vi.mocked(api.put).mock.calls).toEqual([['/events/event-1/save']]);
+  });
+
+  it('unsaves through `DELETE /events/:id/save`', async () => {
+    vi.mocked(api.delete).mockResolvedValue({ data: { saved: false } });
+
+    await expect(unsaveEvent('event-1')).resolves.toEqual({ saved: false });
+    expect(vi.mocked(api.delete).mock.calls).toEqual([['/events/event-1/save']]);
   });
 });
 
