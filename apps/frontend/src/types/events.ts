@@ -53,6 +53,26 @@ export type EventFecha = { id: string; startsAt: string; endsAt: string | null }
 /** A flyer as the API stores it; position 0 is the cover. */
 export type EventImageRecord = { position: number; path: string };
 
+/** One upcoming fecha of a public evento, as `GET /events` lists it (the backend `toEntry`). */
+export type EventEntry = {
+  eventId: string;
+  dateId: string;
+  startsAt: string;
+  endsAt: string | null;
+  title: string;
+  category: EventCategory;
+  faculty: { id: string; name: string; shortName: string };
+  /** The first flyer's stored path, or `null` for the generated cover. */
+  cover: string | null;
+  modality: EventModality;
+  /** Always `null` for a Virtual evento. */
+  place: string | null;
+  interestCount: number;
+  isFree: boolean;
+  /** «Facultad cercana»: the viewer has a facultad and it is not this one. */
+  nearby: boolean;
+};
+
 /** `GET /events/:id/edit`: what the author's edit form starts from. */
 export type EditableEvent = {
   id: string;

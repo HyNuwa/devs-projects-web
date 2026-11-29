@@ -36,6 +36,17 @@ export function jujuyDateParts(instant: string) {
   };
 }
 
+const WEEKDAYS = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];
+const MONTHS = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+
+/** «SÁB 17 OCT · 17:30»: a fecha's start on the Jujuy clock, as the listing shows it. */
+export function jujuyEntryLabel(instant: string) {
+  const { date, time } = jujuyDateParts(instant);
+  const [year, month, day] = date.split('-').map(Number);
+  const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+  return `${WEEKDAYS[weekday]} ${day} ${MONTHS[month - 1]} · ${time}`;
+}
+
 /** The evento as JSON in `payload` and the flyers as `images` parts, in order. */
 function eventBody(payload: object, images: readonly File[]) {
   const body = new FormData();
