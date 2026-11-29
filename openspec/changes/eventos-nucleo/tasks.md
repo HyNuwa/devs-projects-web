@@ -132,7 +132,7 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
   Build it in the `(focus)` shell following the canvas «Crear evento». Verify the tests pass.
 - [x] 5.2 Write Vitest tests for the local draft: saved, offered once on return, and cleared on publish and on logout, so another account on the same device sees none. Implement it following the change 5b pattern. Verify the tests pass.
 - [x] 5.3 Write Vitest tests for `/eventos/[id]/editar` (prefilled, saves, refuses for non-authors) and for delete with confirmation. Also cover the Mis envíos rows for eventos: status with reason, first fecha, count, edit link and «Apelar» on a retiro. Implement them. Verify the tests pass.
-- [ ] 5.4 Update `/normas` with the eventos rules, per moderation/publication «Contributors are told the publication rules». Extend its test: the eventos section is present, and there is no Clasificados or verified-organizers section. Verify the test passes.
+- [x] 5.4 Update `/normas` with the eventos rules, per moderation/publication «Contributors are told the publication rules». Extend its test: the eventos section is present, and there is no Clasificados or verified-organizers section. Verify the test passes.
 
 ## 6. Discovery interface
 
