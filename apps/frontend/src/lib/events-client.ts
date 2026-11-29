@@ -5,6 +5,7 @@ import type {
   EventEntry,
   EventInput,
   EventListingPage,
+  EventMonth,
   EventPublication,
 } from '@/types/events';
 
@@ -78,10 +79,23 @@ export async function createEvent(
  * `GET /events`: a page of the listing. The query goes as given, so a repeated
  * `category` stays repeated, as the API reads several tipos.
  */
-export async function listEvents(query: URLSearchParams): Promise<EventListingPage> {
+export function listEvents(query: URLSearchParams): Promise<EventListingPage> {
+  return readWithDeviceFaculty<EventListingPage>('/events', query);
+}
+
+/**
+ * `GET /events/month`: the calendar month in `month` (`YYYY-MM`), with the
+ * listing filters as given.
+ */
+export function getEventsMonth(query: URLSearchParams): Promise<EventMonth> {
+  return readWithDeviceFaculty<EventMonth>('/events/month', query);
+}
+
+/** Reads `path` with `query`, again without `faculty` when the API refuses it. */
+async function readWithDeviceFaculty<T>(path: string, query: URLSearchParams): Promise<T> {
   const read = async (params: URLSearchParams) => {
     const search = params.toString();
-    const { data } = await api.get<EventListingPage>(search ? `/events?${search}` : '/events');
+    const { data } = await api.get<T>(search ? `${path}?${search}` : path);
     return data;
   };
   try {

@@ -72,5 +72,16 @@ export function listingHref(filters: ListingFilters) {
   return search ? `/eventos?${search}` : '/eventos';
 }
 
+/**
+ * `/eventos/calendario` with the filters, after the month (`YYYY-MM`) when one
+ * is chosen; without it the calendar opens on the current month.
+ */
+export function calendarHref(filters: ListingFilters, month: string | null = null) {
+  const params = new URLSearchParams(month ? { month } : {});
+  for (const [key, value] of listingSearch(filters)) params.append(key, value);
+  const search = params.toString();
+  return search ? `/eventos/calendario?${search}` : '/eventos/calendario';
+}
+
 export const hasListingFilters = (filters: ListingFilters) =>
   listingSearch(filters).toString() !== '';

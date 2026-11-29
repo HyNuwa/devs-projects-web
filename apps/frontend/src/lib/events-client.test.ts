@@ -10,6 +10,7 @@ import {
   eventPublicationRefusal,
   fetchEventImage,
   getEditableEvent,
+  getEventsMonth,
   getFeaturedEvent,
   jujuyDateParts,
   jujuyInstant,
@@ -195,6 +196,45 @@ describe('listEvents', () => {
 
     await expect(listEvents(new URLSearchParams('when=week'))).rejects.toBe(refusal);
     expect(vi.mocked(api.get).mock.calls).toEqual([['/events?when=week']]);
+  });
+});
+
+describe('getEventsMonth', () => {
+  const month = { month: '2026-11', days: [] };
+
+  beforeEach(() => {
+    vi.mocked(api.get).mockReset();
+    vi.mocked(api.get).mockResolvedValue({ data: month });
+  });
+
+  it('reads `GET /events/month` with the query as given, repeated parameters included', async () => {
+    await expect(
+      getEventsMonth(new URLSearchParams('month=2026-11&category=TALK&category=WORKSHOP')),
+    ).resolves.toEqual(month);
+
+    expect(vi.mocked(api.get).mock.calls).toEqual([
+      ['/events/month?month=2026-11&category=TALK&category=WORKSHOP'],
+    ]);
+  });
+
+  it('reads the month without the device facultad when the API refuses it', async () => {
+    vi.mocked(api.get).mockRejectedValueOnce({ isAxiosError: true, response: { status: 400 } });
+
+    await expect(getEventsMonth(new URLSearchParams('month=2026-11&faculty=XX'))).resolves.toEqual(
+      month,
+    );
+    expect(vi.mocked(api.get).mock.calls).toEqual([
+      ['/events/month?month=2026-11&faculty=XX'],
+      ['/events/month?month=2026-11'],
+    ]);
+  });
+
+  it('does not retry a refusal when no facultad was sent', async () => {
+    const refusal = { isAxiosError: true, response: { status: 400 } };
+    vi.mocked(api.get).mockRejectedValueOnce(refusal);
+
+    await expect(getEventsMonth(new URLSearchParams('month=2026-11'))).rejects.toBe(refusal);
+    expect(vi.mocked(api.get).mock.calls).toEqual([['/events/month?month=2026-11']]);
   });
 });
 

@@ -76,6 +76,16 @@ export type EventEntry = {
 /** A page of `GET /events`; `nextCursor` asks for the next one, with the same filters. */
 export type EventListingPage = { items: EventEntry[]; nextCursor: string | null };
 
+/**
+ * `GET /events/month`: the fechas of a Jujuy month (`YYYY-MM`), past ones
+ * included, grouped by the Jujuy day (`YYYY-MM-DD`) they start on. Only days
+ * with fechas are listed, each with its fechas by start.
+ */
+export type EventMonth = {
+  month: string;
+  days: { date: string; entries: EventEntry[] }[];
+};
+
 /** `when` of the «Listing filters»: Esta semana or Fin de semana. */
 export const EVENT_LISTING_WHEN = ['week', 'weekend'] as const;
 export type EventListingWhen = (typeof EVENT_LISTING_WHEN)[number];
