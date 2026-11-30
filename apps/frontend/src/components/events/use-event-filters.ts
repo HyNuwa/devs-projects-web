@@ -15,8 +15,9 @@ const UNJU_SHORT_NAME = 'UNJU';
 /**
  * Who views the eventos: signed in or not, and the facultad the API is told
  * about. The signed-in student's facultades are their carreras, which the API
- * reads itself; a signed-out visitor's is the «¿Qué estudiás?» choice, sent as
- * `faculty` (`deviceFaculty`). Nothing should be requested before `viewerReady`.
+ * reads itself; anyone without carreras (signed out, or signed in without
+ * any) has the «¿Qué estudiás?» choice, sent as `faculty` (`deviceFaculty`).
+ * Nothing should be requested before `viewerReady`.
  */
 export function useEventViewer() {
   const user = useAuthStore((state) => state.user);
@@ -31,8 +32,9 @@ export function useEventViewer() {
   }, [authLoading, loadUbicacion, user]);
 
   const signedIn = Boolean(user);
+  const hasCareers = signedIn && myCareers.length > 0;
   const deviceFaculty =
-    !signedIn && ubicacion?.universityShortName.toUpperCase() === UNJU_SHORT_NAME
+    !hasCareers && ubicacion?.universityShortName.toUpperCase() === UNJU_SHORT_NAME
       ? ubicacion.facultyShortName
       : undefined;
 
@@ -41,7 +43,7 @@ export function useEventViewer() {
     viewerId: user?.id ?? '',
     viewerReady: !authLoading && ubicacionReady,
     deviceFaculty,
-    hasFaculty: signedIn ? myCareers.length > 0 : deviceFaculty !== undefined,
+    hasFaculty: hasCareers || deviceFaculty !== undefined,
   };
 }
 
