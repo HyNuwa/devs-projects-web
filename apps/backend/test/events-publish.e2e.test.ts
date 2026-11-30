@@ -226,6 +226,32 @@ describe('POST /events (e2e)', () => {
     });
 
     it.each([
+      ['a week date', (year: number) => `${year}-W02-6T10:00:00Z`],
+      ['an ordinal date', (year: number) => `${year}-010T10:00:00Z`],
+    ])(
+      'refuses a fecha written as %s, which is not a calendar date',
+      async (_case, written) => {
+        const year = new Date().getUTCFullYear() + 1;
+
+        await expectRefusedSaying(
+          validEvent({ dates: [{ startsAt: written(year) }] }),
+          'dates.0.startsAt: indicá la fecha y hora con su zona horaria (por ejemplo -03:00)',
+        );
+        await expectRefusedSaying(
+          validEvent({
+            dates: [
+              {
+                startsAt: `${year}-01-10T09:00:00Z`,
+                endsAt: written(year),
+              },
+            ],
+          }),
+          'dates.0.endsAt: indicá la fecha y hora con su zona horaria (por ejemplo -03:00)',
+        );
+      },
+    );
+
+    it.each([
       ['missing', undefined],
       ['unchecked', false],
       ['sent as the text "false"', 'false'],
@@ -505,14 +531,17 @@ describe('POST /events (e2e)', () => {
     });
 
     describe('cupo and price', () => {
-      it.each([0, -5, 2.5])('refuses a cupo of %d', async (capacity) => {
-        await expectRefused(validEvent({ capacity }), 'capacity');
-      });
+      it.each([0, -5, 2.5, 3_000_000_000])(
+        'refuses a cupo of %d',
+        async (capacity) => {
+          await expectRefused(validEvent({ capacity }), 'capacity');
+        },
+      );
 
-      it('accepts a cupo of 1', async () => {
-        const { row } = await expectPublished(validEvent({ capacity: 1 }));
+      it.each([1, 2_147_483_647])('accepts a cupo of %d', async (capacity) => {
+        const { row } = await expectPublished(validEvent({ capacity }));
 
-        expect(row.capacity).toBe(1);
+        expect(row.capacity).toBe(capacity);
       });
 
       it('accepts a price note of 80 characters and refuses 81', async () => {

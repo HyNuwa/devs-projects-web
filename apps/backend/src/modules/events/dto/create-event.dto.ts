@@ -15,6 +15,7 @@ import {
   IsUrl,
   IsUUID,
   Matches,
+  Max,
   MaxLength,
   Min,
   MinLength,
@@ -35,10 +36,18 @@ import {
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
 
-/** An explicit `Z` or offset, so a time never depends on the server's zone. */
-const ZONED_TIME = /(Z|[+-]\d{2}:\d{2})$/;
+/**
+ * A calendar date and time with an explicit `Z` or offset, so a time never
+ * depends on the server's zone. ISO 8601 week and ordinal dates are refused:
+ * `new Date()` cannot read them.
+ */
+const ZONED_TIME =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
 const ZONED_TIME_MESSAGE =
   '$property: indicá la fecha y hora con su zona horaria (por ejemplo -03:00)';
+
+/** The largest value of the INTEGER column. */
+const MAX_CAPACITY = 2_147_483_647;
 
 const HTTPS_LINK = {
   protocols: ['https'],
@@ -144,10 +153,15 @@ export class CreateEventDto {
   @MaxLength(500)
   registrationUrl?: string;
 
-  @ApiPropertyOptional({ minimum: 1, description: 'Cupo informativo' })
+  @ApiPropertyOptional({
+    minimum: 1,
+    maximum: MAX_CAPACITY,
+    description: 'Cupo informativo',
+  })
   @IsOptional()
   @IsInt()
   @Min(1)
+  @Max(MAX_CAPACITY)
   capacity?: number;
 
   @ApiPropertyOptional({ default: false })
