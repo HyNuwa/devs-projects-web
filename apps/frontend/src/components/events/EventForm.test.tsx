@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAuthStore } from '@/stores/authStore';
 
-import { EMPTY_EVENT_VALUES, EventForm } from './EventForm';
+import type { EventDateRow } from './EventDatesField';
+import { EMPTY_EVENT_VALUES, EventForm, type EventFormValues } from './EventForm';
 import {
   DESCRIPTION,
   FI,
@@ -35,7 +36,32 @@ function renderForm(props: FormProps = {}) {
   return render(form(props));
 }
 
+/** Renders the form and waits for the facultad its values hold to be selectable. */
+async function renderWithFaculty(props: FormProps) {
+  renderForm(props);
+  await screen.findByRole('option', { name: FI.label });
+}
+
 const publish = () => screen.getByRole('button', { name: 'Publicar evento' });
+
+/** A valid presencial Taller at FI, confirmed, with the given fechas. */
+const validValues = (dates: EventDateRow[]): EventFormValues => ({
+  ...EMPTY_EVENT_VALUES,
+  title: 'Taller de Git',
+  description: DESCRIPTION,
+  category: 'WORKSHOP',
+  facultyId: FI.id,
+  audience: 'UNIVERSITY',
+  modality: 'IN_PERSON',
+  place: 'Aula 15',
+  dates,
+  confirmed: true,
+});
+
+/** The next 31st on the Jujuy calendar from tomorrow on. */
+function nextThirtyFirst() {
+  for (let days = 1; ; days++) if (jujuyDay(days).endsWith('-31')) return jujuyDay(days);
+}
 const preview = () => screen.getByRole('complementary', { name: 'Así se va a ver' });
 
 beforeEach(() => {
@@ -106,7 +132,7 @@ describe('EventForm', () => {
     await user.click(screen.getByRole('button', { name: 'Agregar otra fecha' }));
     await fillFecha(user, 2, { date: jujuyDay(400), start: '17:30' });
     await user.click(screen.getByRole('button', { name: 'Agregar otra fecha' }));
-    await fillFecha(user, 3, { date: jujuyDay(10), start: '18:00', end: '17:00' });
+    await fillFecha(user, 3, { date: jujuyDay(10), start: '18:00', end: '18:00' });
     await user.type(screen.getByLabelText('Link de inscripción'), 'http://forms.example.com/x');
     await user.type(screen.getByLabelText('Cupo'), '0');
     await user.click(publish());
@@ -309,6 +335,120 @@ describe('EventForm', () => {
 
     await screen.findByRole('option', { name: FI.label });
     expect(screen.getByLabelText('Facultad')).toHaveValue(FI.id);
+  });
+
+  describe('fechas', () => {
+    it('focuses the first invalid fecha input and announces its error when only a fecha fails', async () => {
+      const user = userEvent.setup();
+      await renderWithFaculty({
+        initialValues: validValues([{ date: jujuyDay(-1), startTime: '17:30', endTime: '' }]),
+      });
+
+      await user.click(publish());
+
+      await waitFor(() => expect(within(fecha(1)).getByLabelText('Día')).toHaveFocus());
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'La fecha 1 tiene que empezar en el futuro.',
+      );
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+
+    it('focuses the invalid fecha input that comes first in the form', async () => {
+      const user = userEvent.setup();
+      await renderWithFaculty({
+        initialValues: validValues([
+          { date: jujuyDay(7), startTime: '17:30', endTime: '' },
+          { date: jujuyDay(8), startTime: '20:00', endTime: '20:00' },
+          { date: jujuyDay(-1), startTime: '17:30', endTime: '' },
+        ]),
+      });
+
+      await user.click(publish());
+
+      await waitFor(() => expect(within(fecha(2)).getByLabelText('Termina')).toHaveFocus());
+      expect(within(fecha(2)).getByRole('alert')).toHaveTextContent(
+        'La fecha 2 tiene que terminar después de empezar.',
+      );
+      expect(within(fecha(3)).getByRole('alert')).toHaveTextContent(
+        'La fecha 3 tiene que empezar en el futuro.',
+      );
+    });
+
+    it('keeps focusing an earlier invalid field when a fecha fails too', async () => {
+      const user = userEvent.setup();
+      await renderWithFaculty({
+        initialValues: {
+          ...validValues([{ date: jujuyDay(-1), startTime: '17:30', endTime: '' }]),
+          title: 'Git',
+        },
+      });
+
+      await user.click(publish());
+
+      await waitFor(() => expect(screen.getByLabelText('Nombre del evento')).toHaveFocus());
+    });
+
+    it('ends a fecha the next day when its end is earlier than its start', async () => {
+      const user = userEvent.setup();
+      const day = jujuyDay(7);
+      await renderWithFaculty({
+        initialValues: validValues([{ date: day, startTime: '22:00', endTime: '02:00' }]),
+      });
+
+      expect(within(fecha(1)).getByText('Termina el día siguiente')).toBeInTheDocument();
+      await user.click(publish());
+
+      await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+      expect(onSubmit.mock.calls[0][0].dates).toEqual([
+        { startsAt: `${day}T22:00:00-03:00`, endsAt: `${jujuyDay(8)}T02:00:00-03:00` },
+      ]);
+    });
+
+    it('rolls an overnight fecha on the 31st over to the 1st of the next month', async () => {
+      const user = userEvent.setup();
+      const day = nextThirtyFirst();
+      const [year, month] = day.split('-').map(Number);
+      const first =
+        month === 12 ? `${year + 1}-01-01` : `${year}-${String(month + 1).padStart(2, '0')}-01`;
+      await renderWithFaculty({
+        initialValues: validValues([{ date: day, startTime: '23:00', endTime: '01:00' }]),
+      });
+
+      await user.click(publish());
+
+      await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+      expect(onSubmit.mock.calls[0][0].dates).toEqual([
+        { startsAt: `${day}T23:00:00-03:00`, endsAt: `${first}T01:00:00-03:00` },
+      ]);
+    });
+
+    it('refuses a fecha that ends when it starts, without the next-day hint', async () => {
+      const user = userEvent.setup();
+      await renderWithFaculty({
+        initialValues: validValues([{ date: jujuyDay(7), startTime: '20:00', endTime: '20:00' }]),
+      });
+
+      await user.click(publish());
+
+      expect(
+        await within(fecha(1)).findByText('La fecha 1 tiene que terminar después de empezar.'),
+      ).toBeInTheDocument();
+      expect(within(fecha(1)).queryByText('Termina el día siguiente')).not.toBeInTheDocument();
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+  });
+
+  it('shows keyboard focus on the Modalidad, audience and Costo radios', () => {
+    renderForm();
+
+    for (const label of ['Presencial', 'Virtual', 'Toda la UNJu', 'Gratis', 'Con costo']) {
+      const radio = screen.getByLabelText(label);
+      expect(radio).toHaveClass('peer', 'sr-only');
+      expect(radio.nextElementSibling).toHaveClass(
+        'peer-focus-visible:ring-[3px]',
+        'peer-focus-visible:ring-ring',
+      );
+    }
   });
 
   describe('local draft', () => {

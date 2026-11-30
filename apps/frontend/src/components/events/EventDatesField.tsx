@@ -2,6 +2,8 @@ import { Plus, X } from 'lucide-react';
 
 import { Button, Input } from '@/components/ui/shadcn';
 
+import { longDayLabel } from './calendar-month';
+
 /** One fecha as the form holds it: a Jujuy day and its start and optional end time. */
 export type EventDateRow = { date: string; startTime: string; endTime: string };
 
@@ -11,6 +13,22 @@ export const EMPTY_EVENT_DATE: EventDateRow = { date: '', startTime: '', endTime
 
 export const MAX_EVENT_DATES = 10;
 
+/** A fecha whose end is earlier than its start ends on the next Jujuy day. */
+export const endsNextDay = ({ startTime, endTime }: EventDateRow) =>
+  startTime !== '' && endTime !== '' && endTime < startTime;
+
+/** The Jujuy day after `date` (`YYYY-MM-DD`); Jujuy has no daylight saving time. */
+export function nextJujuyDay(date: string) {
+  const day = new Date(`${date}T00:00:00Z`);
+  if (Number.isNaN(day.getTime())) return date;
+  day.setUTCDate(day.getUTCDate() + 1);
+  return day.toISOString().slice(0, 10);
+}
+
+/** The day `row` ends on: its own, or the next one for an overnight fecha. */
+export const endDayOf = (row: EventDateRow) =>
+  endsNextDay(row) ? nextJujuyDay(row.date) : row.date;
+
 const FIELDS = [
   { key: 'date', label: 'Día', type: 'date' },
   { key: 'startTime', label: 'Empieza', type: 'time' },
@@ -19,15 +37,20 @@ const FIELDS = [
 
 /**
  * The fechas of an evento (openspec events/publishing «What an evento holds»):
- * 1 to 10, each with a day, a start and an optional end on the Jujuy clock. A
- * fecha can be removed while another remains.
+ * 1 to 10, each with a day, a start and an optional end on the Jujuy clock. An
+ * end earlier than the start is on the next day; `endDayOf` may say otherwise
+ * for a row, and the row says when it ends if not the same day. A fecha
+ * can be removed while another remains. Errors are announced as they appear.
  */
 export function EventDatesField({
+  endDayOf: endDay = endDayOf,
   errors = [],
   onBlur,
   onChange,
   value,
 }: {
+  /** The Jujuy day a row ends on; by default its own, or the next for an overnight one. */
+  endDayOf?: (row: EventDateRow) => string;
   errors?: (EventDateErrors | undefined)[];
   onBlur?: () => void;
   onChange: (rows: EventDateRow[]) => void;
@@ -44,6 +67,14 @@ export function EventDatesField({
         const messages = FIELDS.flatMap(({ key }) =>
           rowErrors[key] ? [{ key, message: rowErrors[key] }] : [],
         );
+        const ends = row.endTime ? endDay(row) : row.date;
+        const endHint =
+          ends === row.date
+            ? null
+            : ends === nextJujuyDay(row.date)
+              ? 'Termina el día siguiente'
+              : `Termina el ${longDayLabel(ends).toLowerCase()}`;
+        const hintId = `dates-${index}-endTime-hint`;
         return (
           <fieldset
             aria-labelledby={`dates-${index}-legend`}
@@ -73,6 +104,7 @@ export function EventDatesField({
             <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr_1fr]">
               {FIELDS.map(({ key, label, type }) => {
                 const id = `dates-${index}-${key}`;
+                const hint = key === 'endTime' && endHint ? hintId : undefined;
                 return (
                   <div className="min-w-0" key={key}>
                     <div className="mb-1.5 flex items-center justify-between gap-2 font-sans text-xs">
@@ -84,7 +116,10 @@ export function EventDatesField({
                       ) : null}
                     </div>
                     <Input
-                      aria-describedby={rowErrors[key] ? `${id}-error` : undefined}
+                      aria-describedby={
+                        [rowErrors[key] && `${id}-error`, hint].filter(Boolean).join(' ') ||
+                        undefined
+                      }
                       aria-invalid={Boolean(rowErrors[key])}
                       id={id}
                       onBlur={onBlur}
@@ -96,11 +131,17 @@ export function EventDatesField({
                 );
               })}
             </div>
+            {endHint ? (
+              <p className="mt-2 font-sans text-xs font-bold text-secondary-foreground" id={hintId}>
+                {endHint}
+              </p>
+            ) : null}
             {messages.map(({ key, message }) => (
               <p
                 className="mt-2 font-sans text-sm font-bold text-destructive-ink"
                 id={`dates-${index}-${key}-error`}
                 key={key}
+                role="alert"
               >
                 {message}
               </p>

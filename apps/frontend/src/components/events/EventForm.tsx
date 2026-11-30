@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Check, Eye, LoaderCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { Controller, useForm, useWatch } from 'react-hook-form';
+import { Controller, type FieldErrors, useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
 import { ChoiceLabel } from '@/components/community/CommunityFormPrimitives';
@@ -27,6 +27,7 @@ import {
 import { EventCover } from './EventCover';
 import {
   EMPTY_EVENT_DATE,
+  endDayOf as rowEndDay,
   type EventDateRow,
   EventDatesField,
   MAX_EVENT_DATES,
@@ -62,13 +63,31 @@ const linkSchema = z
 
 const instant = (date: string, time: string) => new Date(jujuyInstant(date, time)).getTime();
 
-/** A fecha the evento already has that started, as the API stores it. */
-export type StartedFecha = { startsAt: string; endsAt: string | null };
+/** A row's end as the API takes it: on the next day when it is earlier than the start. */
+const endInstantOf = (row: EventDateRow) => jujuyInstant(rowEndDay(row), row.endTime);
 
-const NO_STARTED_FECHAS: readonly StartedFecha[] = [];
+const DATE_FIELDS = ['date', 'startTime', 'endTime'] as const;
 
-/** A stored fecha as the form holds it, on the Jujuy clock. */
-export function toEventDateRow({ startsAt, endsAt }: StartedFecha): EventDateRow {
+/** The id of the first fecha input with an error, in the order the form shows them. */
+function firstInvalidFechaId(errors: FieldErrors<EventFormValues>['dates']) {
+  const rows = Array.isArray(errors) ? errors : [];
+  for (const [index, row] of rows.entries()) {
+    const key = DATE_FIELDS.find((field) => row?.[field]);
+    if (key) return `dates-${index}-${key}`;
+  }
+  return null;
+}
+
+/** A fecha the evento already has, as the API stores it. */
+export type StoredFecha = { startsAt: string; endsAt: string | null };
+
+const NO_STORED_FECHAS: readonly StoredFecha[] = [];
+
+/**
+ * A stored fecha as the form holds it, on the Jujuy clock. An end on the next
+ * day reads back as an end earlier than the start.
+ */
+export function toEventDateRow({ startsAt, endsAt }: StoredFecha): EventDateRow {
   const start = jujuyDateParts(startsAt);
   return {
     date: start.date,
@@ -77,9 +96,9 @@ export function toEventDateRow({ startsAt, endsAt }: StartedFecha): EventDateRow
   };
 }
 
-/** The started fecha a row still holds unchanged, if any. */
-function startedFechaOf(row: EventDateRow, started: readonly StartedFecha[]) {
-  return started.find((fecha) => {
+/** The stored fecha a row still holds unchanged, if any. */
+function storedFechaOf(row: EventDateRow, stored: readonly StoredFecha[]) {
+  return stored.find((fecha) => {
     const kept = toEventDateRow(fecha);
     return (
       kept.date === row.date && kept.startTime === row.startTime && kept.endTime === row.endTime
@@ -89,10 +108,12 @@ function startedFechaOf(row: EventDateRow, started: readonly StartedFecha[]) {
 
 /**
  * Each fecha starts in the future, less than a year away, and ends after it
- * starts; a fecha that already started may stay as it was (openspec
- * events/publishing «Editing an evento»).
+ * starts (an end earlier than the start is on the next day, an equal one is
+ * refused); a fecha that already started may stay as it was (openspec
+ * events/publishing «Editing an evento»). A stored fecha left untouched is
+ * checked on its stored instants, since its end may be days later.
  */
-const datesSchemaFor = (started: readonly StartedFecha[]) =>
+const datesSchemaFor = (started: readonly StoredFecha[], stored: readonly StoredFecha[]) =>
   z
     .array(z.object({ date: z.string(), startTime: z.string(), endTime: z.string() }))
     .min(1, 'Cargá al menos una fecha.')
@@ -107,21 +128,23 @@ const datesSchemaFor = (started: readonly StartedFecha[]) =>
           context.addIssue({ code: 'custom', message, path: [index, field] });
         if (!row.date) issue('date', `Elegí el día de la fecha ${number}.`);
         if (!row.startTime) issue('startTime', `Indicá a qué hora empieza la fecha ${number}.`);
-        if (!row.date || !row.startTime || startedFechaOf(row, started)) return;
-        const start = instant(row.date, row.startTime);
+        if (!row.date || !row.startTime || storedFechaOf(row, started)) return;
+        const kept = storedFechaOf(row, stored);
+        const start = kept ? new Date(kept.startsAt).getTime() : instant(row.date, row.startTime);
+        const end = kept ? kept.endsAt : row.endTime && endInstantOf(row);
         if (Number.isNaN(start)) return;
         if (start <= now) issue('date', `La fecha ${number} tiene que empezar en el futuro.`);
         else if (start >= yearAway.getTime()) {
           issue('date', `La fecha ${number} tiene que empezar dentro del próximo año.`);
         }
-        if (row.endTime && instant(row.date, row.endTime) <= start) {
+        if (end && new Date(end).getTime() <= start) {
           issue('endTime', `La fecha ${number} tiene que terminar después de empezar.`);
         }
       });
     });
 
 /** The limits of the backend `CreateEventDto`, with the author-facing messages. */
-const eventSchemaFor = (started: readonly StartedFecha[]) =>
+const eventSchemaFor = (started: readonly StoredFecha[], stored: readonly StoredFecha[]) =>
   z
     .object({
       title: z
@@ -156,7 +179,7 @@ const eventSchemaFor = (started: readonly StartedFecha[]) =>
         .string()
         .trim()
         .max(MAX_PRICE_NOTE, `El precio puede tener hasta ${MAX_PRICE_NOTE} caracteres.`),
-      dates: datesSchemaFor(started),
+      dates: datesSchemaFor(started, stored),
       confirmed: z
         .boolean()
         .refine(
@@ -194,9 +217,9 @@ export const EMPTY_EVENT_VALUES: EventFormValues = {
 
 /**
  * The `payload` of `POST /events`: empty optional fields are left out, and a
- * started fecha kept as it was goes back with the instants the API has.
+ * stored fecha kept as it was goes back with the instants the API has.
  */
-function toEventInput(values: EventFormOutput, started: readonly StartedFecha[]): EventInput {
+function toEventInput(values: EventFormOutput, stored: readonly StoredFecha[]): EventInput {
   const modality = values.modality as EventModality;
   const optional = <T,>(include: boolean, value: T) => (include ? value : undefined);
   const input: EventInput = {
@@ -213,12 +236,12 @@ function toEventInput(values: EventFormOutput, started: readonly StartedFecha[])
     isFree: optional(values.cost !== '', values.cost === 'FREE'),
     priceNote: optional(values.cost === 'PAID' && values.priceNote !== '', values.priceNote),
     dates: values.dates.map((row) => {
-      const kept = startedFechaOf(row, started);
+      const kept = storedFechaOf(row, stored);
       if (kept) return { startsAt: kept.startsAt, ...(kept.endsAt ? { endsAt: kept.endsAt } : {}) };
       const { date, startTime, endTime } = row;
       return {
         startsAt: jujuyInstant(date, startTime),
-        ...(endTime ? { endsAt: jujuyInstant(date, endTime) } : {}),
+        ...(endTime ? { endsAt: endInstantOf(row) } : {}),
       };
     }),
     confirmed: true,
@@ -269,7 +292,8 @@ export function EventForm({
   onSubmit,
   pendingLabel = 'Publicando…',
   restoredValues,
-  startedDates = NO_STARTED_FECHAS,
+  startedDates = NO_STORED_FECHAS,
+  storedDates = NO_STORED_FECHAS,
   submitLabel,
 }: {
   /** A refusal from the server, shown above the publish bar. */
@@ -289,13 +313,18 @@ export function EventForm({
   /** Values that replace what is typed (a restored draft); the flyers stay. */
   restoredValues?: EventFormValues;
   /** Fechas of the evento that already started: they may stay unchanged. */
-  startedDates?: readonly StartedFecha[];
+  startedDates?: readonly StoredFecha[];
+  /** Every fecha the evento has: one left untouched keeps its stored instants. */
+  storedDates?: readonly StoredFecha[];
   submitLabel: string;
 }) {
   const { blocked: restricted } = useAccountRestriction();
   const [images, setImages] = useState<EventImage[]>(() => initialImages ?? []);
   const [draftStatus, setDraftStatus] = useState<'saved' | 'failed' | null>(null);
-  const resolver = useMemo(() => zodResolver(eventSchemaFor(startedDates)), [startedDates]);
+  const resolver = useMemo(
+    () => zodResolver(eventSchemaFor(startedDates, storedDates)),
+    [startedDates, storedDates],
+  );
   const {
     control,
     formState: { errors, isSubmitting },
@@ -357,11 +386,19 @@ export function EventForm({
   const previewTitle = title.trim() || 'Tu evento';
   const generatedCover = <EventCover category={category} title={title} />;
 
-  const submit = handleSubmit((values) =>
-    onSubmit(
-      toEventInput(values, startedDates),
-      images.map((image) => ('file' in image ? image.file : image)),
-    ),
+  const submit = handleSubmit(
+    (values) =>
+      onSubmit(
+        toEventInput(values, storedDates),
+        images.map((image) => ('file' in image ? image.file : image)),
+      ),
+    // The fechas have no ref the form can focus; the other fields still focus themselves.
+    (invalid) => {
+      const id = Object.keys(invalid).every((name) => name === 'dates')
+        ? firstInvalidFechaId(invalid.dates)
+        : null;
+      if (id) document.getElementById(id)?.focus();
+    },
   );
 
   return (
@@ -487,6 +524,10 @@ export function EventForm({
               name="dates"
               render={({ field }) => (
                 <EventDatesField
+                  endDayOf={(row) => {
+                    const endsAt = storedFechaOf(row, storedDates)?.endsAt;
+                    return endsAt ? jujuyDateParts(endsAt).date : rowEndDay(row);
+                  }}
                   errors={dateErrors}
                   onBlur={field.onBlur}
                   onChange={field.onChange}
@@ -516,7 +557,7 @@ export function EventForm({
                   {EVENT_MODALITIES.map((option) => (
                     <label className="cursor-pointer" key={option}>
                       <input
-                        className="sr-only"
+                        className="peer sr-only"
                         type="radio"
                         value={option}
                         {...modalityField}
@@ -626,7 +667,7 @@ export function EventForm({
                   {EVENT_AUDIENCES.map((option) => (
                     <label className="cursor-pointer" key={option}>
                       <input
-                        className="sr-only"
+                        className="peer sr-only"
                         type="radio"
                         value={option}
                         {...register('audience')}
@@ -707,7 +748,7 @@ export function EventForm({
                     ).map(([option, label]) => (
                       <label className="cursor-pointer" key={option}>
                         <input
-                          className="sr-only"
+                          className="peer sr-only"
                           type="radio"
                           value={option}
                           {...costField}

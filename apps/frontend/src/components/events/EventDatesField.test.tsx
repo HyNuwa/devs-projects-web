@@ -72,5 +72,30 @@ describe('EventDatesField', () => {
     ).toBeInTheDocument();
     expect(within(fecha(2)).getByLabelText('Día')).toHaveAttribute('aria-invalid', 'true');
     expect(within(fecha(1)).getByLabelText('Día')).toHaveAttribute('aria-invalid', 'false');
+    expect(within(fecha(2)).getByRole('alert')).toHaveTextContent(
+      'La fecha 2 tiene que empezar en el futuro.',
+    );
+  });
+
+  it('says a fecha ends the next day only when its end is earlier than its start', () => {
+    render(
+      <EventDatesField
+        onChange={() => undefined}
+        value={[
+          { date: '2026-12-05', startTime: '22:00', endTime: '02:00' },
+          { date: '2026-12-12', startTime: '20:00', endTime: '20:00' },
+          { date: '2026-12-19', startTime: '10:00', endTime: '12:00' },
+          { date: '2026-12-26', startTime: '22:00', endTime: '' },
+        ]}
+      />,
+    );
+
+    expect(within(fecha(1)).getByText('Termina el día siguiente')).toBeInTheDocument();
+    expect(within(fecha(1)).getByLabelText('Termina')).toHaveAccessibleDescription(
+      'Termina el día siguiente',
+    );
+    for (const number of [2, 3, 4]) {
+      expect(within(fecha(number)).queryByText('Termina el día siguiente')).not.toBeInTheDocument();
+    }
   });
 });

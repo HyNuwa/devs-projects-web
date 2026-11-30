@@ -98,7 +98,7 @@ const unchangedInput = {
   isFree: true,
   dates: [
     { startsAt: startedFecha.startsAt, endsAt: startedFecha.endsAt },
-    { startsAt: `${nextDay}T17:30:00-03:00`, endsAt: `${nextDay}T20:30:00-03:00` },
+    { startsAt: nextFecha.startsAt, endsAt: nextFecha.endsAt },
   ],
   confirmed: true,
 };
@@ -231,6 +231,81 @@ describe('EditEventForm', () => {
       expect.stringContaining('/uploads/'),
       expect.anything(),
     );
+  });
+
+  it('reopens an overnight fecha as its row, with the next-day hint, and sends its instants unchanged', async () => {
+    const overnight = {
+      id: 'date-overnight',
+      startsAt: new Date(`${nextDay}T22:00:00-03:00`).toISOString(),
+      endsAt: new Date(`${jujuyDay(11)}T02:00:00-03:00`).toISOString(),
+    };
+    editRead = () => Promise.resolve({ data: { ...editable, dates: [overnight] } });
+    const user = await openForm();
+
+    expect(within(fecha(1)).getByLabelText('Día')).toHaveValue(nextDay);
+    expect(within(fecha(1)).getByLabelText('Empieza')).toHaveValue('22:00');
+    expect(within(fecha(1)).getByLabelText('Termina')).toHaveValue('02:00');
+    expect(within(fecha(1)).getByText('Termina el día siguiente')).toBeInTheDocument();
+    await user.click(save());
+
+    await waitFor(() => expect(api.patch).toHaveBeenCalledTimes(1));
+    const [sent] = sentEdit().payload.dates as { startsAt: string; endsAt: string }[];
+    expect(new Date(sent.startsAt).toISOString()).toBe(overnight.startsAt);
+    expect(new Date(sent.endsAt).toISOString()).toBe(overnight.endsAt);
+  });
+
+  describe('a fecha that ends two days later', () => {
+    const longFecha = {
+      id: 'date-long',
+      startsAt: new Date(`${nextDay}T10:00:00-03:00`).toISOString(),
+      endsAt: new Date(`${jujuyDay(12)}T12:00:00-03:00`).toISOString(),
+    };
+    /** «Termina el sábado 12 de diciembre», from the platform's own Spanish calendar. */
+    const endHint = `Termina el ${new Intl.DateTimeFormat('es-AR', {
+      timeZone: 'America/Argentina/Jujuy',
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+    })
+      .format(new Date(longFecha.endsAt))
+      .replace(',', '')}`;
+
+    beforeEach(() => {
+      editRead = () => Promise.resolve({ data: { ...editable, dates: [longFecha] } });
+    });
+
+    it('keeps its stored instants when saved untouched, saying the day it ends', async () => {
+      const user = await openForm();
+
+      expect(within(fecha(1)).getByLabelText('Empieza')).toHaveValue('10:00');
+      expect(within(fecha(1)).getByLabelText('Termina')).toHaveValue('12:00');
+      expect(within(fecha(1)).getByText(endHint)).toBeInTheDocument();
+      expect(within(fecha(1)).getByLabelText('Termina')).toHaveAccessibleDescription(endHint);
+      await user.click(save());
+
+      await waitFor(() => expect(api.patch).toHaveBeenCalledTimes(1));
+      const [sent] = sentEdit().payload.dates as { startsAt: string; endsAt: string }[];
+      expect(new Date(sent.startsAt).toISOString()).toBe(longFecha.startsAt);
+      expect(new Date(sent.endsAt).toISOString()).toBe(longFecha.endsAt);
+    });
+
+    it('follows the row rules once its end time changes: 11:00 is the same day', async () => {
+      const user = await openForm();
+
+      const end = within(fecha(1)).getByLabelText('Termina');
+      await user.clear(end);
+      await user.type(end, '11:00');
+
+      expect(within(fecha(1)).queryByText(/^Termina el/)).not.toBeInTheDocument();
+      await user.click(save());
+
+      await waitFor(() => expect(api.patch).toHaveBeenCalledTimes(1));
+      const [sent] = sentEdit().payload.dates as { startsAt: string; endsAt: string }[];
+      expect(new Date(sent.startsAt).toISOString()).toBe(longFecha.startsAt);
+      expect(new Date(sent.endsAt).toISOString()).toBe(
+        new Date(`${nextDay}T11:00:00-03:00`).toISOString(),
+      );
+    });
   });
 
   it('refuses a started fecha once it is changed into the past', async () => {

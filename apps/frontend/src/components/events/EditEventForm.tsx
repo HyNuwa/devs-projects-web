@@ -29,7 +29,7 @@ import {
   SignInPrompt,
   useFacultyOptions,
 } from './event-page-parts';
-import { EventForm, type EventFormValues, type StartedFecha, toEventDateRow } from './EventForm';
+import { EventForm, type EventFormValues, type StoredFecha, toEventDateRow } from './EventForm';
 import type { StoredEventImage } from './EventImagesField';
 
 /**
@@ -47,7 +47,7 @@ type Editing = {
   event: EditableEvent;
   values: EventFormValues;
   images: StoredEventImage[];
-  started: StartedFecha[];
+  started: StoredFecha[];
 };
 
 type LoadState =
@@ -268,6 +268,7 @@ export function EditEventForm({ id }: { id: string }) {
         onSubmit={save}
         pendingLabel="Guardando…"
         startedDates={state.started}
+        storedDates={state.event.dates}
         submitLabel="Guardar cambios"
       />
 

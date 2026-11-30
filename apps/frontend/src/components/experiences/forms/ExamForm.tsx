@@ -317,7 +317,7 @@ function DifficultyScale({
           <label className="cursor-pointer" key={option}>
             <input
               aria-label={option}
-              className="sr-only"
+              className="peer sr-only"
               type="radio"
               value={option}
               {...register(name)}
@@ -721,7 +721,7 @@ export function ExamForm() {
                     {FORMATS.map((option) => (
                       <label className="cursor-pointer" key={option}>
                         <input
-                          className="sr-only"
+                          className="peer sr-only"
                           type="radio"
                           value={option}
                           {...register('format')}
@@ -851,7 +851,7 @@ export function ExamForm() {
                       {OUTCOMES.map((option) => (
                         <label className="cursor-pointer" key={option}>
                           <input
-                            className="sr-only"
+                            className="peer sr-only"
                             type="radio"
                             value={option}
                             {...outcomeRegistration}

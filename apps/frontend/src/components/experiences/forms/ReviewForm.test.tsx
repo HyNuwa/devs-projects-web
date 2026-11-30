@@ -161,6 +161,20 @@ describe('ReviewForm', () => {
     );
   });
 
+  it('shows keyboard focus on every radio', async () => {
+    render(<ReviewForm />);
+
+    const radios = screen.getAllByRole('radio');
+    expect(radios.length).toBeGreaterThan(0);
+    for (const radio of radios) {
+      expect(radio).toHaveClass('peer', 'sr-only');
+      expect(radio.nextElementSibling).toHaveClass(
+        'peer-focus-visible:ring-[3px]',
+        'peer-focus-visible:ring-ring',
+      );
+    }
+  });
+
   it('tags required and optional fields', () => {
     render(<ReviewForm />);
 
