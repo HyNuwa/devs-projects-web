@@ -200,7 +200,7 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
 
 ## 9. Code review
 
-- [ ] 9.1 Review the change with a fresh read-only reviewer (Devin on Fable 5.2, `git diff <branch point>...HEAD`), triage, fix the confirmed findings and re-review the fixes. Record the outcome here.
+- [x] 9.1 Review the change with a fresh read-only reviewer (Devin on Fable 5.2, `git diff <branch point>...HEAD`), triage, fix the confirmed findings and re-review the fixes. Record the outcome here.
 
 ## Verification evidence
 
@@ -261,3 +261,18 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
 
 - `openspec validate eventos-nucleo --strict`: «Change 'eventos-nucleo' is valid» (`.audit-logs/eventos-g83-openspec-validate.log`). `graphify update .`: exit 0, graph updated in the ignored `graphify-out/` (`eventos-g83-graphify.log`).
 - Group 8 runtime torn down: both clusters stopped and deleted, synthetic `.env`, password and env scripts removed, font server and apps stopped; ports 3100, 3101, 55479, 55480 and 55481 free.
+
+### Task 9.1
+
+- Review: Devin on Fable 5.2, read-only, over `git diff 61d3c7a...af14229`; 11 findings. The tree hash was unchanged before and after the reviewer run, and again around the re-review.
+- Fixed, test-first, through Devin workers; the orchestrator ran the database suites on an owner-authorized throwaway PostgreSQL 17 cluster (127.0.0.1:55479, builtin C.UTF-8, TimeZone UTC, synthetic ignored `apps/backend/.env`), with the fail-closed guard passing before every suite (`.audit-logs/eventos-91-guard.log`):
+  - A rejected evento could be neither edited nor resubmitted (`CONTEXT.md` «Rechazo en revisión previa»: "its author can correct and resubmit it"). Saving an edit now resubmits it: `PENDING_REVIEW`, a new PRIOR_REVIEW caso and a `RESUBMITTED` moderation event; Mis envíos («Editar y reenviar») and the edit page allow it; a retirado evento still cannot be edited (`d7654ce`).
+  - The 5-per-day limit and the duplicate check were not atomic. Creation, its checks and edits now run under a per-author `pg_advisory_xact_lock`, and an edit re-reads the status under it, answering 409 `EVENT_CHANGED` if it changed, so a double resubmission cannot open two casos (`d7654ce`).
+  - A cupo above 2147483647 and ISO week or ordinal date-times reached the database; both now answer 400 (`6f23eb2`).
+  - A signed-in viewer without carreras ignored the device facultad (events/discovery «Eventos listing»); the frontend now sends it (`4fea65a`).
+- RED on the original source: 7 new backend tests failed (`eventos-91-red.log`), plus the parallel-resubmission test without its status re-read (`eventos-91b-red.log`); the new frontend tests failed first in the workers' runs. GREEN: 167/167 and 48/48 in the changed e2e files (`eventos-91-green.log`, `eventos-91b-green.log`); full backend e2e batch 1 562/562 and batch 2 303/303 (`eventos-91-be-e2e-batch1.log`, `-batch2.log`); every eventos e2e file after the last fix 349/349 (`eventos-91b-events-e2e.log`); frontend events and profile 213/213 (`eventos-91b-fe.log`); backend tsc only the 2 known errors, eslint and prettier clean on changed files (`eventos-91-fix-*.log`, `eventos-91b-fix-*.log`).
+- An edit of a PUBLISHED evento with an open REPORTS caso that sent it to revisión previa left that caso undecidable (moderation/cases: the report "joins the evento's open caso"; events/publishing: "The decisions available SHALL be the same as for any caso."). Owner decision: refuse it. Such an edit now answers 409 `EVENT_UNDER_REPORT` until moderation decides, under the author lock and the same per-evento lock report filing takes; other edits still go through (`ae7cd76`). RED: 1 failed (`eventos-91c-red.log`); GREEN: every eventos e2e file 352/352 (`eventos-91c-events-e2e.log`), `EditEventForm` 20/20 (`eventos-91c-fe.log`; the frontend already showed the server message, so its test passed first). Reviewed by the orchestrator: 15 lines, no lock-order cycle (only report filing takes that lock, and it takes no author lock).
+- Re-review of `af14229..d7654ce` (Fable 5.2, read-only): all 4 fixes FIXED; 5 new non-blocking findings, kept as follow-ups below.
+- Dropped: `rollback.sql` has no automated test (it was verified by hand in 1.2 and is not runtime code of the change).
+- Follow-ups from the review: a deleted evento leaves its open casos undecidable (same as materials today); flyers stay downloadable under `/uploads` after ocultamiento, retiro, rejection or deletion (needs an owner policy decision); every edit regenerates fecha ids, so a shared `?date=` link falls back to the next fecha; `GET /events/month` has no row cap; an edit can still overwrite a moderation decision committed between its status re-read and its update (use `FOR UPDATE` or a conditional update).
+- Follow-ups from the re-review: a resubmitted evento stores `reviewReason: null`, so Mis envíos and the ficha show no reason while it waits (events/publishing «Mis envíos»: "the reason when it is in revisión previa"); `@Max` on `capacity` has no Spanish message and the form has no upper bound; no concurrency test for the duplicate check on edits, and the device-facultad fix is tested at hook level only; the frontend `EventEdit` type does not include `'RESUBMITTED'`; the parallel-resubmission test may also see 200/200 if the second request reads after the first commits (counts still hold).
