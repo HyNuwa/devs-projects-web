@@ -170,7 +170,7 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
 
 ## 7. UI end-to-end tests and docs
 
-- [ ] 7.1 Write `tests/eventos.e2e.ts` with the `e2e` library and deterministic steps only:
+- [x] 7.1 Write `tests/eventos.e2e.ts` with the `e2e` library and deterministic steps only:
   - an established student publishes an evento and finds it in the listing and its ficha;
   - a second student marks Me interesa, and the count rises;
   - the Fin de semana filter;
@@ -228,3 +228,11 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
 - So the docs match the specs, also corrected three stale lines in README_MODERACION: §2 no longer says eventos do not exist, §3.3 uses the author (not an organizer) and adds the URL-shortener condition (events/publishing «Revisión previa for eventos»), and §8.1 states that an evento caso belongs to the evento's facultad (moderation/scope «Facultad of a caso»).
 - Link check of the added links: `.audit-logs/eventos-g72-links.log` (1 checked, 0 unresolved). Prettier `--check` flags all four files, which it already did before the edits (`.audit-logs/eventos-g72-prettier-before.log`); no whole-file reformat. Claims spot-checked against events/publishing (rate, flyers, shorteners, revisión previa) and moderation/scope.
 - Follow-ups, not blockers: README_DATABASE «Migraciones» stops at the 2026-08 migrations; the proposal says appeals get `event_id`, while the migration and design route appeals through the caso (the docs follow the code). Task 7.1 has not passed yet; this entry claims nothing about it.
+
+### Task 7.1
+
+- Four cases in `tests/eventos.e2e.ts` (publish and find in listing and ficha, second student marks Me interesa, Fin de semana, author edits the place) plus the two sign-in setups. Fixtures in `tests/support/eventos-e2e.ts` are create-only, fail closed on duplicates (so each run needs a fresh `_e2e` database), seed through the guarded `_e2e` support, use the exact Monday 00:00 Jujuy boundary, and delete their eventos after each test. `e2e.config.ts` declares the two accounts and inherits `NEXT_FONT_GOOGLE_MOCKED_RESPONSES` (owner-authorized, E2E-only).
+- Real run, owner-authorized isolated runtime: a fresh PostgreSQL 17 cluster on 127.0.0.1:55479 (session TimeZone UTC), database `eventos_run_e2e` migrated with `prisma migrate deploy`; Prisma 7.8.0 schema engine (revision 3c6e1927…, both sha256 verified) via `PRISMA_SCHEMA_ENGINE_BINARY`; synthetic ignored `apps/backend/.env`; offline fonts through a mock module plus a loopback-only placeholder font server outside the repo. All torn down after.
+- `npx --offline e2e run tests/eventos.e2e.ts`: 6 passed, exit 0 (`.audit-logs/eventos-g71-run4.log`). Listeners during the run: 127.0.0.1:3100 and 127.0.0.1:3101 only (`eventos-g71-listeners-run4.log`); nothing listening on 3100/3101 afterwards. Persisted effects are asserted in the tests against the database (stored evento and fecha, interest count and marks, edited place); after the run only the 3 seeded accounts remain (`eventos-g71-db-after-run4.log`).
+- Earlier runs kept as diagnostics: run 1 (`eventos-g71-run1-first-diagnostic.log`) never reached the app because Turbopack fetches mocked font files over HTTP; run 2 failed on `check()` of the `sr-only` radios, fixed by tapping the visible chip inside its fieldset and asserting `toBeChecked()`; run 3 read stored times 3 hours early because the cluster session was America/Buenos_Aires.
+- Follow-up, not a blocker: the test-support Prisma client (`tests/support/seed-e2e.ts`) does not force `TimeZone=UTC` as the backend does (`apps/backend/src/prisma/database-session.ts`), so the stored-time assertion fails on a non-UTC Postgres server.
