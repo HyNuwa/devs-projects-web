@@ -206,14 +206,29 @@ describe('MySubmissions', () => {
       );
     });
 
-    it('shows a rechazado evento with its reason, and no way to edit or resubmit it', async () => {
+    it('shows a rechazado evento with its reason and an edit link to correct and resubmit it', async () => {
       serveEvento({ status: 'REJECTED', reason: 'El enlace acortado no lleva a la inscripción.' });
       render(<MySubmissions />);
 
       const row = await item(/Taller de Git/);
       expect(within(row).getByText('Rechazado')).toBeInTheDocument();
       expect(row).toHaveTextContent('El enlace acortado no lleva a la inscripción.');
-      expect(row).not.toHaveTextContent('Podés corregirlo y reenviarlo.');
+      expect(row).toHaveTextContent(
+        'No se publicó. Podés corregirlo: al guardar los cambios vuelve a revisión previa.',
+      );
+      expect(within(row).getByRole('link', { name: 'Editar y reenviar' })).toHaveAttribute(
+        'href',
+        '/eventos/ev-1/editar',
+      );
+      expect(within(row).getAllByRole('link', { name: /Editar/ })).toHaveLength(1);
+    });
+
+    it('offers no edit link for a retirado evento', async () => {
+      serveEvento({ status: 'REMOVED', reason: 'Es publicidad de un negocio.' });
+      render(<MySubmissions />);
+
+      const row = await item(/Taller de Git/);
+      expect(within(row).getByText('Retirado')).toBeInTheDocument();
       expect(within(row).queryByRole('link', { name: /Editar/ })).not.toBeInTheDocument();
     });
   });

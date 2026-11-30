@@ -835,18 +835,11 @@ describe('PATCH and DELETE /events/:id (e2e)', () => {
     });
 
     describe('statuses that cannot be edited', () => {
-      it.each([
-        [
-          'REMOVED',
-          'Este evento fue retirado y no se puede editar. Si no estás de acuerdo, podés apelar el retiro.',
-        ],
-        [
-          'REJECTED',
-          'Este evento fue rechazado en la revisión previa y no se puede editar.',
-        ],
-      ] as const)('refuses to edit a %s evento', async (status, message) => {
+      it('refuses to edit a REMOVED evento, which goes through an appeal', async () => {
         const author = await createUser(prisma);
-        const { id, body } = await seedEvent(author, validEvent(), { status });
+        const { id, body } = await seedEvent(author, validEvent(), {
+          status: 'REMOVED',
+        });
         const before = await snapshot(id);
 
         const response = await patch(author, id, { ...body, place: 'Aula 8' });
@@ -854,7 +847,172 @@ describe('PATCH and DELETE /events/:id (e2e)', () => {
         expect(response.status).toBe(409);
         expect(response.body).toMatchObject({
           code: 'EVENT_NOT_EDITABLE',
-          message,
+          message:
+            'Este evento fue retirado y no se puede editar. Si no estás de acuerdo, podés apelar el retiro.',
+        });
+        expect(await snapshot(id)).toEqual(before);
+      });
+    });
+
+    // CONTEXT.md «Rechazo en revisión previa»: its author can correct and
+    // resubmit it; saving the edit is the resubmission.
+    describe('a rechazado evento', () => {
+      async function rejected(author: E2eUser) {
+        const seeded = await seedEvent(
+          author,
+          validEvent({ registrationUrl: 'https://bit.ly/abc' }),
+          { status: 'REJECTED', reviewReason: 'URL_SHORTENER' },
+        );
+        const rejection = await prisma.moderationCase.create({
+          data: {
+            kind: 'PRIOR_REVIEW',
+            status: 'CLOSED',
+            targetType: 'EVENT',
+            eventId: seeded.id,
+            targetAuthorId: author.id,
+            decision: 'REJECT',
+            decisionReason: 'El enlace acortado no lleva a la inscripción.',
+            decidedById: (await createUser(prisma, 'MODERATOR')).id,
+            closedAt: hoursAgo(1),
+          },
+        });
+        return { ...seeded, rejection };
+      }
+
+      it('is resubmitted to revisión previa when its author saves a correction', async () => {
+        const author = await createUser(prisma);
+        const { id, body, rejection } = await rejected(author);
+
+        const response = await patch(author, id, {
+          ...body,
+          registrationUrl: 'https://forms.example.com/git',
+        });
+
+        expect(response.status).toBe(200);
+        expect(response.body).toMatchObject({
+          outcome: 'PENDING_REVIEW',
+          reason: 'RESUBMITTED',
+          event: {
+            id,
+            status: 'PENDING_REVIEW',
+            registrationUrl: 'https://forms.example.com/git',
+          },
+        });
+        const row = await prisma.event.findUniqueOrThrow({ where: { id } });
+        expect(row).toMatchObject({
+          status: 'PENDING_REVIEW',
+          reviewReason: null,
+          registrationUrl: 'https://forms.example.com/git',
+        });
+        const cases = await prisma.moderationCase.findMany({
+          where: { eventId: id },
+        });
+        const opened = cases.filter((caso) => caso.id !== rejection.id);
+        expect(cases).toContainEqual(rejection);
+        expect(opened).toEqual([
+          expect.objectContaining({
+            kind: 'PRIOR_REVIEW',
+            status: 'OPEN',
+            targetType: 'EVENT',
+            eventId: id,
+            targetAuthorId: author.id,
+          }),
+        ]);
+        expect(
+          await prisma.moderationEvent.findMany({ where: { eventId: id } }),
+        ).toEqual([
+          expect.objectContaining({
+            action: 'RESUBMITTED',
+            targetType: 'EVENT',
+            eventId: id,
+            caseId: opened[0].id,
+            actorId: author.id,
+            targetUserId: author.id,
+            reason: 'RESUBMITTED',
+            metadata: { label: row.title },
+          }),
+        ]);
+      });
+
+      it('is resubmitted once when two corrections are saved at the same time', async () => {
+        const author = await createUser(prisma);
+        const { id, body } = await rejected(author);
+
+        const responses = await Promise.all([
+          patch(author, id, {
+            ...body,
+            registrationUrl: 'https://forms.example.com/git',
+          }),
+          patch(author, id, {
+            ...body,
+            registrationUrl: 'https://forms.example.com/taller',
+          }),
+        ]);
+
+        expect(responses.map(({ status }) => status).sort()).toEqual([
+          200, 409,
+        ]);
+        expect(
+          responses.find(({ status }) => status === 409)?.body,
+        ).toMatchObject({
+          code: 'EVENT_CHANGED',
+          message:
+            'El evento cambió mientras lo editabas. Recargá la página y probá de nuevo.',
+        });
+        expect(
+          await prisma.moderationCase.count({
+            where: { eventId: id, kind: 'PRIOR_REVIEW', status: 'OPEN' },
+          }),
+        ).toBe(1);
+        expect(
+          await prisma.moderationEvent.count({
+            where: { eventId: id, action: 'RESUBMITTED' },
+          }),
+        ).toBe(1);
+      });
+
+      it('follows the same rules as any edit, and stays rechazado when refused', async () => {
+        const author = await createUser(prisma);
+        const { id, body } = await rejected(author);
+        const before = await snapshot(id);
+
+        const response = await patch(author, id, {
+          ...body,
+          registrationUrl: 'http://forms.example.com/git',
+        });
+
+        expect(response.status).toBe(400);
+        expect(response.body.message).toEqual(
+          expect.arrayContaining([
+            'registrationUrl: los enlaces tienen que empezar con https://',
+          ]),
+        );
+        expect(await snapshot(id)).toEqual(before);
+        expect(
+          await prisma.moderationEvent.count({ where: { eventId: id } }),
+        ).toBe(0);
+      });
+
+      it('is not resubmitted as a duplicate of another live evento', async () => {
+        const author = await createUser(prisma);
+        const startsAt = iso(inDays(9));
+        const existing = await seedEvent(
+          author,
+          validEvent({ title: 'Taller de Git', dates: [{ startsAt }] }),
+        );
+        const { id, body } = await rejected(author);
+        const before = await snapshot(id);
+
+        const response = await patch(author, id, {
+          ...body,
+          title: 'Taller de Git',
+          dates: [{ startsAt }],
+        });
+
+        expect(response.status).toBe(409);
+        expect(response.body).toMatchObject({
+          code: 'DUPLICATE_EVENT',
+          eventId: existing.id,
         });
         expect(await snapshot(id)).toEqual(before);
       });

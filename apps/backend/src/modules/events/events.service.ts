@@ -30,13 +30,9 @@ import {
 const DAILY_CREATION_LIMIT = 5;
 const CREATION_WINDOW_MS = 24 * 3_600_000;
 
-/** A rejected evento cannot be resubmitted; a retired one goes through an appeal. */
-const NOT_EDITABLE_MESSAGES = {
-  REMOVED:
-    'Este evento fue retirado y no se puede editar. Si no estás de acuerdo, podés apelar el retiro.',
-  REJECTED:
-    'Este evento fue rechazado en la revisión previa y no se puede editar.',
-} as const;
+/** A retired evento goes through an appeal; a rejected one is corrected by editing. */
+const REMOVED_NOT_EDITABLE_MESSAGE =
+  'Este evento fue retirado y no se puede editar. Si no estás de acuerdo, podés apelar el retiro.';
 
 const eventSelect = {
   id: true,
@@ -149,17 +145,25 @@ export class EventsService {
     const id = randomUUID();
     const images = await this.images.prepare(id, files);
 
-    // Every check runs after validation and before any flyer is written.
     const fields = eventFields(dto);
-    await this.assertCreationLimit(authorId, now);
-    await this.assertNotDuplicate(authorId, fields.normalizedTitle, dto.dates);
     const reason = await this.priorReviewFor(
       authorId,
       [dto.onlineUrl, dto.registrationUrl],
       now,
     );
 
+    // Every check runs after validation and before any flyer is written, under
+    // the author's lock: parallel requests cannot pass the limit or the
+    // duplicate check together. A refusal discards the prepared flyers.
     const event = await this.images.saveWith(images, async (tx) => {
+      await this.lockAuthor(tx, authorId);
+      await this.assertCreationLimit(tx, authorId, now);
+      await this.assertNotDuplicate(
+        tx,
+        authorId,
+        fields.normalizedTitle,
+        dto.dates,
+      );
       const created = await tx.event.create({
         data: {
           id,
@@ -194,7 +198,9 @@ export class EventsService {
   /**
    * openspec events/publishing «Editing an evento»: the same rules as publishing,
    * except that fechas which already started may stay, and the creation limit
-   * does not apply. Images sent replace the whole set; none keeps it.
+   * does not apply. Images sent replace the whole set; none keeps it. Saving an
+   * edit of a rejected evento resubmits it (CONTEXT.md «Rechazo en revisión
+   * previa»): it goes back to revisión previa with a new caso.
    */
   async update(
     authorId: string,
@@ -204,12 +210,13 @@ export class EventsService {
     now = new Date(),
   ) {
     const current = await this.findOwnEvent(authorId, id, 'editar');
-    if (current.status === 'REMOVED' || current.status === 'REJECTED') {
+    if (current.status === 'REMOVED') {
       throw new ConflictException({
         code: 'EVENT_NOT_EDITABLE',
-        message: NOT_EDITABLE_MESSAGES[current.status],
+        message: REMOVED_NOT_EDITABLE_MESSAGE,
       });
     }
+    const resubmits = current.status === 'REJECTED';
     if (dto.removeImages && files.length > 0) {
       throw new BadRequestException([
         'removeImages: no podés quitar las imágenes y subir otras a la vez',
@@ -223,16 +230,11 @@ export class EventsService {
     await this.assertFacultyExists(dto.facultyId);
 
     const fields = eventFields(dto);
-    await this.assertNotDuplicate(
-      authorId,
-      fields.normalizedTitle,
-      dto.dates,
-      id,
-    );
-    // Only a published evento goes back, and only for a link it did not have.
+    // A published evento goes back only for a link it did not have.
     const known = [current.onlineUrl, current.registrationUrl];
-    const reason =
-      current.status === 'PUBLISHED'
+    const reason = resubmits
+      ? ('RESUBMITTED' as const)
+      : current.status === 'PUBLISHED'
         ? await this.priorReviewFor(
             authorId,
             [dto.onlineUrl, dto.registrationUrl].filter(
@@ -243,12 +245,37 @@ export class EventsService {
         : null;
 
     const persist = async (tx: Prisma.TransactionClient) => {
+      await this.lockAuthor(tx, authorId);
+      // A parallel edit may have changed the status read above (a rejected
+      // evento resubmitted twice would open two casos).
+      const { status } = await tx.event.findUniqueOrThrow({
+        where: { id },
+        select: { status: true },
+      });
+      if (status !== current.status) {
+        throw new ConflictException({
+          code: 'EVENT_CHANGED',
+          message:
+            'El evento cambió mientras lo editabas. Recargá la página y probá de nuevo.',
+        });
+      }
+      await this.assertNotDuplicate(
+        tx,
+        authorId,
+        fields.normalizedTitle,
+        dto.dates,
+        id,
+      );
       await tx.event.update({
         where: { id },
         data: {
           ...fields,
+          // A resubmission has no prior-review code of its own.
           ...(reason
-            ? { status: 'PENDING_REVIEW' as const, reviewReason: reason }
+            ? {
+                status: 'PENDING_REVIEW' as const,
+                reviewReason: resubmits ? null : reason,
+              }
             : {}),
           dates: { deleteMany: {}, create: dateRows(dto.dates) },
         },
@@ -260,6 +287,7 @@ export class EventsService {
           authorId,
           reason,
           fields.title,
+          resubmits ? 'RESUBMITTED' : 'PRIOR_REVIEW_OPENED',
         );
       }
     };
@@ -281,8 +309,8 @@ export class EventsService {
   /**
    * What the author's edit form starts from: every editable field in the
    * `CreateEventDto` names, every fecha (the started ones too) and the flyers.
-   * A retirado or rechazado evento answers too; its status says it cannot be
-   * edited. It reads and never writes.
+   * A retirado evento answers too; its status says it cannot be edited. It
+   * reads and never writes.
    */
   async editable(authorId: string, id: string) {
     const event = await this.prisma.event.findFirst({
@@ -357,10 +385,19 @@ export class EventsService {
     return event;
   }
 
+  /** Serialises the author's creations and edits until `tx` ends. */
+  private async lockAuthor(tx: Prisma.TransactionClient, authorId: string) {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`events:${authorId}`}))`;
+  }
+
   /** 5 creations per rolling 24 hours, whatever happened to them since. */
-  private async assertCreationLimit(authorId: string, now: Date) {
+  private async assertCreationLimit(
+    tx: Prisma.TransactionClient,
+    authorId: string,
+    now: Date,
+  ) {
     const since = new Date(now.getTime() - CREATION_WINDOW_MS);
-    const recent = await this.prisma.event.findMany({
+    const recent = await tx.event.findMany({
       where: { authorId, createdAt: { gte: since } },
       orderBy: { createdAt: 'desc' },
       take: DAILY_CREATION_LIMIT,
@@ -383,6 +420,7 @@ export class EventsService {
 
   /** Same author, title and first fecha as another live evento of theirs. */
   private async assertNotDuplicate(
+    tx: Prisma.TransactionClient,
     authorId: string,
     normalizedTitle: string,
     dates: EventDateDto[],
@@ -391,7 +429,7 @@ export class EventsService {
     const firstStart = Math.min(
       ...dates.map(({ startsAt }) => new Date(startsAt).getTime()),
     );
-    const candidates = await this.prisma.event.findMany({
+    const candidates = await tx.event.findMany({
       where: {
         ...(editedId ? { id: { not: editedId } } : {}),
         authorId,

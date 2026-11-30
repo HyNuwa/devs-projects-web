@@ -311,6 +311,25 @@ describe('POST /events checks (e2e)', () => {
         await expectPublished(await post(author, validEvent()), author);
         expect(await eventsOf(author)).toHaveLength(6);
       });
+
+      it('lets only one of 3 parallel eventos through when the account has 4 in the window', async () => {
+        const author = await createUser(prisma);
+        for (const hours of [20, 15, 10, 5]) {
+          await seedEvent(author, { createdAt: hoursAgo(hours) });
+        }
+
+        const responses = await Promise.all(
+          [1, 2, 3].map(() => post(author, validEvent())),
+        );
+
+        expect(responses.map(({ status }) => status).sort()).toEqual([
+          201, 429, 429,
+        ]);
+        for (const refused of responses.filter((r) => r.status === 429)) {
+          expect(refused.body.code).toBe('EVENT_LIMIT');
+        }
+        expect(await eventsOf(author)).toHaveLength(5);
+      });
     });
 
     describe('duplicates', () => {
@@ -339,6 +358,28 @@ describe('POST /events checks (e2e)', () => {
           expect(await eventsOf(author)).toHaveLength(1);
         },
       );
+
+      it('lets only one of two identical parallel eventos through', async () => {
+        const author = await createUser(prisma);
+        const body = validEvent();
+
+        const responses = await Promise.all([
+          post(author, body),
+          post(author, body),
+        ]);
+
+        expect(responses.map(({ status }) => status).sort()).toEqual([
+          201, 409,
+        ]);
+        const created = responses.find(({ status }) => status === 201)!;
+        const refused = responses.find(({ status }) => status === 409)!;
+        expect(refused.body).toMatchObject({
+          code: 'DUPLICATE_EVENT',
+          eventId: created.body.event.id,
+          message: 'Ya publicaste este evento para esa fecha',
+        });
+        expect(await eventsOf(author)).toHaveLength(1);
+      });
 
       it.each(['PENDING_REVIEW', 'HIDDEN'] as const)(
         'refuses a duplicate of an evento in %s',

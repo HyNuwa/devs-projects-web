@@ -32,10 +32,12 @@ import {
 import { EventForm, type EventFormValues, type StartedFecha, toEventDateRow } from './EventForm';
 import type { StoredEventImage } from './EventImagesField';
 
-/** The PATCH answers 409 `EVENT_NOT_EDITABLE` for these; the page says so first. */
+/**
+ * The PATCH answers 409 `EVENT_NOT_EDITABLE` for these; the page says so first.
+ * A rejected evento is edited: saving it resubmits it.
+ */
 const NOT_EDITABLE: Partial<Record<EditableEvent['status'], string>> = {
   REMOVED: 'Este evento fue retirado y no se puede editar.',
-  REJECTED: 'Este evento fue rechazado en la revisión previa y no se puede editar.',
 };
 
 const IMAGE_FETCH_FAILED =
@@ -100,7 +102,9 @@ export function EditEventForm({ id }: { id: string }) {
   const faculties = useFacultyOptions();
   const [loaded, setLoaded] = useState<{ key: string; state: LoadState } | null>(null);
   const [refusal, setRefusal] = useState<EventRefusal | null>(null);
-  const [pendingReason, setPendingReason] = useState<PriorReviewReason | null>(null);
+  const [pendingReason, setPendingReason] = useState<PriorReviewReason | 'RESUBMITTED' | null>(
+    null,
+  );
   const userId = user?.id;
   const loadKey = userId ? `${userId}:${id}` : null;
   const fichaHref = `/eventos/${encodeURIComponent(id)}`;

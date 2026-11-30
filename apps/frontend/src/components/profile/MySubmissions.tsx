@@ -76,8 +76,9 @@ const dateFormat = new Intl.DateTimeFormat('es-AR', {
   year: 'numeric',
 });
 
-/** A rejected evento cannot be resubmitted, unlike the other contributions. */
-const EVENT_REJECTED_EXPLANATION = 'No se publicó y ya no se puede editar.';
+/** A rejected evento is resubmitted by saving an edit of it. */
+const EVENT_REJECTED_EXPLANATION =
+  'No se publicó. Podés corregirlo: al guardar los cambios vuelve a revisión previa.';
 
 const fechaParts = new Intl.DateTimeFormat('es-AR', {
   timeZone: EVENT_TIME_ZONE,
@@ -275,14 +276,12 @@ function SubmissionItem({
         )
       ) : null}
 
-      {submission.type === 'EVENT' &&
-      submission.status !== 'REMOVED' &&
-      submission.status !== 'REJECTED' ? (
+      {submission.type === 'EVENT' && submission.status !== 'REMOVED' ? (
         <div>
           <Button asChild size="sm" variant="outline">
             <Link href={editHref(submission)}>
               <Pencil aria-hidden="true" className="size-4" />
-              Editar
+              {submission.status === 'REJECTED' ? 'Editar y reenviar' : 'Editar'}
             </Link>
           </Button>
         </div>

@@ -83,13 +83,20 @@ export function SignInPrompt({
   );
 }
 
-/** The confirmation of an evento that waits for revisión previa, with its reason. */
-export function PendingReviewNotice({ reason }: { reason: PriorReviewReason }) {
+/**
+ * The confirmation of an evento that waits for revisión previa, with its reason;
+ * `RESUBMITTED` is a rejected evento its author corrected and sent again.
+ */
+export function PendingReviewNotice({ reason }: { reason: PriorReviewReason | 'RESUBMITTED' }) {
   return (
     <section className="mx-auto grid max-w-2xl gap-4 px-5 py-14 text-center font-sans">
       <Clock aria-hidden="true" className="mx-auto size-10 text-primary" />
       <h1 className="text-4xl font-extrabold tracking-[-0.04em]">En revisión previa</h1>
-      <p className="text-muted-foreground">{priorReviewReasonText[reason]}</p>
+      <p className="text-muted-foreground">
+        {reason === 'RESUBMITTED'
+          ? 'Lo reenviaste: moderación lo revisa de nuevo antes de publicarlo.'
+          : priorReviewReasonText[reason]}
+      </p>
       <p className="font-semibold text-secondary-foreground">
         Tu evento se va a ver cuando moderación lo revise.
       </p>

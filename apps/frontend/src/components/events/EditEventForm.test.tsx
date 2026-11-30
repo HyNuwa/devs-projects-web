@@ -376,16 +376,36 @@ describe('EditEventForm', () => {
     expect(screen.queryByRole('form')).not.toBeInTheDocument();
   });
 
-  it.each([
-    ['REMOVED', 'Este evento fue retirado y no se puede editar.'],
-    ['REJECTED', 'Este evento fue rechazado en la revisión previa y no se puede editar.'],
-  ] as const)('says a %s evento cannot be edited, without the form', async (status, text) => {
-    editRead = () => Promise.resolve({ data: { ...editable, status } });
+  it('says a REMOVED evento cannot be edited, without the form', async () => {
+    editRead = () => Promise.resolve({ data: { ...editable, status: 'REMOVED' } });
     renderPage();
 
-    expect(await screen.findByText(text)).toBeInTheDocument();
+    expect(
+      await screen.findByText('Este evento fue retirado y no se puede editar.'),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('form')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Eliminar evento' })).toBeInTheDocument();
+  });
+
+  it('lets the author correct a REJECTED evento and resubmit it to revisión previa', async () => {
+    editRead = () =>
+      Promise.resolve({
+        data: { ...editable, status: 'REJECTED', reviewReason: 'URL_SHORTENER' },
+      });
+    vi.mocked(api.patch).mockResolvedValue({
+      data: { event: { id: ID }, outcome: 'PENDING_REVIEW', reason: 'RESUBMITTED' },
+    });
+    const user = await openForm();
+
+    expect(screen.queryByText(/no se puede editar/)).not.toBeInTheDocument();
+    await user.click(save());
+
+    expect(await screen.findByRole('heading', { name: 'En revisión previa' })).toBeInTheDocument();
+    expect(
+      screen.getByText('Lo reenviaste: moderación lo revisa de nuevo antes de publicarlo.'),
+    ).toBeInTheDocument();
+    expect(sentEdit().payload).toEqual(unchangedInput);
+    expect(navigation.push).not.toHaveBeenCalled();
   });
 
   it('asks a signed-out visitor to sign in and come back to the edit', () => {
