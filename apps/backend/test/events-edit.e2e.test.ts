@@ -832,6 +832,116 @@ describe('PATCH and DELETE /events/:id (e2e)', () => {
           await prisma.moderationCase.count({ where: { eventId: id } }),
         ).toBe(0);
       });
+
+      describe('while a reportes caso is open', () => {
+        const UNDER_REPORT_MESSAGE =
+          'Este evento tiene reportes pendientes de revisión. Vas a poder hacer este cambio cuando moderación decida.';
+
+        /** A published evento with one report, filed through the API. */
+        async function reported() {
+          const author = await createUser(prisma);
+          const seeded = await seedEvent(author);
+          const filed = await api()
+            .post('/api/v1/reports')
+            .set('Authorization', bearer(app, await createUser(prisma)))
+            .send({
+              targetType: 'EVENT',
+              targetId: seeded.id,
+              reason: 'NO_RELACIONADO',
+            });
+          expect(filed.status).toBe(202);
+          const caso = await prisma.moderationCase.findFirstOrThrow({
+            where: { eventId: seeded.id, kind: 'REPORTS', status: 'OPEN' },
+          });
+          return { author, caso, ...seeded };
+        }
+
+        it('refuses an edit that would send it to revisión previa, and nothing changes', async () => {
+          const { author, caso, id, body } = await reported();
+          const before = await snapshot(id);
+
+          const response = await patch(author, id, {
+            ...body,
+            registrationUrl: 'https://bit.ly/x',
+          });
+
+          expect(response.status).toBe(409);
+          expect(response.body).toMatchObject({
+            code: 'EVENT_UNDER_REPORT',
+            message: UNDER_REPORT_MESSAGE,
+          });
+          expect(await snapshot(id)).toEqual(before);
+          expect(before.event.status).toBe('PUBLISHED');
+          expect(before.cases).toEqual([
+            expect.objectContaining({ id: caso.id, status: 'OPEN' }),
+          ]);
+          expect(
+            await prisma.moderationCase.count({
+              where: { eventId: id, kind: 'PRIOR_REVIEW' },
+            }),
+          ).toBe(0);
+        });
+
+        it('takes an edit that does not send it to revisión previa', async () => {
+          const { author, caso, id, body } = await reported();
+
+          const row = await expectUpdated(
+            await patch(author, id, {
+              ...body,
+              description: `${DESCRIPTION} Traé tu notebook.`,
+            }),
+            id,
+          );
+
+          expect(row).toMatchObject({
+            status: 'PUBLISHED',
+            description: `${DESCRIPTION} Traé tu notebook.`,
+          });
+          expect(
+            await prisma.moderationCase.findMany({ where: { eventId: id } }),
+          ).toEqual([expect.objectContaining({ id: caso.id, status: 'OPEN' })]);
+        });
+
+        it('takes it once moderación decides the caso', async () => {
+          const { author, caso, id, body } = await reported();
+          await api()
+            .post(`/api/v1/moderation/cases/${caso.id}/decision`)
+            .set(
+              'Authorization',
+              bearer(app, await createUser(prisma, 'ADMIN')),
+            )
+            .send({
+              decision: 'KEEP_VISIBLE',
+              reason: 'Decisión e2e con su motivo.',
+            })
+            .expect(201);
+
+          const response = await patch(author, id, {
+            ...body,
+            registrationUrl: 'https://bit.ly/x',
+          });
+
+          expect(response.status).toBe(200);
+          expect(response.body).toMatchObject({
+            outcome: 'PENDING_REVIEW',
+            reason: 'URL_SHORTENER',
+            event: { id, status: 'PENDING_REVIEW' },
+          });
+          expect(
+            await prisma.moderationCase.findMany({
+              where: { eventId: id },
+              orderBy: { openedAt: 'asc' },
+            }),
+          ).toEqual([
+            expect.objectContaining({
+              id: caso.id,
+              kind: 'REPORTS',
+              status: 'CLOSED',
+            }),
+            expect.objectContaining({ kind: 'PRIOR_REVIEW', status: 'OPEN' }),
+          ]);
+        });
+      });
     });
 
     describe('statuses that cannot be edited', () => {

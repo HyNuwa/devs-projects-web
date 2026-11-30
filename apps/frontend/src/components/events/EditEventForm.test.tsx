@@ -334,6 +334,23 @@ describe('EditEventForm', () => {
     expect(navigation.push).not.toHaveBeenCalled();
   });
 
+  it('refuses a change that waits for a reportes decision, keeping the form', async () => {
+    const message =
+      'Este evento tiene reportes pendientes de revisión. Vas a poder hacer este cambio cuando moderación decida.';
+    vi.mocked(api.patch).mockRejectedValue(refusal(409, { code: 'EVENT_UNDER_REPORT', message }));
+    const user = await openForm();
+
+    await user.clear(screen.getByLabelText('Link de inscripción'));
+    await user.type(screen.getByLabelText('Link de inscripción'), 'https://bit.ly/x');
+    await user.click(save());
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    expect(screen.getByRole('form', { name: 'Editar evento' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Link de inscripción')).toHaveValue('https://bit.ly/x');
+    expect(screen.queryByRole('heading', { name: 'En revisión previa' })).not.toBeInTheDocument();
+    expect(navigation.push).not.toHaveBeenCalled();
+  });
+
   it('shows what the server refused', async () => {
     vi.mocked(api.patch).mockRejectedValue(
       refusal(400, { message: ['dates.0.startsAt: la fecha 1 tiene que empezar en el futuro'] }),

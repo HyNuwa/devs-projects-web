@@ -259,6 +259,21 @@ export class EventsService {
             'El evento cambió mientras lo editabas. Recargá la página y probá de nuevo.',
         });
       }
+      if (reason && !resubmits) {
+        // Same lock as ReportsService.file: a report filed now waits for this.
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${id}, 0))`;
+        const reported = await tx.moderationCase.findFirst({
+          where: { kind: 'REPORTS', status: 'OPEN', eventId: id },
+          select: { id: true },
+        });
+        if (reported) {
+          throw new ConflictException({
+            code: 'EVENT_UNDER_REPORT',
+            message:
+              'Este evento tiene reportes pendientes de revisión. Vas a poder hacer este cambio cuando moderación decida.',
+          });
+        }
+      }
       await this.assertNotDuplicate(
         tx,
         authorId,
