@@ -187,7 +187,7 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
 
 ## 8. Verification
 
-- [ ] 8.1 Through a Devin worker, run backend and frontend lint, typecheck, build and test suites, with logs in `.audit-logs/`. Run the backend e2e suite in two batches, plus the migration suite and `npx e2e run`. Verify everything is green except the known pre-existing failures: the two tsc errors and the five lint warnings.
+- [x] 8.1 Through a Devin worker, run backend and frontend lint, typecheck, build and test suites, with logs in `.audit-logs/`. Run the backend e2e suite in two batches, plus the migration suite and `npx e2e run`. Verify everything is green except the known pre-existing failures: the two tsc errors and the five lint warnings.
 - [ ] 8.2 In the running app at 390 px and 1440 px:
   - publish an evento with two fechas and a flyer;
   - see both fechas in the listing and the calendar;
@@ -236,3 +236,13 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
 - `npx --offline e2e run tests/eventos.e2e.ts`: 6 passed, exit 0 (`.audit-logs/eventos-g71-run4.log`). Listeners during the run: 127.0.0.1:3100 and 127.0.0.1:3101 only (`eventos-g71-listeners-run4.log`); nothing listening on 3100/3101 afterwards. Persisted effects are asserted in the tests against the database (stored evento and fecha, interest count and marks, edited place); after the run only the 3 seeded accounts remain (`eventos-g71-db-after-run4.log`).
 - Earlier runs kept as diagnostics: run 1 (`eventos-g71-run1-first-diagnostic.log`) never reached the app because Turbopack fetches mocked font files over HTTP; run 2 failed on `check()` of the `sr-only` radios, fixed by tapping the visible chip inside its fieldset and asserting `toBeChecked()`; run 3 read stored times 3 hours early because the cluster session was America/Buenos_Aires.
 - Follow-up, not a blocker: the test-support Prisma client (`tests/support/seed-e2e.ts`) does not force `TimeZone=UTC` as the backend does (`apps/backend/src/prisma/database-session.ts`), so the stored-time assertion fails on a non-UTC Postgres server.
+
+### Task 8.1
+
+- Ran through Devin workers on an owner-authorized throwaway PostgreSQL 17 cluster (127.0.0.1:55479, builtin C.UTF-8 locale, TimeZone UTC, synthetic ignored `apps/backend/.env`), with a fail-closed guard before every command that creates, migrates or deletes data: it checks that every resolvable database URL, including the derived `_e2e` one, points at that cluster. Every guard passed (`.audit-logs/eventos-g81-guard.log`, `eventos-g81b-guard.log`, `eventos-g81c-guard.log`). No repo file changed.
+- Backend: eslint 0 problems; tsc exactly the 2 known errors (`review-fixes.test.ts(230,27)`, `history-anonymity.e2e.test.ts(116,40)`); `nest build` clean; Jest 40 suites, 335 tests; Vitest 52 files, 461 tests; Vitest e2e batch 1 44 files, 554 tests (`eventos-g81b-be-e2e-batch1.log`), batch 2 44 files, 303 tests; Jest e2e 2 tests.
+- Frontend: eslint exactly the 5 known warnings; tsc 0 errors; Vitest 120 files, 1017 tests; `next build` 38/38 pages.
+- UI: `npx e2e run` 3 files, 12 tests passed on a fresh `_e2e` database (`eventos-g81c-ui-e2e.log`, rerun by the orchestrator); 3100/3101 free before and after.
+- Migration suite: 64/66 on PostgreSQL 17 (`eventos-g81-be-migration.log`, `eventos-g81b-be-migration.log`); `institutions.migration.test.ts:299` and `moderator-scopes.migration.test.ts:155` expect SQLSTATE 23001 and PostgreSQL 17 returns 23503. On a throwaway PostgreSQL 18.1 cluster the full suite passes 66/66 (`eventos-g81-pg18-migration.log`); the orchestrator ran that command itself because Devin smart mode rejected it, after its guard passed. These expectations come from 9e1f6ab (2026-11-18, before eventos) and are server-version dependent; accepted as pre-existing by owner decision, tests unchanged.
+- Environment findings fixed outside the repo: the `C` locale does not case-fold non-ASCII (failed `experiences-related` until the cluster used C.UTF-8); `next build` right before `next dev` left `/auth/login` 404 (cleared the ignored `.next`); the first cold compile can exceed the scaffold test timeout.
+- Follow-ups: pin the target Postgres version (or accept 23001|23503) in the two migration tests; the test-support Prisma client (`tests/support/seed-e2e.ts`) does not force `TimeZone=UTC` like the backend.
