@@ -166,7 +166,7 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
   - the Portada block (up to 3, named after the facultad, hidden when empty).
 
   Implement them. Verify the tests pass.
-- [ ] 6.6 Write a Vitest test for the evento caso preview in the moderation panel (cover, title, fechas, place, links as text, author). Implement it. Verify the test passes.
+- [x] 6.6 Write a Vitest test for the evento caso preview in the moderation panel (cover, title, fechas, place, links as text, author). Implement it. Verify the test passes.
 
 ## 7. UI end-to-end tests and docs
 
@@ -212,3 +212,12 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
 - After final formatting, an independent verifier used an isolated baseline-1193c53 snapshot plus the 19 intended files: `eventos-g65-independent-focused.xml` (47 files, 421 passed) and `eventos-g65-independent-regression.xml` (98 files, 872 passed), with no failures or errors. Its typecheck passed; the parent also reran the frontend typecheck. All 19 candidate hashes matched the live workspace and the verified snapshot.
 - Independent comparison found the shared listing/calendar viewer resolution and URL-filter behavior unchanged. Risk: item 3 (shared viewer helper extraction); independent verification passed. Native assessment/consent is recorded separately after the work-unit commit.
 - Follow-ups, not acceptance blockers: the UI cap uses `slice(0, 3)` but has no over-limit response fixture; `/buscar` can show the existing material-only no-match message above a non-empty Eventos group. Full-feature verification and review remain in groups 8 and 9.
+
+### Task 6.6
+
+- Added the EVENT caso preview, null-subject queue/detail handling, and university-life report labels using existing helpers. Preserved legacy material/reseña/experiencia previews, anonymity, author reveal, conflict restrictions, and decisions.
+- Preserved RED: `.audit-logs/eventos-g66-red.xml` (74 recorded cases, 5 failures including the missing-module synthetic case). Post-normalization focused GREEN: `eventos-g66-green-2.xml` (79 passed).
+- Independent final-candidate proof on an isolated baseline-5980a2a snapshot: `eventos-g66-independent-focused.xml` (8 files, 79 passed), `eventos-g66-independent-regression.xml` (116 files, 987 passed), and clean frontend typecheck. All five candidate source/test hashes matched the verified snapshot and transfer destination.
+- Owner-authorized continuation uses a separate local worktree and branch at the same baseline to preserve the original checkout, HEAD, index, user files, and unresolved 6.5 native transaction. Only the five verified files were transferred; no source bytes were changed. Local dependencies were installed offline from cache with a frozen lockfile and scripts disabled; normal Husky wrappers were materialized from that isolated installation without changing Git configuration.
+- Parent checks in the continuation worktree: clean frontend typecheck and check-only Prettier. Risk: item 3 (shared moderation types/rendering); independent legacy-invariant verification passed. Native assessment and any candidate consent apply separately to this work unit, not to the unresolved 6.5 transaction.
+- Nonblocking follow-ups: no explicit different-end-day test; fecha ordering follows the backend contract; the visible author's existing contribution counter still counts published materials. Full-feature verification and review remain in groups 8 and 9.
