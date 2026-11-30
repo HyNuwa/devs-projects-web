@@ -1,8 +1,7 @@
 import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { Pool } from 'pg';
 import { PrismaClient } from '../generated/prisma/index';
-import { databaseSession } from './database-session';
+import { utcPool } from './database-session';
 
 @Injectable()
 export class PrismaService
@@ -10,16 +9,21 @@ export class PrismaService
   implements OnModuleInit, OnModuleDestroy
 {
   constructor() {
-    const pool = new Pool(databaseSession(process.env.DATABASE_URL));
-    const adapter = new PrismaPg(pool);
-
     super({
-      adapter,
+      adapter: new PrismaPg(utcPool(process.env.DATABASE_URL)),
     });
   }
 
   async onModuleInit() {
     await this.$connect();
+    const [session] = await this.$queryRaw<
+      { TimeZone: string }[]
+    >`SHOW TimeZone`;
+    if (session?.TimeZone !== 'UTC') {
+      throw new Error(
+        `La sesión de la base de datos corre en ${session?.TimeZone}, no en UTC.`,
+      );
+    }
   }
 
   async onModuleDestroy() {

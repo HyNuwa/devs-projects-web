@@ -36,7 +36,7 @@ export type EntryRow = {
 };
 
 // The pg adapter sends a Date as its UTC wall clock and the session runs in
-// UTC (see `databaseSession`), so the cast gives the instant itself.
+// UTC (see `utcPool` in `prisma/database-session.ts`), so the cast gives the instant itself.
 export const instantSql = (instant: Date) =>
   Prisma.sql`${instant}::timestamptz`;
 
