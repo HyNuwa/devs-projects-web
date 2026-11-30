@@ -35,7 +35,7 @@ What exists today:
   - `normalized_title`, which holds the title lowercased, without accents, with spaces collapsed, for the duplicate check;
   - `deleted_at` for soft delete, plus `created_at` and `updated_at`.
 - `event_dates`:
-  - `id`, `event_id` (`ON DELETE CASCADE`), `starts_at` (`timestamptz`, required) and `ends_at` (nullable, after `starts_at`), both in UTC;
+  - `id`, `event_id` (`ON DELETE CASCADE`), `starts_at` (`timestamptz`, required) and `ends_at` (nullable, after `starts_at` and at most 7 days after it, checked by the API), both in UTC. Every database session runs `SET TIME ZONE 'UTC'` when it connects (not the `options` startup parameter, which a URL can override and poolers refuse), and the API checks `SHOW TimeZone` at boot;
   - an index on `(starts_at)` for the listing and the calendar.
   - The duplicate check uses the earliest `starts_at` of the evento.
 - `event_images`: `id`, `event_id` (cascade), `position` from 0 to 2, unique `(event_id, position)`, and `path`.

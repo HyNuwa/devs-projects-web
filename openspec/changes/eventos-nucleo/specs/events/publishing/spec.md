@@ -21,7 +21,7 @@ A place (aula o espacio) SHALL be required unless the modalidad is Virtual. Opti
 - whether it is gratis;
 - for a paid evento, a price note of at most 80 characters.
 
-Every link SHALL be an `https` URL. Each fecha SHALL have a start and MAY have an end, which SHALL be after the start. When an evento is created or a fecha is added, the fecha's start SHALL be in the future and less than one year away. Times SHALL be entered and shown in the `America/Argentina/Jujuy` time zone.
+Every link SHALL be an `https` URL. Each fecha SHALL have a start and MAY have an end, which SHALL be after the start and at most 7 days after it. In the form, an end time earlier than the start time SHALL mean the next day, and the row SHALL say «Termina el día siguiente». When an evento is created or a fecha is added, the fecha's start SHALL be in the future and less than one year away. Times SHALL be entered and shown in the `America/Argentina/Jujuy` time zone.
 
 #### Scenario: Valid presencial evento
 - **WHEN** a student publishes a Taller at FI, presencial in «Aula 15», for one fecha next week, with no links
@@ -39,6 +39,14 @@ Every link SHALL be an `https` URL. Each fecha SHALL have a start and MAY have a
 - **WHEN** a student publishes an evento whose only fecha started yesterday
 - **THEN** it is refused, naming that fecha
 
+#### Scenario: Overnight fecha
+- **WHEN** a student enters a fecha on Friday from 22:00 to 02:00
+- **THEN** the fecha ends on Saturday at 02:00 and the row says «Termina el día siguiente»
+
+#### Scenario: Fecha longer than a week
+- **WHEN** an evento is sent with a fecha that ends 7 days and 1 minute after it starts
+- **THEN** it is refused, saying a fecha can last at most 7 days
+
 #### Scenario: Eleven fechas
 - **WHEN** a student publishes an evento with 11 fechas
 - **THEN** it is refused, saying the limit is 10
@@ -51,7 +59,7 @@ An evento SHALL be published under the account of its author, never anonymously.
 - **THEN** «Quién organiza» shows Max linking to `/usuarios/max`, with «Publicado por la comunidad»
 
 ### Requirement: Flyers
-An evento SHALL accept up to 3 images, each a JPG, PNG or WebP file of at most 5 MB. The first image SHALL be the cover. Every stored image SHALL be normalized to a 4:5 portrait WebP, cropped to fill the frame. A file that cannot be opened as an image SHALL be refused with a clear message, and nothing of that evento is stored. An evento without images SHALL show a cover made from its title and its tipo's color wherever a flyer would appear.
+An evento SHALL accept up to 3 images, each a JPG, PNG or WebP file of at most 5 MB and at most 50 megapixels. The first image SHALL be the cover. Every stored image SHALL be normalized to a 4:5 portrait WebP, cropped to fill the frame. A file that cannot be opened as an image SHALL be refused with a clear message, and nothing of that evento is stored. An evento without images SHALL show a cover made from its title and its tipo's color wherever a flyer would appear.
 
 #### Scenario: Three flyers
 - **WHEN** a student publishes an evento with three valid images
@@ -64,6 +72,10 @@ An evento SHALL accept up to 3 images, each a JPG, PNG or WebP file of at most 5
 #### Scenario: Fake image
 - **WHEN** a student uploads a text file renamed to `flyer.png`
 - **THEN** the evento is refused with a message that the image could not be read
+
+#### Scenario: Huge image
+- **WHEN** a student uploads a 4 MB PNG of 10000 × 10000 pixels
+- **THEN** it is refused, saying images can have at most 50 megapixels
 
 #### Scenario: No flyer
 - **WHEN** an evento has no images
@@ -150,8 +162,9 @@ The author SHALL delete their evento after confirming. A deleted evento SHALL di
 
 ### Requirement: Evento casos in the moderation panel
 A caso about an evento SHALL show in Casos:
-- the cover;
-- the title, tipo and facultad;
+- every flyer, in order, the first marked as the cover;
+- the title, tipo, facultad and audiencia;
+- gratis or the price note, and the cupo;
 - every fecha;
 - the place;
 - the links, as text, without opening them;

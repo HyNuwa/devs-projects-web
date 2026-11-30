@@ -201,6 +201,7 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
 ## 9. Code review
 
 - [x] 9.1 Review the change with a fresh read-only reviewer (Devin on Fable 5.2, `git diff <branch point>...HEAD`), triage, fix the confirmed findings and re-review the fixes. Record the outcome here.
+- [x] 9.2 Fix the 8 should-fix findings of the pre-merge review of PR #152 (owner-approved), test-first, and re-review them. Record the outcome here.
 
 ## Verification evidence
 
@@ -276,3 +277,16 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
 - Dropped: `rollback.sql` has no automated test (it was verified by hand in 1.2 and is not runtime code of the change).
 - Follow-ups from the review: a deleted evento leaves its open casos undecidable (same as materials today); flyers stay downloadable under `/uploads` after ocultamiento, retiro, rejection or deletion (needs an owner policy decision); every edit regenerates fecha ids, so a shared `?date=` link falls back to the next fecha; `GET /events/month` has no row cap; an edit can still overwrite a moderation decision committed between its status re-read and its update (use `FOR UPDATE` or a conditional update).
 - Follow-ups from the re-review: a resubmitted evento stores `reviewReason: null`, so Mis envíos and the ficha show no reason while it waits (events/publishing «Mis envíos»: "the reason when it is in revisión previa"); `@Max` on `capacity` has no Spanish message and the form has no upper bound; no concurrency test for the duplicate check on edits, and the device-facultad fix is tested at hook level only; the frontend `EventEdit` type does not include `'RESUBMITTED'`; the parallel-resubmission test may also see 200/200 if the second request reads after the first commits (counts still hold).
+
+### Task 9.2
+
+- Pre-merge review of PR #152 (Devin on Fable 5.2, read-only, `git diff 61d3c7a...83b5d53`, tree hash unchanged): 0 blockers, 8 confirmed should-fix, 12 nits (nits and improvements stay follow-ups). The owner approved fixing the 8.
+- Product choices (smallest spec-consistent option, recorded in the specs):
+  - A fecha lasts at most 7 days (events/publishing «What an evento holds»); API only, no CHECK. In the form an end time earlier than the start time is the next day, with «Termina el día siguiente»; an untouched stored fecha keeps its instants on edit.
+  - Me interesa (mark and unmark) requires an active account; Guardar does not, because moderation/sanctions lets a silenced account save (events/interest «Me interesa»). The refusal reuses the «Me sirvió» explanation.
+  - Flyers: at most 50 megapixels (events/publishing «Flyers»); POST and PATCH `/events` use the existing `communityWrite` rate limit.
+  - Evento casos show every flyer, gratis or the price note, the cupo and the audiencia (events/publishing «Evento casos in the moderation panel»).
+  - Every database session runs `SET TIME ZONE 'UTC'` on connect instead of the `options` startup parameter, and the API checks `SHOW TimeZone` at boot (design.md).
+- Commits: `fe88bc9` (fecha cap, Me interesa guard, flyer pixel cap, pre-checks and rate limit), `f2d0f56` (full evento preview for moderators), `bf1ff3e` (UTC on connect), `9ff9968` (overnight fechas, fecha error focus and alert, radio focus rings incl. the reseña forms).
+- Test-first through Devin workers on separate databases of an owner-authorized throwaway PostgreSQL 17 cluster (127.0.0.1:55479, builtin C.UTF-8, UTC, synthetic ignored `apps/backend/.env`, fail-closed guard before every database command). RED logs: `fix-b1-{e2e,unit,fe}-red.log`, `fix-b2-{be,fe}-red.log`, `fix-b3-red.log` (a 3-hour shift with `options=` in the URL), `fix-f1-red.log`, `fix-f1b-red{1,2}.log`.
+- Full verification after the fixes (`.audit-logs/fixfinal-*.log`, guard 6/6 PASS): backend eslint 0; tsc only the 2 known errors; nest build ok; Jest 335/335; Vitest 469/470, the failure is `plan-reading/safe-fetch.test.ts` timing out under load (code not touched by this change, 3/3 green alone: `fixfinal-safefetch-rerun*.log`); backend e2e batch 1 574/574 and batch 2 303/303; Jest e2e 2/2; migration suite 64/66 (the known PG 17 SQLSTATE pair); frontend eslint the 5 known warnings, tsc 0, Vitest 1045/1045, next build ok; UI e2e 11/12, the scaffold `example.e2e.ts` timed out on the first cold compile and passed on a guarded rerun (`fixfinal-ui-e2e-example-rerun.log`); all 6 eventos UI tests passed. After the commit hook's formatters: backend tsc (2 known), events unit tests and the touched frontend folders (667/667) green again (`postcommit-*.log`). `openspec validate eventos-nucleo --strict`: valid.

@@ -5,7 +5,7 @@ Lets students mark the eventos they are interested in, shown as a public count t
 ## ADDED Requirements
 
 ### Requirement: Me interesa
-A signed-in account SHALL mark and unmark Me interesa on a public evento. An account SHALL count at most once per evento. The evento SHALL show the number of accounts that marked it, and no surface or response SHALL reveal who marked it, including to the author and to moderators. The author SHALL NOT mark their own evento. The count SHALL apply to the whole evento, not to one fecha. Marking an evento whose fechas all passed SHALL be refused.
+A signed-in account SHALL mark and unmark Me interesa on a public evento. An account SHALL count at most once per evento. The evento SHALL show the number of accounts that marked it, and no surface or response SHALL reveal who marked it, including to the author and to moderators. The author SHALL NOT mark their own evento. The count SHALL apply to the whole evento, not to one fecha. Marking an evento whose fechas all passed SHALL be refused. A silenced or suspended account SHALL NOT mark or unmark Me interesa; the server SHALL refuse it with the same explanation as «Me sirvió», and the ficha SHALL show that explanation. Guardar stays available to it.
 
 #### Scenario: Student marks an evento
 - **WHEN** a signed-in student activates Me interesa on an evento with 4 interested
@@ -22,6 +22,10 @@ A signed-in account SHALL mark and unmark Me interesa on a public evento. An acc
 #### Scenario: Author marks their own evento
 - **WHEN** the author sends Me interesa for their own evento
 - **THEN** it is refused, and the ficha does not offer the button to the author
+
+#### Scenario: Silenced account
+- **WHEN** a silenced account activates Me interesa
+- **THEN** it is refused, saying until when the account is silenced, and the count does not change
 
 #### Scenario: Nobody sees who
 - **WHEN** the author or a moderator looks at an evento with 5 interested
