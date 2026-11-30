@@ -1,6 +1,6 @@
 import { TipoPill } from '@/components/events/EventCard';
 import { EventCover } from '@/components/events/EventCover';
-import { eventModalityLabels } from '@/components/events/event-labels';
+import { eventAudienceLabels, eventModalityLabels } from '@/components/events/event-labels';
 import { eventImageUrl, jujuyDateParts, jujuyEntryLabel } from '@/lib/events-client';
 import type { EventCaseTarget } from '@/lib/moderation-client';
 
@@ -32,24 +32,41 @@ export function EventCasePreview({ target }: { target: EventCaseTarget }) {
     ['Enlace online', target.onlineUrl],
     ['Inscripción', target.registrationUrl],
   ] as const;
+  const flyers = target.images;
+  const price = target.isFree ? 'Gratis' : target.priceNote;
   return (
     <div className="grid content-start gap-4">
-      <div className="relative aspect-[4/5] w-full max-w-60 overflow-hidden rounded-xl border-[1.5px] border-foreground bg-[#EFE8DA]">
-        {target.cover ? (
-          // eslint-disable-next-line @next/next/no-img-element -- a flyer served by the API host
-          <img
-            alt={`Flyer de ${target.title}`}
-            className="absolute inset-0 size-full object-cover"
-            src={eventImageUrl(target.cover)}
-          />
-        ) : (
+      {flyers.length ? (
+        <div className="grid max-w-md grid-cols-3 gap-2">
+          {flyers.map((flyer, index) => (
+            <figure className="grid content-start gap-1" key={flyer.path}>
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl border-[1.5px] border-foreground bg-[#EFE8DA]">
+                {/* eslint-disable-next-line @next/next/no-img-element -- a flyer served by the API host */}
+                <img
+                  alt={
+                    index === 0
+                      ? `Flyer de ${target.title}`
+                      : `Flyer ${index + 1} de ${target.title}`
+                  }
+                  className="absolute inset-0 size-full object-cover"
+                  src={eventImageUrl(flyer.path)}
+                />
+              </div>
+              <figcaption className="text-xs font-bold text-secondary-foreground">
+                {index === 0 ? 'Portada' : `Flyer ${index + 1}`}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      ) : (
+        <div className="relative aspect-[4/5] w-full max-w-60 overflow-hidden rounded-xl border-[1.5px] border-foreground bg-[#EFE8DA]">
           <EventCover
             category={target.category}
             className="absolute inset-0"
             title={target.title}
           />
-        )}
-      </div>
+        </div>
+      )}
       <dl className="grid gap-3">
         <Field label="Tipo">
           <TipoPill category={target.category} />
@@ -73,6 +90,13 @@ export function EventCasePreview({ target }: { target: EventCaseTarget }) {
           </dd>
         </div>
         <Field label="Lugar">{target.place ?? eventModalityLabels.VIRTUAL}</Field>
+        {price ? <Field label="Costo">{price}</Field> : null}
+        {target.capacity ? (
+          <Field label="Cupo">{`${target.capacity} lugares · informativo, lo indica el organizador`}</Field>
+        ) : null}
+        {target.audience ? (
+          <Field label="¿Para quiénes es?">{eventAudienceLabels[target.audience]}</Field>
+        ) : null}
         {links.map(([label, url]) =>
           url ? (
             <Field key={label} label={label}>

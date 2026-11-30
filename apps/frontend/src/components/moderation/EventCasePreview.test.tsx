@@ -6,7 +6,9 @@ import type { EventCaseTarget } from '@/lib/moderation-client';
 
 import { EventCasePreview } from './EventCasePreview';
 
-const target = (overrides: Partial<EventCaseTarget> = {}): EventCaseTarget => ({
+type Target = EventCaseTarget;
+
+const target = (overrides: Partial<Target> = {}): Target => ({
   type: 'EVENT',
   id: 'event-1',
   status: 'PUBLISHED',
@@ -14,6 +16,15 @@ const target = (overrides: Partial<EventCaseTarget> = {}): EventCaseTarget => ({
   subject: null,
   isAnonymous: false,
   cover: '/uploads/events/event-1/0.webp',
+  images: [
+    { path: '/uploads/events/event-1/0.webp', position: 0 },
+    { path: '/uploads/events/event-1/1.webp', position: 1 },
+    { path: '/uploads/events/event-1/2.webp', position: 2 },
+  ],
+  isFree: false,
+  priceNote: 'Bono contribución $2000',
+  capacity: 40,
+  audience: 'OPEN',
   title: 'Hackatón de invierno',
   description: 'Dos días para armar un proyecto en equipo con mentores de la facultad.',
   category: 'COMPETITION',
@@ -33,17 +44,22 @@ const target = (overrides: Partial<EventCaseTarget> = {}): EventCaseTarget => ({
 afterEach(cleanup);
 
 describe('EventCasePreview', () => {
-  it('shows the flyer cover, served by the API host', () => {
+  it('shows every flyer in order, served by the API host, the first as the portada', () => {
     render(<EventCasePreview target={target()} />);
 
-    expect(screen.getByRole('img', { name: 'Flyer de Hackatón de invierno' })).toHaveAttribute(
-      'src',
-      eventImageUrl('/uploads/events/event-1/0.webp'),
-    );
+    const flyers = screen.getAllByRole('img', { name: /^Flyer/ });
+    expect(flyers.map((flyer) => [flyer.getAttribute('alt'), flyer.getAttribute('src')])).toEqual([
+      ['Flyer de Hackatón de invierno', eventImageUrl('/uploads/events/event-1/0.webp')],
+      ['Flyer 2 de Hackatón de invierno', eventImageUrl('/uploads/events/event-1/1.webp')],
+      ['Flyer 3 de Hackatón de invierno', eventImageUrl('/uploads/events/event-1/2.webp')],
+    ]);
+    const figures = screen.getAllByRole('figure');
+    expect(figures.map((figure) => figure.textContent)).toEqual(['Portada', 'Flyer 2', 'Flyer 3']);
+    expect(within(figures[0]).getByRole('img')).toBe(flyers[0]);
   });
 
   it('draws the generated cover for an evento without flyers', () => {
-    render(<EventCasePreview target={target({ cover: null })} />);
+    render(<EventCasePreview target={target({ cover: null, images: [] })} />);
 
     expect(
       screen.getByRole('img', { name: 'Portada generada: Hackatón de invierno' }),
@@ -60,6 +76,27 @@ describe('EventCasePreview', () => {
     expect(
       screen.getByText('Dos días para armar un proyecto en equipo con mentores de la facultad.'),
     ).toBeInTheDocument();
+  });
+
+  it('shows the price note, the informative cupo and the audiencia', () => {
+    render(<EventCasePreview target={target()} />);
+
+    expect(screen.getByText('Costo').nextElementSibling).toHaveTextContent(
+      'Bono contribución $2000',
+    );
+    expect(screen.getByText('Cupo').nextElementSibling).toHaveTextContent(
+      '40 lugares · informativo, lo indica el organizador',
+    );
+    expect(screen.getByText('¿Para quiénes es?').nextElementSibling).toHaveTextContent(
+      'Abierto a todos',
+    );
+  });
+
+  it('reads «Gratis» for a free evento and leaves out an unset cupo', () => {
+    render(<EventCasePreview target={target({ isFree: true, priceNote: null, capacity: null })} />);
+
+    expect(screen.getByText('Costo').nextElementSibling).toHaveTextContent('Gratis');
+    expect(screen.queryByText('Cupo')).not.toBeInTheDocument();
   });
 
   it('lists every fecha on the Jujuy clock, past ones included, in order', () => {

@@ -1,7 +1,7 @@
 import { api } from '@/lib/api';
 import type { ModerationTargetType, ReportReason } from '@/lib/report-client';
 import type { PublicationStatus } from '@/lib/submissions-client';
-import type { EventCategory, EventModality } from '@/types/events';
+import type { EventAudience, EventCategory, EventModality } from '@/types/events';
 
 export type ModerationDecision = 'KEEP_VISIBLE' | 'REMOVE' | 'RESTORE' | 'APPROVE' | 'REJECT';
 
@@ -84,6 +84,13 @@ export type EventCaseTarget = {
   registrationUrl: string | null;
   faculty: { id: string; name: string; shortName: string };
   dates: Array<{ startsAt: string; endsAt: string | null }>;
+  /** Every flyer in order; position 0 is the cover. */
+  images: Array<{ path: string; position: number }>;
+  isFree: boolean;
+  priceNote: string | null;
+  /** Informative cupo. */
+  capacity: number | null;
+  audience: EventAudience;
 };
 
 export type CaseDetail = {

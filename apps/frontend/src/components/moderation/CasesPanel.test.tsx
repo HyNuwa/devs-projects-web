@@ -483,6 +483,11 @@ describe('CasesPanel · evento casos', () => {
       { startsAt: '2025-03-14T22:00:00.000Z', endsAt: null },
       { startsAt: '2026-12-05T20:30:00.000Z', endsAt: '2026-12-05T23:00:00.000Z' },
     ],
+    images: [{ path: '/uploads/events/event-1/0.webp', position: 0 }],
+    isFree: true,
+    priceNote: null,
+    capacity: null,
+    audience: 'UNIVERSITY',
   };
   const eventItem = queueItem({
     caseId: 'case-event',

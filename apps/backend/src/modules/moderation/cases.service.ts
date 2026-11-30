@@ -78,15 +78,22 @@ const caseInclude = {
       place: true,
       onlineUrl: true,
       registrationUrl: true,
+      isFree: true,
+      priceNote: true,
+      capacity: true,
+      audience: true,
       status: true,
       hiddenAt: true,
       faculty: { select: { id: true, name: true, shortName: true } },
-      // Every fecha, past ones included, and the cover (position 0).
+      // Every fecha, past ones included, and every flyer in order.
       dates: {
         orderBy: { startsAt: 'asc' },
         select: { startsAt: true, endsAt: true },
       },
-      images: { where: { position: 0 }, select: { path: true } },
+      images: {
+        orderBy: { position: 'asc' },
+        select: { path: true, position: true },
+      },
     },
   },
   reports: {
@@ -133,7 +140,7 @@ function caseTarget(record: CaseRecord): CaseTarget {
       hiddenAt,
       subject: null,
       // Without flyers the cover is null and the panel draws the generated one.
-      content: { cover: images[0]?.path ?? null, ...rest },
+      content: { cover: images[0]?.path ?? null, images, ...rest },
     };
   }
   if (record.material) {

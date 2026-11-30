@@ -182,6 +182,14 @@ describe('Evento casos in the Casos API (e2e)', () => {
         onlineUrl: 'https://meet.example.com/hackaton',
         registrationUrl: 'https://forms.example.com/inscripcion',
         description: DESCRIPTION,
+        images: [
+          { path: '/uploads/events/x/0-a.webp', position: 0 },
+          { path: '/uploads/events/x/1-b.webp', position: 1 },
+        ],
+        isFree: false,
+        priceNote: null,
+        capacity: null,
+        audience: 'UNIVERSITY',
       });
       expect(detail.author).toMatchObject({
         hidden: false,
