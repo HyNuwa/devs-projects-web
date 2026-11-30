@@ -188,7 +188,7 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
 ## 8. Verification
 
 - [x] 8.1 Through a Devin worker, run backend and frontend lint, typecheck, build and test suites, with logs in `.audit-logs/`. Run the backend e2e suite in two batches, plus the migration suite and `npx e2e run`. Verify everything is green except the known pre-existing failures: the two tsc errors and the five lint warnings.
-- [ ] 8.2 In the running app at 390 px and 1440 px:
+- [x] 8.2 In the running app at 390 px and 1440 px:
   - publish an evento with two fechas and a flyer;
   - see both fechas in the listing and the calendar;
   - open the ficha from the second fecha;
@@ -196,7 +196,7 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
   - report it, and see the caso as an FI moderator.
 
   Verify each step behaves as the specs say.
-- [ ] 8.3 Run `graphify update .` and `openspec validate eventos-nucleo --strict`. Verify both succeed.
+- [x] 8.3 Run `graphify update .` and `openspec validate eventos-nucleo --strict`. Verify both succeed.
 
 ## 9. Code review
 
@@ -246,3 +246,18 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
 - Migration suite: 64/66 on PostgreSQL 17 (`eventos-g81-be-migration.log`, `eventos-g81b-be-migration.log`); `institutions.migration.test.ts:299` and `moderator-scopes.migration.test.ts:155` expect SQLSTATE 23001 and PostgreSQL 17 returns 23503. On a throwaway PostgreSQL 18.1 cluster the full suite passes 66/66 (`eventos-g81-pg18-migration.log`); the orchestrator ran that command itself because Devin smart mode rejected it, after its guard passed. These expectations come from 9e1f6ab (2026-11-18, before eventos) and are server-version dependent; accepted as pre-existing by owner decision, tests unchanged.
 - Environment findings fixed outside the repo: the `C` locale does not case-fold non-ASCII (failed `experiences-related` until the cluster used C.UTF-8); `next build` right before `next dev` left `/auth/login` 404 (cleared the ignored `.next`); the first cold compile can exceed the scaffold test timeout.
 - Follow-ups: pin the target Postgres version (or accept 23001|23503) in the two migration tests; the test-support Prisma client (`tests/support/seed-e2e.ts`) does not force `TimeZone=UTC` like the backend.
+
+### Task 8.2
+
+- Ran on a separate guarded throwaway database (`manual_check_e2e` on the 127.0.0.1:55479 cluster, demo seed: `user` as the established author, `lucia.p` as the second student, `moderator` with FI scope), apps on 127.0.0.1:3100/3101 only (`.audit-logs/eventos-g82-listeners.log`), driven with Chrome DevTools in isolated contexts per account. Screenshots: `.audit-logs/eventos-g82-*.png`.
+- At 390 px the author published «Charla de prueba 8.2 con flyer» with fechas 3 Dec 18:00 and 10 Dec 19:30 and a synthetic PNG flyer; it published at once, the flyer was stored as a 1080x1350 (4:5) image, and the database holds 2 fechas and 1 image (`eventos-g82-db-check.log`).
+- Listing (390 and 1440 px): one entry per fecha, each linking its own `?date=` (the first fecha also as the Destacado). Calendar December 2026 (390 and 1440 px): the evento on 3 and 10 December. Opening the 10 December entry shows «Esta fecha» Thursday 10 December 19:30 and «Otras fechas» Thursday 3 December 18:00.
+- At 1440 px `lucia.p` marked Me interesa: the button became pressed and the count went from 0 to 1 interesado (stored `interest_count` 1). The same account reported it as «Información posiblemente engañosa»; the database has the report on an OPEN REPORTS caso for the evento.
+- The FI moderator («Tu rol: moderación · FI UNJU») sees the caso under Reportados at 1440 and 390 px. Its preview shows the cover, title, tipo, facultad, both fechas, place, description, the report and the author (@user). The evento had no links, so «links as text» was not exercised here (covered by 6.6 tests). No horizontal overflow on any checked page at 390 px.
+- Follow-up, not a spec deviation: the Casos queue row for an evento reads «Evento · 1 reporte» without the evento title, while material rows show their title.
+- Note: the e2e MCP refuses uploads outside its project root, so the browser steps used Chrome DevTools; `sr-only` radios also need a click on their visible label there.
+
+### Task 8.3
+
+- `openspec validate eventos-nucleo --strict`: «Change 'eventos-nucleo' is valid» (`.audit-logs/eventos-g83-openspec-validate.log`). `graphify update .`: exit 0, graph updated in the ignored `graphify-out/` (`eventos-g83-graphify.log`).
+- Group 8 runtime torn down: both clusters stopped and deleted, synthetic `.env`, password and env scripts removed, font server and apps stopped; ports 3100, 3101, 55479, 55480 and 55481 free.
