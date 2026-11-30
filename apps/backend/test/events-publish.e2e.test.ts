@@ -641,6 +641,37 @@ describe('POST /events (e2e)', () => {
         );
       });
 
+      it('accepts a fecha that lasts exactly 7 days', async () => {
+        const start = inDays(7);
+
+        await expectPublished(
+          validEvent({
+            dates: [
+              {
+                startsAt: iso(start),
+                endsAt: iso(new Date(start.getTime() + 7 * DAY_MS)),
+              },
+            ],
+          }),
+        );
+      });
+
+      it('refuses a fecha that lasts 7 days and 1 minute', async () => {
+        const start = inDays(7);
+
+        await expectRefusedSaying(
+          validEvent({
+            dates: [
+              {
+                startsAt: iso(start),
+                endsAt: iso(new Date(start.getTime() + 7 * DAY_MS + 60_000)),
+              },
+            ],
+          }),
+          'dates.0.endsAt: una fecha puede durar como máximo 7 días',
+        );
+      });
+
       it.each([
         ['a start that is not a date', { startsAt: 'mañana' }],
         ['no start', { endsAt: iso(inDays(7)) }],

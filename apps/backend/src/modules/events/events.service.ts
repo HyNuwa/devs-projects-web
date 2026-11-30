@@ -141,11 +141,20 @@ export class EventsService {
     const problems = fechaProblems(dto.dates, now);
     if (problems.length > 0) throw new BadRequestException(problems);
     await this.assertFacultyExists(dto.facultyId);
+    const fields = eventFields(dto);
+    // Unlocked pre-checks, so a refused request decodes no flyer; the locked
+    // ones below still decide parallel requests.
+    await this.assertCreationLimit(this.prisma, authorId, now);
+    await this.assertNotDuplicate(
+      this.prisma,
+      authorId,
+      fields.normalizedTitle,
+      dto.dates,
+    );
 
     const id = randomUUID();
     const images = await this.images.prepare(id, files);
 
-    const fields = eventFields(dto);
     const reason = await this.priorReviewFor(
       authorId,
       [dto.onlineUrl, dto.registrationUrl],
@@ -307,6 +316,14 @@ export class EventsService {
       }
     };
     if (files.length > 0 || dto.removeImages) {
+      // Before decoding the flyers; `persist` checks again under the lock.
+      await this.assertNotDuplicate(
+        this.prisma,
+        authorId,
+        fields.normalizedTitle,
+        dto.dates,
+        id,
+      );
       await this.images.replace(id, files, persist);
     } else {
       await this.prisma.$transaction(persist);

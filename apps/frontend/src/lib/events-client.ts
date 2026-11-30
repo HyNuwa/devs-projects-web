@@ -278,3 +278,14 @@ export function eventPublicationRefusal(
   }
   return null;
 }
+
+/**
+ * Why the API refused Me interesa with 403 (a silenced or suspended account,
+ * or the author's own evento), in its own words; `null` for anything else.
+ */
+export function eventInterestRefusal(error: unknown): string | null {
+  const response = (error as { response?: { status?: number; data?: { message?: unknown } } })
+    ?.response;
+  const message = response?.data?.message;
+  return response?.status === 403 && typeof message === 'string' && message.trim() ? message : null;
+}

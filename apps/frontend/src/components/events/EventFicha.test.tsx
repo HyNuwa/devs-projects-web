@@ -344,6 +344,29 @@ describe('EventFicha (/eventos/[id])', () => {
     expect(screen.getByText('4 interesados')).toBeInTheDocument();
   });
 
+  it.each([
+    ['marking', 'put', { ...notInterested }, 4],
+    ['unmarking', 'delete', { ...notInterested, interested: true }, 5],
+  ] as const)(
+    'says why a silenced account cannot change Me interesa when %s, and rolls it back',
+    async (_case, method, viewer, count) => {
+      signIn();
+      const message = 'Estás silenciado hasta el 03/12/2026';
+      vi.mocked(api[method]).mockRejectedValue({
+        response: { status: 403, data: { code: 'ACCOUNT_MUTED', message } },
+      });
+      const user = userEvent.setup();
+      await open(ficha({ interestCount: count, viewer }));
+
+      const interest = screen.getByRole('button', { name: 'Me interesa' });
+      await user.click(interest);
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(message);
+      expect(interest).toHaveAttribute('aria-pressed', String(viewer.interested));
+      expect(screen.getByText(`${count} interesados`)).toBeInTheDocument();
+    },
+  );
+
   it('Author marks their own evento: no Me interesa, no Reportar, but Guardar and Editar', async () => {
     signIn();
     await open(ficha({ viewer: { isAuthor: true, interested: false, saved: false } }));

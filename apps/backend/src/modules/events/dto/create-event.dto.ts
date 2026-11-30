@@ -70,17 +70,38 @@ class EndsAfterStartConstraint implements ValidatorConstraintInterface {
   }
 }
 
+/** The longest a fecha may last, so an open end cannot keep it upcoming. */
+const MAX_FECHA_MS = 7 * 24 * 3_600_000;
+
+@ValidatorConstraint({ name: 'lastsAtMostSevenDays', async: false })
+class LastsAtMostSevenDaysConstraint implements ValidatorConstraintInterface {
+  validate(endsAt: unknown, args: ValidationArguments) {
+    const { startsAt } = args.object as { startsAt?: unknown };
+    if (typeof endsAt !== 'string' || typeof startsAt !== 'string') return true;
+    return (
+      new Date(endsAt).getTime() - new Date(startsAt).getTime() <= MAX_FECHA_MS
+    );
+  }
+
+  defaultMessage() {
+    return '$property: una fecha puede durar como máximo 7 días';
+  }
+}
+
 export class EventDateDto {
   @ApiProperty({ example: '2026-10-17T17:30:00-03:00' })
   @IsISO8601({ strict: true }, { message: ZONED_TIME_MESSAGE })
   @Matches(ZONED_TIME, { message: ZONED_TIME_MESSAGE })
   startsAt: string;
 
-  @ApiPropertyOptional({ description: 'Después del inicio' })
+  @ApiPropertyOptional({
+    description: 'Después del inicio y hasta 7 días después',
+  })
   @IsOptional()
   @IsISO8601({ strict: true }, { message: ZONED_TIME_MESSAGE })
   @Matches(ZONED_TIME, { message: ZONED_TIME_MESSAGE })
   @Validate(EndsAfterStartConstraint)
+  @Validate(LastsAtMostSevenDaysConstraint)
   endsAt?: string;
 }
 

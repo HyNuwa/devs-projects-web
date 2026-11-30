@@ -317,6 +317,24 @@ describe('POST /events with flyers (e2e)', () => {
       },
     );
 
+    it('refuses an image over 50 megapixels, naming it, even when the file is small', async () => {
+      const huge = {
+        buffer: await solid('red', 7100, 7100)
+          .png({ palette: true, compressionLevel: 9 })
+          .toBuffer(),
+        filename: 'flyer.png',
+        contentType: 'image/png',
+      };
+      expect(huge.buffer.length).toBeLessThan(FIVE_MB);
+
+      await expectRefused(
+        validEvent(),
+        [await jpeg('red'), huge],
+        400,
+        'images.1: la imagen es demasiado grande. Subí una de hasta 50 megapíxeles.',
+      );
+    });
+
     it('refuses a GIF sent as image/png, after reading it', async () => {
       const disguised = {
         buffer: await gif(),

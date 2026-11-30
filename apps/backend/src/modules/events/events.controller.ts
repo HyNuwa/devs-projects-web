@@ -25,6 +25,7 @@ import {
 
 import { Public } from '../../common/decorators/public.decorator';
 import { RequiresActiveAccount } from '../moderation/active-account.guard';
+import { RateLimit, RateLimitGuard } from '../rate-limit/rate-limit.guard';
 import { CreateEventDto } from './dto/create-event.dto';
 import { EventFichaQueryDto } from './dto/event-ficha-query.dto';
 import {
@@ -162,6 +163,8 @@ export class EventsController {
 
   @Post()
   @RequiresActiveAccount()
+  @RateLimit('communityWrite')
+  @UseGuards(RateLimitGuard)
   @UseInterceptors(EventUploadInterceptor)
   @ApiConsumes('application/json', 'multipart/form-data')
   @ApiOperation({
@@ -171,6 +174,10 @@ export class EventsController {
   })
   @ApiResponse({ status: 201, description: 'Evento creado' })
   @ApiResponse({ status: 413, description: 'Una imagen pesa más de 5 MB' })
+  @ApiResponse({
+    status: 429,
+    description: 'Límite diario o demasiados intentos',
+  })
   create(
     @Request() req: { user: { id: string } },
     @Body() dto: CreateEventDto,
@@ -181,6 +188,8 @@ export class EventsController {
 
   @Patch(':id')
   @RequiresActiveAccount()
+  @RateLimit('communityWrite')
+  @UseGuards(RateLimitGuard)
   @UseInterceptors(EventUploadInterceptor)
   @ApiConsumes('application/json', 'multipart/form-data')
   @ApiOperation({
@@ -195,6 +204,7 @@ export class EventsController {
     status: 409,
     description: 'Duplicado, o evento retirado o rechazado',
   })
+  @ApiResponse({ status: 429, description: 'Demasiados intentos' })
   update(
     @Request() req: { user: { id: string } },
     @Param('id', ParseUUIDPipe) id: string,
@@ -218,13 +228,18 @@ export class EventsController {
   }
 
   @Put(':id/interest')
+  @RequiresActiveAccount()
   @ApiOperation({
     summary: 'Marcar «Me interesa»',
     description:
       'Idempotente: marcar de nuevo no cambia nada. Devuelve tu marca y la cantidad de interesados, nunca quiénes son.',
   })
   @ApiResponse({ status: 200, description: '`{ interested, interestCount }`' })
-  @ApiResponse({ status: 403, description: '`OWN_EVENT`: es tu evento' })
+  @ApiResponse({
+    status: 403,
+    description:
+      '`OWN_EVENT`: es tu evento; o la cuenta está silenciada o suspendida',
+  })
   @ApiResponse({ status: 404, description: 'Evento no encontrado' })
   @ApiResponse({
     status: 409,
@@ -238,11 +253,16 @@ export class EventsController {
   }
 
   @Delete(':id/interest')
+  @RequiresActiveAccount()
   @ApiOperation({
     summary: 'Quitar «Me interesa»',
     description: 'Idempotente, también en un evento que ya pasó.',
   })
   @ApiResponse({ status: 200, description: '`{ interested, interestCount }`' })
+  @ApiResponse({
+    status: 403,
+    description: 'La cuenta está silenciada o suspendida',
+  })
   @ApiResponse({ status: 404, description: 'Evento no encontrado' })
   unmark(
     @Request() req: { user: { id: string } },

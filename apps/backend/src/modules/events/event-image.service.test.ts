@@ -147,6 +147,52 @@ describe('EventImageService', () => {
       expect(await filesUnder(root)).toEqual([]);
     });
 
+    it('refuses an image over 50 megapixels before rendering it, naming it', async () => {
+      const { prisma } = fakePrisma();
+      const images = new EventImageService(prisma, root);
+      const huge = await sharp({
+        create: { width: 7100, height: 7100, channels: 3, background: 'red' },
+      })
+        .png({ palette: true, compressionLevel: 9 })
+        .toBuffer();
+
+      const refusal = images.prepare(randomUUID(), [
+        upload(await image('red')),
+        upload(huge),
+      ]);
+
+      await expect(refusal).rejects.toMatchObject({
+        response: {
+          message: [
+            'images.1: la imagen es demasiado grande. Subí una de hasta 50 megapíxeles.',
+          ],
+        },
+      });
+      expect(await filesUnder(root)).toEqual([]);
+    });
+
+    it('accepts an image of exactly 50 megapixels', async () => {
+      const { prisma } = fakePrisma();
+      const images = new EventImageService(prisma, root);
+      const atLimit = await sharp({
+        create: {
+          width: 10_000,
+          height: 5_000,
+          channels: 3,
+          background: 'red',
+        },
+      })
+        .png({ palette: true, compressionLevel: 9 })
+        .toBuffer();
+
+      const [prepared] = await images.prepare(randomUUID(), [upload(atLimit)]);
+
+      expect(await sharp(prepared.data).metadata()).toMatchObject({
+        width: 1080,
+        height: 1350,
+      });
+    });
+
     it('refuses a file that cannot be read as an image, naming it', async () => {
       const { prisma } = fakePrisma();
       const images = new EventImageService(prisma, root);

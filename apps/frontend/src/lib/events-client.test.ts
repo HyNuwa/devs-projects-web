@@ -7,6 +7,7 @@ import {
   createEvent,
   deleteEvent,
   eventImageUrl,
+  eventInterestRefusal,
   eventPublicationRefusal,
   fetchEventImage,
   getEditableEvent,
@@ -424,5 +425,27 @@ describe('eventPublicationRefusal', () => {
       }),
     ).toBeNull();
     expect(eventPublicationRefusal(new Error('network'))).toBeNull();
+  });
+});
+
+describe('eventInterestRefusal', () => {
+  it('reads the message of a 403, such as a silenced account', () => {
+    expect(
+      eventInterestRefusal({
+        response: {
+          status: 403,
+          data: { code: 'ACCOUNT_MUTED', message: 'Estás silenciado hasta el 3/12/2026' },
+        },
+      }),
+    ).toBe('Estás silenciado hasta el 3/12/2026');
+  });
+
+  it('leaves a 403 without a message and every other error to the generic message', () => {
+    expect(eventInterestRefusal({ response: { status: 403, data: {} } })).toBeNull();
+    expect(eventInterestRefusal({ response: { status: 403, data: { message: '  ' } } })).toBeNull();
+    expect(
+      eventInterestRefusal({ response: { status: 500, data: { message: 'Internal' } } }),
+    ).toBeNull();
+    expect(eventInterestRefusal(new Error('network'))).toBeNull();
   });
 });

@@ -534,6 +534,43 @@ describe('PATCH and DELETE /events/:id (e2e)', () => {
         },
       );
 
+      it('refuses a fecha that lasts 7 days and 1 minute, and nothing changes', async () => {
+        const author = await createUser(prisma);
+        const { id, body } = await seedEvent(author);
+        const before = await snapshot(id);
+        const start = inDays(5);
+        const dates = [
+          {
+            startsAt: iso(start),
+            endsAt: iso(new Date(start.getTime() + 7 * DAY_MS + 60_000)),
+          },
+        ];
+
+        const response = await patch(author, id, { ...body, dates });
+
+        expect(response.status).toBe(400);
+        expect(response.body.message).toEqual(
+          expect.arrayContaining([
+            'dates.0.endsAt: una fecha puede durar como máximo 7 días',
+          ]),
+        );
+        expect(await snapshot(id)).toEqual(before);
+      });
+
+      it('accepts a fecha that lasts exactly 7 days', async () => {
+        const author = await createUser(prisma);
+        const { id, body } = await seedEvent(author);
+        const startsAt = iso(inDays(5));
+        const endsAt = iso(new Date(new Date(startsAt).getTime() + 7 * DAY_MS));
+
+        await expectUpdated(
+          await patch(author, id, { ...body, dates: [{ startsAt, endsAt }] }),
+          id,
+        );
+
+        expect(await persistedDates(id)).toEqual([{ startsAt, endsAt }]);
+      });
+
       it('does not accept removeImages when publishing', async () => {
         const author = await createUser(prisma);
 

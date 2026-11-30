@@ -24,6 +24,10 @@ export const EVENT_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export const EVENT_IMAGE_FORMAT_MESSAGE =
   'solo se aceptan imágenes JPG, PNG o WebP';
 
+/** Larger images are refused before decoding: their pixels, not their bytes, cost memory. */
+export const MAX_EVENT_IMAGE_PIXELS = 50_000_000;
+const SHARP_OPTIONS = { limitInputPixels: MAX_EVENT_IMAGE_PIXELS };
+
 const READABLE_FORMATS = new Set(['jpeg', 'png', 'webp']);
 const WIDTH = 1080;
 const HEIGHT = 1350;
@@ -146,17 +150,32 @@ export class EventImageService {
     const unreadable = new BadRequestException([
       `${field}: no pudimos leer la imagen. Subí un archivo JPG, PNG o WebP.`,
     ]);
+    const tooLarge = new BadRequestException([
+      `${field}: la imagen es demasiado grande. Subí una de hasta 50 megapíxeles.`,
+    ]);
     // An empty buffer makes sharp throw synchronously, hence the deferred call.
+    // Reading the header with the pixel limit already refuses a larger image.
     const metadata = await Promise.resolve()
-      .then(() => sharp(buffer).metadata())
-      .catch(() => null);
+      .then(() => sharp(buffer, SHARP_OPTIONS).metadata())
+      .catch((error: unknown) => {
+        if (error instanceof Error && /pixel limit/i.test(error.message)) {
+          throw tooLarge;
+        }
+        return null;
+      });
     if (!metadata) throw unreadable;
     if (!READABLE_FORMATS.has(metadata.format)) {
       throw new BadRequestException([
         `${field}: ${EVENT_IMAGE_FORMAT_MESSAGE}`,
       ]);
     }
-    return sharp(buffer)
+    if (
+      (metadata.width ?? 0) * (metadata.height ?? 0) >
+      MAX_EVENT_IMAGE_PIXELS
+    ) {
+      throw tooLarge;
+    }
+    return sharp(buffer, SHARP_OPTIONS)
       .rotate()
       .resize(WIDTH, HEIGHT, { fit: 'cover', position: 'centre' })
       .webp({ quality: 82 })

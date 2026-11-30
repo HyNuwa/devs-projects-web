@@ -21,6 +21,7 @@ import { cn } from '@/components/ui/shadcn/utils';
 import { loginHrefForReturnPath } from '@/lib/auth-return-path';
 import {
   eventImageUrl,
+  eventInterestRefusal,
   getEventFicha,
   jujuyDateParts,
   markEventInterest,
@@ -184,9 +185,11 @@ function FichaActions({ ficha, returnPath }: { ficha: Ficha; returnPath: string 
         ? await unmarkEventInterest(ficha.id)
         : await markEventInterest(ficha.id);
       setInterest({ interested: result.interested, count: result.interestCount });
-    } catch {
+    } catch (error) {
       setInterest(before);
-      setFailure('No pudimos guardar tu Me interesa. Probá de nuevo.');
+      setFailure(
+        eventInterestRefusal(error) ?? 'No pudimos guardar tu Me interesa. Probá de nuevo.',
+      );
     } finally {
       setPending(null);
     }

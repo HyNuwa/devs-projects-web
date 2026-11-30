@@ -364,6 +364,68 @@ describe('Me interesa and Guardar (e2e)', () => {
     });
   });
 
+  describe('restricted accounts', () => {
+    const silencedFields = () => ({
+      isMuted: true,
+      mutedUntil: new Date(Date.now() + 3 * DAY_MS),
+    });
+    const suspendedFields = { isBanned: true, bannedUntil: null };
+
+    it('a silenced account cannot mark or unmark, and the count does not change', async () => {
+      const event = await fx.seedEvent(await fx.newFaculty());
+      await markedBy(2, event);
+      const silenced = await createUser(prisma, 'USER', silencedFields());
+      const marker = await createUser(prisma);
+      expect((await interest('put', event.id, marker)).status).toBe(200);
+      await prisma.user.update({
+        where: { id: marker.id },
+        data: silencedFields(),
+      });
+
+      const marked = await interest('put', event.id, silenced);
+      const unmarked = await interest('delete', event.id, marker);
+
+      for (const response of [marked, unmarked]) {
+        expect([response.status, response.body.code]).toEqual([
+          403,
+          'ACCOUNT_MUTED',
+        ]);
+        expect(response.body.message).toEqual(expect.any(String));
+      }
+      expect(await state(event.id)).toMatchObject({
+        interestCount: 3,
+        interests: 3,
+      });
+    });
+
+    it('a suspended account cannot mark or unmark', async () => {
+      const event = await fx.seedEvent(await fx.newFaculty());
+      const suspended = await createUser(prisma, 'USER', suspendedFields);
+
+      for (const method of ['put', 'delete'] as const) {
+        const response = await interest(method, event.id, suspended);
+        expect([response.status, response.body.code]).toEqual([
+          403,
+          'ACCOUNT_SUSPENDED',
+        ]);
+      }
+      expect(await state(event.id)).toMatchObject({
+        interestCount: 0,
+        interests: 0,
+      });
+    });
+
+    it('a silenced account can still save and unsave', async () => {
+      const event = await fx.seedEvent(await fx.newFaculty());
+      const silenced = await createUser(prisma, 'USER', silencedFields());
+
+      const saved = await save('put', event.id, silenced);
+      expect([saved.status, saved.body]).toEqual([200, { saved: true }]);
+      const unsaved = await save('delete', event.id, silenced);
+      expect([unsaved.status, unsaved.body]).toEqual([200, { saved: false }]);
+    });
+  });
+
   describe('Guardar', () => {
     it('«Student saves an evento»: Guardados lists it and its count does not change', async () => {
       const event = await fx.seedEvent(await fx.newFaculty());
