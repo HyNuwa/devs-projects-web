@@ -68,7 +68,8 @@ Grandes bloques pendientes, sin fechas. Cada uno se convierte en uno o más camb
 | Puntos, niveles e insignias | [`README_PUNTOS_E_INSIGNIAS.md`](README_PUNTOS_E_INSIGNIAS.md) | Especificado |
 | Rediseño visual | Canvas DevsProject · Home | Diseñado |
 | Universidad → Facultad en el modelo | [`README_DATABASE.md`](README_DATABASE.md), [ADR 0002](adr/0002-jerarquia-universidad-facultad.md) | Modelo y «Mi carrera» con el cambio `instituciones`; navegación del canvas, ubicación, universidades precargadas y `ModeratorScope` con el cambio 4 `alcance-por-facultad`; alta desde la interfaz con `catalogo-editable` |
-| Eventos | Canvas (página Eventos) | Diseñado, por especificar |
+| Eventos núcleo | `openspec/changes/eventos-nucleo/`, canvas (página Eventos) | En curso con el cambio `eventos-nucleo` |
+| Organizadores de eventos (6b) | [`README_MODERACION.md` §10](README_MODERACION.md#10-organizadores-verificados-eventos), canvas (página Eventos) | Pendiente |
 | Clasificados (venta y tutorías) | Canvas (página Clasificados) | Diseñado, por especificar |
 | Infraestructura y despliegue | [`README_DEVOPS.md`](README_DEVOPS.md) | Plan |
 | Limpieza de lo heredado (foro, guías, profesores, ranking) | [`PLAN_LIMPIEZA_HEREDADOS.md`](plans/PLAN_LIMPIEZA_HEREDADOS.md) | Inventario en curso |

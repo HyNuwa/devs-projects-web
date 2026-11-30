@@ -177,7 +177,7 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
   - the author edits the place.
 
   Seed through the guarded `_e2e` support. Verify `npx e2e run tests/eventos.e2e.ts` passes, and no server is left on ports 3100 or 3101.
-- [ ] 7.2 Update the docs:
+- [x] 7.2 Update the docs:
   - `docs/README_MODERACION.md`: an Eventos line in §3.2, the §3.1 row, and a note that §10 arrives in 6b;
   - `docs/README_DATABASE.md`: the new tables and the rollback;
   - `docs/README_FRONTEND.md`: the routes;
@@ -221,3 +221,10 @@ Test-first throughout: for each task, write or extend the tests, see them fail f
 - Owner-authorized continuation uses a separate local worktree and branch at the same baseline to preserve the original checkout, HEAD, index, user files, and unresolved 6.5 native transaction. Only the five verified files were transferred; no source bytes were changed. Local dependencies were installed offline from cache with a frozen lockfile and scripts disabled; normal Husky wrappers were materialized from that isolated installation without changing Git configuration.
 - Parent checks in the continuation worktree: clean frontend typecheck and check-only Prettier. Risk: item 3 (shared moderation types/rendering); independent legacy-invariant verification passed. Native assessment and any candidate consent apply separately to this work unit, not to the unresolved 6.5 transaction.
 - Nonblocking follow-ups: no explicit different-end-day test; fecha ordering follows the backend contract; the visible author's existing contribution counter still counts published materials. Full-feature verification and review remain in groups 8 and 9.
+
+### Task 7.2
+
+- Updated the four docs named by the task: README_MODERACION §3.1 row, §3.2 Eventos checks and the §10 note that organizers arrive in 6b; README_DATABASE models, enums, the five new tables and the rollback; README_FRONTEND the four eventos routes with the URL parameters the code reads; README_PROJECT_MANAGEMENT «Eventos núcleo» in progress and «Organizadores de eventos (6b)» pending.
+- So the docs match the specs, also corrected three stale lines in README_MODERACION: §2 no longer says eventos do not exist, §3.3 uses the author (not an organizer) and adds the URL-shortener condition (events/publishing «Revisión previa for eventos»), and §8.1 states that an evento caso belongs to the evento's facultad (moderation/scope «Facultad of a caso»).
+- Link check of the added links: `.audit-logs/eventos-g72-links.log` (1 checked, 0 unresolved). Prettier `--check` flags all four files, which it already did before the edits (`.audit-logs/eventos-g72-prettier-before.log`); no whole-file reformat. Claims spot-checked against events/publishing (rate, flyers, shorteners, revisión previa) and moderation/scope.
+- Follow-ups, not blockers: README_DATABASE «Migraciones» stops at the 2026-08 migrations; the proposal says appeals get `event_id`, while the migration and design route appeals through the caso (the docs follow the code). Task 7.1 has not passed yet; this entry claims nothing about it.
