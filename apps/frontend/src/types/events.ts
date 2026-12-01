@@ -153,6 +153,7 @@ export type EventFicha = {
   /** The last fecha of a past evento, else `null`. */
   lastDate: EventFecha | null;
   viewer: EventViewerState | null;
+  organizerFollowUnavailable?: true;
   /** Only for the author: the publication status and the revisión previa code. */
   status?: EditableEvent['status'];
   reviewReason?: EventReviewReason | null;

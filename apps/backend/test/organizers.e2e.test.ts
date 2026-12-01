@@ -522,6 +522,15 @@ describe('Organizadores (e2e)', () => {
       .expect(201);
     expect(prior.body.outcome).toBe('PENDING_REVIEW');
     const priorId = prior.body.event.id as string;
+    expect(
+      (await api('get', `${events}/${priorId}`, member).expect(200)).body,
+    ).toMatchObject({
+      backing: { id },
+      organizerFollowUnavailable: true,
+    });
+    await api('put', `${events}/${priorId}/organizer-follow`, member).expect(
+      404,
+    );
     const priorAward = () =>
       prisma.pointTransaction.count({
         where: { referenceId: priorId, reason: 'EVENT_PUBLISHED', amount: 5 },

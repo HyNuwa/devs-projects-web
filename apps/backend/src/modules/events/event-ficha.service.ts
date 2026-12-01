@@ -71,15 +71,13 @@ export class EventFichaService {
         },
       },
     });
-    const isAuthor = !!event && viewer?.id === event.authorId;
-    if (
-      !event ||
-      (!isAuthor &&
-        !isPubliclyVisible(
-          { publicationStatus: event.status, hiddenAt: event.hiddenAt },
-          now,
-        ))
-    ) {
+    if (!event) throw new NotFoundException('Evento no encontrado');
+    const isAuthor = viewer?.id === event.authorId;
+    const isPublic = isPubliclyVisible(
+      { publicationStatus: event.status, hiddenAt: event.hiddenAt },
+      now,
+    );
+    if (!isAuthor && !isPublic) {
       throw new NotFoundException('Evento no encontrado');
     }
 
@@ -100,7 +98,10 @@ export class EventFichaService {
       description: event.description,
       organizer: event.author,
       ...(event.organization?.status === 'VERIFIED'
-        ? { backing: await this.backing(event.organization, viewer?.id, now) }
+        ? {
+            backing: await this.backing(event.organization, viewer?.id, now),
+            ...(!isPublic ? { organizerFollowUnavailable: true as const } : {}),
+          }
         : {}),
       modality: event.modality,
       place: event.modality === 'VIRTUAL' ? null : event.place,

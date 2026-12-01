@@ -419,6 +419,7 @@ function FichaContent({ dateId, ficha }: { dateId?: string; ficha: Ficha }) {
               {ficha.backing ? (
                 <VerifiedOrganizer
                   backing={ficha.backing}
+                  canFollow={!ficha.organizerFollowUnavailable}
                   eventId={ficha.id}
                   returnPath={returnPath}
                   signedIn={!!ficha.viewer}
@@ -511,11 +512,13 @@ function FichaContent({ dateId, ficha }: { dateId?: string; ficha: Ficha }) {
 
 function VerifiedOrganizer({
   backing,
+  canFollow,
   eventId,
   returnPath,
   signedIn,
 }: {
   backing: NonNullable<Ficha['backing']>;
+  canFollow: boolean;
   eventId: string;
   returnPath: string;
   signedIn: boolean;
@@ -550,7 +553,7 @@ function VerifiedOrganizer({
         {' · '}
         {state.count} {state.count === 1 ? 'seguidor' : 'seguidores'}
       </p>
-      {signedIn ? (
+      {!canFollow ? null : signedIn ? (
         <Button
           aria-pressed={state.following}
           disabled={busy}
