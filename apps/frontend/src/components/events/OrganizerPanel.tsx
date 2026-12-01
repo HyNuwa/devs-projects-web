@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { type FormEvent, useEffect, useState } from 'react';
 
 import { ModerationHeader } from '@/components/moderation/ModerationHeader';
+import { useModerationFaculty } from '@/components/moderation/useModerationFaculty';
 import { Button } from '@/components/ui/shadcn';
 import { getApiError } from '@/lib/apiHelpers';
 import { type Organizer, type OrganizerDecision, organizers } from '@/lib/organizers-client';
@@ -35,10 +36,28 @@ export function OrganizerPanel({ staff = false }: { staff?: boolean }) {
     );
   if (staff && !STAFF_ROLES.has(user.role))
     return <p role="alert">No tenés acceso a esta sección.</p>;
-  return <Panel key={user.id} staff={staff} isAdmin={staff && user.role !== 'MODERATOR'} />;
+  return staff ? (
+    <StaffPanel key={user.id} isAdmin={user.role !== 'MODERATOR'} />
+  ) : (
+    <Panel key={user.id} staff={false} isAdmin={false} />
+  );
 }
 
-function Panel({ staff, isAdmin }: { staff: boolean; isAdmin: boolean }) {
+function StaffPanel({ isAdmin }: { isAdmin: boolean }) {
+  const faculty = useModerationFaculty();
+  const facultyId = isAdmin ? faculty : undefined;
+  return <Panel key={facultyId ?? ''} facultyId={facultyId} staff isAdmin={isAdmin} />;
+}
+
+function Panel({
+  staff,
+  isAdmin,
+  facultyId,
+}: {
+  staff: boolean;
+  isAdmin: boolean;
+  facultyId?: string;
+}) {
   const [items, setItems] = useState<Organizer[]>();
   const [loadFailed, setLoadFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -46,7 +65,7 @@ function Panel({ staff, isAdmin }: { staff: boolean; isAdmin: boolean }) {
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     let active = true;
-    void (staff ? organizers.staff() : organizers.mine())
+    void (staff ? organizers.staff(facultyId) : organizers.mine())
       .then((value) => {
         if (active) {
           setItems(value);
@@ -59,7 +78,7 @@ function Panel({ staff, isAdmin }: { staff: boolean; isAdmin: boolean }) {
     return () => {
       active = false;
     };
-  }, [staff, attempt]);
+  }, [staff, facultyId, attempt]);
 
   async function change(action: () => Promise<unknown>) {
     setBusy(true);

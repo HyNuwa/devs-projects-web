@@ -15,7 +15,8 @@ export type Organizer = EventBacking & {
 export const organizers = {
   eligible: async () => (await api.get<EventBacking[]>('/organizations/eligible')).data,
   mine: async () => (await api.get<Organizer[]>('/organizations/mine')).data,
-  staff: async () => (await api.get<Organizer[]>('/moderation/organizations')).data,
+  staff: async (facultyId?: string) =>
+    (await api.get<Organizer[]>('/moderation/organizations', { params: { facultyId } })).data,
   request: (body: OrganizerRequest) => api.post('/organizations', body),
   add: (id: string, username: string) => api.put(`/organizations/${id}/members`, { username }),
   remove: (id: string, userId: string) => api.delete(`/organizations/${id}/members/${userId}`),

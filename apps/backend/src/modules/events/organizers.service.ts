@@ -8,7 +8,7 @@ import {
 
 import type { OrganizationStatus, Prisma } from '../../generated/prisma';
 import { PrismaService } from '../../prisma/prisma.service';
-import { scopeOf } from '../moderation/scope';
+import { narrow, scopeOf } from '../moderation/scope';
 import type { Actor } from '../moderation/sanctions.service';
 
 const summary = {
@@ -138,13 +138,17 @@ export class OrganizersService {
     });
   }
 
-  async staff(viewer: Actor, status?: OrganizationStatus) {
+  async staff(
+    viewer: Actor,
+    { status, facultyId }: { status?: OrganizationStatus; facultyId?: string },
+  ) {
     const scope = await scopeOf(this.prisma, viewer);
+    const faculties = narrow(scope, facultyId);
     return this.prisma.organization.findMany({
-      where:
-        scope === 'ALL'
-          ? { status }
-          : { facultyId: { in: scope }, status: 'VERIFIED' },
+      where: {
+        status: scope === 'ALL' ? status : 'VERIFIED',
+        ...(faculties === 'ALL' ? {} : { facultyId: { in: faculties } }),
+      },
       select: {
         ...summary,
         contact: scope === 'ALL',

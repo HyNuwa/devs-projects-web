@@ -7,12 +7,16 @@ import { organizers, type Organizer } from '@/lib/organizers-client';
 import { OrganizerPanel } from './OrganizerPanel';
 
 const account = vi.hoisted(() => ({ id: 'staff', role: 'ADMIN' }));
+const faculty = vi.hoisted(() => ({ id: undefined as string | undefined }));
 
 vi.mock('@/stores/authStore', () => ({
   useAuthStore: (select: (state: unknown) => unknown) =>
     select({ user: account, isLoading: false }),
 }));
 vi.mock('@/components/moderation/ModerationHeader', () => ({ ModerationHeader: () => null }));
+vi.mock('@/components/moderation/useModerationFaculty', () => ({
+  useModerationFaculty: () => faculty.id,
+}));
 vi.mock('@/lib/organizers-client', () => ({
   organizers: { staff: vi.fn(), decide: vi.fn() },
 }));
@@ -30,10 +34,20 @@ const pending: Organizer = {
 beforeEach(() => {
   vi.resetAllMocks();
   account.role = 'ADMIN';
+  faculty.id = undefined;
 });
 afterEach(cleanup);
 
 describe('Organizaciones en moderación', () => {
+  it('reloads staff organizers when the moderation faculty changes', async () => {
+    vi.mocked(organizers.staff).mockResolvedValue([]);
+    const view = render(<OrganizerPanel staff />);
+    await waitFor(() => expect(organizers.staff).toHaveBeenCalledTimes(1));
+    faculty.id = 'fi';
+    view.rerender(<OrganizerPanel staff />);
+    await waitFor(() => expect(organizers.staff).toHaveBeenLastCalledWith('fi'));
+  });
+
   it('requires a reason to approve and shows the refreshed state', async () => {
     vi.mocked(organizers.staff)
       .mockResolvedValueOnce([pending])

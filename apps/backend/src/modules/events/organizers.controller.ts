@@ -20,6 +20,7 @@ import { RolesGuard } from '../../common/guards/roles.guard';
 import { OrganizationStatus } from '../../generated/prisma';
 import { Role } from '../auth/dto/auth-response.dto';
 import { RequiresActiveAccount } from '../moderation/active-account.guard';
+import { ScopeFilterQueryDto } from '../moderation/dto/scope-filter.dto';
 import type { Actor } from '../moderation/sanctions.service';
 import { RateLimit, RateLimitGuard } from '../rate-limit/rate-limit.guard';
 import { OrganizersService } from './organizers.service';
@@ -56,7 +57,7 @@ class DecisionDto {
   reason: string;
 }
 
-class StaffQueryDto {
+class StaffQueryDto extends ScopeFilterQueryDto {
   @IsOptional()
   @IsEnum(OrganizationStatus)
   status?: OrganizationStatus;
@@ -116,7 +117,7 @@ export class StaffOrganizersController {
 
   @Get()
   list(@Request() req: SignedRequest, @Query() query: StaffQueryDto) {
-    return this.organizers.staff(req.user, query.status);
+    return this.organizers.staff(req.user, query);
   }
 
   @Post(':id/approve')
