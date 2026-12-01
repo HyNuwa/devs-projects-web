@@ -77,6 +77,24 @@ describe('EventDatesField', () => {
     );
   });
 
+  it('keeps errors visible and described, without announcing them, when told not to', () => {
+    render(
+      <EventDatesField
+        announceErrors={false}
+        errors={[{ startTime: 'Indicá a qué hora empieza la fecha 1.' }]}
+        onChange={() => undefined}
+        value={[EMPTY_EVENT_DATE]}
+      />,
+    );
+
+    const error = within(fecha(1)).getByText('Indicá a qué hora empieza la fecha 1.');
+    expect(within(fecha(1)).getByLabelText('Empieza')).toHaveAttribute(
+      'aria-describedby',
+      error.id,
+    );
+    expect(within(fecha(1)).queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('says a fecha ends the next day only when its end is earlier than its start', () => {
     render(
       <EventDatesField

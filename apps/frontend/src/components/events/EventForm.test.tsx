@@ -388,6 +388,66 @@ describe('EventForm', () => {
       await waitFor(() => expect(screen.getByLabelText('Nombre del evento')).toHaveFocus());
     });
 
+    it('focuses an invalid fecha before a later invalid field', async () => {
+      const user = userEvent.setup();
+      await renderWithFaculty({
+        initialValues: {
+          ...validValues([{ date: jujuyDay(-1), startTime: '17:30', endTime: '' }]),
+          confirmed: false,
+        },
+      });
+
+      await user.click(publish());
+
+      await waitFor(() => expect(within(fecha(1)).getByLabelText('Día')).toHaveFocus());
+    });
+
+    it('focuses an earlier invalid field over a later one when every fecha is valid', async () => {
+      const user = userEvent.setup();
+      await renderWithFaculty({
+        initialValues: {
+          ...validValues([{ date: jujuyDay(7), startTime: '17:30', endTime: '' }]),
+          title: 'Git',
+          confirmed: false,
+        },
+      });
+
+      await user.click(publish());
+
+      await waitFor(() => expect(screen.getByLabelText('Nombre del evento')).toHaveFocus());
+    });
+
+    it('focuses the first field of the form when everything is missing', async () => {
+      const user = userEvent.setup();
+      renderForm();
+
+      await user.click(publish());
+
+      await waitFor(() => expect(screen.getByLabelText('Nombre del evento')).toHaveFocus());
+    });
+
+    it('announces a fecha error only after a submit attempt', async () => {
+      const user = userEvent.setup();
+      renderForm();
+
+      await user.type(within(fecha(1)).getByLabelText('Día'), jujuyDay(7));
+      await user.tab();
+
+      expect(within(fecha(1)).getByLabelText('Empieza')).toHaveFocus();
+      const error = await within(fecha(1)).findByText('Indicá a qué hora empieza la fecha 1.');
+      expect(within(fecha(1)).queryByRole('alert')).not.toBeInTheDocument();
+      expect(within(fecha(1)).getByLabelText('Empieza')).toHaveAttribute(
+        'aria-describedby',
+        error.id,
+      );
+
+      await user.click(publish());
+
+      expect(await within(fecha(1)).findByRole('alert')).toHaveTextContent(
+        'Indicá a qué hora empieza la fecha 1.',
+      );
+    });
+
     it('ends a fecha the next day when its end is earlier than its start', async () => {
       const user = userEvent.setup();
       const day = jujuyDay(7);

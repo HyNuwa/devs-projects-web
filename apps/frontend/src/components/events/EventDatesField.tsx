@@ -40,15 +40,19 @@ const FIELDS = [
  * 1 to 10, each with a day, a start and an optional end on the Jujuy clock. An
  * end earlier than the start is on the next day; `endDayOf` may say otherwise
  * for a row, and the row says when it ends if not the same day. A fecha
- * can be removed while another remains. Errors are announced as they appear.
+ * can be removed while another remains. Errors are announced as they appear,
+ * unless `announceErrors` is off.
  */
 export function EventDatesField({
+  announceErrors = true,
   endDayOf: endDay = endDayOf,
   errors = [],
   onBlur,
   onChange,
   value,
 }: {
+  /** Whether errors are announced as alerts; off, they stay visible and described. */
+  announceErrors?: boolean;
   /** The Jujuy day a row ends on; by default its own, or the next for an overnight one. */
   endDayOf?: (row: EventDateRow) => string;
   errors?: (EventDateErrors | undefined)[];
@@ -141,7 +145,7 @@ export function EventDatesField({
                 className="mt-2 font-sans text-sm font-bold text-destructive-ink"
                 id={`dates-${index}-${key}-error`}
                 key={key}
-                role="alert"
+                role={announceErrors ? 'alert' : undefined}
               >
                 {message}
               </p>

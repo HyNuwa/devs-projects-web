@@ -327,7 +327,7 @@ export function EventForm({
   );
   const {
     control,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, submitCount },
     getValues,
     handleSubmit,
     register,
@@ -338,6 +338,7 @@ export function EventForm({
     defaultValues: initialValues,
     mode: 'onBlur',
     resolver,
+    shouldFocusError: false,
   });
   const watched = useWatch({ control });
 
@@ -392,12 +393,16 @@ export function EventForm({
         toEventInput(values, storedDates),
         images.map((image) => ('file' in image ? image.file : image)),
       ),
-    // The fechas have no ref the form can focus; the other fields still focus themselves.
-    (invalid) => {
-      const id = Object.keys(invalid).every((name) => name === 'dates')
-        ? firstInvalidFechaId(invalid.dates)
-        : null;
-      if (id) document.getElementById(id)?.focus();
+    // react-hook-form would focus in registration order, not in the order the form shows.
+    (invalid, event) => {
+      const fechaId = firstInvalidFechaId(invalid.dates);
+      const form = event?.target instanceof HTMLFormElement ? event.target : null;
+      Array.from(form?.querySelectorAll<HTMLElement>('input, select, textarea') ?? [])
+        .find(
+          (field) =>
+            field.id === fechaId || Object.hasOwn(invalid, field.getAttribute('name') ?? ''),
+        )
+        ?.focus();
     },
   );
 
@@ -524,6 +529,7 @@ export function EventForm({
               name="dates"
               render={({ field }) => (
                 <EventDatesField
+                  announceErrors={submitCount > 0}
                   endDayOf={(row) => {
                     const endsAt = storedFechaOf(row, storedDates)?.endsAt;
                     return endsAt ? jujuyDateParts(endsAt).date : rowEndDay(row);
