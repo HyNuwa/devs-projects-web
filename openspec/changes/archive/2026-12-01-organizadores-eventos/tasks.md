@@ -21,7 +21,7 @@
 ## 4. Integration and review
 
 - [x] 4.1 Validate OpenSpec; run the backend and frontend lint, typecheck, builds, unit suites, backend e2e/migration suites and UI e2e with guarded disposable PG18. Record RED→GREEN evidence, a real app run, the exact try-it command, and what was not exercised.
-- [ ] 4.2 Run the read-only independent review required by the workflow, fix confirmed issues test-first, and record the scoped re-review before handing over for merge.
+- [x] 4.2 Run the read-only independent review required by the workflow, fix confirmed issues test-first, and record the scoped re-review before handing over for merge. [PR #160](https://github.com/HyNuwa/devs-projects-web/pull/160) records the fixes and the passing final Devin Review at `f1725cb`.
 
 ## Workflow follow-up
 

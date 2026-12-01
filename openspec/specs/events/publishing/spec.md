@@ -66,10 +66,10 @@ Every link SHALL be an `https` URL. Each fecha SHALL have a start and MAY have a
 - **THEN** it is refused, saying a gratis evento has no price
 
 ### Requirement: An evento is always signed
-An evento SHALL be published under the account of its author, never anonymously. Its ficha SHALL show «Quién organiza» with the author's public name linking to their public profile, and the label «Publicado por la comunidad». An evento SHALL NOT have a free-text organizer name.
+An evento SHALL never be anonymous or have a free-text organizer. The ficha SHALL link to its author's public profile. «Quién organiza» SHALL show the currently verified agrupación and its backing label, or the author's name and «Publicado por la comunidad» otherwise.
 
 #### Scenario: Ficha of a community evento
-- **WHEN** anyone opens the ficha of an evento published by @max
+- **WHEN** anyone opens the ficha of an evento published by @max without verified backing
 - **THEN** «Quién organiza» shows Max linking to `/usuarios/max`, with «Publicado por la comunidad»
 
 ### Requirement: Flyers
@@ -230,3 +230,14 @@ The author is shown because eventos are never anonymous. The decisions available
 #### Scenario: Casos queue row
 - **WHEN** the Casos queue lists a caso about the evento «Taller de Git»
 - **THEN** its row reads «Taller de Git», not «Evento»
+
+### Requirement: Publishing on behalf of an agrupación
+On creation, the responsible account or a publishing member MAY choose the backing of their verified agrupación. The server SHALL refuse unverified or unauthorized backing and SHALL NOT allow it to be changed after creation. The existing publication and revisión previa rules SHALL still apply.
+
+#### Scenario: Member publishes for a verified organizer
+- **WHEN** Max submits an evento choosing the verified Club de Programación, as an authorized member
+- **THEN** the club is shown as its verified organizer and Max remains its signed author
+
+#### Scenario: Revocation races event creation
+- **WHEN** a form was opened with an eligible organizer choice and the verification or membership is withdrawn before the creation commits
+- **THEN** a creation ordered after withdrawal is refused without creating an evento under that organizer
