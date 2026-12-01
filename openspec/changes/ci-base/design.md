@@ -26,7 +26,7 @@ See proposal.md (Why). Facts that shape the workflow:
 
 ### D1. Job layout
 
-All jobs run on `ubuntu-24.04`, start in parallel, and share a composite setup (`.github/actions/setup`): checkout, `pnpm/action-setup` with the version pinned in root `packageManager`, `actions/setup-node` with `node-version-file: .nvmrc` and `cache: pnpm`, `pnpm install --frozen-lockfile`, then `pnpm --filter backend exec prisma generate`.
+All jobs run on `ubuntu-24.04` and start in parallel. Each checks out the repository before invoking the local composite action (`.github/actions/setup`): `pnpm/action-setup` with the version pinned in root `packageManager`, `actions/setup-node` with `node-version-file: .nvmrc` and `cache: pnpm`, `pnpm install --frozen-lockfile`, then `pnpm --filter backend exec prisma generate`.
 
 | Job | Commands | Service | Est. time |
 |---|---|---|---|
@@ -47,11 +47,11 @@ The `tsx` migration scripts (`test:migration:*`, `test:integration:material-rank
 
 ### D2. Postgres service
 
-`services.postgres.image: postgres:18.1` (exact minor, bumped deliberately), `POSTGRES_PASSWORD: postgres` (throwaway, not a secret), health check `pg_isready`, port 5432. Jobs set `DATABASE_URL=postgresql://postgres:postgres@localhost:5432/devs_project?schema=public` and `TZ=UTC`; the e2e global setup derives and creates `devs_project_e2e` itself. Alternative: Testcontainers (more moving parts, slower on Actions).
+`services.postgres.image: postgres:18.1` (exact minor, bumped deliberately), `POSTGRES_PASSWORD: postgres` (throwaway, not a secret), health check `pg_isready`, port 5432. Jobs set `TZ=UTC` and use `127.0.0.1`. The Vitest backend e2e setup creates and migrates `devs_project_e2e`; Jest reuses it. The UI job provisions its own `devs_project_e2e` service database and applies the migrations directly before seeding it. The migration tests use a separate, empty `devs_project` database.
 
 ### D3. Environment without `.env`
 
-The backend reads its config from `process.env`. The workflow sets the variables the app validates at startup (JWT secrets, mail transport in test mode, upload directory, CORS origin, Redis URL if required) to fixed non-secret test values at job level. `tests/support/e2e-env.ts` changes so a missing `apps/backend/.env` is not an error: values already in the environment win, as today, and the file becomes optional. If the backend needs Redis for rate limiting at boot, add a `redis:7` service to `backend-e2e` and `ui-e2e`, or use the in-memory fallback if the app has one; decide when implementing by reading the rate-limiting module.
+The workflow supplies a database URL and a fixed synthetic JWT value. Test mode avoids SMTP and uses in-memory rate limits with no Redis URL. Uploads use the app's local test workspace without Drive credentials, and the UI runner sets the CORS origin to its own frontend address. `apps/backend/.env` is optional for UI e2e; the file only fills gaps in the process environment.
 
 ### D4. Sharding
 
@@ -62,7 +62,7 @@ Vitest supports `--shard=i/n`. With `fileParallelism: false` and one database, s
 - pnpm store through `actions/setup-node` `cache: pnpm` (keyed on `pnpm-lock.yaml`).
 - Next build cache: `actions/cache` on `apps/frontend/.next/cache`, keyed on the lockfile and a hash of `apps/frontend/src/**`.
 - Prisma: `prisma generate` runs every job (seconds); its engines download from `binaries.prisma.sh` into `node_modules` during install, which the pnpm cache does not keep, so no extra cache is needed unless downloads prove slow or flaky.
-- `e2e` browser binaries: cache the Playwright browser directory keyed on the `@e2e-dev/web` version; install with `--with-deps chromium` on a cache miss.
+- `e2e` browser binaries: cache the Playwright browser directory by OS, architecture and lockfile (which pins `@e2e-dev/web` and its browser dependency); run `e2e-web install chromium --with-deps` on a cache miss.
 
 ### D6. Prisma engine and fonts on runners
 
@@ -70,7 +70,7 @@ On Ubuntu runners with network access, `pnpm install` runs Prisma's postinstall 
 
 ### D7. UI e2e trigger
 
-Default in this design: the `ui-e2e` job runs on every PR but is not a required check, until the owner answers open question 1. The alternative (nightly `schedule` plus `workflow_dispatch`) is one `if:` and one `on.schedule` entry. Its `.e2e/` folder is uploaded as an artifact on failure. A cold `next dev` compile is the reason `tests/example.e2e.ts` timed out; the fix is either to delete the scaffold test (it adds nothing over the real suites) or to warm the app in `serve-apps.ts` before the runner probes it. Preferred: delete it.
+UI e2e runs on every PR to `main` and is a required check. Its `.e2e/` folder is uploaded as an artifact on failure. Remove `tests/example.e2e.ts`: it timed out on a cold `next dev` compile and adds nothing over the real suites.
 
 ### D8. Runtime pins
 
@@ -83,7 +83,7 @@ Each baseline item is fixed test-first where a test applies:
 - Frontend lint warnings: fix them; proof is `eslint --max-warnings 0`.
 - `safe-fetch.test.ts`: the tests use a 1 s fetch timeout against a local server; under parallel load the server or DNS stub is slow to answer. Make the timing deterministic (fake timers or a larger per-test timeout with a stubbed resolver) instead of raising a global timeout. Proof: 20 consecutive runs under `--maxWorkers=4` with another suite running, no failure.
 - `seed-e2e.ts`: open its connection with `TimeZone=UTC` the way `connectUtc` does for the backend, with a test that the seeded timestamps match the backend's view.
-- Anything that cannot be fixed in this change is listed in an `# allow-list` comment in `ci.yml` with a tracking issue, never left as a silent `continue-on-error`.
+- Fix every baseline item; no allow-list and no `continue-on-error`.
 
 ## Risks / Trade-offs
 
@@ -91,16 +91,14 @@ Each baseline item is fixed test-first where a test applies:
 - [Backend boot needs a variable not covered by D3] → the first `backend-e2e` run fails fast at startup with the missing key; add it as a non-secret test value.
 - [Postgres 18 minor upgrade changes behavior] → pin the exact minor; bump in its own PR.
 - [Hidden flakes appear once tests run on every PR] → no retries by default; a flake gets an issue with `needs-triage` and a fix, or one documented `retry` on that test only.
-- [UI e2e is slow or flaky at first] → not a required check initially; artifacts uploaded for diagnosis.
+- [UI e2e is slow or flaky at first] → inspect failure artifacts and measure runner times; the check is required.
 - [Developers on PostgreSQL 17] → docs state 18; the migration suite's failure on 17 is the expected signal.
 
 ## Migration Plan
 
 1. Land baseline fixes and the docs pin first, verified locally against Postgres 18.
 2. Land `ci.yml` in the same PR; the PR itself is the first CI run.
-3. After the PR merges, the owner marks the required checks on `main` (open question 2).
+3. After the PR merges, the owner protects `main` and requires all six checks.
 4. Rollback: delete or disable the workflow file; no application state is involved.
 
-## Open Questions
-
-See proposal.md, "Open questions for the owner". None of them changes the job layout; they change triggers, required checks and the shard count.
+See the owner decisions in `proposal.md`.

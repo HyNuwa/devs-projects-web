@@ -7,7 +7,7 @@
 - Add `.github/workflows/ci.yml`. It runs on every pull request to `main` and on pushes to `main`, with these jobs: lint and typecheck for both apps; unit tests (backend Jest and Vitest, frontend Vitest); backend e2e (Vitest e2e and Jest e2e) against a pinned `postgres:18.x` service, sharded if a single job runs too long; the migration suite against the same service; and the frontend production build.
 - Add a UI e2e job (`e2e run`, the deterministic `tests/*.e2e.ts`) that runs on the trigger the owner chooses (see Open questions).
 - Pin PostgreSQL 18 as the project's target version (dev, CI and production) in `docs/README_DEVOPS.md`, `README.md` and `apps/backend/README.md`. The two migration tests that expect SQLSTATE 23001 pass on 18 and fail on 17, so 17 is no longer supported.
-- Clear the known baseline before the jobs become strict, or allow-list an item with a written reason:
+- Clear the known baseline before the jobs become strict; no allow-list:
   - 2 backend `tsc` errors (`src/modules/moderation/review-fixes.test.ts:230`, `test/history-anonymity.e2e.test.ts:116`);
   - 5 frontend lint warnings;
   - `src/modules/plan-reading/safe-fetch.test.ts` timing out under load;
@@ -40,10 +40,10 @@ None.
 - No application code, API, data or migration changes. No new runtime dependencies.
 - Secrets: none required for the proposed jobs (all credentials are throwaway test values for the service container). The UI e2e job needs none either while the suite has no `agent.*` steps.
 
-## Open questions for the owner
+## Owner decisions
 
-1. **UI e2e trigger.** Run the `e2e` UI suite on every PR (adds roughly 8–12 minutes of wall time in a parallel job), only nightly on `main` plus manual dispatch, or on PRs that carry a label such as `run-ui-e2e`? Recommendation: every PR, in parallel with the other jobs, as long as it stays under about 15 minutes; otherwise nightly plus manual.
-2. **Required checks and branch protection.** Which jobs become required status checks on `main`, and should `main` require a PR with passing checks before merge? Recommendation: require every job except UI e2e until it has run green for two weeks.
-3. **Backend e2e sharding.** Split the backend Vitest e2e suite into 2 shards from the start (faster feedback, two database services) or keep one job until its run time is measured on a runner? Recommendation: measure first; shard when the job passes 15 minutes.
-4. **Allow-list vs fix.** Any of the baseline items the owner prefers to allow-list (with a tracking issue) rather than fix in this change? The proposal fixes all of them by default.
-5. **Branch base (D6 in the next-steps list).** CI triggers on `main`. If the project goes back to `develop`, the triggers must include it.
+1. **UI e2e trigger.** Run the deterministic suite on every PR to `main`.
+2. **Required checks and branch protection.** The owner protects `main` and requires all six jobs: `lint-typecheck`, `unit`, `backend-e2e`, `migrations`, `build` and `ui-e2e`.
+3. **Backend e2e sharding.** Start unsharded and measure on GitHub Actions before considering a split.
+4. **Allow-list vs fix.** Fix every baseline item; no exceptions.
+5. **Branch base.** Keep `main` as the PR base and push trigger.
