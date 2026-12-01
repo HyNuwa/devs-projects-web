@@ -60,7 +60,7 @@ describe('Organizadores (e2e)', () => {
   });
 
   function api(
-    method: 'get' | 'post' | 'delete' | 'put',
+    method: 'get' | 'post' | 'delete' | 'put' | 'patch',
     path: string,
     as: E2eUser,
   ) {
@@ -68,6 +68,49 @@ describe('Organizadores (e2e)', () => {
       [method](path)
       .set('Authorization', bearer(app, as));
   }
+
+  it('does not award first-publication points on approval of a previously published edit', async () => {
+    const author = await createUser(prisma);
+    const payload = eventPayload();
+    const ledger = app.get(PointLedger);
+    for (let i = 0; i < 4; i++) {
+      await prisma.$transaction((tx) =>
+        ledger.award(tx, {
+          userId: author.id,
+          reason: 'EVENT_PUBLISHED',
+          referenceId: randomUUID(),
+          amount: 5,
+        }),
+      );
+    }
+    const published = await api('post', events, author)
+      .send(payload)
+      .expect(201);
+    const eventId = published.body.event.id as string;
+    await prisma.pointTransaction.updateMany({
+      where: { userId: author.id },
+      data: { createdAt: new Date('2020-01-01T05:00:00Z') },
+    });
+    const edit = await api('patch', `${events}/${eventId}`, author)
+      .send({ ...payload, registrationUrl: 'https://bit.ly/taller' })
+      .expect(200);
+    expect(edit.body.outcome).toBe('PENDING_REVIEW');
+    const review = await prisma.moderationCase.findFirstOrThrow({
+      where: { eventId, status: 'OPEN' },
+    });
+    await api(
+      'post',
+      `/api/v1/moderation/cases/${review.id}/decision`,
+      moderator,
+    )
+      .send({ decision: 'APPROVE' })
+      .expect(201);
+    expect(
+      await prisma.pointTransaction.count({
+        where: { referenceId: eventId, reason: 'EVENT_PUBLISHED' },
+      }),
+    ).toBe(0);
+  });
 
   it('resets the publication cap at midnight in Jujuy, not UTC', async () => {
     const author = await createUser(prisma);
@@ -340,6 +383,25 @@ describe('Organizadores (e2e)', () => {
     const scoped = await api('get', staff, moderator).expect(200);
     expect(scoped.body).toContainEqual(expect.objectContaining({ id }));
     expect(JSON.stringify(scoped.body)).not.toContain(body.contact);
+    const differentFaculty = randomUUID();
+    expect(
+      (
+        await api(
+          'get',
+          `${staff}?facultyId=${differentFaculty}`,
+          admin,
+        ).expect(200)
+      ).body,
+    ).toEqual([]);
+    expect(
+      (
+        await api(
+          'get',
+          `${staff}?facultyId=${differentFaculty}`,
+          moderator,
+        ).expect(200)
+      ).body,
+    ).toEqual([]);
     expect(
       (scoped.body as { id: string }[]).find((item) => item.id === id),
     ).not.toHaveProperty('reason');

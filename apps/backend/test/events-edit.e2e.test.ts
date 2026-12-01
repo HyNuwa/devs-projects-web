@@ -316,7 +316,7 @@ describe('PATCH and DELETE /events/:id (e2e)', () => {
         actorId: null,
         targetUserId: author.id,
         reason,
-        metadata: { label: row.title },
+        metadata: { label: row.title, previouslyPublished: true },
       }),
     ]);
     return row;

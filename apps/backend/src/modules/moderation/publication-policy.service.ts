@@ -86,6 +86,7 @@ export class PublicationPolicy {
     reason: EventPriorReviewReason | 'RESUBMITTED',
     label: string,
     action: 'PRIOR_REVIEW_OPENED' | 'RESUBMITTED' = 'PRIOR_REVIEW_OPENED',
+    previouslyPublished = false,
   ) {
     const columns = targetColumns(target);
     const moderationCase = await tx.moderationCase.create({
@@ -99,7 +100,10 @@ export class PublicationPolicy {
         targetUserId: authorId,
         caseId: moderationCase.id,
         reason,
-        metadata: { label },
+        metadata: {
+          label,
+          ...(previouslyPublished ? { previouslyPublished: true } : {}),
+        },
       },
     });
     return moderationCase;

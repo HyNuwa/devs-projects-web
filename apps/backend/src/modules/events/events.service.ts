@@ -353,6 +353,7 @@ export class EventsService {
           reason,
           fields.title,
           resubmits ? 'RESUBMITTED' : 'PRIOR_REVIEW_OPENED',
+          current.status === 'PUBLISHED',
         );
       }
     };
