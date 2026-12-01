@@ -1,6 +1,6 @@
 # Infraestructura y despliegue
 
-> **Estado: plan, sin implementar.** No hay Docker, CI ni servidor. Hoy el proyecto corre solo en local (ver el [README](../README.md)). Este documento describe hacia dónde ir.
+> **Estado:** CI implementada; Docker, servidor y despliegue siguen en planificación. Ver el [README](../README.md) para el desarrollo local.
 
 ## Qué hay hoy
 
@@ -11,17 +11,20 @@
 | husky + lint-staged (ESLint y Prettier en pre-commit) | ✅ |
 | Mails | SMTP configurable (`SMTP_*`); en local, un servidor de prueba en el puerto 1025 |
 | Archivos | Disco local o Google Drive según `FILE_STORAGE` (`FileStorageService`) |
-| Docker, CI, servidor, backups, monitoreo | ⬜ |
+| CI de verificación en GitHub Actions | ✅ |
+| Docker, servidor, backups, monitoreo | ⬜ |
 
 ## Arquitectura propuesta
 
 Un VPS con Docker Compose:
 
+PostgreSQL 18 es la versión objetivo en desarrollo, CI y producción.
+
 ```
 Nginx (:80/:443, TLS con Let's Encrypt)
  ├── frontend   Next.js    (:3000)
  └── backend    NestJS     (:3001, prefijo /api/v1)
-       ├── postgres        (:5432, volumen pg_data)
+       ├── postgres 18     (:5432, volumen pg_data)
        ├── redis           (:6379, solo red interna; límites de frecuencia)
        └── uploads         (volumen, si no se usa Drive)
 ```
@@ -36,11 +39,11 @@ Variables obligatorias en producción, además de las actuales: `REDIS_URL`, `RA
 - Endurecimiento: usuario sin root, SSH solo con clave, UFW con los puertos 22, 80 y 443, swap de 2 GB y logrotate.
 - Dominios: uno para el frontend y otro (o una ruta) para la API.
 
-## CI/CD propuesto (GitHub Actions)
+## CI/CD (GitHub Actions)
 
 | Workflow | Cuándo | Qué hace |
 |---|---|---|
-| `ci.yml` | Cada PR | `pnpm install`, lint, typecheck y tests de ambas apps; pruebas de migración con un Postgres de servicio |
+| `ci.yml` | Cada PR a `main`, push a `main` o ejecución manual | `lint-typecheck`, `unit`, `backend-e2e`, `migrations`, `build` y `ui-e2e`; [guía de CI](README_CI.md) |
 | `deploy-staging.yml` | Merge a `develop` | Construir imágenes y desplegar en staging |
 | `deploy-production.yml` | Merge a `main` (o manual) | Desplegar en producción y correr `prisma migrate deploy` |
 
@@ -66,7 +69,7 @@ Las credenciales de producción (`DATABASE_URL`, `JWT_SECRET`, `SMTP_USER`/`SMTP
 
 ## Orden sugerido
 
-1. `ci.yml` con lint y tests: es lo que más protege hoy, aun sin servidor.
+1. ✅ `ci.yml` con las seis verificaciones de CI.
 2. Dockerfiles y `docker-compose.yml` para desarrollo local.
 3. VPS, Nginx y TLS.
 4. Deploy a staging y a producción.

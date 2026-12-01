@@ -2,6 +2,8 @@
 
 This repo's conventions only. The library docs are in `node_modules/e2e/docs` and the `e2e` skill.
 
+Use PostgreSQL 18 in development, CI, and production.
+
 ## Which runner
 
 - **UI tests** use [`e2e`](https://e2e.com) in `tests/*.e2e.ts` at the repo root, configured by `e2e.config.ts`.
@@ -21,7 +23,7 @@ The runner probes `http://localhost:3100` and stops everything at the end. Ports
 
 Everything under `tests/support/` reaches the database through `guardedDatabaseUrl()` in `tests/support/e2e-env.ts`. It derives the URL with `apps/backend/test/support/e2e-database.ts` (the same `<dev database>_e2e` the Vitest suites use, or `E2E_DATABASE_URL`) and **throws unless the database name ends in `_e2e`**. Never point UI tests at `devs_project`.
 
-The database must already be migrated: any backend Vitest e2e run (`npx vitest run --config vitest.e2e.config.ts ...` from `apps/backend`) creates and migrates it.
+The database must already be migrated: any backend Vitest e2e run (`npx vitest run --config vitest.e2e.config.ts ...` from `apps/backend`) creates and migrates it. CI instead creates the service database and runs `prisma migrate deploy` against it. CI does not need `apps/backend/.env`; locally the file is optional and fills only values missing from the environment.
 
 ## The seeded account
 
@@ -41,6 +43,8 @@ npx e2e run                                     # the suite
 ```
 
 Output goes to `.e2e/` (ignored); the apps' log is `.e2e/logs/apps.log`.
+
+For isolated runs without Google Fonts access, [the local CI guide](../README_CI.md#ejecución-sin-acceso-de-red) describes the optional Next font fixture. GitHub Actions uses the actual fonts.
 
 ## Agent steps
 

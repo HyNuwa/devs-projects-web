@@ -55,9 +55,7 @@ function stop(code = 0) {
 }
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal, () => stop());
 
-// The backend's own .env, with the e2e database and ports in place of the dev ones.
 const backendProcessEnv = {
-  ...process.env,
   ...backendEnv(),
   NODE_ENV: 'test',
   E2E_LOOPBACK_ONLY: '1',

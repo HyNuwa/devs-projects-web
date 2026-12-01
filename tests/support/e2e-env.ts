@@ -16,16 +16,22 @@ export const API_URL = `http://localhost:${BACKEND_PORT}/api/v1`;
 export const ADMIN_EMAIL = 'e2e-ui-admin@devsproject.test';
 export const adminPassword = () => process.env.E2E_USER_ADMIN_PASSWORD ?? 'e2e-ui-admin-pass';
 
-/** `apps/backend/.env` as a map; values already in the environment win, as in dotenv. */
-export function backendEnv(): Record<string, string> {
+/** Values already in the environment win over the optional backend .env file. */
+export function backendEnv(file = `${BACKEND_DIR}.env`, env = process.env): Record<string, string> {
   const values: Record<string, string> = {};
-  for (const line of readFileSync(`${BACKEND_DIR}.env`, 'utf8').split(/\r?\n/)) {
+  let contents = '';
+  try {
+    contents = readFileSync(file, 'utf8');
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+  }
+  for (const line of contents.split(/\r?\n/)) {
     const match = /^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/.exec(line);
     if (!match) continue;
     values[match[1]] = match[2].replace(/^(['"])(.*)\1$/, '$2');
   }
-  for (const key of Object.keys(values)) {
-    if (process.env[key] !== undefined) values[key] = process.env[key]!;
+  for (const [key, value] of Object.entries(env)) {
+    if (value !== undefined) values[key] = value;
   }
   return values;
 }

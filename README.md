@@ -35,7 +35,7 @@ El rediseño completo (escritorio y mobile) está en el canvas **DevsProject · 
 
 ## Cómo levantarlo
 
-Requisitos: Node.js (LTS), pnpm y PostgreSQL.
+Requisitos: Node.js 24 (`.nvmrc`), pnpm 10.32.1 y PostgreSQL 18 (desarrollo, CI y producción).
 
 ```bash
 pnpm install

@@ -49,6 +49,6 @@ const publicMaterialContract = {
 
 // Public material contracts deliberately exclude publication-moderation fields.
 // @ts-expect-error moderationStatus belongs only to ModeratedMaterial.
-publicMaterialContract.moderationStatus;
+void publicMaterialContract.moderationStatus;
 
 export {};

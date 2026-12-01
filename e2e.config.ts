@@ -24,6 +24,9 @@ export default {
           executable: 'node',
           args: ['tests/support/serve-apps.ts'],
           inheritEnv: [
+            'DATABASE_URL',
+            'JWT_SECRET',
+            'TZ',
             'E2E_DATABASE_URL',
             'E2E_USER_ADMIN_PASSWORD',
             // Offline next/font responses for isolated runs (Next's documented test hook).

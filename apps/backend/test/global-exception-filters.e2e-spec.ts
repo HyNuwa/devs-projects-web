@@ -7,9 +7,9 @@ import {
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as request from 'supertest';
-import { AppModule } from '../../app.module';
-import { Public } from '../decorators/public.decorator';
-import { configureGlobalExceptionFilters } from './configure-global-exception-filters';
+import { AppModule } from '../src/app.module';
+import { Public } from '../src/common/decorators/public.decorator';
+import { configureGlobalExceptionFilters } from '../src/common/filters/configure-global-exception-filters';
 
 @Controller('filter-contract')
 class FilterContractController {

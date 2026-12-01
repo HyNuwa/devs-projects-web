@@ -6,7 +6,6 @@ export const metadata: Metadata = {
   description: 'Compartí tu experiencia cursando esta materia',
 };
 
-export default async function ResenarPage({ params }: { params: Promise<{ codigo: string }> }) {
-  const { codigo } = await params;
+export default function ResenarPage() {
   return <ReviewForm />;
 }

@@ -107,12 +107,13 @@ describe('history of sanctions from anonymous casos (e2e)', () => {
     const caso = await prisma.moderationCase.findUniqueOrThrow({
       where: { id: caseId },
     });
-    for (const query of [
+    const queries: Record<string, string>[] = [
       {},
       { action },
       { actorId: event.actorId! },
       { contentId: caso.courseReviewId! },
-    ]) {
+    ];
+    for (const query of queries) {
       const items = await list(viewer, query);
       expect(items.some((entry) => entry.id === event.id)).toBe(false);
     }
