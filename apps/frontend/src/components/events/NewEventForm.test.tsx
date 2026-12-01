@@ -65,10 +65,14 @@ const draftValues = {
   dates: [{ date: jujuyDay(7), startTime: '17:30', endTime: '20:30' }],
 };
 
-function storeDraft(ownerId = currentUser.id) {
+function storeDraft(ownerId = currentUser.id, organizationId?: string) {
   localStorage.setItem(
     EVENT_DRAFT_KEY,
-    JSON.stringify({ version: EVENT_DRAFT_VERSION, ownerId, values: draftValues }),
+    JSON.stringify({
+      version: EVENT_DRAFT_VERSION,
+      ownerId,
+      values: { ...draftValues, organizationId },
+    }),
   );
 }
 
@@ -286,6 +290,37 @@ describe('NewEventForm', () => {
   });
 
   describe('local draft', () => {
+    it('preserves a restored organizer on save until eligibility is known', async () => {
+      storeDraft(currentUser.id, 'club');
+      let finishEligibility!: (response: { data: { id: string; name: string }[] }) => void;
+      const eligibility = new Promise<{ data: { id: string; name: string }[] }>((resolve) => {
+        finishEligibility = resolve;
+      });
+      vi.mocked(api.get).mockImplementation((path) =>
+        path === '/organizations/eligible' ? eligibility : Promise.resolve({ data: institutions }),
+      );
+
+      const user = userEvent.setup();
+      const first = render(<NewEventForm />);
+      await user.click(screen.getByRole('button', { name: 'Restaurar' }));
+      expect(api.get).toHaveBeenCalledWith('/organizations/eligible');
+      expect(
+        screen.queryByRole('combobox', { name: 'Publicar en nombre de' }),
+      ).not.toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Guardar borrador' }));
+      expect(storedDraft()).toMatchObject({ values: { organizationId: 'club' } });
+
+      first.unmount();
+      render(<NewEventForm />);
+      await user.click(screen.getByRole('button', { name: 'Restaurar' }));
+      finishEligibility({ data: [{ id: 'another-club', name: 'Otro club' }] });
+      expect(await screen.findByRole('combobox', { name: 'Publicar en nombre de' })).toHaveValue(
+        '',
+      );
+      await user.click(screen.getByRole('button', { name: 'Guardar borrador' }));
+      expect(storedDraft()).not.toHaveProperty('values.organizationId');
+    });
+
     it('restores the saved organizer choice if it is still eligible', async () => {
       vi.mocked(api.get).mockImplementation((path) =>
         Promise.resolve({

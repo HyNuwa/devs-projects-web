@@ -79,11 +79,11 @@ export function NewEventForm() {
   const [eligible, setEligible] = useState<{ ownerId: string; items: EventBacking[] }>();
   const [selected, setSelected] = useState<{ ownerId: string; id: string }>();
   const userId = user?.id;
-  const choices = eligible?.ownerId === userId ? (eligible?.items ?? []) : [];
-  const organizationId =
-    selected?.ownerId === userId && choices.some(({ id }) => id === selected?.id)
-      ? selected?.id
-      : undefined;
+  const eligibleOrganizers = eligible?.ownerId === userId ? eligible?.items : undefined;
+  const selectedOrganizerId = selected?.ownerId === userId ? selected?.id : undefined;
+  const organizationId = eligibleOrganizers?.some(({ id }) => id === selectedOrganizerId)
+    ? selectedOrganizerId
+    : undefined;
   useEffect(() => {
     if (!userId || isAuthLoading) return;
     let active = true;
@@ -140,7 +140,10 @@ export function NewEventForm() {
   const closeOffer = () => setDraftOffer({ ownerId, values: null });
   const saveDraft = (values: EventFormValues) => {
     closeOffer();
-    return saveEventDraft(ownerId, { ...values, organizationId });
+    return saveEventDraft(ownerId, {
+      ...values,
+      organizationId: eligibleOrganizers ? organizationId : selectedOrganizerId,
+    });
   };
 
   return (
@@ -192,16 +195,19 @@ export function NewEventForm() {
         onSubmit={publish}
         organizerPicker={
           <div className="mb-3 grid gap-2 font-sans">
-            {choices.length > 0 ? (
+            {eligibleOrganizers && eligibleOrganizers.length > 0 ? (
               <label className="grid gap-1 text-sm font-bold">
                 Publicar en nombre de
                 <select
                   className="rounded-lg border border-border bg-card p-2"
                   value={organizationId ?? ''}
-                  onChange={(event) => setSelected({ ownerId, id: event.target.value })}
+                  onChange={(event) => {
+                    const id = event.target.value;
+                    setSelected(id ? { ownerId, id } : undefined);
+                  }}
                 >
                   <option value="">A mi nombre</option>
-                  {choices.map(({ id, name }) => (
+                  {eligibleOrganizers.map(({ id, name }) => (
                     <option key={id} value={id}>
                       {name} · verificado
                     </option>
