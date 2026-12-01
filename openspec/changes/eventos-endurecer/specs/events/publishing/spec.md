@@ -114,7 +114,7 @@ An edit SHALL NOT overwrite a moderation decision or a deletion that happened wh
 - **THEN** no caso is opened for the deleted evento
 
 ### Requirement: Authors manage their eventos in Mis envíos
-«Mis envíos» SHALL list the author's eventos that were not deleted, each with its first upcoming fecha, its publication status (and the reason when it is in revisión previa, rejected or retirado), its Me interesa count, and links to edit it and to appeal a retiro (see moderation/appeals). An evento resubmitted after a rejection SHALL show «En revisión previa» with a reason saying it was corrected and sent again. The ficha SHALL tell the author of a rejected evento to correct it and send it again, never how to appeal.
+«Mis envíos» SHALL list the author's eventos that were not deleted, each with its first upcoming fecha, its publication status (and the reason when it is in revisión previa, rejected or retirado), its Me interesa count, and links to edit it and to appeal a retiro (see moderation/appeals). An evento resubmitted after a rejection SHALL show «En revisión previa» with a reason saying it was sent again and moderation reviews it again. The ficha SHALL tell the author of a rejected evento to correct it and send it again, never how to appeal.
 
 #### Scenario: Evento waiting for review
 - **WHEN** an author with an evento `En revisión previa` opens Mis envíos
@@ -122,7 +122,7 @@ An edit SHALL NOT overwrite a moderation decision or a deletion that happened wh
 
 #### Scenario: Resubmitted evento
 - **WHEN** an author corrects a rejected evento and saves it
-- **THEN** Mis envíos shows it «En revisión previa» with a reason saying it was corrected and sent again
+- **THEN** Mis envíos shows it «En revisión previa» with «Lo reenviaste: moderación lo revisa de nuevo antes de publicarlo.»
 
 #### Scenario: Author opens a rejected evento
 - **WHEN** the author opens the ficha of their rejected evento
