@@ -115,7 +115,7 @@ El rollback está en `openspec/changes/archive/*-catalogo-editable/rollback.sql`
 - `events.interest_count` se actualiza en la misma transacción que marca o desmarca, con un CHECK que lo mantiene en 0 o más.
 - Moderación: `moderation_cases.event_id` y `reports.event_id` tienen FK en cascada y entran en sus CHECK `*_exactly_one_target_check`. `moderation_events.event_id` no tiene FK, como los otros ids del historial, y un CHECK lo exige justo cuando `target_type = 'EVENT'`, con los otros ids nulos. Un índice único parcial permite un solo caso abierto por evento y `kind`. Las apelaciones llegan al evento por su caso.
 
-El rollback está en `openspec/changes/eventos-nucleo/rollback.sql`. Aborta si existe algún evento, aunque esté borrado, o si el historial ya nombra uno. Como Postgres no borra un valor de enum, recrea `ModerationTargetType` sin `EVENT` y restaura los CHECK de casos y reportes.
+El rollback está en `openspec/changes/archive/2026-11-30-eventos-nucleo/rollback.sql`. Aborta si existe algún evento, aunque esté borrado, o si el historial ya nombra uno. Como Postgres no borra un valor de enum, recrea `ModerationTargetType` sin `EVENT` y restaura los CHECK de casos y reportes.
 
 **¿Hace falta una tabla para valorar materiales?** Sí, y existe: `MaterialRating` guarda una valoración de 1 a 5 por usuario y material (único por par), con comentario opcional. `Material.avgRating` y `ratingCount` son un caché de esa tabla. El «Me sirvió» es aparte (`MaterialHelpfulness`) y es la señal principal que se muestra.
 

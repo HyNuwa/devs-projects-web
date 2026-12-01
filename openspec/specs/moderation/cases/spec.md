@@ -7,11 +7,15 @@ Let the community flag published contributions, group those reportes into casos 
 ## Requirements
 
 ### Requirement: Reporting published content
-A signed-in user SHALL be able to report a visible material, reseña de cursada or experiencia de final with one of the fixed reasons: spam o contenido repetido, insultos o acoso, expone datos personales, no relacionado con la materia, información posiblemente engañosa, or otro motivo with a required explanation of at most 1000 characters. A user SHALL NOT report their own content, content that is not publicly visible, or the same content twice.
+A signed-in user SHALL be able to report a visible material, reseña de cursada, experiencia de final or evento with one of the fixed reasons: spam o contenido repetido, insultos o acoso, expone datos personales, no relacionado con la materia, información posiblemente engañosa, or otro motivo with a required explanation of at most 1000 characters. For an evento, «no relacionado con la materia» SHALL read «no relacionado con la vida universitaria», and it keeps the same meaning in casos. A user SHALL NOT report their own content, content that is not publicly visible, or the same content twice.
 
 #### Scenario: Student reports a material
 - **WHEN** a signed-in student reports a published material for «no relacionado con la materia»
 - **THEN** the report is recorded, joins the material's open caso (creating one if needed), and the material stays visible
+
+#### Scenario: Student reports an evento
+- **WHEN** a signed-in student reports a published evento for «no relacionado con la vida universitaria»
+- **THEN** the report is recorded, joins the evento's open caso (creating one if needed), and the evento stays visible
 
 #### Scenario: Second report from the same account
 - **WHEN** the same account reports the same content again
