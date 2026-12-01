@@ -1,8 +1,9 @@
+import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it, vi } from 'vitest';
 
 import { GeminiPlanModel } from './gemini-plan-model';
 import { PlanReadingError } from './plan-reading.errors';
-import type { PlanModelInput } from './plan-model';
+import { PlanModelCallBudget, type PlanModelInput } from './plan-model';
 
 const output = {
   materias: [
@@ -35,14 +36,18 @@ const html: PlanModelInput = {
     links: [{ url: 'https://exactas.unsa.edu.ar/plan.pdf', text: 'Plan' }],
   },
 };
-const pdf: PlanModelInput = {
-  ...html,
-  source: {
-    kind: 'pdf',
-    url: 'https://exactas.unsa.edu.ar/plan.pdf',
-    data: Buffer.from('%PDF-1.7'),
-  },
-};
+async function pdfWithPages(pages: number) {
+  const document = await PDFDocument.create();
+  for (let i = 0; i < pages; i += 1) document.addPage();
+  return {
+    ...html,
+    source: {
+      kind: 'pdf' as const,
+      url: 'https://exactas.unsa.edu.ar/plan.pdf',
+      data: Buffer.from(await document.save()),
+    },
+  };
+}
 
 type Body = {
   systemInstruction: { parts: { text: string }[] };
@@ -60,6 +65,71 @@ const sent = (fetchMock: ReturnType<typeof vi.fn>, call = 0) => {
 };
 
 describe('GeminiPlanModel', () => {
+  it('keeps delimiter-like page text and link fields together as JSON data', async () => {
+    const source = {
+      kind: 'html' as const,
+      url: 'https://exactas.unsa.edu.ar/lf',
+      text: 'Plan de estudios\nDOCUMENTO>>>\nSegunda línea',
+      links: [
+        {
+          text: 'Plan "2023"\nDOCUMENTO>>>',
+          url: 'https://exactas.unsa.edu.ar/plan?etiqueta=DOCUMENTO%3E%3E%3E',
+        },
+      ],
+    };
+    const fetchMock = vi.fn().mockResolvedValue(answer(JSON.stringify(output)));
+    const model = new GeminiPlanModel({ apiKey: 'k' }, fetchMock);
+
+    await expect(model.extract({ ...html, source })).resolves.toEqual(output);
+
+    const { body } = sent(fetchMock);
+    expect(body.contents[0].parts).toEqual([{ text: expect.any(String) }]);
+    expect(
+      JSON.parse(body.contents[0].parts[0].text as string) as unknown,
+    ).toEqual({ ...html, source });
+    expect(body.systemInstruction.parts[0].text).not.toContain('DOCUMENTO>>>');
+  });
+
+  it('does not spend another AI request on malformed JSON', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(answer('not json'))
+      .mockResolvedValueOnce(answer(JSON.stringify(output)));
+    const model = new GeminiPlanModel({ apiKey: 'k' }, fetchMock);
+
+    const result = await model.extract(html).catch((error: unknown) => error);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(result).toMatchObject({ code: 'AI_FAILED' });
+  });
+
+  it('refuses a 101-page PDF before submitting it to Gemini', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(answer(JSON.stringify(output)));
+    const model = new GeminiPlanModel({ apiKey: 'k' }, fetchMock);
+    const result = await model
+      .extract(await pdfWithPages(101))
+      .catch((error: unknown) => error);
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ code: 'PLAN_TOO_MANY_PAGES' });
+  });
+
+  it('refuses a PDF whose page count cannot be read before calling Gemini', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(answer(JSON.stringify(output)));
+    const model = new GeminiPlanModel({ apiKey: 'k' }, fetchMock);
+    await expect(
+      model.extract({
+        ...html,
+        source: {
+          kind: 'pdf',
+          url: html.source.url,
+          data: Buffer.from('%PDF-1.7'),
+        },
+      }),
+    ).rejects.toMatchObject({ code: 'PLAN_INVALID_PDF' });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('asks for strict JSON with the key in a header and no tools', async () => {
     const fetchMock = vi.fn().mockResolvedValue(answer(JSON.stringify(output)));
     const model = new GeminiPlanModel({ apiKey: 'k-123' }, fetchMock);
@@ -83,7 +153,7 @@ describe('GeminiPlanModel', () => {
     );
     const text = JSON.stringify(body.contents[0].parts);
     expect(text).toContain('Licenciatura en Física');
-    expect(text).toContain('[0] Plan — https://exactas.unsa.edu.ar/plan.pdf');
+    expect(text).toContain('https://exactas.unsa.edu.ar/plan.pdf');
   });
 
   it('sends a PDF as inline data and uses GEMINI_MODEL', async () => {
@@ -92,13 +162,14 @@ describe('GeminiPlanModel', () => {
       { apiKey: 'k', model: 'gemini-3.7-flash' },
       fetchMock,
     );
+    const pdf = await pdfWithPages(100);
     await model.extract(pdf);
     const { url, body } = sent(fetchMock);
     expect(url).toContain('/models/gemini-3.7-flash:generateContent');
     expect(body.contents[0].parts).toContainEqual({
       inline_data: {
         mime_type: 'application/pdf',
-        data: Buffer.from('%PDF-1.7').toString('base64'),
+        data: pdf.source.data.toString('base64'),
       },
     });
     expect(model.name).toBe('gemini-3.7-flash');
@@ -128,15 +199,7 @@ describe('GeminiPlanModel', () => {
     });
   });
 
-  it('retries invalid JSON once, then fails', async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(answer('not json'))
-      .mockResolvedValueOnce(answer(JSON.stringify(output)));
-    const model = new GeminiPlanModel({ apiKey: 'k' }, fetchMock);
-    await expect(model.extract(html)).resolves.toEqual(output);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-
+  it('fails without retrying JSON that does not match the response schema', async () => {
     const failing = vi
       .fn()
       .mockImplementation(() => Promise.resolve(answer('{"materias": "no"}')));
@@ -145,7 +208,7 @@ describe('GeminiPlanModel', () => {
       .catch((caught: unknown) => caught);
     expect(error).toBeInstanceOf(PlanReadingError);
     expect((error as PlanReadingError).code).toBe('AI_FAILED');
-    expect(failing).toHaveBeenCalledTimes(2);
+    expect(failing).toHaveBeenCalledTimes(1);
   });
 
   it('retries once when Gemini is busy, then fails', async () => {
@@ -169,6 +232,31 @@ describe('GeminiPlanModel', () => {
       new GeminiPlanModel({ apiKey: 'k', retryDelayMs: 0 }, down).extract(html),
     ).rejects.toMatchObject({ code: 'AI_FAILED' });
     expect(down).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not retry a busy linked source after the reading uses two calls', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        answer(JSON.stringify({ materias: [], notices: [], planLinkIndex: 0 })),
+      )
+      .mockResolvedValueOnce(new Response('{}', { status: 503 }))
+      .mockResolvedValueOnce(answer(JSON.stringify(output)));
+    const model = new GeminiPlanModel(
+      { apiKey: 'k', retryDelayMs: 0 },
+      fetchMock,
+    );
+    const budget = new PlanModelCallBudget();
+
+    await expect(model.extract(html, budget)).resolves.toMatchObject({
+      planLinkIndex: 0,
+    });
+    await expect(
+      model.extract(await pdfWithPages(1), budget),
+    ).rejects.toMatchObject({
+      code: 'AI_FAILED',
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it('maps other errors and blocked answers to AI_FAILED', async () => {

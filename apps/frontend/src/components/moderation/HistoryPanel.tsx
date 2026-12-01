@@ -51,6 +51,8 @@ const PLAN_READ_ERROR: Record<string, string> = {
   PLAN_UNREACHABLE: 'No se pudo abrir el link',
   PLAN_TOO_LARGE: 'Archivo demasiado grande',
   PLAN_UNSUPPORTED_TYPE: 'No es página ni PDF',
+  PLAN_INVALID_PDF: 'No se pudieron leer las páginas del PDF',
+  PLAN_TOO_MANY_PAGES: 'PDF con demasiadas páginas',
   PLAN_NOT_FOUND: 'No encontró el plan',
   AI_NOT_CONFIGURED: 'IA sin configurar',
   AI_QUOTA: 'Cuota de IA agotada',

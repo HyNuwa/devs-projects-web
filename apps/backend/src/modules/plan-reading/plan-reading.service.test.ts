@@ -30,6 +30,20 @@ describe('startOfArgentinaDay', () => {
 describe('PlanReadingService', () => {
   const planUrl = 'https://exactas.unsa.edu.ar/lf.pdf';
   const reader = (output: ModelOutput) => {
+    const tx = {
+      $executeRaw: vi.fn(),
+      moderationEvent: {
+        count: vi.fn().mockResolvedValue(0),
+        create: vi.fn(),
+      },
+      planReadingReservation: {
+        count: vi.fn().mockResolvedValue(0),
+        create: vi
+          .fn()
+          .mockResolvedValue({ id: 'lease', createdAt: new Date() }),
+        deleteMany: vi.fn(),
+      },
+    };
     const prisma = {
       career: {
         findUnique: vi.fn().mockResolvedValue({
@@ -39,9 +53,8 @@ describe('PlanReadingService', () => {
           faculty: { name: 'Exactas', university: { name: 'UNSa' } },
         }),
       },
-      moderationEvent: { count: vi.fn().mockResolvedValue(0) },
+      $transaction: (run: (client: typeof tx) => unknown) => run(tx),
     };
-    const catalog = { record: vi.fn().mockResolvedValue(undefined) };
     const fetcher = {
       fetch: vi.fn().mockResolvedValue({
         url: planUrl,
@@ -50,14 +63,10 @@ describe('PlanReadingService', () => {
       }),
     };
     const model = { name: 'fake', extract: vi.fn().mockResolvedValue(output) };
-    const service = new PlanReadingService(
-      prisma as never,
-      catalog as never,
-      fetcher,
-      model,
-      { daily: 100 },
-    );
-    return { service, record: catalog.record };
+    const service = new PlanReadingService(prisma as never, fetcher, model, {
+      daily: 100,
+    });
+    return { service, record: tx.moderationEvent.create };
   };
 
   it('ends as PLAN_NOT_FOUND when no materia survives validation', async () => {
@@ -83,17 +92,18 @@ describe('PlanReadingService', () => {
       code: 'PLAN_NOT_FOUND',
     });
     expect(record).toHaveBeenCalledTimes(1);
-    expect(record).toHaveBeenCalledWith(
-      expect.anything(),
-      'u-admin',
-      'CATALOG_PLAN_READ',
-      expect.objectContaining({
-        after: expect.objectContaining({
-          lines: 0,
-          notices: 0,
-          error: 'PLAN_NOT_FOUND',
+    expect(record).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        actorId: 'u-admin',
+        action: 'CATALOG_PLAN_READ',
+        metadata: expect.objectContaining({
+          after: expect.objectContaining({
+            lines: 0,
+            notices: 0,
+            error: 'PLAN_NOT_FOUND',
+          }),
         }),
       }),
-    );
+    });
   });
 });
