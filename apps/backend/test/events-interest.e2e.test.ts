@@ -41,6 +41,7 @@ describe('Me interesa and Guardar (e2e)', () => {
 
   beforeAll(async () => {
     ({ app, prisma } = await createE2eApp());
+    await app.listen(0, '127.0.0.1');
     fx = await eventFixtures(prisma);
   });
 

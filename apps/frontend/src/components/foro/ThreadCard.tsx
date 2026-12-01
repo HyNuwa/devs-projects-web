@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { MessageSquare, ArrowUp, ArrowDown, Eye } from 'lucide-react';
 import styles from './ThreadCard.module.css';
@@ -64,7 +65,7 @@ export const ThreadCard = ({
           <div className={styles.authorInfo}>
             <div className={styles.avatar}>
               {authorAvatar ? (
-                <img src={authorAvatar} alt={author} />
+                <Image src={authorAvatar} alt={author} width={24} height={24} unoptimized />
               ) : (
                 <span>{author.charAt(0).toUpperCase()}</span>
               )}

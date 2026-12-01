@@ -27,6 +27,8 @@
 
 ## Project setup
 
+Use PostgreSQL 18 in development, CI, and production.
+
 ```bash
 $ pnpm install
 ```

@@ -32,6 +32,7 @@ describe('pioneer bonus (e2e)', () => {
     author: E2eUser,
     subjectId: string,
     resourceType: MaterialResourceType = 'FINAL',
+    createdAt?: Date,
   ) {
     return prisma.material.create({
       data: {
@@ -42,6 +43,7 @@ describe('pioneer bonus (e2e)', () => {
         authorId: author.id,
         subjectId,
         resourceType,
+        createdAt,
       },
       select: { id: true },
     });
@@ -102,7 +104,7 @@ describe('pioneer bonus (e2e)', () => {
     const pioneer = await createUser(prisma);
     const later = await createUser(prisma);
     const { id: subjectId } = await createSubject(prisma);
-    await material(pioneer, subjectId);
+    await material(pioneer, subjectId, 'FINAL', new Date('2025-01-01'));
     const second = await material(later, subjectId);
     const other = await material(later, subjectId, 'OTRO');
 
@@ -116,9 +118,15 @@ describe('pioneer bonus (e2e)', () => {
     const pioneer = await createUser(prisma);
     const later = await createUser(prisma);
     const { id: subjectId } = await createSubject(prisma);
-    const first = await material(pioneer, subjectId);
+    const first = await material(
+      pioneer,
+      subjectId,
+      'FINAL',
+      new Date('2025-01-01'),
+    );
     const second = await material(later, subjectId);
     await markThrice(first.id);
+    expect((await bonus(pioneer)).net).toBe(5);
     const caso = await prisma.moderationCase.create({
       data: {
         kind: 'REPORTS',

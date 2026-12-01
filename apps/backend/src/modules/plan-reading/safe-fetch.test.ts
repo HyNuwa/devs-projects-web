@@ -5,7 +5,16 @@ import {
   type Server,
 } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
 import { isBlockedAddress } from './blocked-address';
 import { PlanReadingError } from './plan-reading.errors';
@@ -80,6 +89,13 @@ describe('safeFetch', () => {
   afterAll(async () => {
     server.closeAllConnections();
     await new Promise((resolve) => server.close(resolve));
+  });
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   const options: SafeFetchOptions = {
@@ -174,9 +190,11 @@ describe('safeFetch', () => {
     expect(await code(safeFetch(`${base}/missing`, options))).toBe(
       'PLAN_UNREACHABLE',
     );
-    expect(
-      await code(safeFetch(`${base}/slow`, { ...options, timeoutMs: 200 })),
-    ).toBe('PLAN_UNREACHABLE');
+    const slow = code(
+      safeFetch(`${base}/slow`, { ...options, timeoutMs: 200 }),
+    );
+    await vi.advanceTimersByTimeAsync(200);
+    expect(await slow).toBe('PLAN_UNREACHABLE');
   });
 
   it('reports a malformed redirect as unreachable', async () => {

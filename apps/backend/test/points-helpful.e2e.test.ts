@@ -20,6 +20,7 @@ describe('points from «Me sirvió» (e2e)', () => {
 
   beforeAll(async () => {
     ({ app, prisma } = await createE2eApp());
+    await app.listen(0, '127.0.0.1');
     ({ id: subjectId } = await createSubject(prisma));
   });
 

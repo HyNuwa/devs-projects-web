@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 
+import { utcPool } from '../../apps/backend/src/prisma/database-session.ts';
 import { ADMIN_EMAIL, adminPassword, BACKEND_DIR, guardedDatabaseUrl } from './e2e-env.ts';
 
 // Prisma, its pg adapter and bcrypt are the backend's dependencies.
@@ -22,6 +23,7 @@ type Db = {
     findUnique(args: unknown): Promise<{ name: string; code: string | null } | null>;
   };
   careerRequest: { create(args: unknown): Promise<{ id: string }> };
+  $queryRaw<T>(strings: TemplateStringsArray, ...values: unknown[]): Promise<T>;
   $disconnect(): Promise<void>;
 };
 
@@ -33,7 +35,9 @@ export function db(): Db {
   const url = guardedDatabaseUrl();
   const { PrismaClient } = backendRequire('./src/generated/prisma/index.js');
   const { PrismaPg } = backendRequire('@prisma/adapter-pg');
-  client = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) }) as Db;
+  client = new PrismaClient({
+    adapter: new PrismaPg(utcPool(url), { disposeExternalPool: true }),
+  }) as Db;
   return client;
 }
 

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import Link from 'next/link';
@@ -577,14 +577,14 @@ function RatingForm({ materialId, onRated }: { materialId: string; onRated: () =
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<RatingFormData>({
     resolver: zodResolver(ratingSchema),
     defaultValues: { rating: 0, comment: '' },
   });
 
-  const selectedRating = watch('rating');
+  const selectedRating = useWatch({ control, name: 'rating' });
 
   const onSubmit = async (data: RatingFormData) => {
     try {

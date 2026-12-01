@@ -227,7 +227,7 @@ describe('findings of the code review', () => {
 
       await (
         await decisions()
-      ).restoreFromAppeal(prisma, {
+      ).restoreFromAppeal(prisma as never, {
         caseId: 'case-1',
         appealId: 'appeal-1',
         actorId: 'mod-2',

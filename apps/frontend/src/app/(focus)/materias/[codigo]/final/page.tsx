@@ -6,7 +6,6 @@ export const metadata: Metadata = {
   description: 'Compartí tu experiencia de final de esta materia',
 };
 
-export default async function FinalPage({ params }: { params: Promise<{ codigo: string }> }) {
-  const { codigo } = await params;
+export default function FinalPage() {
   return <ExamForm />;
 }
