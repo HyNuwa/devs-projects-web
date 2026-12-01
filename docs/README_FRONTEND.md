@@ -101,6 +101,8 @@ Estilo del rediseño:
 
 Navegación: Inicio · Materias · Experiencias · Eventos · Clasificados. En mobile va una barra inferior: Inicio · Materias · Subir · Experiencias · Clasificados.
 
+Clasificados ofrece Todo, Compra y venta y Tutorías en `/clasificados`. Los guardados son privados. La ficha solicita el canal de contacto solo al pulsar Contactar con sesión iniciada; si no hay sesión, el ingreso vuelve a la misma ficha. En Mis envíos se editan y administran los avisos, y se confirma la renovación de tutorías vencidas.
+
 Adoptar el rediseño es un cambio planificado: pasa por OpenSpec (ver [`agents/workflow.md`](agents/workflow.md)).
 
 ## Recursos estáticos

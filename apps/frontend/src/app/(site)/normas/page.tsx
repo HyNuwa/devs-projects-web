@@ -171,6 +171,24 @@ export default function NormasPage() {
         </p>
       </Section>
 
+      <Section title="Clasificados">
+        <p className="leading-relaxed">
+          Publicá avisos reales para vender o buscar cosas relacionadas con la vida universitaria, u
+          ofrecer o buscar tutorías. Describí el estado y el precio con claridad. No publiques
+          publicidad comercial, avisos repetidos ni datos personales en el texto o las fotos.
+        </p>
+        <p className="leading-relaxed">
+          Usá el campo de contacto: solo se muestra a quien inicia sesión y elige Contactar. Acordá
+          un encuentro en un lugar público y seguro. DevsProject no cobra ni gestiona pagos,
+          reservas o entregas. Reportá los avisos sospechosos.
+        </p>
+        <p className="text-sm text-muted-foreground">
+          Podés publicar hasta cinco avisos cada 24 horas; las ediciones no cuentan. Los avisos
+          vencen a los 30 días y podés renovarlos en Mis envíos. Los enlaces acortados pueden
+          requerir revisión previa. Publicar avisos no suma puntos.
+        </p>
+      </Section>
+
       <Section title="Convivencia">
         <p className="leading-relaxed">
           No se aceptan insultos, acoso, discriminación, spam ni contenido repetido. Tampoco se

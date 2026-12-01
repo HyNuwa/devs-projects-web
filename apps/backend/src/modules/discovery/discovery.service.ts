@@ -4,6 +4,7 @@ import { normalizeSearchKey } from '../../common/search/search-key';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { ViewerFacultyQueryDto } from '../events/dto/list-events-query.dto';
 import { EventListingService } from '../events/event-listing.service';
+import { ClassifiedDiscoveryService } from '../classifieds/classified-discovery.service';
 import type { SessionUser } from '../events/optional-session.guard';
 import {
   DEFAULT_DISCOVERY_SUGGESTION_LIMIT,
@@ -121,6 +122,7 @@ export class DiscoveryService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly eventListing: EventListingService,
+    private readonly classifieds: ClassifiedDiscoveryService,
   ) {}
 
   /** The Portada block (openspec events/discovery «Portada block»). */
@@ -164,7 +166,7 @@ export class DiscoveryService {
     const normalizedQuery = normalizeSearchKey(query.q);
     const limit = query.limit ?? DEFAULT_DISCOVERY_SUGGESTION_LIMIT;
 
-    const [subjects, materials, events] = await Promise.all([
+    const [subjects, materials, events, classifieds] = await Promise.all([
       this.prisma.subject.findMany({
         where: {
           searchKey: { contains: normalizedQuery },
@@ -187,6 +189,7 @@ export class DiscoveryService {
         select: materialSuggestionSelect,
       }),
       this.eventListing.search(query.q, limit, query.facultyId),
+      this.classifieds.search(query.q, limit, query.facultyId),
     ]);
 
     return {
@@ -203,6 +206,10 @@ export class DiscoveryService {
           ...material,
         })),
       events: events.map((event) => ({ kind: 'EVENT' as const, ...event })),
+      classifieds: classifieds.map((notice) => ({
+        kind: 'CLASSIFIED' as const,
+        ...notice,
+      })),
     };
   }
 

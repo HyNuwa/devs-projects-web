@@ -1,0 +1,323 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useState, type FormEvent } from 'react';
+import { useFacultyOptions } from '@/components/events/event-page-parts';
+import { Button, Input, LoadingState } from '@/components/ui/shadcn';
+import { api } from '@/lib/api';
+import { loginHrefForReturnPath } from '@/lib/auth-return-path';
+import {
+  categories,
+  intents,
+  listNotices,
+  modalities,
+  noticePath,
+  noticePhoto,
+  noticePrice,
+  tutoringIntent,
+  type Notice,
+} from '@/lib/classifieds-client';
+import { useAuthStore } from '@/stores/authStore';
+
+const control = 'min-h-11 rounded-md border border-input bg-card px-3 text-sm';
+const tabs = [
+  ['', 'Todo'],
+  ['items', 'Compra y venta'],
+  ['tutoring', 'Tutorías'],
+];
+const href = (params: URLSearchParams) =>
+  params.size ? `/clasificados?${params}` : '/clasificados';
+type SubjectOption = { id: string; name: string; code: string | null };
+
+export function useClassifiedSubjects() {
+  const [subjects, setSubjects] = useState<SubjectOption[]>([]);
+  useEffect(() => {
+    let active = true;
+    void api
+      .get<SubjectOption[]>('/subjects')
+      .then(({ data }) => {
+        if (active) setSubjects(data);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+  return subjects;
+}
+
+export function ClassifiedsListing() {
+  const params = useSearchParams();
+  const router = useRouter();
+  const viewer = useAuthStore((state) => state.user?.id);
+  const authLoading = useAuthStore((state) => state.isLoading);
+  const { faculties } = useFacultyOptions();
+  const subjects = useClassifiedSubjects();
+  const query = params.toString();
+  const tab = params.get('tab') ?? '';
+  const saved = params.get('saved') === 'true';
+  const key = `${viewer ?? ''}:${query}`;
+  const [result, setResult] = useState<{
+    key: string;
+    items: Notice[];
+    nextOffset: number | null;
+  } | null>(null);
+  const [failed, setFailed] = useState('');
+
+  useEffect(() => {
+    if (authLoading || (saved && !viewer)) return;
+    let active = true;
+    void listNotices(new URLSearchParams(query))
+      .then((page) => {
+        if (active) {
+          setFailed('');
+          setResult({ key, ...page });
+        }
+      })
+      .catch(() => {
+        if (active) setFailed(key);
+      });
+    return () => {
+      active = false;
+    };
+  }, [authLoading, key, query, saved, viewer]);
+
+  function filter(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const next = new URLSearchParams();
+    if (tab) next.set('tab', tab);
+    if (saved) next.set('saved', 'true');
+    for (const [name, value] of new FormData(event.currentTarget)) {
+      if (typeof value === 'string' && value.trim()) next.set(name, value.trim());
+    }
+    router.push(href(next));
+  }
+
+  const switchSaved = new URLSearchParams(query);
+  switchSaved.delete('offset');
+  if (saved) switchSaved.delete('saved');
+  else switchSaved.set('saved', 'true');
+  const offset = Number(params.get('offset') ?? 0);
+  const pagination = (at: number) => {
+    const next = new URLSearchParams(query);
+    if (at > 0) next.set('offset', String(at));
+    else next.delete('offset');
+    return href(next);
+  };
+  const options = (entries: Record<string, string>) =>
+    Object.entries(entries).map(([value, label]) => (
+      <option key={value} value={value}>
+        {label}
+      </option>
+    ));
+
+  return (
+    <main className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-8 sm:px-8">
+      <header className="flex flex-wrap items-end justify-between gap-4 rounded-3xl border border-line bg-card p-6 sm:p-9">
+        <div className="grid gap-2">
+          <p className="font-bold text-primary">Entre estudiantes</p>
+          <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl">Clasificados</h1>
+          <p className="text-muted-foreground">
+            Comprá, vendé y encontrá tutorías en tu comunidad universitaria.
+          </p>
+        </div>
+        <Button asChild>
+          <Link
+            href={viewer ? '/clasificados/nuevo' : loginHrefForReturnPath('/clasificados/nuevo')}
+          >
+            Publicar aviso
+          </Link>
+        </Button>
+      </header>
+      <nav aria-label="Vistas de Clasificados" className="flex flex-wrap gap-2">
+        {tabs.map(([value, label]) => {
+          const next = new URLSearchParams();
+          if (value) next.set('tab', value);
+          if (saved) next.set('saved', 'true');
+          return (
+            <Button asChild key={label} variant={tab === value ? 'primary' : 'outline'}>
+              <Link href={href(next)} aria-current={tab === value ? 'page' : undefined}>
+                {label}
+              </Link>
+            </Button>
+          );
+        })}
+        <Button asChild variant={saved ? 'primary' : 'outline'}>
+          <Link href={viewer ? href(switchSaved) : loginHrefForReturnPath(href(switchSaved))}>
+            {saved ? 'Ver todos los avisos' : 'Guardados'}
+          </Link>
+        </Button>
+      </nav>
+      <form
+        key={query}
+        onSubmit={filter}
+        className="grid gap-3 rounded-2xl border border-line bg-card p-4 sm:grid-cols-3 lg:grid-cols-4"
+      >
+        <label className="grid gap-1 text-sm font-medium">
+          Buscar avisos
+          <Input
+            name="q"
+            defaultValue={params.get('q') ?? ''}
+            placeholder="¿Qué buscás?"
+            maxLength={120}
+          />
+        </label>
+        <label className="grid gap-1 text-sm font-medium">
+          Facultad
+          <select className={control} name="facultyId" defaultValue={params.get('facultyId') ?? ''}>
+            <option value="">Todas</option>
+            {faculties.map(({ id, label }) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="grid gap-1 text-sm font-medium">
+          Intención
+          <select className={control} name="intent" defaultValue={params.get('intent') ?? ''}>
+            <option value="">Todas</option>
+            {options(
+              Object.fromEntries(
+                Object.entries(intents).filter(
+                  ([value]) =>
+                    !tab || (tab === 'tutoring') === tutoringIntent(value as keyof typeof intents),
+                ),
+              ),
+            )}
+          </select>
+        </label>
+        {tab !== 'tutoring' ? (
+          <label className="grid gap-1 text-sm font-medium">
+            Categoría
+            <select className={control} name="category" defaultValue={params.get('category') ?? ''}>
+              <option value="">Todas</option>
+              {options(categories)}
+            </select>
+          </label>
+        ) : null}
+        {tab === 'tutoring' ? (
+          <>
+            <label className="grid gap-1 text-sm font-medium">
+              Materia
+              <select
+                className={control}
+                name="subjectId"
+                defaultValue={params.get('subjectId') ?? ''}
+              >
+                <option value="">Todas</option>
+                {subjects.map(({ id, name, code }) => (
+                  <option key={id} value={id}>
+                    {name}
+                    {code ? ` · ${code}` : ''}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="grid gap-1 text-sm font-medium">
+              Modalidad
+              <select
+                className={control}
+                name="modality"
+                defaultValue={params.get('modality') ?? ''}
+              >
+                <option value="">Todas</option>
+                {options(modalities)}
+              </select>
+            </label>
+            <label className="grid gap-1 text-sm font-medium">
+              Disponibilidad
+              <select
+                className={control}
+                name="availability"
+                defaultValue={params.get('availability') ?? ''}
+              >
+                <option value="">Cualquiera</option>
+                <option value="specified">Con horarios indicados</option>
+              </select>
+            </label>
+          </>
+        ) : null}
+        <label className="grid gap-1 text-sm font-medium">
+          Precio máximo
+          <Input
+            type="number"
+            name="maxPrice"
+            min="0"
+            max="2147483647"
+            defaultValue={params.get('maxPrice') ?? ''}
+          />
+        </label>
+        <Button className="self-end" type="submit">
+          Aplicar filtros
+        </Button>
+      </form>
+      {!authLoading && saved && !viewer ? (
+        <Link href={loginHrefForReturnPath(href(new URLSearchParams(query)))}>
+          Ingresá para ver tus guardados
+        </Link>
+      ) : failed && failed === key ? (
+        <p role="alert">No pudimos cargar los avisos.</p>
+      ) : result?.key !== key ? (
+        <LoadingState heading="Cargando avisos…" />
+      ) : (
+        <>
+          {result.items.length ? (
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {result.items.map((notice) => {
+                const cover = notice.photos[0];
+                return (
+                  <li
+                    key={notice.id}
+                    className="overflow-hidden rounded-2xl border border-line bg-card"
+                  >
+                    <Link href={noticePath(notice.id)} className="block h-full hover:bg-secondary">
+                      {cover ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          className="aspect-[2/1] w-full object-cover"
+                          loading="lazy"
+                          src={noticePhoto(notice.id, cover.id)}
+                          alt=""
+                        />
+                      ) : null}
+                      <div className="grid gap-2 p-5">
+                        <p className="text-sm font-bold text-primary">
+                          {intents[notice.intent]} · {notice.faculty.shortName}
+                        </p>
+                        <h2 className="break-words text-xl font-bold">{notice.title}</h2>
+                        <p className="line-clamp-2 break-words text-sm text-muted-foreground">
+                          {notice.description}
+                        </p>
+                        {noticePrice(notice) ? (
+                          <p className="font-bold">{noticePrice(notice)}</p>
+                        ) : null}
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p role="status">No hay avisos con estos filtros.</p>
+          )}
+          {offset > 0 || result.nextOffset !== null ? (
+            <nav aria-label="Páginas de avisos" className="flex gap-2">
+              {offset > 0 ? (
+                <Button asChild variant="outline">
+                  <Link href={pagination(Math.max(0, offset - 24))}>Anterior</Link>
+                </Button>
+              ) : null}
+              {result.nextOffset !== null ? (
+                <Button asChild variant="outline">
+                  <Link href={pagination(result.nextOffset)}>Siguiente</Link>
+                </Button>
+              ) : null}
+            </nav>
+          ) : null}
+        </>
+      )}
+    </main>
+  );
+}

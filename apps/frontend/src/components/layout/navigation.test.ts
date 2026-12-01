@@ -9,6 +9,7 @@ describe('primary destinations', () => {
       ['Materias', '/universidades'],
       ['Experiencias', '/experiencias'],
       ['Eventos', '/eventos'],
+      ['Clasificados', '/clasificados'],
     ]);
   });
 
@@ -41,6 +42,8 @@ describe('currentDestination', () => {
     ['/eventos/nuevo', 'eventos'],
     ['/eventos/e-1/editar', 'eventos'],
     ['/eventosx', null],
+    ['/clasificados', 'clasificados'],
+    ['/clasificados/a-1/editar', 'clasificados'],
     ['/buscar', null],
     ['/profile/me', null],
     ['/admin', null],

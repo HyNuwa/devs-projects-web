@@ -1,0 +1,347 @@
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { randomUUID } from 'node:crypto';
+import sharp from 'sharp';
+import request from 'supertest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { FI_UNJU_FACULTY_ID } from '../src/modules/institutions/institutions.constants';
+import type { PrismaService } from '../src/prisma/prisma.service';
+import {
+  bearer,
+  createE2eApp,
+  createUser,
+  type E2eUser,
+} from './support/e2e-app';
+
+const url = '/api/v1/classifieds';
+const sale = {
+  facultyId: FI_UNJU_FACULTY_ID,
+  intent: 'SELL',
+  title: 'Calculadora científica en buen estado',
+  description: 'La usé en primer año y todavía funciona bien.',
+  category: 'CALCULATORS',
+  condition: 'Como nueva',
+  priceMode: 'FIXED',
+  price: 12000,
+  contactMethod: 'EMAIL',
+  contactValue: 'test-contact@example.com',
+  confirmed: true,
+};
+
+describe('Clasificados publishing', () => {
+  let app: NestExpressApplication;
+  let prisma: PrismaService;
+
+  beforeAll(async () => {
+    ({ app, prisma } = await createE2eApp());
+  });
+
+  afterAll(async () => {
+    await app?.close();
+  });
+
+  const http = () => request(app.getHttpServer());
+  const post = (author: E2eUser, data: Record<string, unknown> = sale) =>
+    http().post(url).set('Authorization', bearer(app, author)).send(data);
+
+  it('publishes a signed sale without exposing the contact or awarding points', async () => {
+    const author = await createUser(prisma);
+    const response = await post(author).expect(201);
+    expect(response.body).toMatchObject({
+      authorId: author.id,
+      status: 'PUBLISHED',
+    });
+    expect(JSON.stringify(response.body)).not.toContain(sale.contactValue);
+    expect(
+      await prisma.pointTransaction.count({ where: { userId: author.id } }),
+    ).toBe(0);
+  });
+
+  it('validates each intent and boolean confirmation without accepting irrelevant data', async () => {
+    const author = await createUser(prisma);
+    const subject = await prisma.subject.create({
+      data: { facultyId: sale.facultyId, name: 'Análisis Matemático' },
+    });
+    const { condition, priceMode, price, category, ...common } = sale;
+    await post(author, { ...common, intent: 'SEEK_ITEM', category }).expect(
+      201,
+    );
+    for (const intent of ['OFFER_TUTORING', 'SEEK_TUTORING']) {
+      await post(author, {
+        ...common,
+        intent,
+        category,
+        subjectIds: [subject.id],
+      }).expect(400);
+      await post(author, {
+        ...common,
+        intent,
+        subjectIds: [subject.id],
+        modality: 'VIRTUAL',
+      }).expect(201);
+    }
+    await post(author, {
+      ...sale,
+      condition,
+      priceMode,
+      price,
+      confirmed: 'true',
+    }).expect(400);
+  });
+
+  it('blocks equivalent concurrent titles and limits new notices to five per day', async () => {
+    const author = await createUser(prisma);
+    const responses = await Promise.all([
+      post(author),
+      post(author, {
+        ...sale,
+        title: '  calculadora cientifica en   buen Estado  ',
+      }),
+    ]);
+    expect(responses.map(({ status }) => status).sort()).toEqual([201, 409]);
+    for (let index = 1; index <= 4; index++) {
+      await post(author, {
+        ...sale,
+        title: `Calculadora número ${index}`,
+      }).expect(201);
+    }
+    await post(author, { ...sale, title: 'Calculadora número seis' }).expect(
+      429,
+    );
+  });
+
+  it('opens a prior review case for a shortened link and for a new account', async () => {
+    const author = await createUser(prisma);
+    const shortener = await post(author, {
+      ...sale,
+      description: 'Más información en https://bit.ly/un-ejemplo.',
+    }).expect(201);
+    expect(shortener.body).toMatchObject({
+      status: 'PENDING_REVIEW',
+      reviewReason: 'URL_SHORTENER',
+    });
+    expect(
+      await prisma.moderationCase.findFirst({
+        where: { classifiedId: shortener.body.id },
+      }),
+    ).toMatchObject({
+      targetType: 'CLASSIFIED',
+      kind: 'PRIOR_REVIEW',
+      targetAuthorId: author.id,
+    });
+    const newAuthor = await createUser(prisma, 'USER', {
+      createdAt: new Date(),
+    });
+    const pending = await post(newAuthor).expect(201);
+    expect(pending.body).toMatchObject({
+      status: 'PENDING_REVIEW',
+      reviewReason: 'NEW_ACCOUNT',
+    });
+  });
+
+  it('lets only the author renew an expired aviso without changing the moderation decision', async () => {
+    const author = await createUser(prisma);
+    const other = await createUser(prisma);
+    const { body: notice } = await post(author).expect(201);
+    const expiresAt = new Date(Date.now() - 60_000);
+    await prisma.classifiedNotice.update({
+      where: { id: notice.id },
+      data: { expiresAt, status: 'REMOVED' },
+    });
+    const patch = (account: E2eUser, body: object) =>
+      http()
+        .patch(`${url}/${notice.id}/availability`)
+        .set('Authorization', bearer(app, account))
+        .send(body);
+    await patch(other, { action: 'renew' }).expect(404);
+    const renewed = await patch(author, { action: 'renew' }).expect(200);
+    expect(renewed.body).toMatchObject({
+      status: 'REMOVED',
+      availability: 'ACTIVE',
+    });
+    expect(new Date(renewed.body.expiresAt).getTime()).toBeGreaterThan(
+      Date.now(),
+    );
+    await patch(author, { action: 'pause' })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.availability).toBe('PAUSED');
+      });
+    await patch(author, { action: 'sell' })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.availability).toBe('SOLD');
+      });
+    await http()
+      .delete(`${url}/${notice.id}`)
+      .set('Authorization', bearer(app, author))
+      .expect(204);
+    expect(
+      (
+        await prisma.classifiedNotice.findUniqueOrThrow({
+          where: { id: notice.id },
+        })
+      ).deletedAt,
+    ).toBeInstanceOf(Date);
+  });
+
+  it('validates photos and withholds a known photo URL from the public when the aviso is unavailable', async () => {
+    const author = await createUser(prisma);
+    const staff = await createUser(prisma, 'MODERATOR');
+    const picture = await sharp({
+      create: { width: 12, height: 8, channels: 3, background: 'red' },
+    })
+      .png()
+      .toBuffer();
+    const upload = (bytes: Buffer) =>
+      http()
+        .post(url)
+        .set('Authorization', bearer(app, author))
+        .field('payload', JSON.stringify(sale))
+        .attach('images', bytes, {
+          filename: 'foto.png',
+          contentType: 'image/png',
+        });
+    await upload(Buffer.from('no es una foto')).expect(400);
+    expect(
+      await prisma.classifiedNotice.count({ where: { authorId: author.id } }),
+    ).toBe(0);
+    const response = await upload(picture).expect(201);
+    const photo = `${url}/${response.body.id}/photos/${response.body.photos[0].id}`;
+    await http()
+      .get(photo)
+      .expect(200)
+      .expect('Content-Type', /image\/webp/);
+    await prisma.classifiedNotice.update({
+      where: { id: response.body.id },
+      data: { status: 'REMOVED' },
+    });
+    await http().get(photo).expect(404);
+    await http()
+      .get(photo)
+      .set('Authorization', bearer(app, staff))
+      .expect(200);
+    await prisma.classifiedNotice.update({
+      where: { id: response.body.id },
+      data: { status: 'PUBLISHED', expiresAt: new Date(0) },
+    });
+    await http().get(photo).expect(404);
+  });
+
+  it('reports a public aviso through the shared case system and shows it only in scope and to its author', async () => {
+    const author = await createUser(prisma);
+    const reporter = await createUser(prisma);
+    const moderator = await createUser(prisma, 'MODERATOR');
+    const outside = await createUser(
+      prisma,
+      'MODERATOR',
+      {},
+      { faculties: [] },
+    );
+    const { body: notice } = await post(author).expect(201);
+    await http()
+      .post('/api/v1/reports')
+      .set('Authorization', bearer(app, reporter))
+      .send({
+        targetType: 'CLASSIFIED',
+        targetId: notice.id,
+        reason: 'DATOS_PERSONALES',
+      })
+      .expect(202);
+    const row = await prisma.moderationCase.findFirstOrThrow({
+      where: { classifiedId: notice.id },
+    });
+    const path = `/api/v1/moderation/cases/${row.id}`;
+    await http()
+      .get(path)
+      .set('Authorization', bearer(app, outside))
+      .expect(404);
+    const detail = await http()
+      .get(path)
+      .set('Authorization', bearer(app, moderator))
+      .expect(200);
+    expect(JSON.stringify(detail.body)).toContain(sale.title);
+    expect(JSON.stringify(detail.body)).not.toContain(sale.contactValue);
+    const submissions = await http()
+      .get('/api/v1/me/submissions')
+      .set('Authorization', bearer(app, author))
+      .expect(200);
+    expect(submissions.body).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: notice.id,
+          type: 'CLASSIFIED',
+          status: 'HIDDEN',
+        }),
+      ]),
+    );
+  });
+
+  it('never returns contact in discovery, saves privately and checks availability on contact', async () => {
+    const author = await createUser(prisma);
+    const viewer = await createUser(prisma);
+    const auth = bearer(app, viewer);
+    const suffix = randomUUID();
+    const title = `Oscilóscopio de clasificación ${suffix}`;
+    const { body: notice } = await post(author, { ...sale, title }).expect(201);
+    const detail = `${url}/${notice.id}`;
+    const empty = await http().get(url).query({ q: '' }).expect(200);
+    expect(empty.body.items).toEqual([]);
+    const list = await http()
+      .get(url)
+      .query({
+        q: `osciloscopio de clasificacion ${suffix}`,
+        category: 'CALCULATORS',
+      })
+      .expect(200);
+    expect(list.body.items).toEqual([
+      expect.objectContaining({ id: notice.id }),
+    ]);
+    const search = await http()
+      .get('/api/v1/discovery/suggestions')
+      .query({ q: `osciloscopio de clasificacion ${suffix}` })
+      .expect(200);
+    expect(search.body.classifieds).toEqual([
+      expect.objectContaining({ id: notice.id }),
+    ]);
+    const publicDetail = await http()
+      .get(detail)
+      .set('Authorization', auth)
+      .expect(200);
+    for (const body of [list.body, search.body, publicDetail.body]) {
+      expect(JSON.stringify(body)).not.toContain(sale.contactValue);
+    }
+    await http().post(`${detail}/contact`).expect(401);
+    const contact = await http()
+      .post(`${detail}/contact`)
+      .set('Authorization', auth)
+      .expect(200);
+    expect(contact.body).toEqual({
+      method: 'EMAIL',
+      href: `mailto:${sale.contactValue}`,
+    });
+    await http().put(`${detail}/save`).set('Authorization', auth).expect(200);
+    const saved = await http()
+      .get(url)
+      .query({ saved: 'true' })
+      .set('Authorization', auth)
+      .expect(200);
+    expect(saved.body.items).toEqual([
+      expect.objectContaining({ id: notice.id }),
+    ]);
+    await prisma.classifiedNotice.update({
+      where: { id: notice.id },
+      data: { availability: 'PAUSED' },
+    });
+    await http().get(detail).expect(404);
+    await http()
+      .post(`${detail}/contact`)
+      .set('Authorization', auth)
+      .expect(404);
+    const unavailable = await http()
+      .get(url)
+      .query({ saved: 'true' })
+      .set('Authorization', auth)
+      .expect(200);
+    expect(unavailable.body.items).toEqual([]);
+  });
+});

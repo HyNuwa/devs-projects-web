@@ -56,6 +56,7 @@ export function caseWhere(scope: Scope): Prisma.ModerationCaseWhereInput {
       { courseReview: { is: subject } },
       { examExperience: { is: subject } },
       { event: { is: { facultyId: { in: scope } } } },
+      { classified: { is: { facultyId: { in: scope } } } },
     ],
   };
 }
@@ -163,11 +164,13 @@ export function eventScopeSql(faculties: string[]): Prisma.Sql {
     OR ${content('exam_experiences', 'exam_experience_id')}
     OR e."event_id" IN (
       SELECT ev."id" FROM "events" ev WHERE ev."faculty_id" = ANY(${ids}))
+    OR e."classified_id" IN (
+      SELECT cn."id" FROM "classified_notices" cn WHERE cn."faculty_id" = ANY(${ids}))
     OR e."organization_id" IN (
       SELECT o."id" FROM "organizations" o WHERE o."faculty_id" = ANY(${ids}))
     OR (
       e."material_id" IS NULL AND e."course_review_id" IS NULL AND e."exam_experience_id" IS NULL
-      AND e."event_id" IS NULL AND e."organization_id" IS NULL
+      AND e."event_id" IS NULL AND e."organization_id" IS NULL AND e."classified_id" IS NULL
       AND (
         EXISTS (
           SELECT 1 FROM "user_study_plans" usp
@@ -183,9 +186,10 @@ export function eventScopeSql(faculties: string[]): Prisma.Sql {
           LEFT JOIN "exam_experiences" ex ON ex."id" = mc."exam_experience_id"
           LEFT JOIN "subjects" exs ON exs."id" = ex."subject_id"
           LEFT JOIN "events" ev ON ev."id" = mc."event_id"
+          LEFT JOIN "classified_notices" cn ON cn."id" = mc."classified_id"
           WHERE mc."target_author_id" = e."target_user_id"
-            AND (ms."faculty_id" = ANY(${ids}) OR crs."faculty_id" = ANY(${ids}) OR exs."faculty_id" = ANY(${ids}) OR ev."faculty_id" = ANY(${ids}))
-            AND (mc."material_id" IS NOT NULL OR mc."event_id" IS NOT NULL OR cr."is_anonymous" = false OR ex."is_anonymous" = false))
+            AND (ms."faculty_id" = ANY(${ids}) OR crs."faculty_id" = ANY(${ids}) OR exs."faculty_id" = ANY(${ids}) OR ev."faculty_id" = ANY(${ids}) OR cn."faculty_id" = ANY(${ids}))
+            AND (mc."material_id" IS NOT NULL OR mc."event_id" IS NOT NULL OR mc."classified_id" IS NOT NULL OR cr."is_anonymous" = false OR ex."is_anonymous" = false))
       )
     )
   )`;

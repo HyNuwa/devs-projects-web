@@ -1,5 +1,6 @@
 import { api } from '@/lib/api';
 import type { ModerationTargetType } from '@/lib/report-client';
+import type { Availability, Intent } from '@/lib/classifieds-client';
 
 export type PublicationStatus = 'PUBLISHED' | 'PENDING_REVIEW' | 'REJECTED' | 'HIDDEN' | 'REMOVED';
 
@@ -29,6 +30,7 @@ export type Submission = {
   } | null;
   /** Only for eventos: the start of the first fecha still upcoming, and Me interesa. */
   event: { firstUpcomingAt: string | null; interestCount: number } | null;
+  classified?: { intent: Intent; availability: Availability; expiresAt: string };
 };
 
 export async function getMySubmissions(): Promise<Submission[]> {

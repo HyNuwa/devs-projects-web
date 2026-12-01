@@ -36,6 +36,7 @@ export type Submission = {
   } | null;
   /** Only for eventos: the start of the first fecha still upcoming, and Me interesa. */
   event: { firstUpcomingAt: Date | null; interestCount: number } | null;
+  classified?: { intent: string; availability: string; expiresAt: Date };
 };
 
 const subjectSelect = { select: { id: true, code: true, name: true } } as const;
@@ -61,72 +62,107 @@ export class SubmissionsService {
 
   async list(userId: string): Promise<Submission[]> {
     const now = new Date();
-    const [materials, reviews, exams, events, retiros] = await Promise.all([
-      this.prisma.material.findMany({
-        where: { authorId: userId, isDeleted: false },
-        select: { id: true, title: true, ...statusSelect },
-      }),
-      this.prisma.courseReview.findMany({
-        where: { userId },
-        select: { id: true, isAnonymous: true, ...statusSelect },
-      }),
-      this.prisma.examExperience.findMany({
-        where: { userId },
-        select: { id: true, isAnonymous: true, ...statusSelect },
-      }),
-      this.prisma.event.findMany({
-        where: { authorId: userId, deletedAt: null },
-        select: {
-          id: true,
-          title: true,
-          status: true,
-          reviewReason: true,
-          interestCount: true,
-          createdAt: true,
-          updatedAt: true,
-          dates: {
-            select: { startsAt: true, endsAt: true },
-            orderBy: { startsAt: 'asc' },
-          },
-          // The casos that changed its status; never who decided them.
-          moderationCases: {
-            where: {
-              OR: [
-                { kind: 'PRIOR_REVIEW' },
-                { status: 'CLOSED', decision: { in: STATUS_DECISIONS } },
-              ],
+    const [materials, reviews, exams, events, retiros, classifieds] =
+      await Promise.all([
+        this.prisma.material.findMany({
+          where: { authorId: userId, isDeleted: false },
+          select: { id: true, title: true, ...statusSelect },
+        }),
+        this.prisma.courseReview.findMany({
+          where: { userId },
+          select: { id: true, isAnonymous: true, ...statusSelect },
+        }),
+        this.prisma.examExperience.findMany({
+          where: { userId },
+          select: { id: true, isAnonymous: true, ...statusSelect },
+        }),
+        this.prisma.event.findMany({
+          where: { authorId: userId, deletedAt: null },
+          select: {
+            id: true,
+            title: true,
+            status: true,
+            reviewReason: true,
+            interestCount: true,
+            createdAt: true,
+            updatedAt: true,
+            dates: {
+              select: { startsAt: true, endsAt: true },
+              orderBy: { startsAt: 'asc' },
             },
-            orderBy: { closedAt: { sort: 'desc', nulls: 'last' } },
-            select: {
-              kind: true,
-              decision: true,
-              openedAt: true,
-              closedAt: true,
-              revertedAt: true,
-              decisionReason: true,
+            // The casos that changed its status; never who decided them.
+            moderationCases: {
+              where: {
+                OR: [
+                  { kind: 'PRIOR_REVIEW' },
+                  { status: 'CLOSED', decision: { in: STATUS_DECISIONS } },
+                ],
+              },
+              orderBy: { closedAt: { sort: 'desc', nulls: 'last' } },
+              select: {
+                kind: true,
+                decision: true,
+                openedAt: true,
+                closedAt: true,
+                revertedAt: true,
+                decisionReason: true,
+              },
             },
           },
-        },
-      }),
-      this.prisma.moderationCase.findMany({
-        where: {
-          targetAuthorId: userId,
-          decision: 'REMOVE',
-          revertedAt: null,
-        },
-        orderBy: { closedAt: 'desc' },
-        select: {
-          id: true,
-          closedAt: true,
-          materialId: true,
-          courseReviewId: true,
-          examExperienceId: true,
-          eventId: true,
-          // Never the reviewer: authors do not see who answered.
-          appeal: { select: { status: true, answer: true, answeredAt: true } },
-        },
-      }),
-    ]);
+        }),
+        this.prisma.moderationCase.findMany({
+          where: {
+            targetAuthorId: userId,
+            decision: 'REMOVE',
+            revertedAt: null,
+          },
+          orderBy: { closedAt: 'desc' },
+          select: {
+            id: true,
+            closedAt: true,
+            materialId: true,
+            courseReviewId: true,
+            examExperienceId: true,
+            eventId: true,
+            classifiedId: true,
+            // Never the reviewer: authors do not see who answered.
+            appeal: {
+              select: { status: true, answer: true, answeredAt: true },
+            },
+          },
+        }),
+        this.prisma.classifiedNotice.findMany({
+          where: { authorId: userId, deletedAt: null },
+          select: {
+            id: true,
+            title: true,
+            intent: true,
+            status: true,
+            reviewReason: true,
+            availability: true,
+            expiresAt: true,
+            createdAt: true,
+            updatedAt: true,
+            moderationCases: {
+              where: {
+                OR: [
+                  { kind: 'PRIOR_REVIEW' },
+                  { status: 'CLOSED', decision: { in: STATUS_DECISIONS } },
+                ],
+              },
+              orderBy: { closedAt: { sort: 'desc', nulls: 'last' } },
+              select: {
+                kind: true,
+                decision: true,
+                openedAt: true,
+                closedAt: true,
+                revertedAt: true,
+                decisionReason: true,
+              },
+            },
+          },
+        }),
+      ]);
     // The latest retiro of each contribution.
     const retiroByContent = new Map<string, (typeof retiros)[number]>();
     for (const retiro of retiros) {
@@ -134,7 +170,8 @@ export class SubmissionsService {
         retiro.materialId ??
         retiro.courseReviewId ??
         retiro.examExperienceId ??
-        retiro.eventId;
+        retiro.eventId ??
+        retiro.classifiedId;
       if (contentId && !retiroByContent.has(contentId)) {
         retiroByContent.set(contentId, retiro);
       }
@@ -263,6 +300,54 @@ export class SubmissionsService {
         ),
       ),
       ...events.map(eventSubmission),
+      ...classifieds.map((notice): Submission => {
+        const {
+          id,
+          title,
+          status,
+          createdAt,
+          moderationCases,
+          intent,
+          availability,
+          expiresAt,
+        } = notice;
+        const decided =
+          status === 'REJECTED'
+            ? 'REJECT'
+            : status === 'REMOVED'
+              ? 'REMOVE'
+              : null;
+        const lastDecision =
+          decided && moderationCases.find((c) => c.decision === decided);
+        const changes = moderationCases.flatMap((entry) => [
+          ...(entry.kind === 'PRIOR_REVIEW' ? [entry.openedAt] : []),
+          ...(entry.closedAt ? [entry.closedAt] : []),
+          ...(entry.revertedAt ? [entry.revertedAt] : []),
+        ]);
+        return {
+          type: 'CLASSIFIED',
+          id,
+          title,
+          status,
+          createdAt,
+          subject: null,
+          isAnonymous: false,
+          reason:
+            status === 'PENDING_REVIEW'
+              ? notice.reviewReason
+              : lastDecision
+                ? lastDecision.decisionReason
+                : null,
+          statusChangedAt: changes.reduce(
+            (latest, at) => (at > latest ? at : latest),
+            changes[0] ?? notice.updatedAt,
+          ),
+          canResubmit: status === 'REJECTED',
+          retiro: retiroFor(id, status),
+          event: null,
+          classified: { intent, availability, expiresAt },
+        };
+      }),
     ].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   }
 }

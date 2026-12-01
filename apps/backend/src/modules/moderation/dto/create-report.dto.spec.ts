@@ -20,6 +20,12 @@ describe('CreateReportDto', () => {
     expect(await errorsFor({ reason: 'SPAM_O_REPETIDO' })).toEqual([]);
   });
 
+  it('accepts a classified notice as a target', async () => {
+    expect(
+      await errorsFor({ reason: 'SPAM_O_REPETIDO', targetType: 'CLASSIFIED' }),
+    ).toEqual([]);
+  });
+
   it('requires an explanation for «Otro»', async () => {
     expect(await errorsFor({ reason: 'OTRO' })).toEqual(['explanation']);
     expect(
@@ -39,7 +45,7 @@ describe('CreateReportDto', () => {
       await errorsFor({
         reason: 'OTRO',
         explanation: 'x',
-        targetType: 'CLASSIFIED',
+        targetType: 'UNKNOWN',
       }),
     ).toEqual(['targetType']);
   });

@@ -63,6 +63,10 @@ export class SubmissionsController {
         throw new BadRequestException(
           'Los eventos no se reenvían desde acá: editá el evento y guardalo para mandarlo de nuevo a revisión.',
         );
+      case 'CLASSIFIED':
+        throw new BadRequestException(
+          'Editá el aviso y guardalo para mandarlo de nuevo a revisión.',
+        );
     }
   }
 }

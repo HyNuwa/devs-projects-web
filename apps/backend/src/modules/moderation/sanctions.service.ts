@@ -387,6 +387,7 @@ export async function caseAbout(tx: Tx, caseId: string, userId: string) {
       courseReviewId: true,
       examExperienceId: true,
       eventId: true,
+      classifiedId: true,
       targetAuthorId: true,
     },
   });

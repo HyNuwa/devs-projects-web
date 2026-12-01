@@ -37,7 +37,11 @@ export class ReportsService {
       // count only its own report towards the hiding threshold.
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${target.id}, 0))`;
       const snapshot = await loadTarget(tx, target);
-      if (!snapshot || !isPubliclyVisible(snapshot, now)) {
+      if (
+        !snapshot ||
+        snapshot.reportable === false ||
+        !isPubliclyVisible(snapshot, now)
+      ) {
         throw new NotFoundException('La publicación no está disponible');
       }
       if (snapshot.authorId === reporterId) {

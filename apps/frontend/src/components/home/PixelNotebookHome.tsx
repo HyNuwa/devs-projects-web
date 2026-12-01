@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 
 import { eventSuggestionDetail, eventSuggestionHref } from '@/components/events/event-search';
+import { intents, noticePath } from '@/lib/classifieds-client';
 import { Button } from '@/components/ui/shadcn/button';
 import { Input } from '@/components/ui/shadcn/input';
 import { Kaomoji } from '@/components/ui/shadcn/kaomoji';
@@ -82,11 +83,14 @@ export function PixelNotebookHome() {
 
   const events =
     suggestionState.status === 'ready' ? (suggestionState.suggestions.events ?? []) : [];
+  const classifieds =
+    suggestionState.status === 'ready' ? (suggestionState.suggestions.classifieds ?? []) : [];
   const hasSuggestions =
     suggestionState.status === 'ready' &&
     (suggestionState.suggestions.subjects.length > 0 ||
       suggestionState.suggestions.materials.length > 0 ||
-      events.length > 0);
+      events.length > 0 ||
+      classifieds.length > 0);
 
   return (
     <section
@@ -264,6 +268,31 @@ export function PixelNotebookHome() {
                               </span>
                               <span className="mt-1 block text-xs text-muted-foreground">
                                 Evento · {eventSuggestionDetail(event)}
+                              </span>
+                            </Link>
+                          ))}
+                        </section>
+                      ) : null}
+                      {classifieds.length > 0 ? (
+                        <section
+                          aria-labelledby="homepage-classified-suggestions"
+                          className="border-t border-primary"
+                        >
+                          <h2
+                            id="homepage-classified-suggestions"
+                            className="border-b border-border bg-secondary px-4 py-3 font-mono text-xs font-extrabold uppercase text-primary"
+                          >
+                            Clasificados
+                          </h2>
+                          {classifieds.map((notice) => (
+                            <Link
+                              className="block border-b border-line px-4 py-3 hover:bg-secondary focus-visible:bg-secondary"
+                              href={noticePath(notice.id)}
+                              key={notice.id}
+                            >
+                              <span className="block text-sm font-bold">{notice.title}</span>
+                              <span className="block text-xs text-muted-foreground">
+                                {intents[notice.intent]}
                               </span>
                             </Link>
                           ))}

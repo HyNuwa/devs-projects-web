@@ -21,6 +21,7 @@ export const SIGNED_CASE: Prisma.ModerationCaseWhereInput = {
   OR: [
     { materialId: { not: null } },
     { eventId: { not: null } },
+    { classifiedId: { not: null } },
     { courseReview: { is: { isAnonymous: false } } },
     { examExperience: { is: { isAnonymous: false } } },
   ],

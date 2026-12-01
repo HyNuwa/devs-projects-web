@@ -11,7 +11,8 @@ export const reportReasons = [
 
 export type ReportReason = (typeof reportReasons)[number];
 
-export type ModerationTargetType = 'MATERIAL' | 'COURSE_REVIEW' | 'EXAM_EXPERIENCE' | 'EVENT';
+export type ModerationTargetType =
+  'MATERIAL' | 'COURSE_REVIEW' | 'EXAM_EXPERIENCE' | 'EVENT' | 'CLASSIFIED';
 
 export const reportReasonLabels: Record<ReportReason, string> = {
   SPAM_O_REPETIDO: 'Spam o contenido repetido',

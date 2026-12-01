@@ -46,7 +46,7 @@ describe('SiteHeader', () => {
       within(menu)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Inicio', 'Materias', 'Experiencias', 'Eventos']);
+    ).toEqual(['Inicio', 'Materias', 'Experiencias', 'Eventos', 'Clasificados']);
     expect(within(menu).getByRole('link', { name: 'Experiencias' })).toHaveAttribute(
       'href',
       '/experiencias',
@@ -56,7 +56,10 @@ describe('SiteHeader', () => {
       'href',
       '/materiales/nuevo',
     );
-    expect(screen.queryByRole('link', { name: /Clasificados/ })).not.toBeInTheDocument();
+    expect(within(menu).getByRole('link', { name: 'Clasificados' })).toHaveAttribute(
+      'href',
+      '/clasificados',
+    );
   });
 
   // openspec frontend/app-shell «Eventos leads to the listing».

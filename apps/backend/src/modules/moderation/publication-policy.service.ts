@@ -18,6 +18,7 @@ export function targetColumns(target: ModerationTarget) {
     courseReviewId: target.type === 'COURSE_REVIEW' ? target.id : undefined,
     examExperienceId: target.type === 'EXAM_EXPERIENCE' ? target.id : undefined,
     eventId: target.type === 'EVENT' ? target.id : undefined,
+    classifiedId: target.type === 'CLASSIFIED' ? target.id : undefined,
   };
 }
 
@@ -49,7 +50,10 @@ export class PublicationPolicy {
         where: {
           decision: 'REMOVE',
           revertedAt: null,
-          event: { authorId, status: 'REMOVED' },
+          OR: [
+            { event: { authorId, status: 'REMOVED' } },
+            { classified: { authorId, status: 'REMOVED' } },
+          ],
         },
         orderBy: { closedAt: 'desc' },
         select: { closedAt: true },

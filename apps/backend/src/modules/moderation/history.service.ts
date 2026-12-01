@@ -100,6 +100,7 @@ export class HistoryService {
               { courseReviewId: filters.contentId },
               { examExperienceId: filters.contentId },
               { eventId: filters.contentId },
+              { classifiedId: filters.contentId },
               { organizationId: filters.contentId },
             ],
           }
@@ -157,7 +158,8 @@ export class HistoryService {
         event.materialId ??
         event.courseReviewId ??
         event.examExperienceId ??
-        event.eventId;
+        event.eventId ??
+        event.classifiedId;
       const hideAuthor =
         !isAdmin &&
         ((contentId !== null && anonymous.contents.has(contentId)) ||
@@ -351,6 +353,7 @@ export class HistoryService {
       courseReviewId: string | null;
       examExperienceId: string | null;
       eventId: string | null;
+      classifiedId: string | null;
     }>,
   ) {
     const caseIds = events
@@ -360,7 +363,8 @@ export class HistoryService {
           !event.materialId &&
           !event.courseReviewId &&
           !event.examExperienceId &&
-          !event.eventId,
+          !event.eventId &&
+          !event.classifiedId,
       )
       .map((event) => event.caseId as string);
     const reviewIds = events

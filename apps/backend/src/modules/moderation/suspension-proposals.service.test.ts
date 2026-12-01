@@ -65,6 +65,7 @@ function prismaDouble() {
       findMany: vi.fn().mockResolvedValue([]),
       updateMany: vi.fn().mockResolvedValue({ count: 1 }),
     },
+    classifiedNotice: { findMany: vi.fn().mockResolvedValue([]) },
     event: {
       findMany: vi.fn().mockResolvedValue([]),
       updateMany: vi.fn().mockResolvedValue({ count: 1 }),

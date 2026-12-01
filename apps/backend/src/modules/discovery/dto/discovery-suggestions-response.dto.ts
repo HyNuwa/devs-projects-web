@@ -1,6 +1,10 @@
 import { DiscoveryFacultyDto } from './discovery-faculty.dto';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { EventCategory, MaterialResourceType } from '../../../generated/prisma';
+import {
+  ClassifiedIntent,
+  EventCategory,
+  MaterialResourceType,
+} from '../../../generated/prisma';
 
 export class DiscoverySubjectSuggestionDto {
   @ApiProperty({ enum: ['SUBJECT'] })
@@ -93,6 +97,20 @@ export class DiscoveryEventSuggestionDto {
   nextDate: DiscoveryEventDateDto;
 }
 
+export class DiscoveryClassifiedSuggestionDto {
+  @ApiProperty({ enum: ['CLASSIFIED'] })
+  kind: 'CLASSIFIED';
+
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  title: string;
+
+  @ApiProperty({ enum: ClassifiedIntent })
+  intent: ClassifiedIntent;
+}
+
 export class DiscoverySuggestionsResponseDto {
   @ApiProperty({ type: [DiscoverySubjectSuggestionDto] })
   subjects: DiscoverySubjectSuggestionDto[];
@@ -106,4 +124,7 @@ export class DiscoverySuggestionsResponseDto {
       'Eventos públicos con una fecha próxima cuyo título o descripción coincide; primero los de título',
   })
   events: DiscoveryEventSuggestionDto[];
+
+  @ApiProperty({ type: [DiscoveryClassifiedSuggestionDto] })
+  classifieds: DiscoveryClassifiedSuggestionDto[];
 }

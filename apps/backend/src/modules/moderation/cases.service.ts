@@ -108,6 +108,22 @@ const caseInclude = {
       reporter: { select: { createdAt: true, emailVerified: true } },
     },
   },
+  classified: {
+    select: {
+      id: true,
+      authorId: true,
+      title: true,
+      description: true,
+      intent: true,
+      status: true,
+      hiddenAt: true,
+      faculty: { select: { id: true, name: true, shortName: true } },
+      photos: {
+        orderBy: { position: 'asc' },
+        select: { id: true, position: true },
+      },
+    },
+  },
 } satisfies Prisma.ModerationCaseInclude;
 
 type CaseRecord = Prisma.ModerationCaseGetPayload<{
@@ -128,6 +144,20 @@ type CaseTarget = {
 };
 
 function caseTarget(record: CaseRecord): CaseTarget {
+  if (record.classified) {
+    const { authorId, status, hiddenAt, ...content } = record.classified;
+    return {
+      type: 'CLASSIFIED',
+      id: content.id,
+      authorId,
+      isAnonymous: false,
+      label: content.title,
+      status,
+      hiddenAt,
+      subject: null,
+      content,
+    };
+  }
   if (record.event) {
     const { authorId, status, hiddenAt, images, ...rest } = record.event;
     return {
@@ -274,6 +304,7 @@ export class CasesService {
           courseReviewId: columns.courseReviewId,
           examExperienceId: columns.examExperienceId,
           eventId: columns.eventId,
+          classifiedId: columns.classifiedId,
         },
         orderBy: { closedAt: 'desc' },
         select: {

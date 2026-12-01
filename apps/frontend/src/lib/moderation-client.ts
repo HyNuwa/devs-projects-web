@@ -2,6 +2,7 @@ import { api } from '@/lib/api';
 import type { ModerationTargetType, ReportReason } from '@/lib/report-client';
 import type { PublicationStatus } from '@/lib/submissions-client';
 import type { EventAudience, EventCategory, EventModality } from '@/types/events';
+import type { Intent } from '@/lib/classifieds-client';
 
 export type ModerationDecision = 'KEEP_VISIBLE' | 'REMOVE' | 'RESTORE' | 'APPROVE' | 'REJECT';
 
@@ -48,7 +49,7 @@ export type CaseAuthor =
 
 /** A material, reseña de cursada or experiencia de final under review. */
 export type ContentCaseTarget = {
-  type: Exclude<ModerationTargetType, 'EVENT'>;
+  type: Exclude<ModerationTargetType, 'EVENT' | 'CLASSIFIED'>;
   id: string;
   status: PublicationStatus;
   label: string;
@@ -93,6 +94,20 @@ export type EventCaseTarget = {
   audience: EventAudience;
 };
 
+export type ClassifiedCaseTarget = {
+  type: 'CLASSIFIED';
+  id: string;
+  status: PublicationStatus;
+  label: string;
+  subject: null;
+  isAnonymous: false;
+  title: string;
+  description: string;
+  intent: Intent;
+  faculty: { id: string; name: string; shortName: string };
+  photos: { id: string; position: number }[];
+};
+
 export type CaseDetail = {
   caseId: string;
   kind: 'REPORTS' | 'PRIOR_REVIEW';
@@ -100,7 +115,7 @@ export type CaseDetail = {
   highPriority: boolean;
   openedAt: string;
   overdueHidden: boolean;
-  target: ContentCaseTarget | EventCaseTarget;
+  target: ContentCaseTarget | EventCaseTarget | ClassifiedCaseTarget;
   reports: Array<{
     reason: ReportReason;
     explanation: string | null;
