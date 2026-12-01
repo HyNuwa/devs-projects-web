@@ -25,7 +25,7 @@ La moderación cuida que DevsProject sea útil y seguro sin volverse un cuello d
 | `CommunityModerationAction` | Retirar y restaurar reseñas y experiencias, con razón obligatoria. |
 | Usuario | `isBanned`, `isMuted`, `mutedUntil`. |
 | Panel actual | Cola de materiales pendientes y reportes de la comunidad, con el «autor interno» visible siempre. |
-| Clasificados y Eventos | Todavía no existen en el backend. |
+| Clasificados | Todavía no existen en el backend. Los eventos llegan con el cambio `eventos-nucleo` (§3). |
 
 ## 3. Cómo se publica cada contenido
 
@@ -35,7 +35,7 @@ La moderación cuida que DevsProject sea útil y seguro sin volverse un cuello d
 |---|---|---|
 | Material | Controles automáticos (§3.2) y se publica | Reportes |
 | Reseña de cursada y experiencia de final | Se publica | Reportes |
-| Evento | Se publica con el respaldo visible de quién lo organiza (§9) | Reportes |
+| Evento | Controles automáticos (§3.2) y se publica, siempre firmado por la cuenta que lo publica | Reportes |
 | Aviso de Clasificados | Controles automáticos más estrictos contra spam y estafas (§3.2) y se publica | Reportes |
 
 ### 3.2 Controles automáticos antes de publicar
@@ -46,6 +46,12 @@ La moderación cuida que DevsProject sea útil y seguro sin volverse un cuello d
 - Materia y tipo de recurso obligatorios.
 - **Duplicado exacto:** si el mismo archivo (mismo hash) ya está publicado en esa materia, se bloquea la subida y se muestra el existente.
 - **Ritmo:** hasta 10 subidas por día por cuenta.
+
+**Eventos** (cambio `eventos-nucleo`, spec `events/publishing`):
+- **Ritmo:** hasta 5 eventos nuevos por cuenta en 24 horas; el mensaje dice cuándo puede volver a publicar. Las ediciones no cuentan.
+- **Duplicado:** se bloquea un evento con el mismo título (sin distinguir mayúsculas, tildes ni espacios de más) y la misma primera fecha que otro de la misma cuenta publicado, en revisión previa u oculto mientras se revisa, y se muestra el existente.
+- **Flyers:** hasta 3 imágenes JPG, PNG o WebP de hasta 5 MB. Si un archivo no se puede abrir como imagen, se rechaza el evento entero y no se guarda nada.
+- **Enlaces:** solo `https`. Un enlace por un acortador conocido (bit.ly, tinyurl.com, cutt.ly, goo.gl, entre otros) manda el evento a revisión previa (§3.3).
 
 **Avisos de Clasificados:** además de los campos obligatorios, se bloquean los avisos repetidos de la misma cuenta y se marcan para revisión previa los que tienen enlaces externos sospechosos.
 
@@ -58,7 +64,7 @@ Una publicación espera aprobación antes de verse solo si se cumple alguna de e
 - La cuenta tiene **menos de 7 días** o **no verificó su email**.
 - La cuenta tuvo **un retiro por normas en los últimos 90 días**.
 - Los controles automáticos la marcaron como **spam o duplicado casi exacto**.
-- Es un evento de un organizador con **2 o más eventos retirados**.
+- Es un evento cuyo autor tiene **2 o más eventos retirados**, o con un enlace por un acortador conocido (§3.2).
 
 Mientras espera, el autor la ve en *Mis aportes* como «En revisión previa», con la razón («tu cuenta es nueva»). Si se rechaza, recibe el motivo y puede corregir y reenviar.
 
@@ -194,7 +200,7 @@ Hoy DevsProject solo tiene contenido en la FI UNJu, así que en la práctica tod
 Desde el cambio `alcance-por-facultad` (spec `moderation/scope`):
 
 - **Asignación:** un `ADMIN` elige las facultades al hacer moderadora a una cuenta (al menos una, preseleccionadas con las de sus carreras) y las cambia desde la ficha. Cada cambio queda en el historial (`MODERATOR_SCOPE_CHANGED`, con las facultades de antes y de después), visible solo para `ADMIN`. Quitar el rol borra sus facultades. Los moderadores que ya existían cubren la FI UNJu.
-- **Facultad de un caso:** la de la materia del contenido, calculada al leer, nunca guardada. Un caso sin materia (eventos y avisos, cuando lleguen) lo ven solo los `ADMIN`.
+- **Facultad de un caso:** la de la materia del contenido, calculada al leer, nunca guardada. Un evento no tiene materia: su caso es de la facultad del propio evento. Un caso sin materia ni facultad (avisos, cuando lleguen) lo ven solo los `ADMIN`.
 - **Qué ve un moderador:** casos, revisiones previas, correcciones, apelaciones, historial y contadores de sus facultades. Sin facultades no ve ningún caso y el panel se lo explica. Lo de otra facultad responde igual que algo que no existe.
 - **Usuarios:** ve y puede sancionar a las cuentas con una carrera declarada en sus facultades o autoras con nombre de un caso en ellas. Un caso anónimo nunca hace visible a su autor. La ficha muestra todo el historial de la cuenta, también de otras facultades, porque la escalera cuenta todo.
 - **Apelaciones:** las revisa otro moderador que cubra esa facultad; si no hay otro, esperan a un `ADMIN`.
@@ -229,6 +235,8 @@ Las sanciones sobre una publicación anónima se aplican a la cuenta del autor s
 - En el **historial**, un `MODERATOR` **no ve** los eventos sobre una cuenta que vienen de un caso anónimo, con ningún filtro: sanciones (advertencia, silenciamiento, suspensión, levantamiento, propuesta de suspensión y su rechazo) y apelaciones de esas sanciones con su respuesta. Un `ADMIN` ve todo. Así no se puede cruzar el texto o la hora con la cuenta, y tampoco sirve que la fila exista o no: «Advertir también» no advierte en silencio a un autor del equipo, así que una advertencia después de un retiro anónimo diría que el autor no es del equipo. De las apelaciones de retiros anónimos tampoco ve la razón, igual que en la apelación de solo lectura. La razón del retiro sigue visible: la ficha no lista retiros anónimos con los que compararla. Cualquier vista nueva que muestre sanciones o apelaciones debe respetar esta regla.
 
 ## 10. Organizadores verificados (Eventos)
+
+> **Pendiente:** esta sección llega con el cambio 6b (Organizadores). Con `eventos-nucleo`, todo evento se publica con la cuenta de su autor: la ficha muestra «Quién organiza» con su perfil público y «Publicado por la comunidad».
 
 - Una **agrupación** (centro de estudiantes, club, cátedra, secretaría) pide la verificación desde un formulario, con un contacto oficial (mail institucional o redes).
 - La verificación la aprueba un **`ADMIN`**.

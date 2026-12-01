@@ -34,6 +34,7 @@ const appealSelect = {
       materialId: true,
       courseReviewId: true,
       examExperienceId: true,
+      eventId: true,
       material: { select: { title: true } },
       courseReview: { select: { isAnonymous: true, comment: true } },
       examExperience: {
@@ -63,6 +64,7 @@ const TARGET_LABEL = {
   MATERIAL: null,
   COURSE_REVIEW: 'Reseña de cursada',
   EXAM_EXPERIENCE: 'Experiencia de final',
+  EVENT: 'Evento',
 } as const;
 
 /**

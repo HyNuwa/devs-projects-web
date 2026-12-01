@@ -1,8 +1,11 @@
 import { api } from '@/lib/api';
 import type { ModerationTargetType, ReportReason } from '@/lib/report-client';
 import type { PublicationStatus } from '@/lib/submissions-client';
+import type { EventAudience, EventCategory, EventModality } from '@/types/events';
 
 export type ModerationDecision = 'KEEP_VISIBLE' | 'REMOVE' | 'RESTORE' | 'APPROVE' | 'REJECT';
+
+export type CaseSubject = { id: string; code: string | null; name: string };
 
 export type QueueItem = {
   caseId: string;
@@ -10,7 +13,8 @@ export type QueueItem = {
   targetType: ModerationTargetType;
   targetId: string;
   label: string;
-  subject: { id: string; code: string | null; name: string };
+  /** Null for an evento, which belongs to a facultad instead of a materia. */
+  subject: CaseSubject | null;
   isAnonymous: boolean;
   targetStatus: PublicationStatus;
   reportCount: number;
@@ -42,6 +46,53 @@ export type CaseAuthor =
       removalsLast90Days: number;
     };
 
+/** A material, reseña de cursada or experiencia de final under review. */
+export type ContentCaseTarget = {
+  type: Exclude<ModerationTargetType, 'EVENT'>;
+  id: string;
+  status: PublicationStatus;
+  label: string;
+  subject: CaseSubject;
+  isAnonymous: boolean;
+  comment?: string | null;
+  /** The temas que tomaron of an experiencia de final. */
+  topics?: string[];
+  description?: string | null;
+  fileType?: string;
+  resourceType?: string;
+};
+
+/**
+ * An evento under review (openspec events/publishing «Evento casos in the
+ * moderation panel»): always signed, with every fecha, past ones included.
+ */
+export type EventCaseTarget = {
+  type: 'EVENT';
+  id: string;
+  status: PublicationStatus;
+  label: string;
+  subject: null;
+  isAnonymous: false;
+  /** The first flyer's stored path, or null to draw the generated cover. */
+  cover: string | null;
+  title: string;
+  description: string;
+  category: EventCategory;
+  modality: EventModality;
+  place: string | null;
+  onlineUrl: string | null;
+  registrationUrl: string | null;
+  faculty: { id: string; name: string; shortName: string };
+  dates: Array<{ startsAt: string; endsAt: string | null }>;
+  /** Every flyer in order; position 0 is the cover. */
+  images: Array<{ path: string; position: number }>;
+  isFree: boolean;
+  priceNote: string | null;
+  /** Informative cupo. */
+  capacity: number | null;
+  audience: EventAudience;
+};
+
 export type CaseDetail = {
   caseId: string;
   kind: 'REPORTS' | 'PRIOR_REVIEW';
@@ -49,20 +100,7 @@ export type CaseDetail = {
   highPriority: boolean;
   openedAt: string;
   overdueHidden: boolean;
-  target: {
-    type: ModerationTargetType;
-    id: string;
-    status: PublicationStatus;
-    label: string;
-    subject: { id: string; code: string | null; name: string };
-    isAnonymous: boolean;
-    comment?: string | null;
-    /** The temas que tomaron of an experiencia de final. */
-    topics?: string[];
-    description?: string | null;
-    fileType?: string;
-    resourceType?: string;
-  };
+  target: ContentCaseTarget | EventCaseTarget;
   reports: Array<{
     reason: ReportReason;
     explanation: string | null;

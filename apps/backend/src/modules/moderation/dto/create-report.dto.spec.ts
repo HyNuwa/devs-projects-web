@@ -39,7 +39,7 @@ describe('CreateReportDto', () => {
       await errorsFor({
         reason: 'OTRO',
         explanation: 'x',
-        targetType: 'EVENT',
+        targetType: 'CLASSIFIED',
       }),
     ).toEqual(['targetType']);
   });

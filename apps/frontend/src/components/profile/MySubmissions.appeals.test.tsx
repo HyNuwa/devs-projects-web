@@ -105,6 +105,69 @@ describe('appeals in Mis envíos', () => {
   });
 });
 
+describe('appeals on eventos in Mis envíos', () => {
+  const evento = (overrides: Record<string, unknown> = {}) => ({
+    type: 'EVENT',
+    id: 'ev-1',
+    title: 'Taller de Git',
+    subject: null,
+    isAnonymous: false,
+    status: 'PUBLISHED',
+    reason: null,
+    statusChangedAt: inDays(-2),
+    createdAt: inDays(-10),
+    canResubmit: false,
+    retiro: null,
+    event: { firstUpcomingAt: inDays(5), interestCount: 0 },
+    ...overrides,
+  });
+
+  it('offers «Apelar» on a retirado evento, with its reason and no edit link', async () => {
+    const user = userEvent.setup();
+    serve({
+      submissions: [
+        evento({
+          status: 'REMOVED',
+          reason: 'No es un evento de la vida universitaria.',
+          retiro: {
+            caseId: 'case-ev',
+            decidedAt: inDays(-2),
+            appealable: true,
+            appealDeadline: inDays(12),
+            appeal: null,
+          },
+        }),
+      ],
+    });
+    render(<MySubmissions />);
+
+    const item = (await screen.findByRole('heading', { name: 'Taller de Git' })).closest('li')!;
+    expect(within(item).getByText('Retirado')).toBeInTheDocument();
+    expect(item).toHaveTextContent('No es un evento de la vida universitaria.');
+    expect(within(item).queryByRole('link', { name: /Editar/ })).not.toBeInTheDocument();
+
+    await user.click(within(item).getByRole('button', { name: 'Apelar' }));
+    await user.type(within(item).getByLabelText('Por qué apelás'), 'Es la jornada del centro.');
+    await user.click(within(item).getByRole('button', { name: 'Enviar apelación' }));
+
+    await waitFor(() =>
+      expect(mocks.post).toHaveBeenCalledWith('/me/appeals', {
+        kind: 'RETIRO',
+        caseId: 'case-ev',
+        explanation: 'Es la jornada del centro.',
+      }),
+    );
+  });
+
+  it('offers no «Apelar» on an evento that was not retirado', async () => {
+    serve({ submissions: [evento({ status: 'PENDING_REVIEW', reason: 'NEW_ACCOUNT' })] });
+    render(<MySubmissions />);
+
+    const item = (await screen.findByRole('heading', { name: 'Taller de Git' })).closest('li')!;
+    expect(within(item).queryByRole('button', { name: 'Apelar' })).not.toBeInTheDocument();
+  });
+});
+
 describe('Sanciones in Mis envíos', () => {
   it('lists the account’s sanciones with their reason, dates and appeal', async () => {
     const user = userEvent.setup();

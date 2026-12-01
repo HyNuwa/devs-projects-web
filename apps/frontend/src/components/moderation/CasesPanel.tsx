@@ -3,6 +3,7 @@
 import {
   BookOpen,
   CalendarClock,
+  CalendarDays,
   Eye,
   EyeOff,
   FileText,
@@ -31,10 +32,11 @@ import {
   type QueueItem,
   revealCaseAuthor,
 } from '@/lib/moderation-client';
-import { reportReasonLabels } from '@/lib/report-client';
+import { reportReasonLabel } from '@/lib/report-client';
 import { useAuthStore } from '@/stores/authStore';
 import { useModerationFaculty } from './useModerationFaculty';
 
+import { EventCasePreview } from './EventCasePreview';
 import { ModerationHeader } from './ModerationHeader';
 import { TopicsLine } from './TopicsLine';
 
@@ -45,12 +47,14 @@ const TYPE_LABEL = {
   MATERIAL: 'Material',
   COURSE_REVIEW: 'Reseña de cursada',
   EXAM_EXPERIENCE: 'Experiencia de final',
+  EVENT: 'Evento',
 } as const;
 
 const TYPE_ICON = {
   MATERIAL: FileText,
   COURSE_REVIEW: MessagesSquare,
   EXAM_EXPERIENCE: BookOpen,
+  EVENT: CalendarDays,
 } as const;
 
 function hoursSince(date: string) {
@@ -118,10 +122,15 @@ function QueueGroup({
       </h3>
       {items.map((item) => {
         const Icon = TYPE_ICON[item.targetType];
-        const meta =
+        // An evento has no materia: its row shows only the reportes.
+        const meta = [
+          item.subject?.name,
           item.kind === 'PRIOR_REVIEW'
-            ? item.subject.name
-            : `${item.subject.name} · ${item.reportCount} ${item.reportCount === 1 ? 'reporte' : 'reportes'}`;
+            ? null
+            : `${item.reportCount} ${item.reportCount === 1 ? 'reporte' : 'reportes'}`,
+        ]
+          .filter(Boolean)
+          .join(' · ');
         return (
           <button
             aria-current={selectedId === item.caseId ? 'true' : undefined}
@@ -142,10 +151,12 @@ function QueueGroup({
                   ? item.label
                   : `${item.label}${item.isAnonymous ? ' · anónima' : ''}`}
               </span>
-              <span className="block truncate text-sm text-muted-foreground">{meta}</span>
+              {meta ? (
+                <span className="block truncate text-sm text-muted-foreground">{meta}</span>
+              ) : null}
               {item.topReason ? (
                 <span className="block text-xs text-muted-foreground">
-                  {reportReasonLabels[item.topReason]}
+                  {reportReasonLabel(item.topReason, item.targetType)}
                 </span>
               ) : null}
             </span>
@@ -284,6 +295,9 @@ function PdfPreview({ caseId, title }: { caseId: string; title: string }) {
 }
 
 function TargetPreview({ detail }: { detail: CaseDetail }) {
+  if (detail.target.type === 'EVENT') {
+    return <EventCasePreview target={detail.target} />;
+  }
   if (detail.target.type === 'MATERIAL') {
     const url = caseFileUrl(detail.caseId);
     return (
@@ -467,7 +481,8 @@ function CaseDetailView({
   onRevealed: (author: CaseDetail['author']) => void;
   reasonRef: React.RefObject<HTMLTextAreaElement | null>;
 }) {
-  const Icon = TYPE_ICON[detail.target.type];
+  const { target } = detail;
+  const Icon = TYPE_ICON[target.type];
   return (
     <article className="grid gap-5 rounded-2xl border-[1.5px] border-border bg-card p-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
@@ -476,10 +491,13 @@ function CaseDetailView({
             <Icon aria-hidden="true" className="size-6" />
           </span>
           <div>
-            <h2 className="text-2xl font-extrabold tracking-[-0.03em]">{detail.target.label}</h2>
+            <h2 className="text-2xl font-extrabold tracking-[-0.03em]">
+              {target.type === 'EVENT' ? target.title : target.label}
+            </h2>
             <p className="text-sm text-muted-foreground">
-              {TYPE_LABEL[detail.target.type]} · {detail.target.subject.name}
-              {detail.target.isAnonymous ? ' · publicada como Anónimo' : ''} · caso abierto{' '}
+              {TYPE_LABEL[target.type]} ·{' '}
+              {target.type === 'EVENT' ? target.faculty.shortName : target.subject.name}
+              {target.isAnonymous ? ' · publicada como Anónimo' : ''} · caso abierto{' '}
               {relativeHours(detail.openedAt)}
             </p>
           </div>
@@ -526,7 +544,7 @@ function CaseDetailView({
                   <li className="flex gap-2 text-sm" key={`${report.createdAt}-${index}`}>
                     <Flag aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-destructive" />
                     <div>
-                      <p className="font-bold">{reportReasonLabels[report.reason]}</p>
+                      <p className="font-bold">{reportReasonLabel(report.reason, target.type)}</p>
                       {report.explanation ? <p>«{report.explanation}»</p> : null}
                       <p className="text-xs text-muted-foreground">
                         {report.qualifiedReporter

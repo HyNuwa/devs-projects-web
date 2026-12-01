@@ -606,6 +606,7 @@ function caseLabel(c: {
   material: { title: string } | null;
 }) {
   if (c.material) return c.material.title;
+  if (c.targetType === 'EVENT') return 'Evento';
   return c.targetType === 'COURSE_REVIEW'
     ? 'Reseña de cursada'
     : 'Experiencia de final';

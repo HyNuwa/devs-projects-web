@@ -1,4 +1,4 @@
-import { ForbiddenException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
 import { MaterialsService } from '../materials/materials.service';
@@ -57,6 +57,15 @@ describe('SubmissionsController', () => {
     await controller.resubmit(req, type, 'entry-1');
 
     expect(subjects[method]).toHaveBeenCalledWith('entry-1', 'user-1');
+  });
+
+  it('rejects resubmitting an evento, which is corrected by editing it', () => {
+    expect(() => controller.resubmit(req, 'EVENT', 'event-1')).toThrow(
+      BadRequestException,
+    );
+    expect(materials.resubmit).not.toHaveBeenCalled();
+    expect(subjects.resubmitReview).not.toHaveBeenCalled();
+    expect(subjects.resubmitExam).not.toHaveBeenCalled();
   });
 
   it('propagates the refusal when the entry belongs to someone else', async () => {

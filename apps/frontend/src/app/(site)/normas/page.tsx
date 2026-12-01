@@ -143,6 +143,34 @@ export default function NormasPage() {
         </p>
       </Section>
 
+      <Section title="Eventos">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <DoList
+            items={[
+              'Eventos reales y relacionados con la vida universitaria: charlas, talleres, competencias, tutorías o actividades del centro de estudiantes.',
+              'El link de inscripción o de pago de quien organiza, si hace falta.',
+            ]}
+            title="Sí"
+          />
+          <DoList
+            items={[
+              'Publicidad de un negocio.',
+              'Repetir un evento que ya publicaste, con el mismo título y la misma primera fecha.',
+            ]}
+            title="No"
+          />
+        </div>
+        <p className="leading-relaxed">
+          DevsProject no toma inscripciones ni cobra nada: la inscripción y el pago, si los hay, se
+          hacen en el link de quien organiza.
+        </p>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          Se publica al instante, salvo que necesite revisión previa: por ejemplo, si quien lo
+          publica tiene 2 o más eventos retirados o si usa un link acortado (como bit.ly o
+          tinyurl.com). Podés publicar hasta 5 eventos cada 24 horas; las ediciones no cuentan.
+        </p>
+      </Section>
+
       <Section title="Convivencia">
         <p className="leading-relaxed">
           No se aceptan insultos, acoso, discriminación, spam ni contenido repetido. Tampoco se

@@ -15,11 +15,8 @@ import {
 } from '../../generated/prisma';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CasesService } from './cases.service';
-import {
-  type ModerationTarget,
-  targetColumns,
-} from './publication-policy.service';
-import { loadTarget } from './targets';
+import { targetColumns } from './publication-policy.service';
+import { loadTarget, targetIdSelect, targetOf } from './targets';
 
 const PAGE_SIZE = 50;
 const REVEAL_REASON_MAX = 300;
@@ -99,6 +96,7 @@ export class HistoryService {
               { materialId: filters.contentId },
               { courseReviewId: filters.contentId },
               { examExperienceId: filters.contentId },
+              { eventId: filters.contentId },
             ],
           }
         : {}),
@@ -152,7 +150,10 @@ export class HistoryService {
 
     const visible = events.map((event) => {
       const contentId =
-        event.materialId ?? event.courseReviewId ?? event.examExperienceId;
+        event.materialId ??
+        event.courseReviewId ??
+        event.examExperienceId ??
+        event.eventId;
       const hideAuthor =
         !isAdmin &&
         ((contentId !== null && anonymous.contents.has(contentId)) ||
@@ -264,7 +265,7 @@ export class HistoryService {
     if (filters.contentId) {
       const id = Prisma.sql`${filters.contentId}::uuid`;
       conditions.push(
-        Prisma.sql`(e."material_id" = ${id} OR e."course_review_id" = ${id} OR e."exam_experience_id" = ${id})`,
+        Prisma.sql`(e."material_id" = ${id} OR e."course_review_id" = ${id} OR e."exam_experience_id" = ${id} OR e."event_id" = ${id})`,
       );
     }
     if (filters.from) {
@@ -306,22 +307,11 @@ export class HistoryService {
     await assertCaseInScope(this.prisma, moderator, caseId);
     const moderationCase = await this.prisma.moderationCase.findUnique({
       where: { id: caseId },
-      select: {
-        id: true,
-        targetType: true,
-        materialId: true,
-        courseReviewId: true,
-        examExperienceId: true,
-      },
+      select: { id: true, ...targetIdSelect },
     });
     if (!moderationCase) throw new NotFoundException('Caso no encontrado');
 
-    const target: ModerationTarget = {
-      type: moderationCase.targetType,
-      id: (moderationCase.materialId ??
-        moderationCase.courseReviewId ??
-        moderationCase.examExperienceId)!,
-    };
+    const target = targetOf(moderationCase);
     const snapshot = await loadTarget(this.prisma, target);
     if (!snapshot) throw new NotFoundException('El contenido ya no existe');
     if (!snapshot.isAnonymous) {
@@ -353,6 +343,7 @@ export class HistoryService {
       materialId: string | null;
       courseReviewId: string | null;
       examExperienceId: string | null;
+      eventId: string | null;
     }>,
   ) {
     const caseIds = events
@@ -361,7 +352,8 @@ export class HistoryService {
           event.caseId !== null &&
           !event.materialId &&
           !event.courseReviewId &&
-          !event.examExperienceId,
+          !event.examExperienceId &&
+          !event.eventId,
       )
       .map((event) => event.caseId as string);
     const reviewIds = events

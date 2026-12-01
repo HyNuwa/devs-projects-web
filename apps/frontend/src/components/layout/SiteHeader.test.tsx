@@ -36,7 +36,7 @@ beforeEach(() => {
 });
 
 describe('SiteHeader', () => {
-  it('shows the logo, the three existing destinations in order and the persistent actions', () => {
+  it('shows the logo, the four existing destinations in order and the persistent actions', () => {
     render(<SiteHeader />);
 
     expect(screen.getByRole('link', { name: 'DevsProject, inicio' })).toHaveAttribute('href', '/');
@@ -46,7 +46,7 @@ describe('SiteHeader', () => {
       within(menu)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Inicio', 'Materias', 'Experiencias']);
+    ).toEqual(['Inicio', 'Materias', 'Experiencias', 'Eventos']);
     expect(within(menu).getByRole('link', { name: 'Experiencias' })).toHaveAttribute(
       'href',
       '/experiencias',
@@ -56,7 +56,29 @@ describe('SiteHeader', () => {
       'href',
       '/materiales/nuevo',
     );
-    expect(screen.queryByRole('link', { name: /Eventos|Clasificados/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Clasificados/ })).not.toBeInTheDocument();
+  });
+
+  // openspec frontend/app-shell «Eventos leads to the listing».
+  it.each([
+    '/eventos',
+    '/eventos/calendario',
+    '/eventos/e-1',
+    '/eventos/nuevo',
+    '/eventos/e-1/editar',
+  ])('sends Eventos to /eventos and marks it as the only current destination on %s', (pathname) => {
+    mocks.pathname.mockReturnValue(pathname);
+    render(<SiteHeader />);
+
+    const menu = screen.getByRole('navigation', { name: 'Navegación principal' });
+    const eventos = within(menu).getByRole('link', { name: 'Eventos' });
+    expect(eventos).toHaveAttribute('href', '/eventos');
+    expect(eventos).toHaveAttribute('aria-current', 'page');
+    expect(
+      within(menu)
+        .getAllByRole('link')
+        .filter((link) => link.hasAttribute('aria-current')),
+    ).toEqual([eventos]);
   });
 
   it('sends the search control to /buscar', () => {

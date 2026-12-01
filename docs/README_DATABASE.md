@@ -48,6 +48,7 @@ erDiagram
 | Correcciones | `CorrectionSuggestion` | Una corrección de clasificación sobre un material ajeno: campo, valor actual (para detectar cambios) y propuesto, comentario, estado, quién decidió (autor o moderación) y por qué se cerró. Un índice único parcial permite una sola abierta por material y campo. `Report.priority` marca los reportes prioritarios. |
 | Perfil público | `ProfileCustomization` | Una fila por cuenta, creada al guardar por primera vez: avatar, acento, fondo, marco, banner, tema, título, insignias destacadas, aportes fijados (`pinned`, JSON) y «Mostrar mi nivel e insignias». Guarda ids de opciones; lo que deja de valer se ignora al leer. |
 | Solicitudes de carrera | `CareerRequest`, `CareerRequestSupporter` | Una solicitud de carrera con su autor, facultad del catálogo o en texto libre (`faculty_text`, `university_text`), link `https` al plan y estado. Quienes tocaron «Yo también» son filas aparte: el autor no es una; la cantidad es 1 + esas filas. |
+| Eventos | `Event`, `EventDate`, `EventImage`, `EventInterest`, `EventSave` | Un evento firmado por su autor y de una facultad (`Restrict`), con su estado de publicación y borrado suave (`deleted_at`). Sus fechas, flyers (posición 0 a 2), «Me interesa» y guardados son tablas aparte, en cascada sobre el evento; las dos últimas, una fila por cuenta y evento. `interest_count` es el conteo de `event_interests` (ver abajo). |
 | Insignias | `Badge`, `UserBadge` | Tablas creadas, sin datos ni lógica. |
 | Heredado | `Professor`, `SubjectProfessor`, `Guide`, `GuideStep` | `Professor` sigue en uso como dato de contexto (quién dictó o tomó). Las guías y las páginas de profesores salieron del producto. |
 
@@ -58,6 +59,7 @@ erDiagram
 - Finales: `ExamSession`, `ExamFormat`, `ExamOutcome`.
 - Recursos: `MaterialResourceType` (PARCIAL, FINAL, APUNTE, RESUMEN, TRABAJO_PRACTICO, GUIA_EJERCICIOS, OTRO) y `MaterialModerationStatus` (PENDING, APPROVED, REJECTED).
 - Reportes: `CommunityReportReason` (SPAM_O_REPETIDO, INSULTOS_O_ACOSO, DATOS_PERSONALES, NO_RELACIONADO, POSIBLEMENTE_ENGANOSO, OTRO).
+- Eventos: `EventCategory` (COMPETITION, WORKSHOP, TALK, INSTITUTIONAL, STUDENT_CENTER, SPORTS_CULTURE, GROUP_TUTORING), `EventAudience` (FACULTY, UNIVERSITY, OPEN) y `EventModality` (IN_PERSON, VIRTUAL, HYBRID). `ModerationTargetType` suma `EVENT`.
 
 ## Preguntas de diseño resueltas
 
@@ -107,6 +109,14 @@ El rollback está en `openspec/changes/archive/*-catalogo-editable/rollback.sql`
 
 **¿Cómo se guarda una optativa?** Desde el cambio `borrador-por-bot` (migración `20261020000000_optativas_and_plan_reading`), `study_plan_subjects.year` y `semester` admiten `NULL`, y un CHECK exige que sean nulos los dos o ninguno. Una fila con ambos nulos es una optativa: la carrera la lista aparte, no suma a los años (`study_plans.duration` sale de `max(year)`) ni a los créditos de la tarjeta. La misma migración agrega `CATALOG_PLAN_READ`, el evento de cada lectura del plan con IA (`metadata.after`: link, enlace seguido (`linked`), modelo, cantidad de líneas y avisos o el código de error, duración). Ese evento también sirve para contar el tope diario de lecturas. El rollback (`openspec/changes/archive/*-borrador-por-bot/rollback.sql`) aborta si hay optativas; el valor del enum queda.
 
+**¿Por qué un evento con varias fechas es una sola fila?** Desde el cambio `eventos-nucleo` (migración `20261120000000_eventos_nucleo`), un ciclo de talleres tiene una ficha, un juego de flyers y un solo conteo de «Me interesa». El listado y el calendario recorren `event_dates` (`starts_at` y `ends_at` opcional, en UTC, con un CHECK de fin posterior al inicio e índice por `starts_at`). Las demás tablas nuevas son `events`, `event_images` (única por `(event_id, position)`), `event_interests` y `event_saves` (clave `(event_id, user_id)`).
+
+- `events.normalized_title` guarda el título en minúsculas, sin tildes y con los espacios colapsados, para el control de duplicados.
+- `events.interest_count` se actualiza en la misma transacción que marca o desmarca, con un CHECK que lo mantiene en 0 o más.
+- Moderación: `moderation_cases.event_id` y `reports.event_id` tienen FK en cascada y entran en sus CHECK `*_exactly_one_target_check`. `moderation_events.event_id` no tiene FK, como los otros ids del historial, y un CHECK lo exige justo cuando `target_type = 'EVENT'`, con los otros ids nulos. Un índice único parcial permite un solo caso abierto por evento y `kind`. Las apelaciones llegan al evento por su caso.
+
+El rollback está en `openspec/changes/eventos-nucleo/rollback.sql`. Aborta si existe algún evento, aunque esté borrado, o si el historial ya nombra uno. Como Postgres no borra un valor de enum, recrea `ModerationTargetType` sin `EVENT` y restaura los CHECK de casos y reportes.
+
 **¿Hace falta una tabla para valorar materiales?** Sí, y existe: `MaterialRating` guarda una valoración de 1 a 5 por usuario y material (único por par), con comentario opcional. `Material.avgRating` y `ratingCount` son un caché de esa tabla. El «Me sirvió» es aparte (`MaterialHelpfulness`) y es la señal principal que se muestra.
 
 ## Lo que falta para las especificaciones
@@ -116,7 +126,7 @@ El rollback está en `openspec/changes/archive/*-catalogo-editable/rollback.sql`
 | [Moderación](README_MODERACION.md) y [ADR 0001](adr/0001-publicacion-inmediata-con-moderacion-posterior.md) | Caso de moderación que agrupe reportes de cualquier contenido (materiales, reseñas, experiencias, eventos, avisos); ocultamiento preventivo; sanciones con vencimiento; apelaciones; registro de «Ver autor» con motivo; `Material` publicado por defecto. |
 | [Puntos e insignias](README_PUNTOS_E_INSIGNIAS.md) | Códigos de motivo nuevos (`MATERIAL_PUBLISHED`, `EVENT_PUBLISHED`, reversiones); catálogo de insignias con clave estable; privilegios por nivel. |
 | Formularios de experiencias | Nota de promoción, temas y preparación del final, datos de la mesa; `academicYear`, `attempt` y `outcome` pasan a ser obligatorios según el formulario. |
-| Eventos y Clasificados | Modelos nuevos (evento, «Me interesa», organizador verificado; aviso de venta y de tutoría). |
+| Organizadores de eventos (cambio 6b) y Clasificados | Modelos nuevos (organizador verificado; aviso de venta y de tutoría). El evento, «Me interesa» y los guardados ya existen (ver arriba). |
 
 ## Migraciones
 

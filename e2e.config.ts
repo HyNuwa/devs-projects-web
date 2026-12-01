@@ -3,6 +3,7 @@ import { web } from '@e2e-dev/web';
 import { chatgpt } from 'e2e/oauth/chatgpt';
 
 import { ADMIN_EMAIL, adminPassword, FRONTEND_URL } from './tests/support/e2e-env.ts';
+import { EVENT_ACCOUNTS, eventAccountPassword } from './tests/support/eventos-e2e.ts';
 
 export default {
   // Your ChatGPT subscription serves the model; sign in once with `e2e login openai`, `e2e models openai` lists the ids.
@@ -25,6 +26,8 @@ export default {
           inheritEnv: [
             'E2E_DATABASE_URL',
             'E2E_USER_ADMIN_PASSWORD',
+            // Offline next/font responses for isolated runs (Next's documented test hook).
+            'NEXT_FONT_GOOGLE_MOCKED_RESPONSES',
             'USERPROFILE',
             'APPDATA',
             'LOCALAPPDATA',
@@ -44,5 +47,13 @@ export default {
   ],
   credentials: {
     admin: { username: ADMIN_EMAIL, password: adminPassword() },
+    'event-author': {
+      username: EVENT_ACCOUNTS['event-author'].email,
+      password: eventAccountPassword('event-author'),
+    },
+    'event-student': {
+      username: EVENT_ACCOUNTS['event-student'].email,
+      password: eventAccountPassword('event-student'),
+    },
   },
 } satisfies E2EConfig;

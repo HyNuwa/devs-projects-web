@@ -42,7 +42,10 @@ const inFaculties = (faculties: string[]) => ({
   subject: { facultyId: { in: faculties } },
 });
 
-/** Casos whose content belongs to a materia of the facultades; none without content. */
+/**
+ * Casos whose content belongs to a materia of the facultades, or whose evento
+ * belongs to one of them; none without content.
+ */
 export function caseWhere(scope: Scope): Prisma.ModerationCaseWhereInput {
   if (scope === 'ALL') return {};
   if (scope.length === 0) return NOTHING;
@@ -52,6 +55,7 @@ export function caseWhere(scope: Scope): Prisma.ModerationCaseWhereInput {
       { material: { is: subject } },
       { courseReview: { is: subject } },
       { examExperience: { is: subject } },
+      { event: { is: { facultyId: { in: scope } } } },
     ],
   };
 }
@@ -142,9 +146,9 @@ type AccountDb = {
  * History events (`moderation_events` AS `e`) in the facultades, as SQL: events
  * keep their targets without foreign keys, so Prisma cannot join them, and
  * listing every id of a large facultad would overflow one query. Content events
- * follow the facultad of their materia; events without content follow the
- * accounts the viewer sees, the same accounts as `accountWhere`. Keep both in
- * sync with `caseWhere` and `SIGNED_CASE`.
+ * follow the facultad of their materia, or of their evento; events without
+ * content follow the accounts the viewer sees, the same accounts as
+ * `accountWhere`. Keep both in sync with `caseWhere` and `SIGNED_CASE`.
  */
 export function eventScopeSql(faculties: string[]): Prisma.Sql {
   const ids = Prisma.sql`${faculties}::uuid[]`;
@@ -157,8 +161,11 @@ export function eventScopeSql(faculties: string[]): Prisma.Sql {
     ${content('materials', 'material_id')}
     OR ${content('course_reviews', 'course_review_id')}
     OR ${content('exam_experiences', 'exam_experience_id')}
+    OR e."event_id" IN (
+      SELECT ev."id" FROM "events" ev WHERE ev."faculty_id" = ANY(${ids}))
     OR (
       e."material_id" IS NULL AND e."course_review_id" IS NULL AND e."exam_experience_id" IS NULL
+      AND e."event_id" IS NULL
       AND (
         EXISTS (
           SELECT 1 FROM "user_study_plans" usp
@@ -173,9 +180,10 @@ export function eventScopeSql(faculties: string[]): Prisma.Sql {
           LEFT JOIN "subjects" crs ON crs."id" = cr."subject_id"
           LEFT JOIN "exam_experiences" ex ON ex."id" = mc."exam_experience_id"
           LEFT JOIN "subjects" exs ON exs."id" = ex."subject_id"
+          LEFT JOIN "events" ev ON ev."id" = mc."event_id"
           WHERE mc."target_author_id" = e."target_user_id"
-            AND (ms."faculty_id" = ANY(${ids}) OR crs."faculty_id" = ANY(${ids}) OR exs."faculty_id" = ANY(${ids}))
-            AND (mc."material_id" IS NOT NULL OR cr."is_anonymous" = false OR ex."is_anonymous" = false))
+            AND (ms."faculty_id" = ANY(${ids}) OR crs."faculty_id" = ANY(${ids}) OR exs."faculty_id" = ANY(${ids}) OR ev."faculty_id" = ANY(${ids}))
+            AND (mc."material_id" IS NOT NULL OR mc."event_id" IS NOT NULL OR cr."is_anonymous" = false OR ex."is_anonymous" = false))
       )
     )
   )`;

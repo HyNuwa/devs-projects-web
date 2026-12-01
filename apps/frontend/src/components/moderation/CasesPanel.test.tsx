@@ -2,7 +2,14 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { CaseDetail, ModerationQueue, QueueItem } from '@/lib/moderation-client';
+import { eventImageUrl } from '@/lib/events-client';
+import type {
+  CaseDetail,
+  ContentCaseTarget,
+  EventCaseTarget,
+  ModerationQueue,
+  QueueItem,
+} from '@/lib/moderation-client';
 
 const mocks = vi.hoisted(() => ({
   queue: vi.fn(),
@@ -414,5 +421,194 @@ describe('CasesPanel', () => {
     await user.keyboard('k');
     expect(screen.getByLabelText('Razón para el autor')).toHaveValue('k');
     expect(mocks.decide).not.toHaveBeenCalled();
+  });
+
+  it.each<
+    [ContentCaseTarget['type'], Partial<Pick<ContentCaseTarget, 'comment' | 'fileType' | 'topics'>>]
+  >([
+    ['MATERIAL', { fileType: 'pdf' }],
+    ['COURSE_REVIEW', { comment: 'Muy buena cursada.' }],
+    ['EXAM_EXPERIENCE', { comment: 'Tomaron integrales.', topics: [] }],
+  ])('keeps «no relacionado con la materia» in the reportes of a %s', async (type, content) => {
+    mocks.detail.mockResolvedValue(
+      detail({
+        target: {
+          type,
+          id: 'target-1',
+          status: 'PUBLISHED',
+          label: 'Contenido reportado',
+          subject,
+          isAnonymous: false,
+          ...content,
+        },
+        reports: [
+          {
+            reason: 'NO_RELACIONADO',
+            explanation: null,
+            createdAt: '2026-09-29T07:00:00.000Z',
+            qualifiedReporter: true,
+          },
+        ],
+      }),
+    );
+    render(<CasesPanel />);
+
+    const reports = await screen.findByRole('region', { name: /^Reportes/ });
+    expect(reports).toHaveTextContent('No está relacionado con la materia');
+    expect(reports).not.toHaveTextContent('vida universitaria');
+  });
+});
+
+describe('CasesPanel · evento casos', () => {
+  const faculty = { id: 'fac-fi', name: 'Facultad de Ingeniería', shortName: 'FI' };
+  const onlineUrl = 'https://meet.example.com/taller-git';
+  const registrationUrl = 'https://forms.example.com/inscripcion';
+  const eventTarget: EventCaseTarget = {
+    type: 'EVENT',
+    id: 'event-1',
+    status: 'PUBLISHED',
+    label: 'Evento',
+    subject: null,
+    isAnonymous: false,
+    cover: '/uploads/events/event-1/0.webp',
+    title: 'Taller de Git',
+    description: 'Aprendé a versionar tus trabajos prácticos con Git desde cero.',
+    category: 'WORKSHOP',
+    modality: 'HYBRID',
+    place: 'Aula 15',
+    onlineUrl,
+    registrationUrl,
+    faculty,
+    dates: [
+      { startsAt: '2025-03-14T22:00:00.000Z', endsAt: null },
+      { startsAt: '2026-12-05T20:30:00.000Z', endsAt: '2026-12-05T23:00:00.000Z' },
+    ],
+    images: [{ path: '/uploads/events/event-1/0.webp', position: 0 }],
+    isFree: true,
+    priceNote: null,
+    capacity: null,
+    audience: 'UNIVERSITY',
+  };
+  const eventItem = queueItem({
+    caseId: 'case-event',
+    targetType: 'EVENT',
+    targetId: 'event-1',
+    label: 'Evento',
+    subject: null,
+    reportCount: 2,
+    topReason: 'NO_RELACIONADO',
+  });
+  const eventDetail = (overrides: Partial<CaseDetail> = {}) =>
+    detail({
+      caseId: 'case-event',
+      highPriority: false,
+      target: eventTarget,
+      reports: [
+        {
+          reason: 'NO_RELACIONADO',
+          explanation: 'Es publicidad de un negocio.',
+          createdAt: '2026-11-28T12:00:00.000Z',
+          qualifiedReporter: true,
+        },
+      ],
+      author: {
+        hidden: false,
+        id: 'author-max',
+        username: 'max',
+        displayName: 'Max Quispe',
+        accountCreatedAt: '2025-03-01T12:00:00.000Z',
+        publishedMaterials: 3,
+        removalsLast90Days: 0,
+      },
+      ...overrides,
+    });
+
+  beforeEach(() => {
+    mocks.queue.mockResolvedValue({ ...queue, reported: [...queue.reported, eventItem] });
+    mocks.detail.mockImplementation(async (caseId: string) =>
+      caseId === 'case-event' ? eventDetail() : detail({ caseId }),
+    );
+  });
+
+  it('lists an evento without a materia, with its reason in university-life wording', async () => {
+    render(<CasesPanel />);
+
+    const row = await screen.findByRole('button', { name: /^Evento/ });
+    expect(row).toHaveTextContent('2 reportes');
+    expect(row).toHaveTextContent('No está relacionado con la vida universitaria');
+    expect(row).not.toHaveTextContent(subject.name);
+    expect(screen.getByRole('button', { name: /Guía 2 de cinemática/ })).toHaveTextContent(
+      'No está relacionado con la materia',
+    );
+  });
+
+  it('opens an evento caso with its cover, fechas, place, links as text and author', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<CasesPanel />);
+
+    await user.click(await screen.findByRole('button', { name: /^Evento/ }));
+
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Taller de Git' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Evento · FI · caso abierto/)).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Flyer de Taller de Git' })).toHaveAttribute(
+      'src',
+      eventImageUrl('/uploads/events/event-1/0.webp'),
+    );
+    expect(screen.getByText('Taller')).toBeInTheDocument();
+    expect(screen.getByText('Facultad de Ingeniería')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('list', { name: 'Fechas' }))
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['VIE 14 MAR · 19:00', 'SÁB 5 DIC · 17:30 – 20:00']);
+    expect(screen.getByText('Aula 15')).toBeInTheDocument();
+    for (const url of [onlineUrl, registrationUrl]) {
+      expect(screen.getByText(url).closest('a, button')).toBeNull();
+      expect(container.querySelector(`a[href="${url}"]`)).toBeNull();
+    }
+    expect(container.querySelector('iframe')).toBeNull();
+    expect(screen.getByText(eventTarget.description)).toBeInTheDocument();
+    expect(screen.getByText('@max')).toBeInTheDocument();
+    expect(screen.queryByText('Autor oculto')).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: /^Reportes/ })).toHaveTextContent(
+      'No está relacionado con la vida universitaria',
+    );
+    expect(mocks.file).not.toHaveBeenCalledWith('case-event');
+  });
+
+  it('decides on an evento caso with the usual controls', async () => {
+    const user = userEvent.setup();
+    render(<CasesPanel />);
+    await user.click(await screen.findByRole('button', { name: /^Evento/ }));
+    await screen.findByRole('heading', { level: 2, name: 'Taller de Git' });
+
+    expect(screen.getByRole('button', { name: 'Mantener visible' })).toBeEnabled();
+    await user.type(screen.getByLabelText('Razón para el autor'), 'Es publicidad.');
+    await user.click(screen.getByRole('button', { name: 'Retirar' }));
+
+    await waitFor(() =>
+      expect(mocks.decide).toHaveBeenCalledWith('case-event', 'REMOVE', 'Es publicidad.', {
+        warn: false,
+      }),
+    );
+  });
+
+  it('disables decisions on an evento the moderator published', async () => {
+    const user = userEvent.setup();
+    mocks.detail.mockImplementation(async (caseId: string) =>
+      caseId === 'case-event'
+        ? eventDetail({ viewer: { canDecide: false, conflict: 'OWN_CONTENT' } })
+        : detail({ caseId }),
+    );
+    render(<CasesPanel />);
+    await user.click(await screen.findByRole('button', { name: /^Evento/ }));
+
+    expect(
+      await screen.findByText(/No podés decidir sobre tu propio contenido/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Retirar' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Mantener visible' })).toBeDisabled();
   });
 });

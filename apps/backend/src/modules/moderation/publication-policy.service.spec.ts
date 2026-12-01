@@ -15,6 +15,7 @@ describe('PublicationPolicy.priorReviewFor', () => {
     material: { findFirst: jest.fn() },
     courseReview: { findFirst: jest.fn() },
     examExperience: { findFirst: jest.fn() },
+    moderationCase: { findFirst: jest.fn() },
   };
 
   beforeEach(async () => {
@@ -26,6 +27,7 @@ describe('PublicationPolicy.priorReviewFor', () => {
     prisma.material.findFirst.mockResolvedValue(null);
     prisma.courseReview.findFirst.mockResolvedValue(null);
     prisma.examExperience.findFirst.mockResolvedValue(null);
+    prisma.moderationCase.findFirst.mockResolvedValue(null);
 
     const moduleRef = await Test.createTestingModule({
       providers: [

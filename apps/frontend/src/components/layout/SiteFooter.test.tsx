@@ -26,6 +26,7 @@ describe('SiteFooter', () => {
       ['Inicio', '/'],
       ['Materias', '/universidades'],
       ['Experiencias', '/experiencias'],
+      ['Eventos', '/eventos'],
       ['Subir material', '/materiales/nuevo'],
       ['Normas', '/normas'],
     ]);

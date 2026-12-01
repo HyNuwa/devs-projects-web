@@ -1,4 +1,8 @@
-import type { Prisma, PublicationStatus } from '../../generated/prisma';
+import type {
+  ModerationTargetType,
+  Prisma,
+  PublicationStatus,
+} from '../../generated/prisma';
 import type { ModerationTarget } from './publication-policy.service';
 
 export type TargetSnapshot = {
@@ -7,12 +11,18 @@ export type TargetSnapshot = {
   hiddenAt: Date | null;
   isAnonymous: boolean;
   label: string;
-  subjectId: string;
+  /**
+   * The materia of a material, reseña or experiencia; undefined for an evento,
+   * so Prisma lookups that only run for materials keep their `string` type.
+   */
+  subjectId: string | undefined;
+  /** The facultad of an evento; null for content that has a materia. */
+  facultyId: string | null;
 };
 
 type Client = Prisma.TransactionClient;
 
-/** Loads what moderation needs to know about a material, reseña or experiencia. */
+/** Loads what moderation needs to know about a material, reseña, experiencia or evento. */
 export async function loadTarget(
   client: Client,
   target: ModerationTarget,
@@ -38,6 +48,7 @@ export async function loadTarget(
         isAnonymous: false,
         label: material.title,
         subjectId: material.subjectId,
+        facultyId: null,
       };
     }
     case 'COURSE_REVIEW': {
@@ -66,6 +77,28 @@ export async function loadTarget(
       });
       return exam && { ...entrySnapshot(exam), label: 'Experiencia de final' };
     }
+    case 'EVENT': {
+      const event = await client.event.findUnique({
+        where: { id: target.id },
+        select: {
+          authorId: true,
+          facultyId: true,
+          status: true,
+          hiddenAt: true,
+          deletedAt: true,
+        },
+      });
+      if (!event || event.deletedAt) return null;
+      return {
+        authorId: event.authorId,
+        publicationStatus: event.status,
+        hiddenAt: event.hiddenAt,
+        isAnonymous: false,
+        label: 'Evento',
+        subjectId: undefined,
+        facultyId: event.facultyId,
+      };
+    }
   }
 }
 
@@ -82,6 +115,7 @@ function entrySnapshot(entry: {
     isAnonymous: entry.isAnonymous,
     publicationStatus: entry.publicationStatus,
     hiddenAt: entry.hiddenAt,
+    facultyId: null,
   };
 }
 
@@ -91,6 +125,15 @@ type StatusChange = {
   hiddenAt?: Date | null;
   authorFacingReason?: string | null;
 };
+
+/**
+ * An evento keeps its status in `status` and has no `status_changed_at` or
+ * `author_facing_reason`: both are dropped, and Mis envíos reads an evento's
+ * change time and reason from its casos instead.
+ */
+function eventStatus({ publicationStatus, hiddenAt }: StatusChange) {
+  return { status: publicationStatus, hiddenAt };
+}
 
 /** Writes a publication status change on the right model. */
 export async function updateTargetStatus(
@@ -105,6 +148,11 @@ export async function updateTargetStatus(
       return client.courseReview.update({ where: { id: target.id }, data });
     case 'EXAM_EXPERIENCE':
       return client.examExperience.update({ where: { id: target.id }, data });
+    case 'EVENT':
+      return client.event.update({
+        where: { id: target.id },
+        data: eventStatus(data),
+      });
   }
 }
 
@@ -129,7 +177,42 @@ export async function updateTargetStatusFrom(
       return (
         (await client.examExperience.updateMany({ where, data })).count > 0
       );
+    case 'EVENT':
+      return (
+        (
+          await client.event.updateMany({
+            where: { id: target.id, status: from },
+            data: eventStatus(data),
+          })
+        ).count > 0
+      );
   }
+}
+
+/** The content columns of a caso or a history row, to select with `targetOf`. */
+export const targetIdSelect = {
+  targetType: true,
+  materialId: true,
+  courseReviewId: true,
+  examExperienceId: true,
+  eventId: true,
+} as const;
+
+/** The content a caso is about, from its content columns. */
+export function targetOf(row: {
+  targetType: ModerationTargetType;
+  materialId: string | null;
+  courseReviewId: string | null;
+  examExperienceId: string | null;
+  eventId: string | null;
+}): ModerationTarget {
+  return {
+    type: row.targetType,
+    id: (row.materialId ??
+      row.courseReviewId ??
+      row.examExperienceId ??
+      row.eventId)!,
+  };
 }
 
 /** The `where` that finds rows pointing at a target (casos, reportes). */
@@ -141,5 +224,7 @@ export function targetWhere(target: ModerationTarget) {
       return { courseReviewId: target.id };
     case 'EXAM_EXPERIENCE':
       return { examExperienceId: target.id };
+    case 'EVENT':
+      return { eventId: target.id };
   }
 }

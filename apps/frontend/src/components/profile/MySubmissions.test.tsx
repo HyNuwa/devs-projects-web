@@ -140,6 +140,99 @@ describe('MySubmissions', () => {
     );
   });
 
+  describe('eventos', () => {
+    const evento = (overrides: Record<string, unknown> = {}) => ({
+      type: 'EVENT',
+      id: 'ev-1',
+      title: 'Taller de Git',
+      subject: null,
+      isAnonymous: false,
+      status: 'PUBLISHED',
+      reason: null,
+      statusChangedAt: '2026-09-20T10:00:00.000Z',
+      createdAt: '2026-09-18T10:00:00.000Z',
+      canResubmit: false,
+      retiro: null,
+      event: { firstUpcomingAt: '2026-12-05T20:30:00.000Z', interestCount: 3 },
+      ...overrides,
+    });
+
+    const serveEvento = (overrides: Record<string, unknown> = {}) =>
+      mocks.get.mockImplementation(async (url: string) =>
+        url === '/me/sanctions' ? { data: [] } : { data: [evento(overrides)] },
+      );
+
+    it('shows an evento with its first upcoming fecha on the Jujuy clock, its Me interesa count and an edit link', async () => {
+      serveEvento();
+      render(<MySubmissions />);
+
+      const row = await item(/Taller de Git/);
+      expect(row).toHaveTextContent('Evento');
+      expect(within(row).getByText('Publicado')).toBeInTheDocument();
+      expect(row).toHaveTextContent(/Próxima fecha: sáb\.? 5 dic\.? · 17:30/);
+      expect(row).toHaveTextContent('3 interesados');
+      expect(within(row).getByRole('link', { name: 'Taller de Git' })).toHaveAttribute(
+        'href',
+        '/eventos/ev-1',
+      );
+      expect(within(row).getByRole('link', { name: 'Editar' })).toHaveAttribute(
+        'href',
+        '/eventos/ev-1/editar',
+      );
+    });
+
+    it('says «Ya pasó» when no fecha is upcoming', async () => {
+      serveEvento({ event: { firstUpcomingAt: null, interestCount: 1 } });
+      render(<MySubmissions />);
+
+      const row = await item(/Taller de Git/);
+      expect(row).toHaveTextContent('Ya pasó');
+      expect(row).not.toHaveTextContent('Próxima fecha');
+      expect(row).toHaveTextContent('1 interesado');
+      expect(row).not.toHaveTextContent('1 interesados');
+    });
+
+    it('«Evento waiting for review»: En revisión previa with the reason, and an edit link', async () => {
+      serveEvento({ status: 'PENDING_REVIEW', reason: 'URL_SHORTENER' });
+      render(<MySubmissions />);
+
+      const row = await item(/Taller de Git/);
+      expect(within(row).getByText('En revisión previa')).toBeInTheDocument();
+      expect(row).toHaveTextContent(/El evento tiene un link acortado \(como bit\.ly\)/);
+      expect(row).not.toHaveTextContent('URL_SHORTENER');
+      expect(within(row).getByRole('link', { name: 'Editar' })).toHaveAttribute(
+        'href',
+        '/eventos/ev-1/editar',
+      );
+    });
+
+    it('shows a rechazado evento with its reason and an edit link to correct and resubmit it', async () => {
+      serveEvento({ status: 'REJECTED', reason: 'El enlace acortado no lleva a la inscripción.' });
+      render(<MySubmissions />);
+
+      const row = await item(/Taller de Git/);
+      expect(within(row).getByText('Rechazado')).toBeInTheDocument();
+      expect(row).toHaveTextContent('El enlace acortado no lleva a la inscripción.');
+      expect(row).toHaveTextContent(
+        'No se publicó. Podés corregirlo: al guardar los cambios vuelve a revisión previa.',
+      );
+      expect(within(row).getByRole('link', { name: 'Editar y reenviar' })).toHaveAttribute(
+        'href',
+        '/eventos/ev-1/editar',
+      );
+      expect(within(row).getAllByRole('link', { name: /Editar/ })).toHaveLength(1);
+    });
+
+    it('offers no edit link for a retirado evento', async () => {
+      serveEvento({ status: 'REMOVED', reason: 'Es publicidad de un negocio.' });
+      render(<MySubmissions />);
+
+      const row = await item(/Taller de Git/);
+      expect(within(row).getByText('Retirado')).toBeInTheDocument();
+      expect(within(row).queryByRole('link', { name: /Editar/ })).not.toBeInTheDocument();
+    });
+  });
+
   it('shows an empty state with a way to contribute', async () => {
     mocks.get.mockImplementation(async (url: string) =>
       url === '/me/sanctions' ? { data: [] } : { data: [] },

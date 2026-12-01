@@ -23,7 +23,7 @@ export class ActiveAccountGuard implements CanActivate {
 
 /**
  * Marks an endpoint that a silenced or suspended account must not use: publishing,
- * editing, resubmitting, reporting and «Me sirvió».
+ * editing, resubmitting, reporting, «Me sirvió» and «Me interesa».
  */
 export function RequiresActiveAccount() {
   return applyDecorators(UseGuards(ActiveAccountGuard));

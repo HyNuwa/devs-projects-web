@@ -8,6 +8,7 @@ describe('primary destinations', () => {
       ['Inicio', '/'],
       ['Materias', '/universidades'],
       ['Experiencias', '/experiencias'],
+      ['Eventos', '/eventos'],
     ]);
   });
 
@@ -34,6 +35,12 @@ describe('currentDestination', () => {
     ['/materias/IP-101/resenar', 'experiencias'],
     ['/materias/IP-101/final', 'experiencias'],
     ['/materiales/nuevo', 'subir'],
+    ['/eventos', 'eventos'],
+    ['/eventos/calendario', 'eventos'],
+    ['/eventos/e-1', 'eventos'],
+    ['/eventos/nuevo', 'eventos'],
+    ['/eventos/e-1/editar', 'eventos'],
+    ['/eventosx', null],
     ['/buscar', null],
     ['/profile/me', null],
     ['/admin', null],

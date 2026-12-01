@@ -1,0 +1,174 @@
+'use client';
+
+import { ArrowLeft } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+
+import { Button } from '@/components/ui/shadcn';
+import { getApiError } from '@/lib/apiHelpers';
+import { createEvent, eventPublicationRefusal } from '@/lib/events-client';
+import type { PriorReviewReason } from '@/lib/publication-outcome';
+import { useAuthStore } from '@/stores/authStore';
+import type { EventInput } from '@/types/events';
+
+import {
+  clearEventDraft,
+  type EventDraftValues,
+  readEventDraft,
+  saveEventDraft,
+} from './event-draft';
+import {
+  type EventRefusal,
+  PendingReviewNotice,
+  RefusalAlert,
+  SessionLoading,
+  SignInPrompt,
+  useFacultyOptions,
+} from './event-page-parts';
+import { EventForm, type EventFormValues } from './EventForm';
+import type { StoredEventImage } from './EventImagesField';
+
+const RETURN_PATH = '/eventos/nuevo';
+
+/** The saved draft offered to `ownerId`, until restored or discarded. */
+type DraftOffer = { ownerId: string; values: EventDraftValues | null };
+
+function DraftNotice({ onDiscard, onRestore }: { onDiscard: () => void; onRestore: () => void }) {
+  return (
+    <section
+      aria-label="Borrador"
+      className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border-[1.5px] border-primary bg-secondary px-4 py-3"
+    >
+      <div className="grid min-w-0 gap-0.5 font-sans">
+        <p className="text-sm font-extrabold text-secondary-foreground">
+          Tenés un borrador guardado
+        </p>
+        <p className="text-xs font-semibold text-muted-foreground">
+          Las imágenes no se guardan en el borrador.
+        </p>
+      </div>
+      <div className="ml-auto flex gap-2">
+        <Button onClick={onRestore} type="button">
+          Restaurar
+        </Button>
+        <Button onClick={onDiscard} type="button" variant="outline">
+          Descartar
+        </Button>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * «Crear evento» at `/eventos/nuevo` (openspec events/publishing «Publishing an
+ * evento»): a signed-out visitor is sent to sign in and back; a published
+ * evento opens its ficha; revisión previa and the automatic checks are told
+ * in place. The local draft («Local draft») is offered once when the page
+ * opens, never restored silently, and cleared once the evento is accepted.
+ */
+export function NewEventForm() {
+  const router = useRouter();
+  const user = useAuthStore((state) => state.user);
+  const isAuthLoading = useAuthStore((state) => state.isLoading);
+  const faculties = useFacultyOptions();
+  const [refusal, setRefusal] = useState<EventRefusal | null>(null);
+  const [pendingReason, setPendingReason] = useState<PriorReviewReason | null>(null);
+  const [draftOffer, setDraftOffer] = useState<DraftOffer | null>(null);
+  const [restoredValues, setRestoredValues] = useState<EventFormValues>();
+
+  // Read the signed-in account's draft once, when it is known.
+  if (user && draftOffer?.ownerId !== user.id) {
+    setDraftOffer({ ownerId: user.id, values: readEventDraft(user.id) });
+  }
+
+  const publish = async (input: EventInput, images: (File | StoredEventImage)[]) => {
+    setRefusal(null);
+    try {
+      const result = await createEvent(
+        input,
+        images.filter((image): image is File => image instanceof File),
+      );
+      clearEventDraft();
+      if (result.outcome === 'PENDING_REVIEW') {
+        setPendingReason(result.reason);
+        return;
+      }
+      router.push(`/eventos/${encodeURIComponent(result.event.id)}`);
+    } catch (error) {
+      setRefusal(eventPublicationRefusal(error) ?? { message: getApiError(error) });
+    }
+  };
+
+  if (isAuthLoading) return <SessionLoading />;
+
+  if (!user) {
+    return (
+      <SignInPrompt
+        description="Los eventos se publican con tu cuenta. Después de iniciar sesión volvés a este formulario."
+        heading="Iniciá sesión para publicar un evento"
+        returnPath={RETURN_PATH}
+      />
+    );
+  }
+
+  if (pendingReason) return <PendingReviewNotice reason={pendingReason} />;
+
+  const ownerId = user.id;
+  const offeredDraft = draftOffer?.ownerId === ownerId ? draftOffer.values : null;
+  const closeOffer = () => setDraftOffer({ ownerId, values: null });
+  const saveDraft = (values: EventFormValues) => {
+    closeOffer();
+    return saveEventDraft(ownerId, values);
+  };
+
+  return (
+    <div className="mx-auto w-full max-w-[1180px] px-3 py-8 sm:px-6 sm:py-10">
+      <Link
+        className="inline-flex min-h-11 items-center gap-2 font-sans text-sm font-bold text-primary underline decoration-primary/35 underline-offset-4"
+        href="/eventos"
+      >
+        <ArrowLeft aria-hidden="true" className="size-4" />
+        Volver a eventos
+      </Link>
+
+      <header className="mt-5 mb-7">
+        <p className="font-mono text-[0.68rem] font-extrabold tracking-[0.14em] text-primary uppercase">
+          Nuevo evento
+        </p>
+        <h1 className="mt-3 font-sans text-5xl leading-[0.92] font-extrabold tracking-[-0.055em] text-foreground sm:text-6xl">
+          Publicá un <span className="text-primary">evento</span>
+          <span className="text-[#FA6304]">.</span>
+        </h1>
+        <p className="mt-4 max-w-[60ch] font-sans text-base leading-relaxed font-medium text-secondary-foreground">
+          Charlas, talleres, torneos o repasos: si pasa en el ambiente universitario, va acá.
+          Publicar es gratis.
+        </p>
+      </header>
+
+      {offeredDraft ? (
+        <DraftNotice
+          onDiscard={() => {
+            clearEventDraft();
+            closeOffer();
+          }}
+          onRestore={() => {
+            setRestoredValues({ ...offeredDraft, confirmed: false });
+            closeOffer();
+          }}
+        />
+      ) : null}
+
+      <EventForm
+        alert={<RefusalAlert refusal={refusal} />}
+        author={{ name: user.displayName || user.username, username: user.username }}
+        cancelHref="/eventos"
+        faculties={faculties}
+        onSaveDraft={saveDraft}
+        onSubmit={publish}
+        restoredValues={restoredValues}
+        submitLabel="Publicar evento"
+      />
+    </div>
+  );
+}

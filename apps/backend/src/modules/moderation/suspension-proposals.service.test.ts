@@ -65,6 +65,10 @@ function prismaDouble() {
       findMany: vi.fn().mockResolvedValue([]),
       updateMany: vi.fn().mockResolvedValue({ count: 1 }),
     },
+    event: {
+      findMany: vi.fn().mockResolvedValue([]),
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+    },
     subject: { update: vi.fn() },
   };
   prisma.$transaction.mockImplementation(

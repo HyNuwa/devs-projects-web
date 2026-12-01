@@ -648,7 +648,7 @@ export function ReviewForm() {
                     {SHIFTS.map((option) => (
                       <label className="cursor-pointer" key={option}>
                         <input
-                          className="sr-only"
+                          className="peer sr-only"
                           type="radio"
                           value={option}
                           {...register('shift')}
@@ -673,7 +673,7 @@ export function ReviewForm() {
                     {ATTEMPTS.map((option) => (
                       <label className="cursor-pointer" key={option}>
                         <input
-                          className="sr-only"
+                          className="peer sr-only"
                           type="radio"
                           value={option}
                           {...register('attempt')}
@@ -701,7 +701,7 @@ export function ReviewForm() {
                     {CONDITIONS.map((option) => (
                       <label className="cursor-pointer" key={option}>
                         <input
-                          className="sr-only"
+                          className="peer sr-only"
                           type="radio"
                           value={option}
                           {...conditionRegistration}
@@ -762,7 +762,7 @@ export function ReviewForm() {
                     {DIFFICULTIES.map((option) => (
                       <label className="cursor-pointer" key={option}>
                         <input
-                          className="sr-only"
+                          className="peer sr-only"
                           type="radio"
                           value={option}
                           {...register('difficulty')}

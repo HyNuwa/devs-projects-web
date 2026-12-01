@@ -17,6 +17,8 @@ import { useEffect, useState } from 'react';
 import { Button, EmptyState, ErrorState, FieldError, LoadingState } from '@/components/ui/shadcn';
 import { cn } from '@/components/ui/shadcn/utils';
 import { getApiError } from '@/lib/apiHelpers';
+import { EVENT_TIME_ZONE } from '@/lib/events-client';
+import { priorReviewReasonText } from '@/lib/publication-outcome';
 import {
   getMySubmissions,
   type PublicationStatus,
@@ -65,6 +67,7 @@ const TYPE_LABEL: Record<Submission['type'], string> = {
   MATERIAL: 'Material',
   COURSE_REVIEW: 'Reseña de cursada',
   EXAM_EXPERIENCE: 'Experiencia de final',
+  EVENT: 'Evento',
 };
 
 const dateFormat = new Intl.DateTimeFormat('es-AR', {
@@ -73,13 +76,49 @@ const dateFormat = new Intl.DateTimeFormat('es-AR', {
   year: 'numeric',
 });
 
+/** A rejected evento is resubmitted by saving an edit of it. */
+const EVENT_REJECTED_EXPLANATION =
+  'No se publicó. Podés corregirlo: al guardar los cambios vuelve a revisión previa.';
+
+const fechaParts = new Intl.DateTimeFormat('es-AR', {
+  timeZone: EVENT_TIME_ZONE,
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+/** «sáb 5 dic · 17:30», on the Jujuy clock. */
+function fechaLabel(instant: string) {
+  const parts = fechaParts.formatToParts(new Date(instant));
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((entry) => entry.type === type)?.value ?? '';
+  return `${part('weekday')} ${part('day')} ${part('month')} · ${part('hour')}:${part('minute')}`;
+}
+
+/** What the author reads as the reason: revisión previa gives a code, moderation a text. */
+function reasonOf(submission: Submission) {
+  if (!submission.reason) return null;
+  if (submission.type === 'EVENT' && submission.status === 'PENDING_REVIEW') {
+    const text = (priorReviewReasonText as Partial<Record<string, string>>)[submission.reason];
+    return { label: 'Por qué: ', text: text ?? submission.reason };
+  }
+  return { label: 'Motivo de moderación: ', text: submission.reason };
+}
+
 function publicHref(submission: Submission) {
   if (submission.status !== 'PUBLISHED') return null;
   if (submission.type === 'MATERIAL') return `/materiales/${submission.id}`;
+  if (submission.type === 'EVENT') return `/eventos/${submission.id}`;
   return `${submission.type === 'COURSE_REVIEW' ? '/resenas' : '/finales'}/${submission.id}`;
 }
 
 function editHref(submission: Submission) {
+  if (submission.type === 'EVENT' || !submission.subject) {
+    return `/eventos/${encodeURIComponent(submission.id)}/editar`;
+  }
   const subject = submission.subject.code ?? submission.subject.id;
   const form = submission.type === 'COURSE_REVIEW' ? 'resenar' : 'final';
   return `/materias/${encodeURIComponent(subject)}/${form}?editar=${encodeURIComponent(submission.id)}`;
@@ -151,13 +190,19 @@ function SubmissionItem({
       ? submission.title
       : `${submission.title}${submission.isAnonymous ? ' · anónima' : ''}`;
   const date = dateFormat.format(new Date(submission.statusChangedAt));
+  const explanation =
+    submission.type === 'EVENT' && submission.status === 'REJECTED'
+      ? EVENT_REJECTED_EXPLANATION
+      : status.explanation;
+  const reason = reasonOf(submission);
 
   return (
     <li className="grid gap-3 rounded-xl border-[1.5px] border-border bg-card p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">
-            {TYPE_LABEL[submission.type]} · {submission.subject.name}
+            {TYPE_LABEL[submission.type]}
+            {submission.subject ? ` · ${submission.subject.name}` : null}
           </p>
           <h3 className="mt-1 text-lg font-extrabold tracking-[-0.02em]">
             {href ? (
@@ -180,13 +225,23 @@ function SubmissionItem({
         </span>
       </div>
 
-      {status.explanation ? (
-        <p className="text-sm text-muted-foreground">{status.explanation}</p>
+      {submission.event ? (
+        <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm font-semibold text-secondary-foreground">
+          <span>
+            {submission.event.firstUpcomingAt
+              ? `Próxima fecha: ${fechaLabel(submission.event.firstUpcomingAt)}`
+              : 'Ya pasó'}
+          </span>
+          <span>
+            {`${submission.event.interestCount} ${submission.event.interestCount === 1 ? 'interesado' : 'interesados'}`}
+          </span>
+        </p>
       ) : null}
-      {submission.reason ? (
+      {explanation ? <p className="text-sm text-muted-foreground">{explanation}</p> : null}
+      {reason ? (
         <blockquote className="rounded-lg border-l-4 border-foreground/20 bg-muted px-3 py-2 text-sm">
-          <span className="font-semibold">Motivo de moderación: </span>
-          {submission.reason}
+          <span className="font-semibold">{reason.label}</span>
+          {reason.text}
         </blockquote>
       ) : null}
       <p className="text-xs text-muted-foreground">Actualizado el {date}</p>
@@ -219,6 +274,17 @@ function SubmissionItem({
             </Button>
           </div>
         )
+      ) : null}
+
+      {submission.type === 'EVENT' && submission.status !== 'REMOVED' ? (
+        <div>
+          <Button asChild size="sm" variant="outline">
+            <Link href={editHref(submission)}>
+              <Pencil aria-hidden="true" className="size-4" />
+              {submission.status === 'REJECTED' ? 'Editar y reenviar' : 'Editar'}
+            </Link>
+          </Button>
+        </div>
       ) : null}
     </li>
   );

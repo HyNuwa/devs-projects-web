@@ -1,5 +1,5 @@
 import { fiUnju } from '@/test/institutions';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getGroupedSuggestions, getMaterialDiscovery } from '@/lib/discovery-client';
@@ -288,5 +288,52 @@ describe('MaterialSearchPage', () => {
     expect(await screen.findByText('Apunte de grafos')).toBeInTheDocument();
     expect(getMaterialDiscovery).toHaveBeenCalledTimes(2);
     expect(navigation.push).not.toHaveBeenCalled();
+  });
+
+  // openspec events/discovery «Eventos in search», scenario «Searching «programación»».
+  it('lists matching eventos as their own group after the resources, each linking to its ficha', async () => {
+    navigation.searchParams = new URLSearchParams('q=programaci%C3%B3n');
+    vi.mocked(getGroupedSuggestions).mockResolvedValue({
+      subjects: [],
+      materials: [],
+      events: [
+        {
+          kind: 'EVENT',
+          id: 'event-1',
+          title: 'Jornada de Programación Competitiva',
+          category: 'COMPETITION',
+          faculty: { id: 'faculty-fi', name: 'Facultad de Ingeniería', shortName: 'FI' },
+          nextDate: { id: 'date-2', startsAt: '2026-12-05T20:30:00.000Z', endsAt: null },
+        },
+      ],
+    });
+    vi.mocked(getMaterialDiscovery).mockResolvedValue(
+      materialPage([material({ title: 'Apunte de programación' })]),
+    );
+
+    render(<MaterialSearchPage />);
+
+    const group = await screen.findByRole('region', { name: 'Eventos' });
+    const link = within(group).getByRole('link', { name: /Jornada de Programación Competitiva/ });
+    expect(link).toHaveAttribute('href', '/eventos/event-1?date=date-2');
+    expect(link).toHaveTextContent('Competencia · SÁB 5 DIC · 17:30');
+    expect(within(group).getAllByRole('link')).toHaveLength(1);
+    expect(
+      screen
+        .getByRole('heading', { name: 'Recursos encontrados' })
+        .compareDocumentPosition(within(group).getByRole('heading', { name: 'Eventos' })),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('shows no Eventos group when no evento matches', async () => {
+    navigation.searchParams = new URLSearchParams('q=grafos');
+    vi.mocked(getGroupedSuggestions).mockResolvedValue({ ...suggestions(), events: [] });
+    vi.mocked(getMaterialDiscovery).mockResolvedValue(materialPage([material()]));
+
+    render(<MaterialSearchPage />);
+
+    expect(await screen.findByText('Parcial resuelto de complejidad')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Eventos' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Eventos' })).not.toBeInTheDocument();
   });
 });

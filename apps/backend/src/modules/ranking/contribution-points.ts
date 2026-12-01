@@ -12,9 +12,8 @@ import { PointLedger } from './point-ledger';
 type Tx = Prisma.TransactionClient;
 
 /** What each contribution earns when published (README_PUNTOS_E_INSIGNIAS §3.1). */
-export const CONTRIBUTION_POINTS: Record<
-  ModerationTargetType,
-  { amount: number; reason: PointReason }
+export const CONTRIBUTION_POINTS: Partial<
+  Record<ModerationTargetType, { amount: number; reason: PointReason }>
 > = {
   MATERIAL: { amount: 10, reason: 'MATERIAL_PUBLISHED' },
   COURSE_REVIEW: { amount: 5, reason: 'COURSE_REVIEWED' },
@@ -48,8 +47,9 @@ export class ContributionPoints {
     contribution: Contribution,
     options: { appeal?: boolean; replayAt?: Date } = {},
   ) {
-    if (contribution.isAnonymous) return;
-    const { amount, reason } = CONTRIBUTION_POINTS[contribution.type];
+    const points = CONTRIBUTION_POINTS[contribution.type];
+    if (contribution.isAnonymous || !points) return;
+    const { amount, reason } = points;
     await this.ledger.award(tx, {
       userId: contribution.authorId,
       reason,
@@ -80,9 +80,10 @@ export class ContributionPoints {
 
   /** The contribution stopped being `Publicado`: retired or deleted by its author. */
   async withdrawn(tx: Tx, contribution: Omit<Contribution, 'authorId'>) {
-    if (contribution.isAnonymous) return;
+    const points = CONTRIBUTION_POINTS[contribution.type];
+    if (contribution.isAnonymous || !points) return;
     await this.ledger.revert(tx, {
-      reason: CONTRIBUTION_POINTS[contribution.type].reason,
+      reason: points.reason,
       referenceId: contribution.id,
     });
     if (contribution.type === 'MATERIAL') {

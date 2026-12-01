@@ -13,7 +13,7 @@ import {
   createReport,
   type ModerationTargetType,
   type ReportReason,
-  reportReasonLabels,
+  reportReasonLabel,
   reportReasons,
 } from '@/lib/report-client';
 import { useAuthStore } from '@/stores/authStore';
@@ -32,7 +32,7 @@ const controlClassName =
 
 const DEFAULT_REASON: ReportReason = 'SPAM_O_REPETIDO';
 
-/** «Reportar» for any published material, reseña or experiencia (openspec moderation/cases). */
+/** «Reportar» for any published material, reseña, experiencia or evento (openspec moderation/cases). */
 export function ReportDialog({ onReported, returnPath, targetId, targetType }: ReportDialogProps) {
   const { blocked: restricted, message: restrictionMessage } = useAccountRestriction();
   const user = useAuthStore((state) => state.user);
@@ -138,7 +138,7 @@ export function ReportDialog({ onReported, returnPath, targetId, targetType }: R
                 >
                   {reportReasons.map((value) => (
                     <option key={value} value={value}>
-                      {reportReasonLabels[value]}
+                      {reportReasonLabel(value, targetType)}
                     </option>
                   ))}
                 </select>

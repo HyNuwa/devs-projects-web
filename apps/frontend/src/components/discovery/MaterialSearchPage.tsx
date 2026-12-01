@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, ArrowRight, BookOpenText, Search } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpenText, CalendarDays, Search } from 'lucide-react';
 import { type FormEvent, useEffect, useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/shadcn/button';
@@ -15,6 +15,7 @@ import {
   MaterialPreviewAction,
 } from './MaterialComparisonEvidence';
 import { MaterialPreviewDialog } from './MaterialPreviewDialog';
+import { eventSuggestionDetail, eventSuggestionHref } from '@/components/events/event-search';
 import { api } from '@/lib/api';
 import { getData } from '@/lib/apiHelpers';
 import { getGroupedSuggestions, getMaterialDiscovery } from '@/lib/discovery-client';
@@ -810,6 +811,33 @@ function SearchContent({
               ) : undefined
             }
           />
+        ) : null}
+
+        {requestState.status === 'ready' && requestState.suggestions.events?.length ? (
+          <section aria-labelledby="matching-events" className="mt-10">
+            <div className="flex items-center gap-3">
+              <CalendarDays aria-hidden="true" className="size-5 text-primary" strokeWidth={1.8} />
+              <h2 id="matching-events" className="font-sans text-2xl font-bold text-foreground">
+                Eventos
+              </h2>
+            </div>
+            <div className="mt-4 grid border-l border-t border-line sm:grid-cols-2 lg:grid-cols-3">
+              {requestState.suggestions.events.map((event) => (
+                <Link
+                  className="group border-b border-r border-line bg-card p-5 outline-none transition-colors hover:bg-secondary focus-visible:bg-secondary"
+                  href={eventSuggestionHref(event)}
+                  key={event.id}
+                >
+                  <span className="block font-sans text-xl font-bold leading-tight text-foreground group-hover:text-primary">
+                    {event.title}
+                  </span>
+                  <span className="mt-3 block text-sm text-secondary-foreground">
+                    {eventSuggestionDetail(event)}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
         ) : null}
       </div>
     </div>

@@ -187,8 +187,28 @@ A single request, within 14 days, that a different moderator review a decision. 
 _Avoid_: Complaint, second report
 
 **Alcance de moderación**:
-The facultades a moderator covers, assigned by an admin. A moderator acts only on casos whose publication belongs to a materia of those facultades; a moderator without facultades sees no casos. Admins cover every facultad, and casos about publications without a facultad go only to admins.
+The facultades a moderator covers, assigned by an admin. A moderator acts only on casos whose publication belongs to a materia of those facultades, or to one of those facultades for an evento; a moderator without facultades sees no casos. Admins cover every facultad, and casos about publications without a facultad go only to admins.
 _Avoid_: Jurisdiction, moderator region
+
+**Evento**:
+Something that happens in university life (a charla, taller, competencia, fecha institucional, repaso), published by a signed-in account for one facultad. It has one or more fechas, a tipo, a modalidad, an audiencia and optional flyers. DevsProject only informs: registration and payment happen outside, through the organizer's own link. An evento is always signed by the account that published it; there are no anonymous eventos.
+_Avoid_: Ticket, booking, activity
+
+**Fecha de evento**:
+One occurrence of an evento, with a start and an optional end. An evento with several fechas (a ciclo de talleres) has one ficha, and each upcoming fecha shows up separately in the listing and the calendar.
+_Avoid_: Session, instance, edition
+
+**Audiencia de evento**:
+Who an evento is for: its facultad, all of the universidad, or anyone. It only decides which filters show the evento; anyone who searches for it can still find it.
+_Avoid_: Visibility, privacy, access
+
+**Me interesa**:
+A signed-in student's public mark on an evento. Eventos show how many marked it, never who; the author cannot mark their own.
+_Avoid_: RSVP, attending, inscripción, like
+
+**Evento guardado**:
+A private bookmark on an evento, seen only by the account that saved it. It never counts toward Me interesa.
+_Avoid_: Favorite, Me interesa
 
 **Organizador verificado**:
 A student group, chair or institutional office whose identity an admin confirmed, so its members can publish eventos in its name with a visible backing label. Other eventos show that the community published them.

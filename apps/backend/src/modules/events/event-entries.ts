@@ -1,0 +1,196 @@
+import { Prisma } from '../../generated/prisma';
+import type { PrismaService } from '../../prisma/prisma.service';
+import { publicVisibilitySql } from '../moderation/visibility';
+import type { EventFiltersQueryDto } from './dto/list-events-query.dto';
+import {
+  EVENT_TIME_ZONE,
+  HORARIO_HOURS,
+  type Horario,
+  OPEN_FECHA_GRACE_MS,
+  thisWeekRange,
+  weekendRange,
+} from './event-rules';
+
+/**
+ * The entries of eventos' fechas that the listing, the Destacado and the month
+ * calendar answer (openspec events/discovery): one SQL shape, one visibility
+ * rule and one set of filters for all three.
+ */
+
+export type EntryRow = {
+  dateId: string;
+  eventId: string;
+  startsAt: Date;
+  endsAt: Date | null;
+  title: string;
+  category: string;
+  modality: string;
+  place: string | null;
+  interestCount: number;
+  isFree: boolean;
+  facultyId: string;
+  facultyName: string;
+  facultyShortName: string;
+  cover: string | null;
+  own: boolean;
+};
+
+// The pg adapter sends a Date as its UTC wall clock and the session runs in
+// UTC (see `utcPool` in `prisma/database-session.ts`), so the cast gives the instant itself.
+export const instantSql = (instant: Date) =>
+  Prisma.sql`${instant}::timestamptz`;
+
+/** `isUpcomingFecha` for the fecha aliased `alias`. */
+export function upcomingSql(now: Date, alias = 'd') {
+  const d = Prisma.raw(alias);
+  const graceStart = new Date(now.getTime() - OPEN_FECHA_GRACE_MS);
+  return Prisma.sql`(${d}.ends_at > ${instantSql(now)} OR (${d}.ends_at IS NULL AND ${d}.starts_at > ${instantSql(graceStart)}))`;
+}
+
+/** The fecha `d` is the evento's next upcoming one: no upcoming fecha starts before it. */
+export function nextUpcomingSql(now: Date) {
+  return Prisma.sql`NOT EXISTS (
+    SELECT 1 FROM event_dates earlier
+    WHERE earlier.event_id = d.event_id AND ${upcomingSql(now, 'earlier')}
+      AND (earlier.starts_at, earlier.id) < (d.starts_at, d.id)
+  )`;
+}
+
+const ACCENT_FOLDS: Record<string, string> = {
+  a: 'ÁÀÂÄÃÅáàâäãå',
+  e: 'ÉÈÊËéèêë',
+  i: 'ÍÌÎÏíìîï',
+  o: 'ÓÒÔÖÕóòôöõ',
+  u: 'ÚÙÛÜúùûü',
+  n: 'Ññ',
+  c: 'Çç',
+  y: 'Ýýÿ',
+};
+const ACCENTED = Object.values(ACCENT_FOLDS).join('');
+const UNACCENTED = Object.entries(ACCENT_FOLDS)
+  .map(([plain, accented]) => plain.repeat([...accented].length))
+  .join('');
+
+/**
+ * `normalizeSearchKey` in SQL for a column without a stored key: accents and
+ * combining marks dropped, lowercased, spaces collapsed.
+ */
+export function searchKeySql(column: Prisma.Sql) {
+  return Prisma.sql`lower(regexp_replace(regexp_replace(translate(${column}, ${ACCENTED}::text, ${UNACCENTED}::text), ${'[\u0300-\u036f]'}::text, '', 'g'), ${'\\s+'}::text, ' ', 'g'))`;
+}
+
+/** Whether the fecha's evento belongs to one of the viewer's facultades. */
+export const ownFacultySql = (faculties: string[]) =>
+  Prisma.sql`(m.faculty_id = ANY(${faculties}::uuid[]))`;
+
+const HORARIOS: Record<NonNullable<EventFiltersQueryDto['time']>, Horario> = {
+  morning: 'MORNING',
+  afternoon: 'AFTERNOON',
+  night: 'NIGHT',
+};
+
+/**
+ * The visibility rule plus every «Listing filters» condition of `query`. The
+ * caller has already refused `saved` and `interested` without a viewer.
+ */
+export function filterConditions(
+  query: EventFiltersQueryDto,
+  { viewerId, own, now }: { viewerId?: string; own: Prisma.Sql; now: Date },
+): Prisma.Sql[] {
+  const conditions = [publicVisibilitySql(now)];
+  if (query.when) {
+    const range =
+      query.when === 'week' ? thisWeekRange(now) : weekendRange(now);
+    conditions.push(
+      Prisma.sql`d.starts_at >= ${instantSql(range.from)} AND d.starts_at < ${instantSql(range.to)}`,
+    );
+  }
+  if (query.time) {
+    const { from, to } = HORARIO_HOURS[HORARIOS[query.time]];
+    // The Jujuy clock of the instant.
+    const hour = Prisma.sql`EXTRACT(HOUR FROM d.starts_at AT TIME ZONE ${EVENT_TIME_ZONE})`;
+    conditions.push(
+      Prisma.sql`${hour} >= ${from}::int AND ${hour} < ${to}::int`,
+    );
+  }
+  if (query.category) {
+    conditions.push(
+      Prisma.sql`m.category::text = ANY(${query.category}::text[])`,
+    );
+  }
+  if (query.free) conditions.push(Prisma.sql`m.is_free`);
+  if (query.mine) {
+    conditions.push(Prisma.sql`(m.audience <> 'FACULTY' OR ${own})`);
+  }
+  if (query.saved) {
+    conditions.push(
+      Prisma.sql`EXISTS (SELECT 1 FROM event_saves s WHERE s.event_id = m.id AND s.user_id = ${viewerId}::uuid)`,
+    );
+  }
+  if (query.interested) {
+    conditions.push(
+      Prisma.sql`EXISTS (SELECT 1 FROM event_interests i WHERE i.event_id = m.id AND i.user_id = ${viewerId}::uuid)`,
+    );
+  }
+  return conditions;
+}
+
+/** The entry rows of the fechas of undeleted eventos that meet `where`, in `orderBy`. */
+export function selectEntries(
+  prisma: PrismaService,
+  {
+    own,
+    where,
+    orderBy,
+    limit,
+  }: {
+    own: Prisma.Sql;
+    where: Prisma.Sql[];
+    orderBy: Prisma.Sql;
+    limit?: number;
+  },
+) {
+  // `m` exposes `status` as `publication_status`, so the shared rule applies as is.
+  return prisma.$queryRaw<EntryRow[]>`
+    SELECT d.id AS "dateId", m.id AS "eventId",
+      d.starts_at AS "startsAt", d.ends_at AS "endsAt",
+      m.title, m.category::text AS category, m.modality::text AS modality,
+      m.place, m.interest_count AS "interestCount", m.is_free AS "isFree",
+      f.id AS "facultyId", f.name AS "facultyName", f.short_name AS "facultyShortName",
+      cover.path AS cover, ${own} AS own
+    FROM event_dates d
+    JOIN (
+      SELECT e.*, e.status AS publication_status
+      FROM events e
+      WHERE e.deleted_at IS NULL
+    ) m ON m.id = d.event_id
+    JOIN faculties f ON f.id = m.faculty_id
+    LEFT JOIN event_images cover ON cover.event_id = m.id AND cover.position = 0
+    WHERE ${Prisma.join(where, ' AND ')}
+    ORDER BY ${orderBy}
+    ${limit === undefined ? Prisma.empty : Prisma.sql`LIMIT ${limit}`}
+  `;
+}
+
+/** «Facultad cercana» only when the viewer has a facultad and it is not this one. */
+export function toEntry(row: EntryRow, facultyFirst: boolean) {
+  return {
+    eventId: row.eventId,
+    dateId: row.dateId,
+    startsAt: row.startsAt,
+    endsAt: row.endsAt,
+    title: row.title,
+    category: row.category,
+    faculty: {
+      id: row.facultyId,
+      name: row.facultyName,
+      shortName: row.facultyShortName,
+    },
+    cover: row.cover,
+    modality: row.modality,
+    place: row.modality === 'VIRTUAL' ? null : row.place,
+    interestCount: row.interestCount,
+    isFree: row.isFree,
+    nearby: facultyFirst && !row.own,
+  };
+}

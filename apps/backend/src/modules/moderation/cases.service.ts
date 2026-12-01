@@ -67,6 +67,35 @@ const caseInclude = {
       ...entryStatus,
     },
   },
+  event: {
+    select: {
+      id: true,
+      authorId: true,
+      title: true,
+      description: true,
+      category: true,
+      modality: true,
+      place: true,
+      onlineUrl: true,
+      registrationUrl: true,
+      isFree: true,
+      priceNote: true,
+      capacity: true,
+      audience: true,
+      status: true,
+      hiddenAt: true,
+      faculty: { select: { id: true, name: true, shortName: true } },
+      // Every fecha, past ones included, and every flyer in order.
+      dates: {
+        orderBy: { startsAt: 'asc' },
+        select: { startsAt: true, endsAt: true },
+      },
+      images: {
+        orderBy: { position: 'asc' },
+        select: { path: true, position: true },
+      },
+    },
+  },
   reports: {
     where: { status: 'OPEN' },
     orderBy: { createdAt: 'asc' },
@@ -93,11 +122,27 @@ type CaseTarget = {
   label: string;
   status: PublicationStatus;
   hiddenAt: Date | null;
-  subject: { id: string; code: string | null; name: string };
+  /** Null for an evento, which belongs to a facultad instead (in `content`). */
+  subject: { id: string; code: string | null; name: string } | null;
   content: Record<string, unknown>;
 };
 
 function caseTarget(record: CaseRecord): CaseTarget {
+  if (record.event) {
+    const { authorId, status, hiddenAt, images, ...rest } = record.event;
+    return {
+      type: 'EVENT',
+      id: rest.id,
+      authorId,
+      isAnonymous: false,
+      label: 'Evento',
+      status,
+      hiddenAt,
+      subject: null,
+      // Without flyers the cover is null and the panel draws the generated one.
+      content: { cover: images[0]?.path ?? null, images, ...rest },
+    };
+  }
   if (record.material) {
     const { authorId, title, publicationStatus, hiddenAt, subject, ...rest } =
       record.material;
@@ -228,6 +273,7 @@ export class CasesService {
           materialId: columns.materialId,
           courseReviewId: columns.courseReviewId,
           examExperienceId: columns.examExperienceId,
+          eventId: columns.eventId,
         },
         orderBy: { closedAt: 'desc' },
         select: {

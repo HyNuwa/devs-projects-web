@@ -28,7 +28,11 @@ async function bootstrap() {
   }
 
   const port = configService.get<number>('app.port', 3001);
-  await app.listen(port);
+  if (nodeEnv === 'test' && process.env.E2E_LOOPBACK_ONLY === '1') {
+    await app.listen(port, '127.0.0.1');
+  } else {
+    await app.listen(port);
+  }
 
   const logger = app.get(Logger);
   logger.log(`🚀 Server running on http://localhost:${port}`);

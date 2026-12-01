@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { assertAppealInScope } from './scope';
 
-import { Prisma } from '../../generated/prisma';
+import { type ModerationTargetType, Prisma } from '../../generated/prisma';
 import { PrismaService } from '../../prisma/prisma.service';
 import { DecisionsService } from './decisions.service';
 import {
@@ -17,6 +17,7 @@ import {
   isAppealAboutAnonymousContent,
 } from './sanction-rules';
 import { type Actor, SanctionsService } from './sanctions.service';
+import { targetIdSelect } from './targets';
 
 const EXPLANATION_MAX = 1000;
 
@@ -24,18 +25,14 @@ export type AppealInput =
   { kind: 'RETIRO'; caseId: string } | { kind: 'SANCTION'; sanctionId: string };
 
 type ContentColumns = {
-  targetType?: 'MATERIAL' | 'COURSE_REVIEW' | 'EXAM_EXPERIENCE';
+  targetType?: ModerationTargetType;
   materialId?: string | null;
   courseReviewId?: string | null;
   examExperienceId?: string | null;
+  eventId?: string | null;
 };
 
-const contentSelect = {
-  targetType: true,
-  materialId: true,
-  courseReviewId: true,
-  examExperienceId: true,
-} as const;
+const contentSelect = targetIdSelect;
 
 const contentAnonymitySelect = {
   ...contentSelect,
@@ -287,6 +284,7 @@ export class AppealsService {
           materialId: moderationCase.materialId,
           courseReviewId: moderationCase.courseReviewId,
           examExperienceId: moderationCase.examExperienceId,
+          eventId: moderationCase.eventId,
         },
       };
     }

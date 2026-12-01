@@ -16,6 +16,7 @@ describe('/normas', () => {
       'Lo principal',
       'Materiales',
       'Reseñas y experiencias',
+      'Eventos',
       'Convivencia',
       'Si algo no cumple',
       'Sanciones',
@@ -36,7 +37,22 @@ describe('/normas', () => {
   it('does not describe features or processes that do not exist yet', () => {
     render(<NormasPage />);
 
-    expect(document.body).not.toHaveTextContent(/Clasificados|Eventos/);
+    expect(document.body).not.toHaveTextContent(/Clasificados|organizador(es)? verificad/i);
+  });
+
+  it('explains the eventos rules', () => {
+    render(<NormasPage />);
+
+    const section = screen.getByRole('heading', { level: 2, name: 'Eventos' }).parentElement!;
+    expect(section).toHaveTextContent(/reales y relacionados con la vida universitaria/);
+    expect(section).toHaveTextContent(/publicidad de un negocio/i);
+    expect(section).toHaveTextContent(/no toma inscripciones ni cobra/);
+    expect(section).toHaveTextContent(/link de quien organiza/);
+    expect(section).toHaveTextContent(/Se publica al instante/);
+    expect(section).toHaveTextContent(/2 o más eventos retirados/);
+    expect(section).toHaveTextContent(/link acortado/);
+    expect(section).toHaveTextContent(/mismo título y la misma primera fecha/);
+    expect(section).toHaveTextContent(/5 eventos cada 24 horas/);
   });
 
   it('explains the sanciones and their suggested escalera', () => {

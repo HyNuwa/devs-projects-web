@@ -2,6 +2,9 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma';
 import { normalizeSearchKey } from '../../common/search/search-key';
 import { PrismaService } from '../../prisma/prisma.service';
+import type { ViewerFacultyQueryDto } from '../events/dto/list-events-query.dto';
+import { EventListingService } from '../events/event-listing.service';
+import type { SessionUser } from '../events/optional-session.guard';
 import {
   DEFAULT_DISCOVERY_SUGGESTION_LIMIT,
   DiscoverySuggestionsQueryDto,
@@ -115,7 +118,15 @@ const publicExamExperienceDetailSelect = publicExamExperienceSelect;
 
 @Injectable()
 export class DiscoveryService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly eventListing: EventListingService,
+  ) {}
+
+  /** The Portada block (openspec events/discovery «Portada block»). */
+  getUpcomingEvents(viewer: SessionUser | null, query: ViewerFacultyQueryDto) {
+    return this.eventListing.upcoming(viewer, query);
+  }
 
   private getCourseReviewOrderBy(
     sort: DiscoveryCourseReviewSort | undefined,
@@ -153,7 +164,7 @@ export class DiscoveryService {
     const normalizedQuery = normalizeSearchKey(query.q);
     const limit = query.limit ?? DEFAULT_DISCOVERY_SUGGESTION_LIMIT;
 
-    const [subjects, materials] = await Promise.all([
+    const [subjects, materials, events] = await Promise.all([
       this.prisma.subject.findMany({
         where: {
           searchKey: { contains: normalizedQuery },
@@ -175,6 +186,7 @@ export class DiscoveryService {
         take: limit,
         select: materialSuggestionSelect,
       }),
+      this.eventListing.search(normalizedQuery, limit, query.facultyId),
     ]);
 
     return {
@@ -190,6 +202,7 @@ export class DiscoveryService {
           kind: 'MATERIAL' as const,
           ...material,
         })),
+      events: events.map((event) => ({ kind: 'EVENT' as const, ...event })),
     };
   }
 

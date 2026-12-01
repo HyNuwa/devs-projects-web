@@ -59,6 +59,8 @@ for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal
 const backendProcessEnv = {
   ...process.env,
   ...backendEnv(),
+  NODE_ENV: 'test',
+  E2E_LOOPBACK_ONLY: '1',
   DATABASE_URL: databaseUrl,
   PORT: String(BACKEND_PORT),
   CORS_ORIGIN: FRONTEND_URL,
@@ -97,7 +99,14 @@ const { NODE_ENV: _nodeEnv, ...frontendEnv } = process.env;
 start(
   'frontend',
   FRONTEND_DIR,
-  ['node_modules/next/dist/bin/next', 'dev', '--port', String(FRONTEND_PORT)],
+  [
+    'node_modules/next/dist/bin/next',
+    'dev',
+    '--port',
+    String(FRONTEND_PORT),
+    '--hostname',
+    '127.0.0.1',
+  ],
   { ...frontendEnv, NEXT_PUBLIC_API_URL: API_URL, NEXT_TELEMETRY_DISABLED: '1' },
 );
 
