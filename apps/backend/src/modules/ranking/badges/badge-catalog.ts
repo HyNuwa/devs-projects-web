@@ -14,6 +14,8 @@ import {
   longestConsecutiveSemesters,
 } from './badge-calendar';
 
+export const HOST_BADGE_SLUG = 'anfitrion';
+
 /** A published material of the account, with its valid «Me sirvió». */
 export type SnapshotMaterial = {
   subjectId: string;
@@ -437,7 +439,7 @@ export const BADGE_CATALOG: BadgeDefinition[] = [
     },
   },
   {
-    slug: 'anfitrion',
+    slug: HOST_BADGE_SLUG,
     name: 'Anfitrión',
     description: 'Un evento tuyo llegó a 20 interesados.',
     rarity: 'RARA',

@@ -318,11 +318,25 @@ describe('Organizadores (e2e)', () => {
     const interest = `${events}/${eventId}/interest`;
     for (const user of interested.slice(0, 19))
       await api('put', interest, user).expect(200);
+    const { username } = await prisma.user.findUniqueOrThrow({
+      where: { id: author.id },
+      select: { username: true },
+    });
+    const publicSlugs = async () => {
+      const { body: profile } = await request(app.getHttpServer())
+        .get(`/api/v1/profiles/${username}`)
+        .expect(200);
+      return (profile as { badges: { slug: string }[] }).badges.map(
+        ({ slug }) => slug,
+      );
+    };
+    expect(await publicSlugs()).not.toContain('anfitrion');
     await Promise.all(
       interested
         .slice(19)
         .map((user) => api('put', interest, user).expect(200)),
     );
+    expect(await publicSlugs()).toContain('anfitrion');
     const hasBadge = async () => {
       const { body: result } = await api(
         'get',
@@ -335,6 +349,7 @@ describe('Organizadores (e2e)', () => {
     expect(await hasBadge()).toBe(true);
     for (const user of interested.slice(19))
       await api('delete', interest, user).expect(200);
+    expect(await publicSlugs()).not.toContain('anfitrion');
     expect(await hasBadge()).toBe(false);
     await api('put', interest, interested[19]).expect(200);
     const popular = () =>
