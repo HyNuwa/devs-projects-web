@@ -11,7 +11,12 @@ import type { Prisma } from '../src/generated/prisma';
 import { updateTargetStatusFrom } from '../src/modules/moderation/targets';
 import type { PrismaService } from '../src/prisma/prisma.service';
 import { eventFixtures, type Faculty } from './fixtures/events';
-import { bearer, createE2eApp, type E2eUser } from './support/e2e-app';
+import {
+  bearer,
+  createE2eApp,
+  createUser,
+  type E2eUser,
+} from './support/e2e-app';
 
 const sharp = sharpModule.default ?? sharpModule;
 
@@ -211,6 +216,69 @@ describe('PATCH and DELETE /events/:id racing other writers (e2e)', () => {
     expect(
       await prisma.moderationCase.count({ where: { eventId: event.id } }),
     ).toBe(0);
+  });
+
+  it('«Reported during an edit»: an edit that goes to revisión previa and a report filed on the same evento both end, the report first', async () => {
+    const startsAt = inDays(7);
+    // An author of its own keeps the fixtures' author under the write limit.
+    const author = await createUser(prisma);
+    const event = await seed({ authorId: author.id, dates: [{ startsAt }] });
+    const reporter = await createUser(prisma);
+    // The report advisory lock: the report queues for it first, the edit second.
+    const release = await holding(
+      (tx) =>
+        tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${event.id}, 0))`,
+    );
+
+    const reported = send(
+      api()
+        .post('/api/v1/reports')
+        .set('Authorization', bearer(app, reporter))
+        .send({
+          targetType: 'EVENT',
+          targetId: event.id,
+          reason: 'NO_RELACIONADO',
+        }),
+    );
+    await waitForWaiting(1);
+    const edit = patch(
+      author,
+      event.id,
+      editBody(event.title, startsAt, {
+        registrationUrl: 'https://bit.ly/inscripcion',
+      }),
+    );
+    await waitForWaiting(2);
+    await release();
+    const [filed, edited] = await Promise.all([reported, edit]);
+
+    expect(filed.status).toBe(202);
+    expect(filed.body).toEqual({ status: 'RECEIVED' });
+    expect(edited.status).toBe(409);
+    expect(edited.body).toMatchObject({
+      code: 'EVENT_UNDER_REPORT',
+      message:
+        'Este evento tiene reportes pendientes de revisión. Vas a poder hacer este cambio cuando moderación decida.',
+    });
+    const row = await prisma.event.findUniqueOrThrow({
+      where: { id: event.id },
+    });
+    expect(row).toMatchObject({
+      status: 'PUBLISHED',
+      reviewReason: null,
+      registrationUrl: null,
+    });
+    expect(
+      await prisma.moderationCase.findMany({
+        where: { eventId: event.id },
+        select: { kind: true, status: true },
+      }),
+    ).toEqual([{ kind: 'REPORTS', status: 'OPEN' }]);
+    expect(
+      await prisma.report.count({
+        where: { eventId: event.id, reporterId: reporter.id },
+      }),
+    ).toBe(1);
   });
 
   it('«Deleted during a resubmission»: a deletion saved first answers the resubmission 404 and opens no caso', async () => {

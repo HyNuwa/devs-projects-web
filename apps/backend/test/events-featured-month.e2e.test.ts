@@ -490,6 +490,7 @@ describe('GET /events/featured and /events/month (e2e)', () => {
       const [year, month] = jujuyDay(new Date()).split('-').map(Number);
       const previous = month === 1 ? [year - 1, 12] : [year, month - 1];
       const faculty = await fx.newFaculty();
+      const viewer = await fx.studentOf(faculty);
       const first = await fx.seedEvent(faculty, {
         dates: [{ startsAt: jujuy(previous[0], previous[1], 1, 10) }],
       });
@@ -501,8 +502,14 @@ describe('GET /events/featured and /events/month (e2e)', () => {
           },
         ],
       });
+      // Guardados keeps the probe inside the 1000-fecha cap of a month that
+      // every run of the suite fills.
+      await fx.saveAll(viewer.id, [first, middle]);
 
-      const body = await calendar({ month: monthOf(previous[0], previous[1]) });
+      const body = await calendar(
+        { month: monthOf(previous[0], previous[1]), saved: 'true' },
+        viewer,
+      );
 
       expect(probe(body, faculty)).toEqual([
         {

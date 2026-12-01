@@ -142,6 +142,20 @@ describe('Eventos in discovery (e2e)', () => {
       }
     });
 
+    it('finds «Jūdō» in a description by «judo» and by «Jūdō», folded like the title', async () => {
+      const word = token();
+      const faculty = await fx.newFaculty();
+      const event = await fx.seedEvent(faculty, {
+        title: `Torneo ${word}`,
+        description: `Una tarde de Jūdō   ${word.toUpperCase()} para todas las carreras.`,
+      });
+
+      for (const q of [`judo ${word}`, `Jūdō ${word}`]) {
+        const { events } = await suggest(q);
+        expect(events, q).toEqual([suggestionOf(event, faculty)]);
+      }
+    });
+
     it('«Symbols in the title»: finds «C^2 Hack» by «c^2», keeping the symbol', async () => {
       const word = token();
       const faculty = await fx.newFaculty();

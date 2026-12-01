@@ -56,27 +56,29 @@ export function nextUpcomingSql(now: Date) {
   )`;
 }
 
-const ACCENT_FOLDS: Record<string, string> = {
-  a: 'ÁÀÂÄÃÅáàâäãå',
-  e: 'ÉÈÊËéèêë',
-  i: 'ÍÌÎÏíìîï',
-  o: 'ÓÒÔÖÕóòôöõ',
-  u: 'ÚÙÛÜúùûü',
-  n: 'Ññ',
-  c: 'Çç',
-  y: 'Ýýÿ',
-};
-const ACCENTED = Object.values(ACCENT_FOLDS).join('');
-const UNACCENTED = Object.entries(ACCENT_FOLDS)
-  .map(([plain, accented]) => plain.repeat([...accented].length))
-  .join('');
+/**
+ * Every Unicode combining mark (`\p{M}`, which PostgreSQL regexes lack) as a
+ * bracket expression of code point ranges.
+ */
+const COMBINING_MARKS = (() => {
+  const mark = /\p{M}/u;
+  const ranges: [number, number][] = [];
+  for (let code = 0; code <= 0x10ffff; code += 1) {
+    if (!mark.test(String.fromCodePoint(code))) continue;
+    const last = ranges[ranges.length - 1];
+    if (last && last[1] === code - 1) last[1] = code;
+    else ranges.push([code, code]);
+  }
+  const char = String.fromCodePoint;
+  return `[${ranges.map(([from, to]) => `${char(from)}-${char(to)}`).join('')}]`;
+})();
 
 /**
- * `normalizeSearchKey` in SQL for a column without a stored key: accents and
- * combining marks dropped, lowercased, spaces collapsed.
+ * `normalizeEventTitle` in SQL for a column without a stored key: decomposed,
+ * combining marks dropped, lowercased, spaces trimmed and collapsed.
  */
 export function searchKeySql(column: Prisma.Sql) {
-  return Prisma.sql`lower(regexp_replace(regexp_replace(translate(${column}, ${ACCENTED}::text, ${UNACCENTED}::text), ${'[\u0300-\u036f]'}::text, '', 'g'), ${'\\s+'}::text, ' ', 'g'))`;
+  return Prisma.sql`btrim(lower(regexp_replace(regexp_replace(normalize(${column}, NFD), ${COMBINING_MARKS}::text, '', 'g'), ${'\\s+'}::text, ' ', 'g')), ' ')`;
 }
 
 /** Whether the fecha's evento belongs to one of the viewer's facultades. */

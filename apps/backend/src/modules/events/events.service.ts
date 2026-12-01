@@ -277,6 +277,12 @@ export class EventsService {
 
     const persist = async (tx: Prisma.TransactionClient) => {
       await this.lockAuthor(tx, authorId);
+      const checksReports = reason !== null && !resubmits;
+      if (checksReports) {
+        // Same lock as ReportsService.file, taken before the row as it does: a
+        // report filed now waits for this.
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${id}, 0))`;
+      }
       // A parallel edit may have changed the status read above (a rejected
       // evento resubmitted twice would open two casos).
       const status = await this.lockEvent(tx, id);
@@ -287,9 +293,7 @@ export class EventsService {
             'El evento cambió mientras lo editabas. Recargá la página y probá de nuevo.',
         });
       }
-      if (reason && !resubmits) {
-        // Same lock as ReportsService.file: a report filed now waits for this.
-        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${id}, 0))`;
+      if (checksReports) {
         const reported = await tx.moderationCase.findFirst({
           where: { kind: 'REPORTS', status: 'OPEN', eventId: id },
           select: { id: true },
