@@ -36,6 +36,7 @@ const appealSelect = {
       examExperienceId: true,
       eventId: true,
       material: { select: { title: true } },
+      event: { select: { title: true } },
       courseReview: { select: { isAnonymous: true, comment: true } },
       examExperience: {
         select: { isAnonymous: true, comment: true, topics: true },
@@ -186,7 +187,12 @@ function isAnonymousRetiro(row: AppealRow) {
 
 function label(row: AppealRow) {
   if (row.case) {
-    return row.case.material?.title ?? TARGET_LABEL[row.case.targetType] ?? '';
+    return (
+      row.case.material?.title ??
+      row.case.event?.title ??
+      TARGET_LABEL[row.case.targetType] ??
+      ''
+    );
   }
   return null;
 }

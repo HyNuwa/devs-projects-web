@@ -478,6 +478,38 @@ describe('GET /me/submissions with eventos (e2e)', () => {
     });
   });
 
+  it('refuses to resubmit a rejected evento in Spanish, pointing to the edit, and changes nothing', async () => {
+    const author = await createUser(prisma);
+    const event = await seedEvent(author, {
+      status: 'REJECTED',
+      reviewReason: 'Falta el aula.',
+    });
+
+    const response = await api()
+      .post(`/api/v1/me/submissions/EVENT/${event.id}/resubmit`)
+      .set('Authorization', bearer(app, author));
+
+    expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({
+      statusCode: 400,
+      message:
+        'Los eventos no se reenvían desde acá: editá el evento y guardalo para mandarlo de nuevo a revisión.',
+    });
+    expect(
+      await prisma.event.findUniqueOrThrow({
+        where: { id: event.id },
+        select: { status: true, reviewReason: true, updatedAt: true },
+      }),
+    ).toEqual({
+      status: 'REJECTED',
+      reviewReason: 'Falta el aula.',
+      updatedAt: event.updatedAt,
+    });
+    expect(
+      await prisma.moderationCase.count({ where: { eventId: event.id } }),
+    ).toBe(0);
+  });
+
   it('keeps a reseña entry as it was, with event null', async () => {
     const author = await createUser(prisma);
     const { id: subjectId } = await createSubject(prisma);

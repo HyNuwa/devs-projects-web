@@ -1,7 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
-import { IsBoolean, IsOptional } from 'class-validator';
+import { IsOptional } from 'class-validator';
 
+import { StrictBoolean } from '../../../common/validation/strict-boolean';
 import { CreateEventDto } from './create-event.dto';
 
 /**
@@ -15,8 +15,6 @@ export class UpdateEventDto extends CreateEventDto {
       'Quita todas las imágenes; el evento vuelve a la portada generada. No se combina con partes `images`.',
   })
   @IsOptional()
-  // The raw value: implicit conversion would turn "false" or 1 into true.
-  @Transform(({ obj }: { obj: { removeImages?: unknown } }) => obj.removeImages)
-  @IsBoolean()
+  @StrictBoolean()
   removeImages?: boolean;
 }

@@ -5,9 +5,7 @@ import {
   ArrayMinSize,
   Equals,
   IsArray,
-  IsBoolean,
   IsEnum,
-  IsInt,
   IsISO8601,
   IsNotEmpty,
   IsOptional,
@@ -15,9 +13,7 @@ import {
   IsUrl,
   IsUUID,
   Matches,
-  Max,
   MaxLength,
-  Min,
   MinLength,
   Validate,
   ValidateIf,
@@ -32,6 +28,7 @@ import {
   EventCategory,
   EventModality,
 } from '../../../generated/prisma';
+import { StrictBoolean } from '../../../common/validation/strict-boolean';
 
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
@@ -48,6 +45,34 @@ const ZONED_TIME_MESSAGE =
 
 /** The largest value of the INTEGER column. */
 const MAX_CAPACITY = 2_147_483_647;
+
+/** One message for a cupo that is not whole or out of range, giving the range. */
+@ValidatorConstraint({ name: 'capacityInRange', async: false })
+class CapacityInRangeConstraint implements ValidatorConstraintInterface {
+  validate(capacity: unknown) {
+    return (
+      Number.isInteger(capacity) &&
+      (capacity as number) >= 1 &&
+      (capacity as number) <= MAX_CAPACITY
+    );
+  }
+
+  defaultMessage() {
+    return `$property: el cupo tiene que ser un número entero de 1 a ${MAX_CAPACITY}`;
+  }
+}
+
+/** A gratis evento has no price, so a price note only goes with a paid one. */
+@ValidatorConstraint({ name: 'noPriceWhenFree', async: false })
+class NoPriceWhenFreeConstraint implements ValidatorConstraintInterface {
+  validate(_priceNote: unknown, args: ValidationArguments) {
+    return (args.object as { isFree?: unknown }).isFree !== true;
+  }
+
+  defaultMessage() {
+    return '$property: un evento gratis no lleva precio';
+  }
+}
 
 const HTTPS_LINK = {
   protocols: ['https'],
@@ -188,23 +213,23 @@ export class CreateEventDto {
     description: 'Cupo informativo',
   })
   @IsOptional()
-  @IsInt()
-  @Min(1)
-  @Max(MAX_CAPACITY)
+  @Validate(CapacityInRangeConstraint)
   capacity?: number;
 
   @ApiPropertyOptional({ default: false })
   @IsOptional()
-  // The raw value: implicit conversion would turn "false" or 1 into true.
-  @Transform(({ obj }: { obj: { isFree?: unknown } }) => obj.isFree)
-  @IsBoolean()
+  @StrictBoolean()
   isFree?: boolean;
 
-  @ApiPropertyOptional({ maxLength: 80 })
+  @ApiPropertyOptional({
+    maxLength: 80,
+    description: 'Solo para un evento que no es gratis',
+  })
   @IsOptional()
   @Transform(trim)
   @IsString()
   @MaxLength(80)
+  @Validate(NoPriceWhenFreeConstraint)
   priceNote?: string;
 
   @ApiProperty({ type: [EventDateDto], minItems: 1, maxItems: 10 })
@@ -219,7 +244,8 @@ export class CreateEventDto {
     description:
       'Es un evento real y relacionado con la vida universitaria. No es publicidad de un negocio.',
   })
-  // The raw value: implicit conversion would turn "false" or 1 into true.
+  // The raw value, as `StrictBoolean()` does; `@Equals(true)` alone refuses
+  // anything else, so the Spanish message is the only one.
   @Transform(({ obj }: { obj: { confirmed?: unknown } }) => obj.confirmed)
   @Equals(true, {
     message:

@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { isUUID } from 'class-validator';
 
 import { PrismaService } from '../../prisma/prisma.service';
 import { isPubliclyVisible } from '../moderation/visibility';
@@ -49,7 +50,14 @@ export class EventFichaService {
         status: true,
         reviewReason: true,
         hiddenAt: true,
-        faculty: { select: { id: true, name: true, shortName: true } },
+        faculty: {
+          select: {
+            id: true,
+            name: true,
+            shortName: true,
+            university: { select: { name: true } },
+          },
+        },
         author: { select: organizerSelect },
         images: {
           select: { position: true, path: true },
@@ -74,8 +82,10 @@ export class EventFichaService {
     }
 
     const upcoming = event.dates.filter((date) => isUpcomingFecha(date, now));
+    const wanted = isUUID(dateId) ? dateId : null;
     const selectedDate =
-      upcoming.find((date) => date.id === dateId) ?? upcoming[0] ?? null;
+      upcoming.find((date) => date.id === wanted) ?? upcoming[0] ?? null;
+    const { university, ...faculty } = event.faculty;
     const isPast = upcoming.length === 0;
 
     return {
@@ -84,7 +94,7 @@ export class EventFichaService {
       category: event.category,
       isFree: event.isFree,
       priceNote: event.priceNote,
-      faculty: event.faculty,
+      faculty: { ...faculty, universityName: university.name },
       description: event.description,
       organizer: event.author,
       modality: event.modality,

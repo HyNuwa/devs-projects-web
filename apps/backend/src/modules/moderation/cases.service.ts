@@ -135,7 +135,7 @@ function caseTarget(record: CaseRecord): CaseTarget {
       id: rest.id,
       authorId,
       isAnonymous: false,
-      label: 'Evento',
+      label: rest.title,
       status,
       hiddenAt,
       subject: null,

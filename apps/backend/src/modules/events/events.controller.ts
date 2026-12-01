@@ -104,11 +104,11 @@ export class EventsController {
   @ApiOperation({
     summary: 'Calendario del mes',
     description:
-      'Las fechas de eventos públicos que empiezan en un mes del calendario de Jujuy, también las que ya pasaron, con los filtros del listado. Solo los días con fechas, en orden, cada uno con todas sus fechas por inicio.',
+      'Las fechas de eventos públicos que empiezan en un mes del calendario de Jujuy, también las que ya pasaron, con los filtros del listado. Solo los días con fechas, en orden, cada uno con todas sus fechas por inicio. Hasta 1000 fechas, las primeras por inicio; si el mes tiene más, `truncated` es `true`.',
   })
   @ApiResponse({
     status: 200,
-    description: '`{ month, days: [{ date, entries }] }`',
+    description: '`{ month, days: [{ date, entries }], truncated }`',
   })
   @ApiResponse({
     status: 400,
@@ -134,7 +134,7 @@ export class EventsController {
       'Un evento público, para cualquiera; uno que no es público, solo para su autor. `selectedDate` es la fecha `date` si es una fecha próxima del evento, si no la próxima; `otherDates`, las demás fechas próximas. Sin fechas próximas, `isPast` y `lastDate`. Solo el autor recibe `status` y `reviewReason`.',
   })
   @ApiResponse({ status: 200, description: 'La ficha' })
-  @ApiResponse({ status: 400, description: 'Id o fecha inválidos' })
+  @ApiResponse({ status: 400, description: 'Id inválido' })
   @ApiResponse({ status: 404, description: 'Evento no encontrado' })
   ficha(
     @Request() req: { user?: SessionUser | null },
