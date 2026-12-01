@@ -26,7 +26,7 @@ An ADMIN or SUPERADMIN SHALL assign the facultades a MODERATOR covers: when prom
 - **THEN** both cover FI-UNJU and keep seeing the casos they saw before
 
 ### Requirement: Facultad of a caso
-A caso, a correction suggestion and an appeal of a caso decision SHALL belong to the facultad of the materia of the content they are about. For an evento, which has no materia, they SHALL belong to the evento's own facultad. The facultad SHALL be read from the content when needed and never stored separately. A caso about content without a materia or a facultad SHALL belong to no facultad, and only ADMIN and SUPERADMIN SHALL handle it.
+A caso, a correction suggestion and an appeal of a caso decision SHALL belong to the facultad of the materia of the content they are about. For an evento or an aviso de Clasificados they SHALL belong to the content's own facultad. The facultad SHALL be read from the content when needed and never stored separately. A caso about content without a materia or a facultad SHALL belong to no facultad, and only ADMIN and SUPERADMIN SHALL handle it.
 
 #### Scenario: Material moved by a correction
 - **WHEN** an accepted correction moves a reported material to another materia of the same facultad
@@ -43,6 +43,10 @@ A caso, a correction suggestion and an appeal of a caso decision SHALL belong to
 #### Scenario: Content without a materia
 - **WHEN** a caso exists about content that has neither a materia nor a facultad
 - **THEN** no MODERATOR sees it, and admins do
+
+#### Scenario: Aviso caso
+- **WHEN** an aviso associated with FI is reported, even if it mentions no materia
+- **THEN** its caso belongs to FI and is not accessible to moderators of other facultades
 
 ### Requirement: What a moderator sees
 A MODERATOR SHALL see and act only on casos, revisiones previas, correction suggestions and appeals of their facultades, and the panel counts SHALL count only those. A MODERATOR without facultades SHALL see no casos and a message saying they have no facultades assigned yet. Opening or acting on an item of another facultad SHALL be refused with the same answer as an item that does not exist, so the refusal reveals nothing about it. Staff SHALL take down another author's material only through a retiro from its caso, which follows these facultades and is recorded in the history; deleting a material directly SHALL be its author's alone.

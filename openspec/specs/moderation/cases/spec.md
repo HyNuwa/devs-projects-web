@@ -7,7 +7,7 @@ Let the community flag published contributions, group those reportes into casos 
 ## Requirements
 
 ### Requirement: Reporting published content
-A signed-in user SHALL be able to report a visible material, reseña de cursada, experiencia de final or evento with one of the fixed reasons: spam o contenido repetido, insultos o acoso, expone datos personales, no relacionado con la materia, información posiblemente engañosa, or otro motivo with a required explanation of at most 1000 characters. For an evento, «no relacionado con la materia» SHALL read «no relacionado con la vida universitaria», and it keeps the same meaning in casos. A user SHALL NOT report their own content, content that is not publicly visible, or the same content twice.
+A signed-in user SHALL be able to report a visible material, reseña de cursada, experiencia de final, evento or aviso de Clasificados with one of the fixed reasons: spam o contenido repetido, insultos o acoso, expone datos personales, no relacionado con la materia, información posiblemente engañosa, or otro motivo with a required explanation of at most 1000 characters. For an evento or aviso, «no relacionado con la materia» SHALL read «no relacionado con la vida universitaria», and it keeps the same meaning in casos. A user SHALL NOT report their own content, content that is not publicly visible, or the same content twice.
 
 #### Scenario: Student reports a material
 - **WHEN** a signed-in student reports a published material for «no relacionado con la materia»
@@ -28,6 +28,10 @@ A signed-in user SHALL be able to report a visible material, reseña de cursada,
 #### Scenario: Visitor tries to report
 - **WHEN** a signed-out visitor activates «Reportar»
 - **THEN** they are asked to sign in and returned to the same content afterwards
+
+#### Scenario: Student reports an aviso
+- **WHEN** a signed-in student reports an available aviso for potentially misleading information
+- **THEN** the report opens or joins that aviso's caso, and the caso is labeled with the aviso's title
 
 ### Requirement: Reports group into one caso per content
 All open reportes about one piece of content SHALL belong to a single open caso de moderación. A caso SHALL be resolved once, and resolving it SHALL resolve all its reportes. After a caso is closed, new reportes about the same content SHALL open a new caso that shows the previous one as history.
