@@ -28,12 +28,15 @@ import {
   jujuyMonth,
   jujuyMonthRange,
   monthKey,
+  normalizeEventTitle,
 } from './event-rules';
 import type { SessionUser } from './optional-session.guard';
 
 export const EVENT_LISTING_PAGE_SIZE = 20;
 /** The Portada block shows up to this many upcoming fechas. */
 export const PORTADA_EVENTS_SIZE = 3;
+/** A month answers at most this many fechas, the earliest first. */
+export const MONTH_LIMIT = 1000;
 /** The Destacado looks at fechas starting in `[now, now + 7 days)`. */
 export const FEATURED_WINDOW_MS = 7 * 24 * 3_600_000;
 
@@ -174,7 +177,9 @@ export class EventListingService {
   /**
    * Every fecha of public eventos starting in a Jujuy calendar month, past ones
    * included, grouped by the Jujuy day it starts on, with the listing filters.
-   * Only days with fechas are returned, each with all of them by start.
+   * Only days with fechas are returned, each with all of them by start. A
+   * month with more than `MONTH_LIMIT` fechas answers the earliest ones, with
+   * `truncated`.
    */
   async month(
     viewer: SessionUser | null,
@@ -196,15 +201,20 @@ export class EventListingService {
         Prisma.sql`d.starts_at >= ${at(from)} AND d.starts_at < ${at(to)}`,
       ],
       orderBy: Prisma.sql`d.starts_at, d.id`,
+      limit: MONTH_LIMIT + 1,
     });
 
     const days: { date: string; entries: ReturnType<typeof toEntry>[] }[] = [];
-    for (const row of rows) {
+    for (const row of rows.slice(0, MONTH_LIMIT)) {
       const date = jujuyDayKey(row.startsAt);
       if (days.at(-1)?.date !== date) days.push({ date, entries: [] });
       days.at(-1)!.entries.push(toEntry(row, faculties.length > 0));
     }
-    return { month: monthKey(month), days };
+    return {
+      month: monthKey(month),
+      days,
+      truncated: rows.length > MONTH_LIMIT,
+    };
   }
 
   /**
@@ -247,16 +257,20 @@ export class EventListingService {
 
   /**
    * Eventos in search («Eventos in search»): public eventos with an upcoming
-   * fecha whose title or description holds `searchKey` (a `normalizeSearchKey`
-   * result), one per evento with its next fecha; title matches first, then by
-   * that fecha. With `facultyId`, only eventos of that facultad.
+   * fecha whose title or description holds the query, one per evento with its
+   * next fecha; title matches first, then by that fecha. The query is folded
+   * with `normalizeEventTitle`, as the stored title is, so symbols are kept; a
+   * query empty once folded finds nothing. With `facultyId`, only eventos of
+   * that facultad.
    */
   async search(
-    searchKey: string,
+    query: string,
     limit: number,
     facultyId?: string,
     now = new Date(),
   ) {
+    const searchKey = normalizeEventTitle(query);
+    if (searchKey === '') return [];
     const own = ownFacultySql([]);
     const inTitle = Prisma.sql`(strpos(m.normalized_title, ${searchKey}::text) > 0)`;
     const inDescription = Prisma.sql`(strpos(${searchKeySql(Prisma.sql`m.description`)}, ${searchKey}::text) > 0)`;

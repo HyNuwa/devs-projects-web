@@ -425,6 +425,28 @@ describe('EventsListing (/eventos)', () => {
       expect(featuredRequests()).toEqual([['/events/featured', { params: { faculty: 'FI' } }]]);
     });
 
+    it('uses the «¿Qué estudiás?» facultad of a signed-in student without carreras', async () => {
+      rememberDeviceFaculty();
+      useAuthStore.setState({ isLoading: false, user: student });
+      serve({
+        careers: [],
+        pages: {
+          '/events?faculty=FI': page([entry(1)]),
+          '/events?mine=true&faculty=FI': page([entry(2)]),
+        },
+      });
+      const user = userEvent.setup();
+      render(<EventsListing />);
+      await screen.findByRole('heading', { name: 'Evento 1' });
+
+      await user.click(chip('Mi facultad'));
+
+      expect(await screen.findByRole('heading', { name: 'Evento 2' })).toBeInTheDocument();
+      expect(nav.replace.mock.calls).toEqual([['/eventos?mine=true', { scroll: false }]]);
+      expect(listingRequests()).toEqual(['/events?faculty=FI', '/events?mine=true&faculty=FI']);
+      expect(featuredRequests()).toEqual([['/events/featured', { params: { faculty: 'FI' } }]]);
+    });
+
     it('ignores a device facultad of another universidad', async () => {
       rememberDeviceFaculty('UNSA');
       serve({ pages: { '/events': page([entry(1)]) } });

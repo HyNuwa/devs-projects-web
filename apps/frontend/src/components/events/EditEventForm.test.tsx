@@ -169,6 +169,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   useAuthStore.setState({ isLoading: true, user: null });
 });
 
@@ -426,7 +427,7 @@ describe('EditEventForm', () => {
     expect(navigation.push).not.toHaveBeenCalled();
   });
 
-  it('shows what the server refused', async () => {
+  it('«Server refusal without a field name»: shows what the server refused in plain words', async () => {
     vi.mocked(api.patch).mockRejectedValue(
       refusal(400, { message: ['dates.0.startsAt: la fecha 1 tiene que empezar en el futuro'] }),
     );
@@ -435,7 +436,47 @@ describe('EditEventForm', () => {
     await user.click(save());
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'dates.0.startsAt: la fecha 1 tiene que empezar en el futuro',
+      /^la fecha 1 tiene que empezar en el futuro$/,
+    );
+    expect(navigation.push).not.toHaveBeenCalled();
+  });
+
+  it('«Fecha starts while the form is open»: saves it unchanged, judged when saving', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const opened = Math.floor(Date.now() / MINUTE_MS) * MINUTE_MS;
+    vi.setSystemTime(opened);
+    const soon = {
+      id: 'date-soon',
+      startsAt: new Date(opened + 30 * MINUTE_MS).toISOString(),
+      endsAt: new Date(opened + 90 * MINUTE_MS).toISOString(),
+    };
+    editRead = () => Promise.resolve({ data: { ...editable, dates: [soon, nextFecha] } });
+    const user = await openForm();
+
+    vi.setSystemTime(opened + 45 * MINUTE_MS);
+    await user.click(save());
+
+    await waitFor(() => expect(navigation.push).toHaveBeenCalledWith(`/eventos/${ID}`));
+    expect(sentEdit().payload.dates).toEqual([
+      { startsAt: soon.startsAt, endsAt: soon.endsAt },
+      unchangedInput.dates[1],
+    ]);
+    expect(
+      screen.queryByText('La fecha 1 tiene que empezar en el futuro.'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('saves a stored paid evento without a price note with no cost chosen, as it was', async () => {
+    editRead = () => Promise.resolve({ data: { ...editable, isFree: false, priceNote: null } });
+    const user = await openForm();
+
+    expect(screen.getByLabelText('Gratis')).not.toBeChecked();
+    expect(screen.getByLabelText('Con costo')).not.toBeChecked();
+    await user.click(save());
+
+    await waitFor(() => expect(navigation.push).toHaveBeenCalledWith(`/eventos/${ID}`));
+    expect(sentEdit().payload).toEqual(
+      Object.fromEntries(Object.entries(unchangedInput).filter(([key]) => key !== 'isFree')),
     );
   });
 

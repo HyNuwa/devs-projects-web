@@ -11,13 +11,13 @@ import { getApiError } from '@/lib/apiHelpers';
 import {
   eventImageUrl,
   eventPublicationRefusal,
+  eventRefusalMessage,
   fetchEventImage,
   getEditableEvent,
   updateEvent,
 } from '@/lib/events-client';
-import type { PriorReviewReason } from '@/lib/publication-outcome';
 import { useAuthStore } from '@/stores/authStore';
-import type { EditableEvent, EventInput } from '@/types/events';
+import type { EditableEvent, EventInput, EventReviewReason } from '@/types/events';
 
 import { DeleteEventDialog } from './DeleteEventDialog';
 import {
@@ -29,7 +29,7 @@ import {
   SignInPrompt,
   useFacultyOptions,
 } from './event-page-parts';
-import { EventForm, type EventFormValues, type StoredFecha, toEventDateRow } from './EventForm';
+import { EventForm, type EventFormValues, toEventDateRow } from './EventForm';
 import type { StoredEventImage } from './EventImagesField';
 
 /**
@@ -47,7 +47,6 @@ type Editing = {
   event: EditableEvent;
   values: EventFormValues;
   images: StoredEventImage[];
-  started: StoredFecha[];
 };
 
 type LoadState =
@@ -57,7 +56,7 @@ type LoadState =
   | ({ status: 'ready' } & Editing);
 
 /** The evento as the form holds it; the confirmation was given when it was published. */
-function toEditing(event: EditableEvent, now: number): Editing {
+function toEditing(event: EditableEvent): Editing {
   return {
     event,
     values: {
@@ -77,7 +76,6 @@ function toEditing(event: EditableEvent, now: number): Editing {
       confirmed: true,
     },
     images: event.images.map(({ path }) => ({ path, url: eventImageUrl(path) })),
-    started: event.dates.filter(({ startsAt }) => new Date(startsAt).getTime() <= now),
   };
 }
 
@@ -99,12 +97,10 @@ export function EditEventForm({ id }: { id: string }) {
   const { addToast } = useToast();
   const user = useAuthStore((state) => state.user);
   const isAuthLoading = useAuthStore((state) => state.isLoading);
-  const faculties = useFacultyOptions();
+  const { faculties, retryFaculties } = useFacultyOptions();
   const [loaded, setLoaded] = useState<{ key: string; state: LoadState } | null>(null);
   const [refusal, setRefusal] = useState<EventRefusal | null>(null);
-  const [pendingReason, setPendingReason] = useState<PriorReviewReason | 'RESUBMITTED' | null>(
-    null,
-  );
+  const [pendingReason, setPendingReason] = useState<EventReviewReason | null>(null);
   const userId = user?.id;
   const loadKey = userId ? `${userId}:${id}` : null;
   const fichaHref = `/eventos/${encodeURIComponent(id)}`;
@@ -116,7 +112,7 @@ export function EditEventForm({ id }: { id: string }) {
       if (current) setLoaded({ key: loadKey, state });
     };
     getEditableEvent(id)
-      .then((event) => settle({ status: 'ready', ...toEditing(event, Date.now()) }))
+      .then((event) => settle({ status: 'ready', ...toEditing(event) }))
       .catch((error: unknown) => {
         const status = statusOf(error);
         if (status === 403) settle({ status: 'forbidden' });
@@ -233,7 +229,7 @@ export function EditEventForm({ id }: { id: string }) {
       }
       router.push(fichaHref);
     } catch (error) {
-      setRefusal(eventPublicationRefusal(error) ?? { message: getApiError(error) });
+      setRefusal(eventPublicationRefusal(error) ?? { message: eventRefusalMessage(error) });
     }
   };
 
@@ -265,9 +261,9 @@ export function EditEventForm({ id }: { id: string }) {
         formLabel="Editar evento"
         initialImages={state.images}
         initialValues={state.values}
+        onRetryFaculties={retryFaculties}
         onSubmit={save}
         pendingLabel="Guardando…"
-        startedDates={state.started}
         storedDates={state.event.dates}
         submitLabel="Guardar cambios"
       />

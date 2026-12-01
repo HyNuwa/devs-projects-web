@@ -157,13 +157,33 @@ export function jujuyDayIn(days: number) {
 }
 
 /**
+ * How long the Fin de semana test runs after seeding, at most: the server reads
+ * the real clock, so a run that crosses Sunday 24:00 in Jujuy would see the
+ * next weekend. Half of the default 120 s attempt deadline.
+ */
+const WEEKEND_TEST_MARGIN_MS = 60_000;
+
+/** Blocks the test process for `ms`, without a busy loop. */
+function sleepSync(ms: number) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+/**
  * A fecha inside the current Fin de semana (its Sunday from 18:00 in Jujuy,
  * ending exactly at the following Monday 00:00, the weekend's end) and one on
  * that Monday, from the backend's own `weekendRange`, which already covers a
  * run on a Saturday or a Sunday. The weekend fecha stays upcoming (`endsAt >
- * now`) until the last instant of Sunday.
+ * now`) until the last instant of Sunday. Seeding keeps away from that
+ * boundary: within `WEEKEND_TEST_MARGIN_MS` of it, it waits until the week has
+ * turned and seeds the next weekend, so the whole test sees one weekend.
  */
-export function weekendFechas(now = new Date()) {
+export function weekendFechas() {
+  let now = new Date();
+  const untilWeekEnd = weekendRange(now).to.getTime() - now.getTime();
+  if (untilWeekEnd < WEEKEND_TEST_MARGIN_MS) {
+    sleepSync(untilWeekEnd + 1_000);
+    now = new Date();
+  }
   const { to: monday } = weekendRange(now);
   return {
     weekend: {

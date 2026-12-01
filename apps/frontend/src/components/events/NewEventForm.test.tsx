@@ -183,19 +183,64 @@ describe('NewEventForm', () => {
     );
   });
 
-  it('shows what the server refused when the form let it through', async () => {
+  it('shows what the server refused when the form let it through, without the field names', async () => {
     vi.mocked(api.post).mockRejectedValue(
       refusal(400, {
-        message: ['images.1: no pudimos leer la imagen. Subí un archivo JPG, PNG o WebP.'],
+        message: [
+          'images.1: no pudimos leer la imagen. Subí un archivo JPG, PNG o WebP.',
+          'priceNote: un evento gratis no lleva precio',
+        ],
       }),
     );
 
     await publishValidEvent([flyer('flyer.png')]);
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'images.1: no pudimos leer la imagen. Subí un archivo JPG, PNG o WebP.',
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(
+      'no pudimos leer la imagen. Subí un archivo JPG, PNG o WebP., un evento gratis no lleva precio',
     );
+    expect(alert).not.toHaveTextContent('images.1');
+    expect(alert).not.toHaveTextContent('priceNote');
     expect(screen.getByLabelText('Nombre del evento')).toHaveValue('Taller de Git');
+  });
+
+  it('shows a single server refusal without its field name', async () => {
+    vi.mocked(api.post).mockRejectedValue(
+      refusal(400, {
+        message: 'capacity: el cupo tiene que ser un número entero de 1 a 2147483647',
+      }),
+    );
+
+    await publishValidEvent();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /^el cupo tiene que ser un número entero de 1 a 2147483647$/,
+    );
+  });
+
+  it('«Facultades fail to load»: says so and offers «Reintentar», which loads them again', async () => {
+    let institutionsRead: () => Promise<unknown> = () => Promise.reject(new Error('network'));
+    vi.mocked(api.get).mockClear();
+    vi.mocked(api.get).mockImplementation((path) =>
+      path === '/institutions'
+        ? institutionsRead()
+        : Promise.reject(new Error(`Unexpected request: ${path}`)),
+    );
+    const user = userEvent.setup();
+    render(<NewEventForm />);
+
+    expect(await screen.findByText('No pudimos cargar las facultades.')).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'Facultad' })).not.toBeInTheDocument();
+    institutionsRead = () => Promise.resolve({ data: institutions });
+    await user.click(screen.getByRole('button', { name: 'Reintentar' }));
+
+    expect(await screen.findByRole('option', { name: FI.label })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Facultad' })).toBeInTheDocument();
+    expect(screen.queryByText('No pudimos cargar las facultades.')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Reintentar' })).not.toBeInTheDocument();
+    expect(vi.mocked(api.get).mock.calls.filter(([path]) => path === '/institutions')).toHaveLength(
+      2,
+    );
   });
 
   it('asks a signed-out visitor to sign in and come back to the form', () => {

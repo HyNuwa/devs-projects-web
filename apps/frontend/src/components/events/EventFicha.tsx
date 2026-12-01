@@ -22,6 +22,7 @@ import { loginHrefForReturnPath } from '@/lib/auth-return-path';
 import {
   eventImageUrl,
   eventInterestRefusal,
+  eventReviewReasonText,
   getEventFicha,
   jujuyDateParts,
   markEventInterest,
@@ -29,7 +30,6 @@ import {
   unmarkEventInterest,
   unsaveEvent,
 } from '@/lib/events-client';
-import { priorReviewReasonText } from '@/lib/publication-outcome';
 import { useAuthStore } from '@/stores/authStore';
 import type { EventFecha, EventFicha as Ficha } from '@/types/events';
 
@@ -326,9 +326,7 @@ function AuthorStatusNotice({ ficha }: { ficha: Ficha }) {
   const text = ficha.status ? AUTHOR_STATUS[ficha.status] : undefined;
   if (!text) return null;
   const reason =
-    ficha.status === 'PENDING_REVIEW' && ficha.reviewReason
-      ? ((priorReviewReasonText as Partial<Record<string, string>>)[ficha.reviewReason] ?? null)
-      : null;
+    ficha.status === 'PENDING_REVIEW' ? eventReviewReasonText(ficha.reviewReason) : null;
   return (
     <div
       aria-label="Estado del evento"
@@ -337,7 +335,9 @@ function AuthorStatusNotice({ ficha }: { ficha: Ficha }) {
     >
       <p className="font-extrabold">{text}</p>
       {reason ? <p>{reason}</p> : null}
-      {ficha.status === 'PENDING_REVIEW' ? null : (
+      {ficha.status === 'PENDING_REVIEW' ? null : ficha.status === 'REJECTED' ? (
+        <p>Corregí el evento desde Editar y guardalo: vuelve a revisión previa.</p>
+      ) : (
         <p>
           El motivo y cómo apelar están en{' '}
           <Link className="font-bold underline" href="/profile/me#mis-envios">
@@ -443,7 +443,7 @@ function FichaContent({ dateId, ficha }: { dateId?: string; ficha: Ficha }) {
                   <a
                     className={textLink}
                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                      `${ficha.place}, ${ficha.faculty.name}`,
+                      `${ficha.place}, ${ficha.faculty.name}, ${ficha.faculty.universityName}`,
                     )}`}
                     {...NEW_TAB}
                   >

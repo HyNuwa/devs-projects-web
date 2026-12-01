@@ -110,18 +110,21 @@ export class EventImageService {
     persist?: (tx: Prisma.TransactionClient) => Promise<unknown>,
   ): Promise<StoredEventImage[]> {
     const images = await this.prepare(eventId, files);
-    const old = await this.prisma.eventImage.findMany({
-      where: { eventId },
-      select: { path: true },
-    });
     const stored = images.map(({ position, path }) => ({ position, path }));
 
-    await this.saveWith(images, async (tx) => {
+    const old = await this.saveWith(images, async (tx) => {
       await persist?.(tx);
+      // After `persist` took its locks, so a replacement committed meanwhile
+      // has its files removed here rather than orphaned (design 7).
+      const previous = await tx.eventImage.findMany({
+        where: { eventId },
+        select: { path: true },
+      });
       await tx.eventImage.deleteMany({ where: { eventId } });
       await tx.eventImage.createMany({
         data: stored.map((image) => ({ eventId, ...image })),
       });
+      return previous;
     });
 
     for (const { path: oldPath } of old) {

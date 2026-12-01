@@ -300,7 +300,7 @@ describe('Moderation of evento casos (e2e)', () => {
         target: {
           type: 'EVENT',
           id: event.id,
-          label: 'Evento',
+          label: event.title,
           faculty: { id: faculties.FI },
         },
         author: { hidden: false, id: author.id },
@@ -740,7 +740,7 @@ describe('Moderation of evento casos (e2e)', () => {
       ).toBe(403);
       expect(await listed(secondFI)).toMatchObject({
         canAnswer: true,
-        decision: { kind: 'RETIRO', label: 'Evento' },
+        decision: { kind: 'RETIRO', label: event.title },
       });
 
       const answer = 'Es un evento de la facultad: se restaura.';
@@ -924,7 +924,7 @@ describe('Moderation of evento casos (e2e)', () => {
   });
 
   it('counts an evento retiro in the author’s escalera, which an FI moderator sees', async () => {
-    const { author, caso } = await reported('FI');
+    const { author, event, caso } = await reported('FI');
     await retire(caso.id);
 
     const file = await get(secondFI, `/moderation/users/${author.id}`);
@@ -937,7 +937,7 @@ describe('Moderation of evento casos (e2e)', () => {
           type: 'CASE',
           decision: 'REMOVE',
           caseId: caso.id,
-          label: 'Evento',
+          label: event.title,
         }),
       ]),
     );

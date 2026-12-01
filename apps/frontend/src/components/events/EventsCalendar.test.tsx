@@ -62,7 +62,14 @@ function entry(n: number, overrides: Partial<EventEntry> = {}): EventEntry {
   };
 }
 
-const monthOf = (month: string, days: EventMonth['days'] = []): EventMonth => ({ month, days });
+const monthOf = (month: string, days: EventMonth['days'] = [], truncated = false): EventMonth => ({
+  month,
+  days,
+  truncated,
+});
+
+const TRUNCATED_NOTE =
+  'Este mes tiene más fechas de las que se pueden mostrar. Usá los filtros para ver menos.';
 
 /** Answers each `GET /events/month` request by its exact path; any other path is an error. */
 function serve(months: Record<string, EventMonth | Error>) {
@@ -456,6 +463,38 @@ describe('EventsCalendar (/eventos/calendario)', () => {
       expect(
         screen.queryByText('No hay eventos con estos filtros en este mes.'),
       ).not.toBeInTheDocument();
+    });
+  });
+
+  describe('month over the cap', () => {
+    it('«Month over the cap»: shows the fechas the API returns and says the month has more', async () => {
+      serve({
+        '/events/month?month=2026-11': monthOf(
+          '2026-11',
+          [{ date: '2026-11-25', entries: [entry(1)] }],
+          true,
+        ),
+      });
+
+      render(<EventsCalendar />);
+
+      await screen.findByRole('table', { name: 'Noviembre 2026' });
+      expect(screen.getByText(TRUNCATED_NOTE)).toBeInTheDocument();
+      expect(linkNames(dayCell('25 de noviembre'))).toEqual(['Evento 1']);
+    });
+
+    it('says nothing about a cap when the month is complete', async () => {
+      serve({
+        '/events/month?month=2026-11': monthOf('2026-11', [
+          { date: '2026-11-25', entries: [entry(1)] },
+        ]),
+      });
+
+      render(<EventsCalendar />);
+
+      await screen.findByRole('table', { name: 'Noviembre 2026' });
+      expect(linkNames(dayCell('25 de noviembre'))).toEqual(['Evento 1']);
+      expect(screen.queryByText(TRUNCATED_NOTE)).not.toBeInTheDocument();
     });
   });
 

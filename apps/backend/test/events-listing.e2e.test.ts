@@ -1,7 +1,7 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import type {
   EventAudience,
@@ -35,6 +35,25 @@ const inHours = (hours: number) => new Date(Date.now() + hours * HOUR_MS);
 const inDays = (days: number) => new Date(Date.now() + days * DAY_MS);
 const shift = (instant: Date, ms: number) => new Date(instant.getTime() + ms);
 const iso = (date: Date) => date.toISOString();
+
+/**
+ * Runs `probe` with the process clock, the server's included, fixed at `now`, so
+ * a run that crosses Sunday 24:00 in Jujuy cannot move the week under it. The
+ * instants are past ones: what these probes seed is never upcoming for others.
+ */
+async function at<T>(now: Date, probe: () => Promise<T>) {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(now);
+  try {
+    return await probe();
+  } finally {
+    vi.useRealTimers();
+  }
+}
+/** Wednesday 11 March 2026 at 12:00 in Jujuy (UTC-3). */
+const WEDNESDAY_NOON = new Date('2026-03-11T15:00:00Z');
+/** Sunday 15 March 2026 at 23:30 in Jujuy: half an hour before the week ends. */
+const SUNDAY_LATE = new Date('2026-03-16T02:30:00Z');
 
 type Faculty = { id: string; name: string; shortName: string };
 type Fecha = { startsAt: Date; endsAt?: Date | null };
@@ -527,46 +546,54 @@ describe('GET /events (e2e)', () => {
       expect((await get({ free: 'yes' })).status).toBe(400);
     });
 
-    it('«Weekend filter» and Esta semana, by the Jujuy calendar', async () => {
-      const now = new Date();
-      const week = thisWeekRange(now);
-      const weekend = weekendRange(now);
-      const faculty = await newFaculty();
-      const viewer = await studentOf(faculty);
-      const onWeekend = await seedEvent(faculty, {
-        dates: [{ startsAt: shift(weekend.to, -MINUTE_MS) }],
-      });
-      // Only Monday to Friday have days of the week before the weekend.
-      const onWeekday =
-        weekend.from.getTime() > now.getTime()
-          ? await seedEvent(faculty, {
-              dates: [{ startsAt: shift(weekend.from, -MINUTE_MS) }],
-            })
-          : null;
-      await seedEvent(faculty, {
-        dates: [{ startsAt: shift(weekend.to, 2 * HOUR_MS) }],
-      });
-      // Still running, but it started before today.
-      await seedEvent(faculty, {
-        dates: [{ startsAt: shift(week.from, -HOUR_MS), endsAt: inDays(1) }],
-      });
+    it.each([
+      ['a Wednesday', WEDNESDAY_NOON],
+      ['a Sunday night', SUNDAY_LATE],
+    ])(
+      '«Weekend filter» and Esta semana, by the Jujuy calendar, on %s',
+      (_day, now) =>
+        at(now, async () => {
+          const week = thisWeekRange(now);
+          const weekend = weekendRange(now);
+          const faculty = await newFaculty();
+          const viewer = await studentOf(faculty);
+          const onWeekend = await seedEvent(faculty, {
+            dates: [{ startsAt: shift(weekend.to, -MINUTE_MS) }],
+          });
+          // Only Monday to Friday have days of the week before the weekend.
+          const onWeekday =
+            weekend.from.getTime() > now.getTime()
+              ? await seedEvent(faculty, {
+                  dates: [{ startsAt: shift(weekend.from, -MINUTE_MS) }],
+                })
+              : null;
+          await seedEvent(faculty, {
+            dates: [{ startsAt: shift(weekend.to, 2 * HOUR_MS) }],
+          });
+          // Still running, but it started before today.
+          await seedEvent(faculty, {
+            dates: [
+              { startsAt: shift(week.from, -HOUR_MS), endsAt: inDays(1) },
+            ],
+          });
 
-      const weekendPage = await list({ when: 'weekend' }, viewer);
-      const weekPage = await list({ when: 'week' }, viewer);
+          const weekendPage = await list({ when: 'weekend' }, viewer);
+          const weekPage = await list({ when: 'week' }, viewer);
 
-      expect(entryIds(ownSection(weekendPage.items))).toEqual(
-        dateIds(onWeekend),
-      );
-      expect(entryIds(ownSection(weekPage.items))).toEqual(
-        onWeekday ? dateIds(onWeekday, onWeekend) : dateIds(onWeekend),
-      );
-      for (const entry of weekendPage.items) {
-        const start = new Date(entry.startsAt).getTime();
-        expect(start).toBeGreaterThanOrEqual(weekend.from.getTime());
-        expect(start).toBeLessThan(weekend.to.getTime());
-      }
-      expect((await get({ when: 'month' })).status).toBe(400);
-    });
+          expect(entryIds(ownSection(weekendPage.items))).toEqual(
+            dateIds(onWeekend),
+          );
+          expect(entryIds(ownSection(weekPage.items))).toEqual(
+            onWeekday ? dateIds(onWeekday, onWeekend) : dateIds(onWeekend),
+          );
+          for (const entry of weekendPage.items) {
+            const start = new Date(entry.startsAt).getTime();
+            expect(start).toBeGreaterThanOrEqual(weekend.from.getTime());
+            expect(start).toBeLessThan(weekend.to.getTime());
+          }
+          expect((await get({ when: 'month' })).status).toBe(400);
+        }),
+    );
 
     it('Horario: mañana, tarde and noche by the start time in Jujuy', async () => {
       // Tuesday next week at 00:00 in Jujuy; Argentina keeps UTC-3 all year.
@@ -720,26 +747,27 @@ describe('GET /events (e2e)', () => {
       expect(entryIds(ownSection(items))).toEqual(dateIds(freeTalk));
     });
 
-    it('combines Esta semana with Horario', async () => {
-      const week = thisWeekRange(new Date());
-      const faculty = await newFaculty();
-      const viewer = await studentOf(faculty);
-      // Today at 12:00 and 14:00 in Jujuy, running until next week.
-      const until = shift(week.to, 12 * HOUR_MS);
-      const weekMorning = await seedEvent(faculty, {
-        dates: [{ startsAt: shift(week.from, 12 * HOUR_MS), endsAt: until }],
-      });
-      await seedEvent(faculty, {
-        dates: [{ startsAt: shift(week.from, 14 * HOUR_MS), endsAt: until }],
-      });
-      await seedEvent(faculty, {
-        dates: [{ startsAt: shift(week.to, 10 * HOUR_MS) }],
-      });
+    it('combines Esta semana with Horario', () =>
+      at(WEDNESDAY_NOON, async () => {
+        const week = thisWeekRange(new Date());
+        const faculty = await newFaculty();
+        const viewer = await studentOf(faculty);
+        // Today at 12:00 and 14:00 in Jujuy, running until next week.
+        const until = shift(week.to, 12 * HOUR_MS);
+        const weekMorning = await seedEvent(faculty, {
+          dates: [{ startsAt: shift(week.from, 12 * HOUR_MS), endsAt: until }],
+        });
+        await seedEvent(faculty, {
+          dates: [{ startsAt: shift(week.from, 14 * HOUR_MS), endsAt: until }],
+        });
+        await seedEvent(faculty, {
+          dates: [{ startsAt: shift(week.to, 10 * HOUR_MS) }],
+        });
 
-      const { items } = await list({ when: 'week', time: 'morning' }, viewer);
+        const { items } = await list({ when: 'week', time: 'morning' }, viewer);
 
-      expect(entryIds(ownSection(items))).toEqual(dateIds(weekMorning));
-    });
+        expect(entryIds(ownSection(items))).toEqual(dateIds(weekMorning));
+      }));
   });
 
   describe('reads only', () => {

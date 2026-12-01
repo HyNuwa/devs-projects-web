@@ -166,7 +166,7 @@ describe('Evento casos in the Casos API (e2e)', () => {
         type: 'EVENT',
         id: event.id,
         status: 'PUBLISHED',
-        label: 'Evento',
+        label: event.title,
         subject: null,
         isAnonymous: false,
         cover: '/uploads/events/x/0-a.webp',
@@ -198,6 +198,52 @@ describe('Evento casos in the Casos API (e2e)', () => {
       });
       expect(JSON.stringify(detail)).not.toContain(author.email);
       expect(detail.viewer).toEqual({ canDecide: true, conflict: null });
+    });
+
+    it('«Casos queue row»: the queue and the author’s history name an evento caso by its title', async () => {
+      const author = await createUser(prisma);
+      const event = await seedEvent(author, { title: `Taller de Git ${tag}` });
+      const admin = await createUser(prisma, 'ADMIN');
+      const closed = await prisma.moderationCase.create({
+        data: {
+          kind: 'REPORTS',
+          targetType: 'EVENT',
+          eventId: event.id,
+          targetAuthorId: author.id,
+          status: 'CLOSED',
+          closedAt: new Date(),
+          decision: 'KEEP_VISIBLE',
+          decidedById: admin.id,
+        },
+      });
+      const open = await report(event.id);
+
+      const queue = await get(modFI, '/moderation/cases');
+      expect(queue.status).toBe(200);
+      expect(
+        Object.values(queue.body as Record<string, { caseId: string }[]>)
+          .flat()
+          .find((item) => item.caseId === open.id),
+      ).toMatchObject({
+        targetType: 'EVENT',
+        targetId: event.id,
+        label: `Taller de Git ${tag}`,
+      });
+
+      const file = await get(modFI, `/moderation/users/${author.id}`);
+      expect(file.status).toBe(200);
+      expect(file.body.openCases).toEqual([
+        expect.objectContaining({ caseId: open.id, label: event.title }),
+      ]);
+      expect(file.body.timeline).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            type: 'CASE',
+            caseId: closed.id,
+            label: event.title,
+          }),
+        ]),
+      );
     });
 
     it('gives a null cover for an evento without flyers', async () => {

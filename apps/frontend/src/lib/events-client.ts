@@ -1,4 +1,6 @@
 import { api } from '@/lib/api';
+import { getApiError } from '@/lib/apiHelpers';
+import { priorReviewReasonText } from '@/lib/publication-outcome';
 import type {
   EditableEvent,
   EventEdit,
@@ -277,6 +279,32 @@ export function eventPublicationRefusal(
     };
   }
   return null;
+}
+
+/** The field a server message starts with, as in `dates.0.startsAt: …`. */
+const FIELD_PREFIX = /^[\w.]+: /;
+
+/**
+ * The server's own refusal of an evento in plain words: every message without
+ * the field name it starts with (openspec events/publishing «Publishing an evento»).
+ */
+export function eventRefusalMessage(error: unknown): string {
+  const message = (error as { response?: { data?: { message?: unknown } } } | undefined)?.response
+    ?.data?.message;
+  const messages = (Array.isArray(message) ? message : [message]).filter(
+    (entry): entry is string => typeof entry === 'string' && entry.trim() !== '',
+  );
+  return messages.length > 0
+    ? messages.map((entry) => entry.replace(FIELD_PREFIX, '')).join(', ')
+    : getApiError(error);
+}
+
+/** Why an evento waits for revisión previa, for its author; `null` for an unknown code. */
+export function eventReviewReasonText(reason: string | null | undefined): string | null {
+  if (reason === 'RESUBMITTED') {
+    return 'Lo reenviaste: moderación lo revisa de nuevo antes de publicarlo.';
+  }
+  return (reason && (priorReviewReasonText as Partial<Record<string, string>>)[reason]) || null;
 }
 
 /**

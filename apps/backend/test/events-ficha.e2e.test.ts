@@ -109,6 +109,10 @@ describe('GET /events/:id (e2e)', () => {
       select: { id: true, username: true, displayName: true, avatarUrl: true },
     });
     const [next, later] = event.dates;
+    const { university } = await prisma.faculty.findUniqueOrThrow({
+      where: { id: faculty.id },
+      select: { university: { select: { name: true } } },
+    });
 
     const response = await get(event.id);
 
@@ -119,7 +123,7 @@ describe('GET /events/:id (e2e)', () => {
       category: 'WORKSHOP',
       isFree: false,
       priceNote: 'Bono contribución de $500',
-      faculty,
+      faculty: { ...faculty, universityName: university.name },
       description: 'Una descripción de evento con el largo que pide el DTO.',
       organizer: author,
       modality: 'HYBRID',
@@ -365,12 +369,24 @@ describe('GET /events/:id (e2e)', () => {
     expect((await get(event.id, {}, fx.author)).status).toBe(404);
   });
 
-  it('answers 400 for a malformed id or fecha, and 404 for an unknown id', async () => {
-    const event = await fx.seedEvent(await fx.newFaculty());
-
+  it('answers 400 for a malformed id and 404 for an unknown id', async () => {
     expect((await get('not-a-uuid')).status).toBe(400);
-    expect((await get(event.id, { date: 'not-a-uuid' })).status).toBe(400);
     expect((await get(randomUUID())).status).toBe(404);
+  });
+
+  it('«Truncated fecha link»: a malformed fecha opens the ficha with the next upcoming fecha', async () => {
+    const event = await fx.seedEvent(await fx.newFaculty(), {
+      dates: [{ startsAt: inDays(12) }, { startsAt: inDays(5) }],
+    });
+    const [next, later] = event.dates;
+
+    for (const date of ['not-a-uuid', later.id.slice(0, 20), '']) {
+      const body = await ficha(event.id, { date });
+      expect([body.selectedDate, body.otherDates], date).toEqual([
+        fecha(next),
+        [fecha(later)],
+      ]);
+    }
   });
 
   it('reading the ficha writes nothing', async () => {

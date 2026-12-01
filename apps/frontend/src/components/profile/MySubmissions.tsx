@@ -17,8 +17,7 @@ import { useEffect, useState } from 'react';
 import { Button, EmptyState, ErrorState, FieldError, LoadingState } from '@/components/ui/shadcn';
 import { cn } from '@/components/ui/shadcn/utils';
 import { getApiError } from '@/lib/apiHelpers';
-import { EVENT_TIME_ZONE } from '@/lib/events-client';
-import { priorReviewReasonText } from '@/lib/publication-outcome';
+import { EVENT_TIME_ZONE, eventReviewReasonText } from '@/lib/events-client';
 import {
   getMySubmissions,
   type PublicationStatus,
@@ -102,8 +101,10 @@ function fechaLabel(instant: string) {
 function reasonOf(submission: Submission) {
   if (!submission.reason) return null;
   if (submission.type === 'EVENT' && submission.status === 'PENDING_REVIEW') {
-    const text = (priorReviewReasonText as Partial<Record<string, string>>)[submission.reason];
-    return { label: 'Por qué: ', text: text ?? submission.reason };
+    return {
+      label: 'Por qué: ',
+      text: eventReviewReasonText(submission.reason) ?? submission.reason,
+    };
   }
   return { label: 'Motivo de moderación: ', text: submission.reason };
 }

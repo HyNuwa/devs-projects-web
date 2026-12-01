@@ -186,7 +186,7 @@ export class DiscoveryService {
         take: limit,
         select: materialSuggestionSelect,
       }),
-      this.eventListing.search(normalizedQuery, limit, query.facultyId),
+      this.eventListing.search(query.q, limit, query.facultyId),
     ]);
 
     return {

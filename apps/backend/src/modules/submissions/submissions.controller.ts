@@ -60,7 +60,9 @@ export class SubmissionsController {
         return this.subjects.resubmitExam(id, req.user.id);
       case 'EVENT':
         // Eventos have no resubmission: their author corrects them by editing.
-        throw new BadRequestException('Eventos cannot be resubmitted');
+        throw new BadRequestException(
+          'Los eventos no se reenvían desde acá: editá el evento y guardalo para mandarlo de nuevo a revisión.',
+        );
     }
   }
 }

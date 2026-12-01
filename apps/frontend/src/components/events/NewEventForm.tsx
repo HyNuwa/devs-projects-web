@@ -6,8 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/shadcn';
-import { getApiError } from '@/lib/apiHelpers';
-import { createEvent, eventPublicationRefusal } from '@/lib/events-client';
+import { createEvent, eventPublicationRefusal, eventRefusalMessage } from '@/lib/events-client';
 import type { PriorReviewReason } from '@/lib/publication-outcome';
 import { useAuthStore } from '@/stores/authStore';
 import type { EventInput } from '@/types/events';
@@ -71,7 +70,7 @@ export function NewEventForm() {
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const isAuthLoading = useAuthStore((state) => state.isLoading);
-  const faculties = useFacultyOptions();
+  const { faculties, retryFaculties } = useFacultyOptions();
   const [refusal, setRefusal] = useState<EventRefusal | null>(null);
   const [pendingReason, setPendingReason] = useState<PriorReviewReason | null>(null);
   const [draftOffer, setDraftOffer] = useState<DraftOffer | null>(null);
@@ -96,7 +95,7 @@ export function NewEventForm() {
       }
       router.push(`/eventos/${encodeURIComponent(result.event.id)}`);
     } catch (error) {
-      setRefusal(eventPublicationRefusal(error) ?? { message: getApiError(error) });
+      setRefusal(eventPublicationRefusal(error) ?? { message: eventRefusalMessage(error) });
     }
   };
 
@@ -164,6 +163,7 @@ export function NewEventForm() {
         author={{ name: user.displayName || user.username, username: user.username }}
         cancelHref="/eventos"
         faculties={faculties}
+        onRetryFaculties={retryFaculties}
         onSaveDraft={saveDraft}
         onSubmit={publish}
         restoredValues={restoredValues}

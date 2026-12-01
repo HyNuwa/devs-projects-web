@@ -48,7 +48,12 @@ function ficha(overrides: Partial<Ficha> = {}): Ficha {
     category: 'COMPETITION',
     isFree: true,
     priceNote: null,
-    faculty: { id: 'faculty-fi', name: 'Facultad de Ingeniería', shortName: 'FI' },
+    faculty: {
+      id: 'faculty-fi',
+      name: 'Facultad de Ingeniería',
+      shortName: 'FI',
+      universityName: 'Universidad Nacional de Jujuy',
+    },
     description: 'Tres horas para resolver problemas en equipos de tres.',
     organizer: { id: 'user-max', username: 'max', displayName: 'Max', avatarUrl: null },
     modality: 'IN_PERSON',
@@ -254,13 +259,15 @@ describe('EventFicha (/eventos/[id])', () => {
     expect(screen.queryByText(/Cupo/)).not.toBeInTheDocument();
   });
 
-  it('«Abrir en el mapa» searches the place and the facultad in Google Maps, in a new tab', async () => {
+  it('«Map link»: «Abrir en el mapa» searches the place, the facultad and the universidad in Google Maps, in a new tab', async () => {
     await open(ficha({ place: 'Aula 15' }));
 
     const map = screen.getByRole('link', { name: /Abrir en el mapa/ });
     expect(map).toHaveAttribute(
       'href',
-      'https://www.google.com/maps/search/?api=1&query=Aula%2015%2C%20Facultad%20de%20Ingenier%C3%ADa',
+      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+        'Aula 15, Facultad de Ingeniería, Universidad Nacional de Jujuy',
+      )}`,
     );
     expect(map).toHaveAttribute('target', '_blank');
     expect(map).toHaveAttribute('rel', 'noopener noreferrer');
@@ -396,6 +403,42 @@ describe('EventFicha (/eventos/[id])', () => {
     expect(notice).toHaveTextContent(priorReviewReasonText.URL_SHORTENER);
   });
 
+  it('tells the author of a resubmitted evento that it was sent again', async () => {
+    signIn();
+    await open(
+      ficha({
+        viewer: { isAuthor: true, interested: false, saved: false },
+        status: 'PENDING_REVIEW',
+        reviewReason: 'RESUBMITTED',
+      }),
+    );
+
+    const notice = screen.getByRole('status', { name: 'Estado del evento' });
+    expect(notice).toHaveTextContent('En revisión previa');
+    expect(notice).toHaveTextContent(
+      'Lo reenviaste: moderación lo revisa de nuevo antes de publicarlo.',
+    );
+    expect(notice).not.toHaveTextContent('RESUBMITTED');
+  });
+
+  it('«Author opens a rejected evento»: says to correct it and send it again, nothing about appealing', async () => {
+    signIn();
+    await open(
+      ficha({
+        viewer: { isAuthor: true, interested: false, saved: false },
+        status: 'REJECTED',
+        reviewReason: null,
+      }),
+    );
+
+    const notice = screen.getByRole('status', { name: 'Estado del evento' });
+    expect(notice).toHaveTextContent('Rechazado en la revisión previa: no se publicó.');
+    expect(notice).toHaveTextContent(
+      'Corregí el evento desde Editar y guardalo: vuelve a revisión previa.',
+    );
+    expect(notice).not.toHaveTextContent(/apela/i);
+  });
+
   it('tells the author their evento was retirado and where to read why and appeal', async () => {
     signIn();
     await open(
@@ -408,6 +451,7 @@ describe('EventFicha (/eventos/[id])', () => {
 
     const notice = screen.getByRole('status', { name: 'Estado del evento' });
     expect(notice).toHaveTextContent('Retirado');
+    expect(notice).toHaveTextContent('El motivo y cómo apelar están en Mis envíos.');
     expect(within(notice).getByRole('link', { name: 'Mis envíos' })).toHaveAttribute(
       'href',
       '/profile/me#mis-envios',

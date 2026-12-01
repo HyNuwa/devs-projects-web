@@ -1,4 +1,4 @@
-import type { PublicationOutcome } from '@/lib/publication-outcome';
+import type { PriorReviewReason, PublicationOutcome } from '@/lib/publication-outcome';
 
 /** The tipos of an evento, in the order the form offers them (openspec events/publishing). */
 export const EVENT_CATEGORIES = [
@@ -42,9 +42,12 @@ export type EventInput = {
 /** What `POST /events` answers: the evento and whether it waits for revisión previa. */
 export type EventPublication = PublicationOutcome & { event: { id: string } };
 
+/** Why an evento waits for revisión previa; `RESUBMITTED` is a rejected one its author corrected. */
+export type EventReviewReason = PriorReviewReason | 'RESUBMITTED';
+
 /** What `PATCH /events/:id` answers: edited, or sent back to revisión previa. */
 export type EventEdit = (
-  { outcome: 'UPDATED'; reason: null } | Extract<PublicationOutcome, { outcome: 'PENDING_REVIEW' }>
+  { outcome: 'UPDATED'; reason: null } | { outcome: 'PENDING_REVIEW'; reason: EventReviewReason }
 ) & { event: { id: string } };
 
 /** A fecha as the API stores it, in UTC. */
@@ -94,6 +97,8 @@ export type EventListingPage = { items: EventEntry[]; nextCursor: string | null 
 export type EventMonth = {
   month: string;
   days: { date: string; entries: EventEntry[] }[];
+  /** The month had more fechas than the API returns (the earliest 1000). */
+  truncated: boolean;
 };
 
 /** `when` of the «Listing filters»: Esta semana or Fin de semana. */
@@ -122,7 +127,7 @@ export type EventFicha = {
   category: EventCategory;
   isFree: boolean;
   priceNote: string | null;
-  faculty: { id: string; name: string; shortName: string };
+  faculty: { id: string; name: string; shortName: string; universityName: string };
   description: string;
   organizer: EventOrganizer;
   modality: EventModality;
@@ -145,7 +150,7 @@ export type EventFicha = {
   viewer: EventViewerState | null;
   /** Only for the author: the publication status and the revisión previa code. */
   status?: EditableEvent['status'];
-  reviewReason?: string | null;
+  reviewReason?: EventReviewReason | null;
 };
 
 /** What `PUT` and `DELETE /events/:id/interest` answer: the mark and the new count. */
@@ -173,5 +178,5 @@ export type EditableEvent = {
   dates: EventFecha[];
   images: EventImageRecord[];
   status: 'PUBLISHED' | 'PENDING_REVIEW' | 'REJECTED' | 'HIDDEN' | 'REMOVED';
-  reviewReason: string | null;
+  reviewReason: EventReviewReason | null;
 };

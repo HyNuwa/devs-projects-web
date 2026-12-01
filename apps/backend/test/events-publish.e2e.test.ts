@@ -264,8 +264,15 @@ describe('POST /events (e2e)', () => {
       );
     });
 
-    it('refuses gratis sent as the text "false", storing nothing', async () => {
-      await expectRefused(validEvent({ isFree: 'false' }), 'isFree');
+    it.each([
+      ['the text "false"', 'false'],
+      ['the text "true"', 'true'],
+      ['a number', 1],
+    ])('refuses gratis sent as %s, storing nothing', async (_case, isFree) => {
+      await expectRefusedSaying(
+        validEvent({ isFree }),
+        'isFree must be a boolean value',
+      );
     });
 
     it('publishes the same evento sent as multipart without images', async () => {
@@ -531,10 +538,13 @@ describe('POST /events (e2e)', () => {
     });
 
     describe('cupo and price', () => {
-      it.each([0, -5, 2.5, 3_000_000_000])(
-        'refuses a cupo of %d',
+      it.each([0, 1.5, 2_147_483_648, -5, -2.5, 3_000_000_000])(
+        '«Cupo too large»: refuses a cupo of %d, giving the range in Spanish',
         async (capacity) => {
-          await expectRefused(validEvent({ capacity }), 'capacity');
+          const response = await expectRefused(validEvent({ capacity }), []);
+          expect(response.body.message).toEqual([
+            'capacity: el cupo tiene que ser un número entero de 1 a 2147483647',
+          ]);
         },
       );
 
@@ -554,6 +564,20 @@ describe('POST /events (e2e)', () => {
           validEvent({ priceNote: 'p'.repeat(81) }),
           'priceNote',
         );
+      });
+
+      it('«Gratis with a price note»: refuses a gratis evento with a price note, storing nothing', async () => {
+        await expectRefusedSaying(
+          validEvent({ isFree: true, priceNote: '$500' }),
+          'priceNote: un evento gratis no lleva precio',
+        );
+      });
+
+      it('keeps a price note on an evento that is not gratis', async () => {
+        const { row } = await expectPublished(
+          validEvent({ isFree: false, priceNote: '$500' }),
+        );
+        expect(row).toMatchObject({ isFree: false, priceNote: '$500' });
       });
     });
 

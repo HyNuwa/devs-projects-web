@@ -33,7 +33,7 @@ const TITLES_PER_DAY = 2;
 /** A month as loaded for one viewer, month and set of filters (`key`). */
 type MonthState =
   | { key: string; status: 'error' }
-  | { key: string; status: 'ready'; days: Map<string, EventEntry[]> };
+  | { key: string; status: 'ready'; days: Map<string, EventEntry[]>; truncated: boolean };
 
 /** Every fecha of a busy day, with its Jujuy start time, as the canvas day panel. */
 function DayDialog({ date, entries }: { date: string; entries: EventEntry[] }) {
@@ -247,12 +247,13 @@ export function EventsCalendar() {
     if (!viewerReady || needsSession) return;
     let active = true;
     getEventsMonth(new URLSearchParams(query))
-      .then(({ days }) => {
+      .then(({ days, truncated }) => {
         if (active) {
           setLoaded({
             key: monthKey,
             status: 'ready',
             days: new Map(days.map((day) => [day.date, day.entries])),
+            truncated,
           });
         }
       })
@@ -349,6 +350,15 @@ export function EventsCalendar() {
                   </Button>
                 ) : null}
               </div>
+            ) : null}
+            {current.truncated ? (
+              <p
+                className="mb-3 rounded-xl border-[1.5px] border-border bg-card px-4 py-3 font-sans text-sm font-semibold text-muted-foreground"
+                role="status"
+              >
+                Este mes tiene más fechas de las que se pueden mostrar. Usá los filtros para ver
+                menos.
+              </p>
             ) : null}
             <MonthGrid days={current.days} labelledBy={titleId} month={month} today={today} />
           </>

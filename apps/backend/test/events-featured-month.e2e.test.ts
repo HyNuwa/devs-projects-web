@@ -1,6 +1,6 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { EventListingService } from '../src/modules/events/event-listing.service';
 import { thisWeekRange, weekendRange } from '../src/modules/events/event-rules';
@@ -25,6 +25,25 @@ const shift = (instant: Date, ms: number) => new Date(instant.getTime() + ms);
 const iso = (date: Date) => date.toISOString();
 
 type Params = Record<string, string | string[]>;
+
+/**
+ * Runs `probe` with the process clock, the server's included, fixed at `now`, so
+ * a run that crosses Sunday 24:00 in Jujuy cannot move the week under it.
+ */
+async function at<T>(now: Date, probe: () => Promise<T>) {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(now);
+  try {
+    return await probe();
+  } finally {
+    vi.useRealTimers();
+  }
+}
+/** The first Wednesday of March of `year`, at 12:00 in Jujuy (UTC-3). */
+function wednesdayNoon(year: number) {
+  const march1 = new Date(Date.UTC(year, 2, 1, 15));
+  return shift(march1, ((3 - march1.getUTCDay() + 7) % 7) * DAY_MS);
+}
 
 const dateIds = (...events: SeededEvent[]) =>
   events.flatMap((event) => event.dates.map((date) => date.id));
@@ -323,6 +342,7 @@ describe('GET /events/featured and /events/month (e2e)', () => {
     type Calendar = {
       month: string;
       days: { date: string; entries: EventEntry[] }[];
+      truncated: boolean;
     };
 
     /** The calendar, checked for its shape: days in order, each with its own fechas in order. */
@@ -330,7 +350,7 @@ describe('GET /events/featured and /events/month (e2e)', () => {
       const response = await get('month', params, viewer);
       expect(response.status).toBe(200);
       const body = response.body as Calendar;
-      expect(Object.keys(body).sort()).toEqual(['days', 'month']);
+      expect(Object.keys(body).sort()).toEqual(['days', 'month', 'truncated']);
       const dates = body.days.map((day) => day.date);
       expect(dates).toEqual([...new Set(dates)].sort());
       for (const day of body.days) {
@@ -427,10 +447,50 @@ describe('GET /events/featured and /events/month (e2e)', () => {
       });
     });
 
+    it('«Month over the cap»: 1000 fechas fit; with 1001 the latest by start is left out and `truncated` says so', async () => {
+      // A year of its own, so the cap counts only this probe's fechas.
+      const year = 3000 + Math.floor(Math.random() * 900);
+      const month = monthOf(year, 3);
+      const faculty = await fx.newFaculty();
+      const first = jujuy(year, 3, 1, 0);
+      const event = await fx.seedEvent(faculty, {
+        dates: [{ startsAt: first }],
+      });
+      try {
+        // One every 40 minutes: the 1000th starts on 28 March.
+        await prisma.eventDate.createMany({
+          data: Array.from({ length: 999 }, (_, i) => ({
+            eventId: event.id,
+            startsAt: shift(first, (i + 1) * 40 * MINUTE_MS),
+          })),
+        });
+        const fechas = await prisma.eventDate.findMany({
+          where: { eventId: event.id },
+          select: { id: true, startsAt: true },
+        });
+        const ids = (body: Calendar) =>
+          probe(body, faculty).flatMap((day) => day.ids);
+
+        const full = await calendar({ month });
+        expect(full.truncated).toBe(false);
+        expect(ids(full)).toEqual(byStart(...fechas));
+
+        await prisma.eventDate.create({
+          data: { eventId: event.id, startsAt: jujuy(year, 3, 31, 23, 59) },
+        });
+        const over = await calendar({ month });
+        expect(over.truncated).toBe(true);
+        expect(ids(over)).toEqual(byStart(...fechas));
+      } finally {
+        await prisma.event.delete({ where: { id: event.id } });
+      }
+    });
+
     it('«Earlier month»: the fechas of a month that already passed are returned', async () => {
       const [year, month] = jujuyDay(new Date()).split('-').map(Number);
       const previous = month === 1 ? [year - 1, 12] : [year, month - 1];
       const faculty = await fx.newFaculty();
+      const viewer = await fx.studentOf(faculty);
       const first = await fx.seedEvent(faculty, {
         dates: [{ startsAt: jujuy(previous[0], previous[1], 1, 10) }],
       });
@@ -442,8 +502,14 @@ describe('GET /events/featured and /events/month (e2e)', () => {
           },
         ],
       });
+      // Guardados keeps the probe inside the 1000-fecha cap of a month that
+      // every run of the suite fills.
+      await fx.saveAll(viewer.id, [first, middle]);
 
-      const body = await calendar({ month: monthOf(previous[0], previous[1]) });
+      const body = await calendar(
+        { month: monthOf(previous[0], previous[1]), saved: 'true' },
+        viewer,
+      );
 
       expect(probe(body, faculty)).toEqual([
         {
@@ -491,10 +557,14 @@ describe('GET /events/featured and /events/month (e2e)', () => {
 
     it('defaults to the current Jujuy month, and refuses a malformed or impossible month', async () => {
       const faculty = await fx.newFaculty();
+      const viewer = await fx.studentOf(faculty);
       const now = new Date();
       const today = await fx.seedEvent(faculty, { dates: [{ startsAt: now }] });
+      // Guardados keeps the probe inside the 1000-fecha cap of a month that
+      // every run of the suite fills.
+      await fx.saveAll(viewer.id, [today]);
 
-      const body = await calendar();
+      const body = await calendar({ saved: 'true' }, viewer);
 
       expect(body.month).toBe(jujuyDay(now).slice(0, 7));
       expect(probe(body, faculty)).toEqual([
@@ -643,42 +713,45 @@ describe('GET /events/featured and /events/month (e2e)', () => {
         expect(await ids([faculty], { time: 'night' })).toEqual(dateIds(ten));
       });
 
-      it('Esta semana and Fin de semana, within the month asked for', async () => {
-        const now = new Date();
-        const week = thisWeekRange(now);
-        const weekend = weekendRange(now);
-        const faculty = await fx.newFaculty();
-        const seedAt = (startsAt: Date) =>
-          fx.seedEvent(faculty, { dates: [{ startsAt }] });
-        // Today at 12:00 in Jujuy, already past or not.
-        const today = await seedAt(shift(week.from, 12 * HOUR_MS));
-        const nextMonday = await seedAt(shift(week.to, 12 * HOUR_MS));
-        const saturday = await seedAt(shift(weekend.from, 12 * HOUR_MS));
-        const beforeWeekend = await seedAt(shift(weekend.from, -12 * HOUR_MS));
-        const monthOfDay = (instant: Date) => jujuyDay(instant).slice(0, 7);
+      it('Esta semana and Fin de semana, within the month asked for', () =>
+        at(wednesdayNoon(YEAR), async () => {
+          const now = new Date();
+          const week = thisWeekRange(now);
+          const weekend = weekendRange(now);
+          const faculty = await fx.newFaculty();
+          const seedAt = (startsAt: Date) =>
+            fx.seedEvent(faculty, { dates: [{ startsAt }] });
+          // Today at 12:00 in Jujuy, already past or not.
+          const today = await seedAt(shift(week.from, 12 * HOUR_MS));
+          const nextMonday = await seedAt(shift(week.to, 12 * HOUR_MS));
+          const saturday = await seedAt(shift(weekend.from, 12 * HOUR_MS));
+          const beforeWeekend = await seedAt(
+            shift(weekend.from, -12 * HOUR_MS),
+          );
+          const monthOfDay = (instant: Date) => jujuyDay(instant).slice(0, 7);
 
-        const inWeek = probe(
-          await calendar({
-            month: monthOfDay(today.dates[0].startsAt),
-            when: 'week',
-          }),
-          faculty,
-        ).flatMap((day) => day.ids);
-        const inWeekend = probe(
-          await calendar({
-            month: monthOfDay(saturday.dates[0].startsAt),
-            when: 'weekend',
-          }),
-          faculty,
-        ).flatMap((day) => day.ids);
+          const inWeek = probe(
+            await calendar({
+              month: monthOfDay(today.dates[0].startsAt),
+              when: 'week',
+            }),
+            faculty,
+          ).flatMap((day) => day.ids);
+          const inWeekend = probe(
+            await calendar({
+              month: monthOfDay(saturday.dates[0].startsAt),
+              when: 'weekend',
+            }),
+            faculty,
+          ).flatMap((day) => day.ids);
 
-        expect(inWeek).toContain(today.dates[0].id);
-        expect(inWeek).not.toContain(nextMonday.dates[0].id);
-        expect(inWeekend).toContain(saturday.dates[0].id);
-        expect(inWeekend).not.toContain(nextMonday.dates[0].id);
-        expect(inWeekend).not.toContain(beforeWeekend.dates[0].id);
-        expect((await get('month', { when: 'month' })).status).toBe(400);
-      });
+          expect(inWeek).toContain(today.dates[0].id);
+          expect(inWeek).not.toContain(nextMonday.dates[0].id);
+          expect(inWeekend).toContain(saturday.dates[0].id);
+          expect(inWeekend).not.toContain(nextMonday.dates[0].id);
+          expect(inWeekend).not.toContain(beforeWeekend.dates[0].id);
+          expect((await get('month', { when: 'month' })).status).toBe(400);
+        }));
 
       it('«Mi facultad and audiencia», and it needs a facultad', async () => {
         const mine = await fx.newFaculty('FI');

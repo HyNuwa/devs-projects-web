@@ -345,6 +345,41 @@ describe('EventImageService', () => {
       );
     });
 
+    it('deletes the files the rows held once persist ran, not the ones read before it', async () => {
+      const { eventId, rows } = await eventWithImages();
+      const { prisma, state } = fakePrisma(rows);
+      const images = new RecordingImages(prisma, root);
+
+      // A replacement committed while this one waited for its locks.
+      const stored = await images.replace(
+        eventId,
+        [upload(await image('red'))],
+        async (tx) => {
+          for (const row of rows) {
+            await rm(path.join(root, eventId, path.posix.basename(row.path)));
+          }
+          await writeFile(path.join(root, eventId, '0-other.webp'), 'other');
+          const client = tx as unknown as {
+            eventImage: Pick<PrismaService['eventImage'], 'deleteMany'>;
+          };
+          await client.eventImage.deleteMany({ where: { eventId } });
+          state.rows.push({
+            id: randomUUID(),
+            eventId,
+            position: 0,
+            path: publicPath(eventId, '0-other.webp'),
+          });
+        },
+      );
+
+      expect(
+        state.rows.map(({ position, path }) => ({ position, path })),
+      ).toEqual(stored);
+      expect(await filesUnder(root)).toEqual(
+        stored.map((s) => s.path.replace('/uploads/events/', '')),
+      );
+    });
+
     it('keeps the old files and rows when writing a new file fails', async () => {
       const { eventId, rows, oldFiles } = await eventWithImages();
       const { prisma, state } = fakePrisma(rows);

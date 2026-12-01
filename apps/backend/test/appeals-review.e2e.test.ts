@@ -2,6 +2,10 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { randomUUID } from 'node:crypto';
+
+import { normalizeEventTitle } from '../src/modules/events/event-rules';
+import { FI_UNJU_FACULTY_ID } from '../src/modules/institutions/institutions.constants';
 import type { PrismaService } from '../src/prisma/prisma.service';
 import {
   bearer,
@@ -142,6 +146,66 @@ describe('reviewing appeals (e2e)', () => {
       }),
     );
     expect(JSON.stringify(body)).not.toContain(author.id);
+  });
+
+  it('names an appealed evento retiro by the evento’s title in the list and the detail', async () => {
+    const author = await createStudent(prisma);
+    const title = `Taller de Git ${randomUUID().slice(0, 8)}`;
+    const event = await prisma.event.create({
+      data: {
+        authorId: author.id,
+        facultyId: FI_UNJU_FACULTY_ID,
+        title,
+        normalizedTitle: normalizeEventTitle(title),
+        description: 'Un taller práctico de ramas, merges y pull requests.',
+        category: 'WORKSHOP',
+        audience: 'UNIVERSITY',
+        modality: 'IN_PERSON',
+        place: 'Aula 15',
+        status: 'REMOVED',
+        dates: {
+          create: [{ startsAt: new Date(Date.now() + 7 * 86_400_000) }],
+        },
+      },
+    });
+    const moderationCase = await prisma.moderationCase.create({
+      data: {
+        kind: 'REPORTS',
+        targetType: 'EVENT',
+        eventId: event.id,
+        targetAuthorId: author.id,
+        status: 'CLOSED',
+        closedAt: new Date(),
+        decision: 'REMOVE',
+        decidedById: decider.id,
+        decisionReason: 'Spam',
+      },
+    });
+    await as(author)
+      .post('/me/appeals', {
+        kind: 'RETIRO',
+        caseId: moderationCase.id,
+        explanation: 'Es un taller real de la facultad.',
+      })
+      .expect(201);
+    const appeal = await prisma.appeal.findUniqueOrThrow({
+      where: { caseId: moderationCase.id },
+    });
+
+    const list = await as(admin).get('/moderation/appeals').expect(200);
+    expect(
+      (list.body as (AppealItem & { decision: unknown })[]).find(
+        (entry) => entry.id === appeal.id,
+      )?.decision,
+    ).toMatchObject({ kind: 'RETIRO', label: title, reason: 'Spam' });
+
+    const { body } = await as(admin)
+      .get(`/moderation/appeals/${appeal.id}`)
+      .expect(200);
+    expect(body).toMatchObject({
+      decision: { kind: 'RETIRO', label: title },
+      content: { caseId: moderationCase.id, type: 'EVENT', label: title },
+    });
   });
 
   it('sends every appeal about anonymous content to admins, whoever appeals', async () => {

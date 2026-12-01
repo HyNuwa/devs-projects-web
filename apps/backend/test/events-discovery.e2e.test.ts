@@ -142,6 +142,59 @@ describe('Eventos in discovery (e2e)', () => {
       }
     });
 
+    it('finds «Jūdō» in a description by «judo» and by «Jūdō», folded like the title', async () => {
+      const word = token();
+      const faculty = await fx.newFaculty();
+      const event = await fx.seedEvent(faculty, {
+        title: `Torneo ${word}`,
+        description: `Una tarde de Jūdō   ${word.toUpperCase()} para todas las carreras.`,
+      });
+
+      for (const q of [`judo ${word}`, `Jūdō ${word}`]) {
+        const { events } = await suggest(q);
+        expect(events, q).toEqual([suggestionOf(event, faculty)]);
+      }
+    });
+
+    it('«Symbols in the title»: finds «C^2 Hack» by «c^2», keeping the symbol', async () => {
+      const word = token();
+      const faculty = await fx.newFaculty();
+      const event = await fx.seedEvent(faculty, { title: `C^2 Hack ${word}` });
+      await fx.seedEvent(faculty, { title: `C2 Hack ${word}` });
+
+      for (const q of [
+        `c^2 hack ${word}`,
+        `C^2   HACK ${word.toUpperCase()}`,
+      ]) {
+        const { events } = await suggest(q);
+        expect(events, q).toEqual([suggestionOf(event, faculty)]);
+      }
+    });
+
+    it('«Query of only a symbol»: «^» finds only the eventos whose title or description holds it', async () => {
+      const faculty = await fx.newFaculty();
+      await fx.seedEvent(faculty, { title: `Feria ${token()}` });
+
+      const none = await suggest('^', { facultyId: faculty.id });
+      expect(none.events).toEqual([]);
+
+      const inDescription = await fx.seedEvent(faculty, {
+        description:
+          'Resolvemos x^2 + y^2 entre todas las carreras de la facultad.',
+      });
+      const some = await suggest('^', { facultyId: faculty.id });
+      expect(some.events).toEqual([suggestionOf(inDescription, faculty)]);
+    });
+
+    it('finds no eventos for a query that is empty once accents are dropped', async () => {
+      const faculty = await fx.newFaculty();
+      await fx.seedEvent(faculty, { title: `Feria ${token()}` });
+
+      // A lone combining acute accent.
+      const { events } = await suggest('\u0301', { facultyId: faculty.id });
+      expect(events).toEqual([]);
+    });
+
     it('finds a description-only match after the title matches, and keeps the group limit', async () => {
       const word = token();
       const faculty = await fx.newFaculty();
@@ -269,6 +322,22 @@ describe('Eventos in discovery (e2e)', () => {
       ]);
       expect(body.materials).toEqual([]);
       expect(body.events).toEqual([]);
+    });
+    it('keeps searching materias by their stored key, where «^» is dropped', async () => {
+      const word = token();
+      const faculty = await fx.newFaculty();
+      const subject = await prisma.subject.create({
+        data: {
+          facultyId: faculty.id,
+          name: `Materia C^2 ${word}`,
+          searchKey: `materia c2 ${word}`,
+        },
+        select: { id: true },
+      });
+      subjectIds.push(subject.id);
+
+      const body = await suggest(`Materia C^2 ${word}`);
+      expect(body.subjects.map(({ id }) => id)).toEqual([subject.id]);
     });
   });
 

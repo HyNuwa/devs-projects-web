@@ -9,6 +9,8 @@ import {
   eventImageUrl,
   eventInterestRefusal,
   eventPublicationRefusal,
+  eventRefusalMessage,
+  eventReviewReasonText,
   fetchEventImage,
   getEditableEvent,
   getEventFicha,
@@ -206,7 +208,7 @@ describe('listEvents', () => {
 });
 
 describe('getEventsMonth', () => {
-  const month = { month: '2026-11', days: [] };
+  const month = { month: '2026-11', days: [], truncated: false };
 
   beforeEach(() => {
     vi.mocked(api.get).mockReset();
@@ -425,6 +427,51 @@ describe('eventPublicationRefusal', () => {
       }),
     ).toBeNull();
     expect(eventPublicationRefusal(new Error('network'))).toBeNull();
+  });
+});
+
+describe('eventRefusalMessage', () => {
+  const refused = (message: unknown) => ({ response: { status: 400, data: { message } } });
+
+  it('drops the leading field name of every message the server sent', () => {
+    expect(
+      eventRefusalMessage(
+        refused([
+          'dates.0.startsAt: la fecha 1 tiene que empezar en el futuro',
+          'priceNote: un evento gratis no lleva precio',
+        ]),
+      ),
+    ).toBe('la fecha 1 tiene que empezar en el futuro, un evento gratis no lleva precio');
+    expect(
+      eventRefusalMessage(
+        refused('capacity: el cupo tiene que ser un número entero de 1 a 2147483647'),
+      ),
+    ).toBe('el cupo tiene que ser un número entero de 1 a 2147483647');
+  });
+
+  it('keeps a message without a field name as it is', () => {
+    expect(eventRefusalMessage(refused('Este evento fue retirado: no se puede editar.'))).toBe(
+      'Este evento fue retirado: no se puede editar.',
+    );
+  });
+
+  it('falls back to the generic message without a server message', () => {
+    expect(eventRefusalMessage(refused(undefined))).toBe('Ocurrió un error inesperado');
+    expect(eventRefusalMessage(new Error('network'))).toBe('Ocurrió un error inesperado');
+  });
+});
+
+describe('eventReviewReasonText', () => {
+  it('words a revisión previa code and a resubmission for the author', () => {
+    expect(eventReviewReasonText('URL_SHORTENER')).toMatch(/link acortado/);
+    expect(eventReviewReasonText('RESUBMITTED')).toBe(
+      'Lo reenviaste: moderación lo revisa de nuevo antes de publicarlo.',
+    );
+  });
+
+  it('has no text for an unknown code or none', () => {
+    expect(eventReviewReasonText('SOMETHING_ELSE')).toBeNull();
+    expect(eventReviewReasonText(null)).toBeNull();
   });
 });
 
