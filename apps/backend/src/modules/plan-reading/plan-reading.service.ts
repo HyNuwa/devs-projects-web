@@ -219,9 +219,6 @@ export class PlanReadingService {
         if (completed + pending >= this.limits.daily) {
           throw toHttp(new PlanReadingError('DAILY_LIMIT'));
         }
-        await tx.planReadingReservation.deleteMany({
-          where: { createdAt: { lt: day } },
-        });
         return tx.planReadingReservation.create({ data: { createdAt } });
       },
       { isolationLevel: 'ReadCommitted' },

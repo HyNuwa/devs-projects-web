@@ -1,8 +1,17 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
+import { Prisma } from '../src/generated/prisma';
 import {
   PlanModel,
   type ModelOutput,
@@ -480,6 +489,55 @@ describe('Lectura del plan (e2e)', () => {
     }
     expect((await firstResponse).status).toBe(200);
     expect(await todayCount()).toBe(previousCount + 1);
+  });
+
+  it('preserves the reservation when both finalization attempts fail and a new day starts', async () => {
+    const url = `${site}/finalization-failure.pdf`;
+    const failed = await career('ff', url);
+    const next = await career('after-ff', url);
+    fetcher.pages.set(url, pdf(url));
+    model.answers.set(url, materias('Física'));
+    const day = startOfArgentinaDay(new Date());
+    const previousDay = new Date(day.getTime() - 1);
+    const reservationsBefore = await prisma.planReadingReservation.findMany({
+      select: { id: true },
+    });
+    const newReservations = {
+      id: { notIn: reservationsBefore.map(({ id }) => id) },
+    };
+    model.beforeAnswer = async () => {
+      await prisma.planReadingReservation.updateMany({
+        where: newReservations,
+        data: { createdAt: previousDay },
+      });
+    };
+    const transact = prisma.$transaction.bind(prisma);
+    const finalizationError = new Prisma.PrismaClientKnownRequestError(
+      'Simulated connection loss during finalization',
+      { code: 'P1017', clientVersion: 'test' },
+    );
+    const transaction = vi
+      .spyOn(prisma, '$transaction')
+      .mockImplementationOnce(transact)
+      .mockRejectedValueOnce(finalizationError)
+      .mockRejectedValueOnce(finalizationError);
+    try {
+      await read(failed).expect(500);
+      expect(transaction).toHaveBeenCalledTimes(3);
+    } finally {
+      transaction.mockRestore();
+      model.beforeAnswer = undefined;
+    }
+    expect(await events(failed)).toHaveLength(0);
+    const reservation = await prisma.planReadingReservation.findFirstOrThrow({
+      where: { ...newReservations, createdAt: previousDay },
+    });
+    await read(next).expect(200);
+    expect(
+      await prisma.planReadingReservation.findUnique({
+        where: { id: reservation.id },
+      }),
+    ).toEqual(reservation);
   });
 
   it('refuses once the daily limit is reached', async () => {
