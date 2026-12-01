@@ -274,7 +274,7 @@ export class HistoryService {
     if (filters.contentId) {
       const id = Prisma.sql`${filters.contentId}::uuid`;
       conditions.push(
-        Prisma.sql`(e."material_id" = ${id} OR e."course_review_id" = ${id} OR e."exam_experience_id" = ${id} OR e."event_id" = ${id} OR e."organization_id" = ${id})`,
+        Prisma.sql`(e."material_id" = ${id} OR e."course_review_id" = ${id} OR e."exam_experience_id" = ${id} OR e."event_id" = ${id} OR e."classified_id" = ${id} OR e."organization_id" = ${id})`,
       );
     }
     if (filters.from) {

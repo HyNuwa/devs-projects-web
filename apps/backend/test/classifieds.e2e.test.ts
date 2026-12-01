@@ -337,6 +337,19 @@ describe('Clasificados publishing', () => {
     await decide(outside).expect(404);
     await decide(moderator).expect(201);
     await http().get(`${url}/${notice.id}`).expect(200);
+
+    const history = (viewer: E2eUser) =>
+      http()
+        .get('/api/v1/moderation/history')
+        .set('Authorization', bearer(app, viewer))
+        .query({ contentId: notice.id })
+        .expect(200);
+    const expected = expect.objectContaining({
+      caseId: row.id,
+      target: expect.objectContaining({ type: 'CLASSIFIED', id: notice.id }),
+    });
+    expect((await history(moderator)).body.items).toContainEqual(expected);
+    expect((await history(outside)).body.items).toEqual([]);
   });
 
   it('prioritizes declared or device faculties without excluding other notices', async () => {
