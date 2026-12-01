@@ -4,11 +4,6 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
-patchedDependencies:
-  pdfjs-dist@6.5.438:
-    hash: a18b3d90657cf3d38551b737181cb978c8d2f1cc8d778ba7ca567eb987976f05
-    path: patches/pdfjs-dist@6.5.438.patch
-
 importers:
 
   .:
@@ -103,9 +98,12 @@ importers:
       passport-local:
         specifier: ^1.0.0
         version: 1.0.0
+      pdf-lib:
+        specifier: ^1.17.1
+        version: 1.17.1
       pdfjs-dist:
         specifier: ^6.5.438
-        version: 6.5.438(patch_hash=a18b3d90657cf3d38551b737181cb978c8d2f1cc8d778ba7ca567eb987976f05)
+        version: 6.5.438
       pg:
         specifier: ^8.22.0
         version: 8.22.0
@@ -203,9 +201,6 @@ importers:
       jest:
         specifier: ^29.7.0
         version: 29.7.0(@types/node@22.20.1)(ts-node@10.9.2(@swc/core@1.15.43)(@types/node@22.20.1)(typescript@5.9.3))
-      pdf-lib:
-        specifier: ^1.17.1
-        version: 1.17.1
       pino-pretty:
         specifier: ^13.1.3
         version: 13.1.3
@@ -13996,7 +13991,7 @@ snapshots:
       pako: 1.0.11
       tslib: 1.14.1
 
-  pdfjs-dist@6.5.438(patch_hash=a18b3d90657cf3d38551b737181cb978c8d2f1cc8d778ba7ca567eb987976f05):
+  pdfjs-dist@6.5.438:
     optionalDependencies:
       '@napi-rs/canvas': 1.2.1
 

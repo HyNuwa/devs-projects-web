@@ -184,6 +184,28 @@ describe('GeminiPlanModel', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('submits a PDF with a recoverable stale page xref offset', async () => {
+    const pdf = await PDFDocument.create();
+    const page = pdf.addPage();
+    const serialized = Buffer.from(
+      await pdf.save({ useObjectStreams: false }),
+    ).toString('latin1');
+    const xref = serialized.indexOf('\nxref\n');
+    const entries = serialized.slice(xref).split('\n');
+    const pageEntry = page.ref.objectNumber + 3;
+    expect(entries[pageEntry]).toMatch(/^\d{10} 00000 n $/);
+    entries[pageEntry] = '0000000001 00000 n ';
+    const data = Buffer.from(
+      serialized.slice(0, xref) + entries.join('\n'),
+      'latin1',
+    );
+    const fetchMock = vi.fn().mockResolvedValue(answer(JSON.stringify(output)));
+    const model = new GeminiPlanModel({ apiKey: 'k' }, fetchMock);
+
+    await expect(model.extract(pdfInput(data))).resolves.toEqual(output);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it('submits an encrypted permissions-only PDF that opens with an empty password', async () => {
     const fetchMock = vi.fn().mockResolvedValue(answer(JSON.stringify(output)));
     const model = new GeminiPlanModel({ apiKey: 'k' }, fetchMock);
