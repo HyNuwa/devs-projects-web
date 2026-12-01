@@ -11,6 +11,7 @@ describe('SubmissionsService.list', () => {
     courseReview: { findMany: jest.fn() },
     examExperience: { findMany: jest.fn() },
     event: { findMany: jest.fn().mockResolvedValue([]) },
+    classifiedNotice: { findMany: jest.fn().mockResolvedValue([]) },
     moderationCase: { findMany: jest.fn().mockResolvedValue([]) },
   };
   const subject = { id: 'sub-1', code: 'ED-01', name: 'Estructura de Datos' };

@@ -15,7 +15,7 @@ export default {
   },
   targets: [
     {
-      engine: web(),
+      engine: web({ locale: 'en-US' }),
       app: {
         url: FRONTEND_URL,
         // Seeds the admin, then starts the backend and `next dev` on the e2e

@@ -307,6 +307,7 @@ describe('Eventos in discovery (e2e)', () => {
 
       const body = await suggest(word);
       expect(Object.keys(body).sort()).toEqual([
+        'classifieds',
         'events',
         'materials',
         'subjects',

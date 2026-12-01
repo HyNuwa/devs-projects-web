@@ -128,7 +128,8 @@ El rollback está en `openspec/changes/archive/2026-11-30-eventos-nucleo/rollbac
 | [Moderación](README_MODERACION.md) y [ADR 0001](adr/0001-publicacion-inmediata-con-moderacion-posterior.md) | Caso de moderación que agrupe reportes de cualquier contenido (materiales, reseñas, experiencias, eventos, avisos); ocultamiento preventivo; sanciones con vencimiento; apelaciones; registro de «Ver autor» con motivo; `Material` publicado por defecto. |
 | [Puntos e insignias](README_PUNTOS_E_INSIGNIAS.md) | Códigos de motivo nuevos (`MATERIAL_PUBLISHED`, `EVENT_PUBLISHED`, reversiones); catálogo de insignias con clave estable; privilegios por nivel. |
 | Formularios de experiencias | Nota de promoción, temas y preparación del final, datos de la mesa; `academicYear`, `attempt` y `outcome` pasan a ser obligatorios según el formulario. |
-| Organizadores de eventos (cambio 6b) y Clasificados | Modelos nuevos (organizador verificado; aviso de venta y de tutoría). El evento, «Me interesa» y los guardados ya existen (ver arriba). |
+| Organizadores de eventos (cambio 6b) | Organizador verificado. El evento, «Me interesa» y los guardados ya existen (ver arriba). |
+| Clasificados | `classified_notices`, `classified_subjects`, `classified_photos` y `classified_saves`. Las fotos WebP se guardan fuera del directorio público; configurar `CLASSIFIEDS_PHOTO_ROOT` en almacenamiento privado persistente. |
 
 ## Migraciones
 

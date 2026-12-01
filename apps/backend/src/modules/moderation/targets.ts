@@ -18,9 +18,15 @@ export type TargetSnapshot = {
   subjectId: string | undefined;
   /** The facultad of an evento; null for content that has a materia. */
   facultyId: string | null;
+  reportable?: boolean;
 };
 
 type Client = Prisma.TransactionClient;
+
+export async function lockClassifiedNotice(tx: Client, id: string) {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${id}::uuid::text, 0))`;
+  await tx.$queryRaw`SELECT id FROM classified_notices WHERE id = ${id}::uuid FOR UPDATE`;
+}
 
 /** Loads what moderation needs to know about a material, reseña, experiencia or evento. */
 export async function loadTarget(
@@ -76,6 +82,34 @@ export async function loadTarget(
         },
       });
       return exam && { ...entrySnapshot(exam), label: 'Experiencia de final' };
+    }
+    case 'CLASSIFIED': {
+      const notice = await client.classifiedNotice.findUnique({
+        where: { id: target.id },
+        select: {
+          authorId: true,
+          facultyId: true,
+          title: true,
+          status: true,
+          hiddenAt: true,
+          deletedAt: true,
+          availability: true,
+          expiresAt: true,
+        },
+      });
+      if (!notice || notice.deletedAt) return null;
+      return {
+        authorId: notice.authorId,
+        publicationStatus: notice.status,
+        hiddenAt: notice.hiddenAt,
+        isAnonymous: false,
+        label: notice.title,
+        subjectId: undefined,
+        facultyId: notice.facultyId,
+        reportable:
+          notice.availability === 'ACTIVE' &&
+          notice.expiresAt.getTime() > Date.now(),
+      };
     }
     case 'EVENT': {
       const event = await client.event.findUnique({
@@ -153,6 +187,11 @@ export async function updateTargetStatus(
         where: { id: target.id },
         data: eventStatus(data),
       });
+    case 'CLASSIFIED':
+      return client.classifiedNotice.update({
+        where: { id: target.id },
+        data: eventStatus(data),
+      });
   }
 }
 
@@ -186,6 +225,15 @@ export async function updateTargetStatusFrom(
           })
         ).count > 0
       );
+    case 'CLASSIFIED':
+      return (
+        (
+          await client.classifiedNotice.updateMany({
+            where: { id: target.id, status: from, deletedAt: null },
+            data: eventStatus(data),
+          })
+        ).count > 0
+      );
   }
 }
 
@@ -196,6 +244,7 @@ export const targetIdSelect = {
   courseReviewId: true,
   examExperienceId: true,
   eventId: true,
+  classifiedId: true,
 } as const;
 
 /** The content a caso is about, from its content columns. */
@@ -205,13 +254,15 @@ export function targetOf(row: {
   courseReviewId: string | null;
   examExperienceId: string | null;
   eventId: string | null;
+  classifiedId?: string | null;
 }): ModerationTarget {
   return {
     type: row.targetType,
     id: (row.materialId ??
       row.courseReviewId ??
       row.examExperienceId ??
-      row.eventId)!,
+      row.eventId ??
+      row.classifiedId)!,
   };
 }
 
@@ -226,5 +277,7 @@ export function targetWhere(target: ModerationTarget) {
       return { examExperienceId: target.id };
     case 'EVENT':
       return { eventId: target.id };
+    case 'CLASSIFIED':
+      return { classifiedId: target.id };
   }
 }

@@ -8,6 +8,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
+import { ClassifiedsModule } from './modules/classifieds/classifieds.module';
 import { PlanReadingModule } from './modules/plan-reading/plan-reading.module';
 import { DiscoveryModule } from './modules/discovery/discovery.module';
 import { EventsModule } from './modules/events/events.module';
@@ -82,6 +83,7 @@ import { validate } from './config/env.validation';
     GuidesModule,
     InstitutionsModule,
     CatalogModule,
+    ClassifiedsModule,
     PlanReadingModule,
     MailModule,
     MaterialsModule,

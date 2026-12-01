@@ -1,4 +1,5 @@
 import type { EventCategory, EventFecha } from './events';
+import type { Intent } from '@/lib/classifieds-client';
 import type { FacultyRef as DiscoveryHierarchyFaculty } from './institution';
 import type { MaterialResourceType } from './material';
 
@@ -39,6 +40,7 @@ export interface GroupedDiscoverySuggestions {
   materials: DiscoveryMaterialSuggestion[];
   /** The API always sends it; read it as empty when absent. */
   events?: DiscoveryEventSuggestion[];
+  classifieds?: { kind: 'CLASSIFIED'; id: string; title: string; intent: Intent }[];
 }
 
 export interface DiscoverySubjectLink {

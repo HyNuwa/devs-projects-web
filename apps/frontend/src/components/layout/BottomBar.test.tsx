@@ -16,7 +16,7 @@ beforeEach(() => {
 const bar = () => screen.getByRole('navigation', { name: 'Secciones' });
 
 describe('BottomBar', () => {
-  it('lists Inicio · Materias · Subir · Experiencias in order', () => {
+  it('lists Inicio · Materias · Subir · Experiencias · Clasificados in order', () => {
     render(<BottomBar />);
 
     expect(
@@ -28,6 +28,7 @@ describe('BottomBar', () => {
       ['Materias', '/universidades'],
       ['Subir', '/materiales/nuevo'],
       ['Experiencias', '/experiencias'],
+      ['Clasificados', '/clasificados'],
     ]);
   });
 
@@ -42,6 +43,7 @@ describe('BottomBar', () => {
     ['/materiales/abc', 'Materias'],
     ['/finales', 'Experiencias'],
     ['/materiales/nuevo', 'Subir material'],
+    ['/clasificados/a-1', 'Clasificados'],
   ])('marks the current item on %s', (pathname, current) => {
     mocks.pathname.mockReturnValue(pathname);
     render(<BottomBar />);
@@ -54,12 +56,10 @@ describe('BottomBar', () => {
   });
 
   // openspec frontend/app-shell «Unbuilt destinations are hidden».
-  it('keeps its own destinations: no Eventos and no Clasificados', () => {
+  it('keeps Eventos out of the mobile bar', () => {
     render(<BottomBar />);
 
-    expect(
-      within(bar()).queryByRole('link', { name: /Eventos|Clasificados/ }),
-    ).not.toBeInTheDocument();
+    expect(within(bar()).queryByRole('link', { name: 'Eventos' })).not.toBeInTheDocument();
   });
 
   it('marks nothing on the Eventos pages, which the bar does not hold', () => {

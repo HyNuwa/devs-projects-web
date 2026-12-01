@@ -18,6 +18,7 @@ export function targetColumns(target: ModerationTarget) {
     courseReviewId: target.type === 'COURSE_REVIEW' ? target.id : undefined,
     examExperienceId: target.type === 'EXAM_EXPERIENCE' ? target.id : undefined,
     eventId: target.type === 'EVENT' ? target.id : undefined,
+    classifiedId: target.type === 'CLASSIFIED' ? target.id : undefined,
   };
 }
 
@@ -32,6 +33,7 @@ export class PublicationPolicy {
   async priorReviewFor(
     authorId: string,
     now = new Date(),
+    db: Prisma.TransactionClient = this.prisma,
   ): Promise<PriorReviewReason | null> {
     // Only content that is still retired counts: a restored retiro was undone.
     const retired = {
@@ -39,30 +41,33 @@ export class PublicationPolicy {
       select: { statusChangedAt: true },
     } as const;
     const [author, eventRetiro, ...lastRetired] = await Promise.all([
-      this.prisma.user.findUniqueOrThrow({
+      db.user.findUniqueOrThrow({
         where: { id: authorId },
         select: { createdAt: true, emailVerified: true },
       }),
       // Eventos keep no status date: their retiro is the caso that retired them,
       // counted even when the author deleted the evento afterwards.
-      this.prisma.moderationCase.findFirst({
+      db.moderationCase.findFirst({
         where: {
           decision: 'REMOVE',
           revertedAt: null,
-          event: { authorId, status: 'REMOVED' },
+          OR: [
+            { event: { authorId, status: 'REMOVED' } },
+            { classified: { authorId, status: 'REMOVED' } },
+          ],
         },
         orderBy: { closedAt: 'desc' },
         select: { closedAt: true },
       }),
-      this.prisma.material.findFirst({
+      db.material.findFirst({
         where: { authorId, publicationStatus: 'REMOVED' },
         ...retired,
       }),
-      this.prisma.courseReview.findFirst({
+      db.courseReview.findFirst({
         where: { userId: authorId, publicationStatus: 'REMOVED' },
         ...retired,
       }),
-      this.prisma.examExperience.findFirst({
+      db.examExperience.findFirst({
         where: { userId: authorId, publicationStatus: 'REMOVED' },
         ...retired,
       }),

@@ -25,7 +25,7 @@ La moderación cuida que DevsProject sea útil y seguro sin volverse un cuello d
 | `CommunityModerationAction` | Retirar y restaurar reseñas y experiencias, con razón obligatoria. |
 | Usuario | `isBanned`, `isMuted`, `mutedUntil`. |
 | Panel actual | Cola de materiales pendientes y reportes de la comunidad, con el «autor interno» visible siempre. |
-| Clasificados | Todavía no existen en el backend. Los eventos llegan con el cambio `eventos-nucleo` (§3). |
+| Clasificados | Los avisos usan el sistema común de revisión previa, reportes, casos y apelaciones. Los moderadores ven casos de sus facultades; la ficha del caso no incluye el contacto. |
 
 ## 3. Cómo se publica cada contenido
 

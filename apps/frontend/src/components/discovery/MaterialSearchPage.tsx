@@ -17,6 +17,7 @@ import {
 import { MaterialPreviewDialog } from './MaterialPreviewDialog';
 import { eventSuggestionDetail, eventSuggestionHref } from '@/components/events/event-search';
 import { api } from '@/lib/api';
+import { intents, noticePath } from '@/lib/classifieds-client';
 import { getData } from '@/lib/apiHelpers';
 import { getGroupedSuggestions, getMaterialDiscovery } from '@/lib/discovery-client';
 import { resourceTypeLabel, resourceTypeOptions, shiftLabel } from '@/lib/presentation-labels';
@@ -834,6 +835,25 @@ function SearchContent({
                   <span className="mt-3 block text-sm text-secondary-foreground">
                     {eventSuggestionDetail(event)}
                   </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ) : null}
+        {requestState.status === 'ready' && requestState.suggestions.classifieds?.length ? (
+          <section aria-labelledby="matching-classifieds" className="mt-10">
+            <h2 id="matching-classifieds" className="font-sans text-2xl font-bold text-foreground">
+              Clasificados
+            </h2>
+            <div className="mt-4 grid border-l border-t border-line sm:grid-cols-2 lg:grid-cols-3">
+              {requestState.suggestions.classifieds.map((notice) => (
+                <Link
+                  className="grid gap-2 border-b border-r border-line bg-card p-5 hover:bg-secondary"
+                  href={noticePath(notice.id)}
+                  key={notice.id}
+                >
+                  <span className="text-xl font-bold">{notice.title}</span>
+                  <span className="text-sm text-muted-foreground">{intents[notice.intent]}</span>
                 </Link>
               ))}
             </div>

@@ -17,6 +17,14 @@ import { useEffect, useState } from 'react';
 import { Button, EmptyState, ErrorState, FieldError, LoadingState } from '@/components/ui/shadcn';
 import { cn } from '@/components/ui/shadcn/utils';
 import { getApiError } from '@/lib/apiHelpers';
+import {
+  deleteNotice,
+  intents,
+  noticePath,
+  noticeReviewReason,
+  setNoticeAvailability,
+  tutoringIntent,
+} from '@/lib/classifieds-client';
 import { EVENT_TIME_ZONE, eventReviewReasonText } from '@/lib/events-client';
 import {
   getMySubmissions,
@@ -67,6 +75,7 @@ const TYPE_LABEL: Record<Submission['type'], string> = {
   COURSE_REVIEW: 'Reseña de cursada',
   EXAM_EXPERIENCE: 'Experiencia de final',
   EVENT: 'Evento',
+  CLASSIFIED: 'Aviso de Clasificados',
 };
 
 const dateFormat = new Intl.DateTimeFormat('es-AR', {
@@ -106,6 +115,9 @@ function reasonOf(submission: Submission) {
       text: eventReviewReasonText(submission.reason) ?? submission.reason,
     };
   }
+  if (submission.type === 'CLASSIFIED' && submission.status === 'PENDING_REVIEW') {
+    return { label: 'Por qué: ', text: noticeReviewReason(submission.reason) };
+  }
   return { label: 'Motivo de moderación: ', text: submission.reason };
 }
 
@@ -113,10 +125,16 @@ function publicHref(submission: Submission) {
   if (submission.status !== 'PUBLISHED') return null;
   if (submission.type === 'MATERIAL') return `/materiales/${submission.id}`;
   if (submission.type === 'EVENT') return `/eventos/${submission.id}`;
+  if (submission.type === 'CLASSIFIED')
+    return submission.classified?.availability === 'ACTIVE' &&
+      Date.parse(submission.classified.expiresAt) > Date.now()
+      ? noticePath(submission.id)
+      : null;
   return `${submission.type === 'COURSE_REVIEW' ? '/resenas' : '/finales'}/${submission.id}`;
 }
 
 function editHref(submission: Submission) {
+  if (submission.type === 'CLASSIFIED') return `${noticePath(submission.id)}/editar`;
   if (submission.type === 'EVENT' || !submission.subject) {
     return `/eventos/${encodeURIComponent(submission.id)}/editar`;
   }
@@ -172,6 +190,100 @@ function ResubmitMaterial({ id, onDone }: { id: string; onDone: () => void }) {
           {restrictionMessage}
         </p>
       ) : null}
+    </div>
+  );
+}
+
+function ClassifiedControls({
+  submission,
+  onChanged,
+}: {
+  submission: Submission;
+  onChanged: () => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [now] = useState(Date.now);
+  const { blocked } = useAccountRestriction();
+  const notice = submission.classified;
+  if (!notice) return null;
+  const expired = Date.parse(notice.expiresAt) <= now;
+  const state =
+    notice.availability === 'SOLD'
+      ? 'Vendido'
+      : notice.availability === 'PAUSED'
+        ? 'Pausado'
+        : expired
+          ? 'Vencido'
+          : 'Activo';
+  const renewTutoring =
+    tutoringIntent(notice.intent) && expired && notice.availability === 'ACTIVE';
+  async function change(action: 'pause' | 'renew' | 'sell' | 'delete') {
+    if (action === 'delete' && !window.confirm('¿Eliminar este aviso?')) return;
+    setBusy(true);
+    setError('');
+    try {
+      if (action === 'delete') await deleteNotice(submission.id);
+      else await setNoticeAvailability(submission.id, action);
+      onChanged();
+    } catch (err) {
+      setError(getApiError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="grid gap-2">
+      <p className="text-sm font-semibold">
+        {intents[notice.intent]} · {state}
+      </p>
+      {renewTutoring ? (
+        <p role="status" className="text-sm">
+          Tu aviso de tutoría llegó a los 30 días. Confirmá si sigue vigente para publicarlo otros
+          30 días.
+        </p>
+      ) : null}
+      <div className="flex flex-wrap gap-2">
+        {submission.status === 'PUBLISHED' || submission.status === 'PENDING_REVIEW' ? (
+          <Button size="sm" variant="outline" asChild>
+            <Link href={editHref(submission)}>Editar</Link>
+          </Button>
+        ) : null}
+        {notice.availability === 'ACTIVE' && !expired ? (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={busy || blocked}
+            onClick={() => void change('pause')}
+          >
+            Pausar
+          </Button>
+        ) : null}
+        {notice.availability !== 'SOLD' ? (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={busy || blocked}
+            onClick={() => void change('renew')}
+          >
+            {renewTutoring ? 'Confirmar y renovar' : 'Renovar'}
+          </Button>
+        ) : null}
+        {notice.intent === 'SELL' && notice.availability !== 'SOLD' ? (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={busy || blocked}
+            onClick={() => void change('sell')}
+          >
+            Marcar vendido
+          </Button>
+        ) : null}
+        <Button size="sm" variant="outline" disabled={busy} onClick={() => void change('delete')}>
+          Eliminar
+        </Button>
+      </div>
+      {error ? <p role="alert">{error}</p> : null}
     </div>
   );
 }
@@ -237,6 +349,9 @@ function SubmissionItem({
             {`${submission.event.interestCount} ${submission.event.interestCount === 1 ? 'interesado' : 'interesados'}`}
           </span>
         </p>
+      ) : null}
+      {submission.classified ? (
+        <ClassifiedControls submission={submission} onChanged={onChanged} />
       ) : null}
       {explanation ? <p className="text-sm text-muted-foreground">{explanation}</p> : null}
       {reason ? (

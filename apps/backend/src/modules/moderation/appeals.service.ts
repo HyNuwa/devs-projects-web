@@ -30,6 +30,7 @@ type ContentColumns = {
   courseReviewId?: string | null;
   examExperienceId?: string | null;
   eventId?: string | null;
+  classifiedId?: string | null;
 };
 
 const contentSelect = targetIdSelect;
@@ -285,6 +286,7 @@ export class AppealsService {
           courseReviewId: moderationCase.courseReviewId,
           examExperienceId: moderationCase.examExperienceId,
           eventId: moderationCase.eventId,
+          classifiedId: moderationCase.classifiedId,
         },
       };
     }

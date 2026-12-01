@@ -35,8 +35,10 @@ const appealSelect = {
       courseReviewId: true,
       examExperienceId: true,
       eventId: true,
+      classifiedId: true,
       material: { select: { title: true } },
       event: { select: { title: true } },
+      classified: { select: { title: true } },
       courseReview: { select: { isAnonymous: true, comment: true } },
       examExperience: {
         select: { isAnonymous: true, comment: true, topics: true },
@@ -66,6 +68,7 @@ const TARGET_LABEL = {
   COURSE_REVIEW: 'Reseña de cursada',
   EXAM_EXPERIENCE: 'Experiencia de final',
   EVENT: 'Evento',
+  CLASSIFIED: 'Aviso',
 } as const;
 
 /**
@@ -190,6 +193,7 @@ function label(row: AppealRow) {
     return (
       row.case.material?.title ??
       row.case.event?.title ??
+      row.case.classified?.title ??
       TARGET_LABEL[row.case.targetType] ??
       ''
     );

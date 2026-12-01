@@ -146,6 +146,10 @@ _Avoid_: Approved, verified, reviewed content
 The exception to publicación inmediata: a moderator must approve a publication before it becomes public because its author or content is considered risky (new or unverified account, recent retiro, content flagged as spam, organizer with retired events).
 _Avoid_: Aprobación para publicación, mandatory approval, verification
 
+**Aviso de Clasificados**:
+A signed notice to sell or seek a thing, offer tutoring, or seek a tutor. It stays available for 30 days unless the author renews it, pauses it, marks the sale sold, or moderation removes it from public views. Its contact information is disclosed only to a signed-in student who chooses to contact the author while the notice is available.
+_Avoid_: Marketplace transaction, reservation, approved seller
+
 **Rechazo en revisión previa**:
 The outcome of a revisión previa that a moderator did not approve. The publication stays private with a written reason, and its author can correct and resubmit it. It never was public, so it is distinct from a retiro.
 _Avoid_: Retiro, rejection of a published item, deletion

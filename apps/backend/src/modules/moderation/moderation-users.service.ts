@@ -600,15 +600,19 @@ const caseLabelSelect = {
   targetType: true,
   material: { select: { title: true } },
   event: { select: { title: true } },
+  classified: { select: { title: true } },
 } as const;
 
 function caseLabel(c: {
   targetType: string;
   material: { title: string } | null;
   event: { title: string } | null;
+  classified: { title: string } | null;
 }) {
   if (c.material) return c.material.title;
   if (c.event) return c.event.title;
+  if (c.classified) return c.classified.title;
+  if (c.targetType === 'CLASSIFIED') return 'Aviso';
   if (c.targetType === 'EVENT') return 'Evento';
   return c.targetType === 'COURSE_REVIEW'
     ? 'Reseña de cursada'

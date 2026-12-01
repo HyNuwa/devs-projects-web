@@ -29,6 +29,7 @@ src/generated/
 .claude/
 
 # Uploaded user files (avatars, materials, temp uploads)
+apps/backend/private-uploads/
 apps/backend/public/uploads/*
 !apps/backend/public/uploads/.gitkeep
 apps/backend/public/uploads/avatars/*

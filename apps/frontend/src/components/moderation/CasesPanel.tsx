@@ -11,6 +11,7 @@ import {
   LoaderCircle,
   MessagesSquare,
   ShieldAlert,
+  Tag,
   UserRound,
   X,
 } from 'lucide-react';
@@ -20,6 +21,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button, EmptyState, ErrorState, LoadingState } from '@/components/ui/shadcn';
 import { cn } from '@/components/ui/shadcn/utils';
 import { getApiError } from '@/lib/apiHelpers';
+import { intents, noticePhoto } from '@/lib/classifieds-client';
 import {
   type CaseDetail,
   caseFileUrl,
@@ -48,6 +50,7 @@ const TYPE_LABEL = {
   COURSE_REVIEW: 'Reseña de cursada',
   EXAM_EXPERIENCE: 'Experiencia de final',
   EVENT: 'Evento',
+  CLASSIFIED: 'Aviso de Clasificados',
 } as const;
 
 const TYPE_ICON = {
@@ -55,6 +58,7 @@ const TYPE_ICON = {
   COURSE_REVIEW: MessagesSquare,
   EXAM_EXPERIENCE: BookOpen,
   EVENT: CalendarDays,
+  CLASSIFIED: Tag,
 } as const;
 
 function hoursSince(date: string) {
@@ -298,6 +302,24 @@ function TargetPreview({ detail }: { detail: CaseDetail }) {
   if (detail.target.type === 'EVENT') {
     return <EventCasePreview target={detail.target} />;
   }
+  if (detail.target.type === 'CLASSIFIED') {
+    const target = detail.target;
+    return (
+      <div className="grid gap-3">
+        <p className="font-semibold">{intents[target.intent]}</p>
+        <p className="whitespace-pre-wrap break-words">{target.description}</p>
+        {target.photos.map((photo) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={photo.id}
+            src={noticePhoto(target.id, photo.id)}
+            alt={`Foto ${photo.position + 1} del aviso`}
+            className="max-h-72 w-full object-contain"
+          />
+        ))}
+      </div>
+    );
+  }
   if (detail.target.type === 'MATERIAL') {
     const url = caseFileUrl(detail.caseId);
     return (
@@ -496,7 +518,9 @@ function CaseDetailView({
             </h2>
             <p className="text-sm text-muted-foreground">
               {TYPE_LABEL[target.type]} ·{' '}
-              {target.type === 'EVENT' ? target.faculty.shortName : target.subject.name}
+              {target.type === 'EVENT' || target.type === 'CLASSIFIED'
+                ? target.faculty.shortName
+                : target.subject.name}
               {target.isAnonymous ? ' · publicada como Anónimo' : ''} · caso abierto{' '}
               {relativeHours(detail.openedAt)}
             </p>

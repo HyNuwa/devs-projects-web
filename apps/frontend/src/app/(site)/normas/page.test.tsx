@@ -17,6 +17,7 @@ describe('/normas', () => {
       'Materiales',
       'Reseñas y experiencias',
       'Eventos',
+      'Clasificados',
       'Convivencia',
       'Si algo no cumple',
       'Sanciones',
@@ -37,7 +38,15 @@ describe('/normas', () => {
   it('does not describe features or processes that do not exist yet', () => {
     render(<NormasPage />);
 
-    expect(document.body).not.toHaveTextContent(/Clasificados|organizador(es)? verificad/i);
+    expect(document.body).not.toHaveTextContent(/organizador(es)? verificad/i);
+  });
+
+  it('explains contact, expiry and the absence of payments for Clasificados', () => {
+    render(<NormasPage />);
+    const section = screen.getByRole('heading', { name: 'Clasificados' }).parentElement!;
+    expect(section).toHaveTextContent(/inicia sesión y elige Contactar/);
+    expect(section).toHaveTextContent(/vencen a los 30 días/);
+    expect(section).toHaveTextContent(/no cobra ni gestiona pagos/);
   });
 
   it('explains the eventos rules', () => {

@@ -1,13 +1,15 @@
 import {
   BookOpen,
   CalendarDays,
+  Tag,
   House,
   MessagesSquare,
   Upload,
   type LucideIcon,
 } from 'lucide-react';
 
-export type DestinationId = 'inicio' | 'materias' | 'experiencias' | 'eventos' | 'subir';
+export type DestinationId =
+  'inicio' | 'materias' | 'experiencias' | 'eventos' | 'clasificados' | 'subir';
 
 export type Destination = {
   id: DestinationId;
@@ -22,8 +24,7 @@ export type Destination = {
   match: readonly string[];
 };
 
-// Menu order. Later changes append their own destination (Eventos, Clasificados)
-// when the page exists; never list a destination without a working page.
+// Menu order. Never list a destination without a working page.
 export const primaryDestinations: readonly Destination[] = [
   { id: 'inicio', label: 'Inicio', href: '/', icon: House, match: ['/'] },
   {
@@ -57,6 +58,13 @@ export const primaryDestinations: readonly Destination[] = [
     href: '/eventos',
     icon: CalendarDays,
     match: ['/eventos', '/eventos/**'],
+  },
+  {
+    id: 'clasificados',
+    label: 'Clasificados',
+    href: '/clasificados',
+    icon: Tag,
+    match: ['/clasificados', '/clasificados/**'],
   },
 ];
 

@@ -1,0 +1,38 @@
+## Purpose
+
+Let students find things and tutoring, save useful notices privately, and contact an author without exposing contact details to the public.
+
+## ADDED Requirements
+
+### Requirement: Discover available avisos
+Clasificados SHALL provide Todo, Compra y venta and Tutorías views. The feed SHALL distinguish all four intents; product filters SHALL include category and intent, and tutoring filters SHALL include materia, modalidad, availability, price and intent. Public list, shared search and detail SHALL include only publicly available notices. Matching SHALL fold case and accents consistently and an empty normalized search SHALL NOT match every notice. A tutor offer SHALL show materias, modalidad, availability and price if supplied, but no opinion scores. Avisos SHALL show guidance about meeting safely and contacting directly, with no platform payments or reservations.
+
+#### Scenario: Find a tutor
+- **WHEN** a visitor selects Tutorías and filters by materia and modalidad
+- **THEN** results contain only available notices matching the selection and the visitor can open the tutor ficha
+
+#### Scenario: Find a notice in site search
+- **WHEN** a visitor searches for an available notice by its title without accents
+- **THEN** it appears in the Clasificados results, but unavailable notices do not
+
+#### Scenario: Browse with a known faculty
+- **WHEN** a viewer browses the feed without an explicit faculty filter
+- **THEN** notices from faculties of their declared careers, or their device-selected faculty if they have no declared careers, appear first across pages without excluding other faculties
+
+### Requirement: Save notices privately
+A signed-in student SHALL be able to save and unsave an available aviso and filter their own saved notices. Saves SHALL NOT expose who saved a notice or reveal previously saved notices once they are unavailable.
+
+#### Scenario: Saved item is paused
+- **WHEN** a saved notice is paused by its author
+- **THEN** it disappears from the viewer's public saved results
+
+### Requirement: Reveal contact only on request
+Contact values SHALL NOT be present in public HTML, search, listing, or detail payloads, even when those surfaces are requested by someone with a session. When a signed-in student chooses «Contactar» on a publicly available notice, a separate request SHALL reveal only the selected direct channel: WhatsApp, Telegram or email. A signed-out visitor SHALL be prompted to sign in and returned to the notice, and an unavailable notice SHALL NOT reveal contact through a stale URL or page.
+
+#### Scenario: Visitor opens an aviso
+- **WHEN** a signed-out visitor opens a public aviso and tries to contact its author
+- **THEN** the notice and its rules are visible but no contact value is returned and the visitor is prompted to sign in
+
+#### Scenario: Signed-in contact races unavailability
+- **WHEN** a student activates «Contactar» after a previously loaded notice becomes unavailable
+- **THEN** the request returns no contact value

@@ -17,7 +17,7 @@ export async function retireAllPublished(
   input: { authorId: string; actorId: string; reason: string; now: Date },
 ) {
   const { authorId, actorId, reason, now } = input;
-  const [materials, reviews, exams, events] = await Promise.all([
+  const [materials, reviews, exams, events, classifieds] = await Promise.all([
     tx.material.findMany({
       where: { authorId, publicationStatus: 'PUBLISHED', isDeleted: false },
       select: { id: true, title: true, subjectId: true },
@@ -33,6 +33,10 @@ export async function retireAllPublished(
     tx.event.findMany({
       where: { authorId, status: 'PUBLISHED', deletedAt: null },
       select: { id: true },
+    }),
+    tx.classifiedNotice.findMany({
+      where: { authorId, status: 'PUBLISHED', deletedAt: null },
+      select: { id: true, title: true },
     }),
   ]);
 
@@ -66,6 +70,12 @@ export async function retireAllPublished(
     ...events.map((e) => ({
       target: { type: 'EVENT' as const, id: e.id },
       label: 'Evento',
+      subjectId: undefined,
+      isAnonymous: false,
+    })),
+    ...classifieds.map((notice) => ({
+      target: { type: 'CLASSIFIED' as const, id: notice.id },
+      label: notice.title,
       subjectId: undefined,
       isAnonymous: false,
     })),
