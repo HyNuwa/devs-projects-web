@@ -23,6 +23,11 @@ export type TargetSnapshot = {
 
 type Client = Prisma.TransactionClient;
 
+export async function lockClassifiedNotice(tx: Client, id: string) {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${id}::uuid::text, 0))`;
+  await tx.$queryRaw`SELECT id FROM classified_notices WHERE id = ${id}::uuid FOR UPDATE`;
+}
+
 /** Loads what moderation needs to know about a material, reseña, experiencia or evento. */
 export async function loadTarget(
   client: Client,

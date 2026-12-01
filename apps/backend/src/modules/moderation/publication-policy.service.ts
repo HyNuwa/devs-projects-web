@@ -33,6 +33,7 @@ export class PublicationPolicy {
   async priorReviewFor(
     authorId: string,
     now = new Date(),
+    db: Prisma.TransactionClient = this.prisma,
   ): Promise<PriorReviewReason | null> {
     // Only content that is still retired counts: a restored retiro was undone.
     const retired = {
@@ -40,13 +41,13 @@ export class PublicationPolicy {
       select: { statusChangedAt: true },
     } as const;
     const [author, eventRetiro, ...lastRetired] = await Promise.all([
-      this.prisma.user.findUniqueOrThrow({
+      db.user.findUniqueOrThrow({
         where: { id: authorId },
         select: { createdAt: true, emailVerified: true },
       }),
       // Eventos keep no status date: their retiro is the caso that retired them,
       // counted even when the author deleted the evento afterwards.
-      this.prisma.moderationCase.findFirst({
+      db.moderationCase.findFirst({
         where: {
           decision: 'REMOVE',
           revertedAt: null,
@@ -58,15 +59,15 @@ export class PublicationPolicy {
         orderBy: { closedAt: 'desc' },
         select: { closedAt: true },
       }),
-      this.prisma.material.findFirst({
+      db.material.findFirst({
         where: { authorId, publicationStatus: 'REMOVED' },
         ...retired,
       }),
-      this.prisma.courseReview.findFirst({
+      db.courseReview.findFirst({
         where: { userId: authorId, publicationStatus: 'REMOVED' },
         ...retired,
       }),
-      this.prisma.examExperience.findFirst({
+      db.examExperience.findFirst({
         where: { userId: authorId, publicationStatus: 'REMOVED' },
         ...retired,
       }),

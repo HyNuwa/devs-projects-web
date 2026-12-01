@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -28,6 +29,10 @@ import { ClassifiedDiscoveryService } from './classified-discovery.service';
 import { ClassifiedsService } from './classifieds.service';
 
 type SignedIn = { user: { id: string } };
+const noticeId = new ParseUUIDPipe({
+  exceptionFactory: () =>
+    new BadRequestException('El identificador no es válido.'),
+});
 
 @Controller('classifieds')
 export class ClassifiedsController {
@@ -53,7 +58,7 @@ export class ClassifiedsController {
   @Header('Cache-Control', 'private, no-store')
   detail(
     @Request() req: { user?: SessionUser },
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', noticeId) id: string,
   ) {
     return this.discovery.detail(id, req.user?.id);
   }
@@ -61,17 +66,17 @@ export class ClassifiedsController {
   @Post(':id/contact')
   @HttpCode(200)
   @Header('Cache-Control', 'private, no-store')
-  contact(@Param('id', ParseUUIDPipe) id: string) {
+  contact(@Param('id', noticeId) id: string) {
     return this.discovery.contact(id);
   }
 
   @Put(':id/save')
-  save(@Request() req: SignedIn, @Param('id', ParseUUIDPipe) id: string) {
+  save(@Request() req: SignedIn, @Param('id', noticeId) id: string) {
     return this.discovery.save(id, req.user.id);
   }
 
   @Delete(':id/save')
-  unsave(@Request() req: SignedIn, @Param('id', ParseUUIDPipe) id: string) {
+  unsave(@Request() req: SignedIn, @Param('id', noticeId) id: string) {
     return this.discovery.unsave(id, req.user.id);
   }
 
@@ -87,7 +92,8 @@ export class ClassifiedsController {
   }
 
   @Get(':id/edit')
-  editable(@Request() req: SignedIn, @Param('id', ParseUUIDPipe) id: string) {
+  @Header('Cache-Control', 'private, no-store')
+  editable(@Request() req: SignedIn, @Param('id', noticeId) id: string) {
     return this.classifieds.editable(req.user.id, id);
   }
 
@@ -96,7 +102,7 @@ export class ClassifiedsController {
   @UseInterceptors(ClassifiedUpload)
   edit(
     @Request() req: SignedIn,
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', noticeId) id: string,
     @Body() body: unknown,
     @UploadedFiles() files?: Express.Multer.File[],
   ) {
@@ -113,7 +119,7 @@ export class ClassifiedsController {
   @RequiresActiveAccount()
   availability(
     @Request() req: SignedIn,
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', noticeId) id: string,
     @Body() body: { action?: unknown },
   ) {
     return this.classifieds.availability(req.user.id, id, body);
@@ -121,7 +127,7 @@ export class ClassifiedsController {
 
   @Delete(':id')
   @HttpCode(204)
-  delete(@Request() req: SignedIn, @Param('id', ParseUUIDPipe) id: string) {
+  delete(@Request() req: SignedIn, @Param('id', noticeId) id: string) {
     return this.classifieds.delete(req.user.id, id);
   }
 
@@ -132,8 +138,8 @@ export class ClassifiedsController {
   @Header('Cross-Origin-Resource-Policy', 'cross-origin')
   async photo(
     @Request() req: { user?: SessionUser },
-    @Param('id', ParseUUIDPipe) id: string,
-    @Param('photoId', ParseUUIDPipe) photoId: string,
+    @Param('id', noticeId) id: string,
+    @Param('photoId', noticeId) photoId: string,
   ) {
     return new StreamableFile(
       await this.classifieds.photo(id, photoId, req.user ?? null),

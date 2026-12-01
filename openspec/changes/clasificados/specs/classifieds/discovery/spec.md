@@ -15,6 +15,10 @@ Clasificados SHALL provide Todo, Compra y venta and Tutorías views. The feed SH
 - **WHEN** a visitor searches for an available notice by its title without accents
 - **THEN** it appears in the Clasificados results, but unavailable notices do not
 
+#### Scenario: Browse with a known faculty
+- **WHEN** a viewer browses the feed without an explicit faculty filter
+- **THEN** notices from faculties of their declared careers, or their device-selected faculty if they have no declared careers, appear first across pages without excluding other faculties
+
 ### Requirement: Save notices privately
 A signed-in student SHALL be able to save and unsave an available aviso and filter their own saved notices. Saves SHALL NOT expose who saved a notice or reveal previously saved notices once they are unavailable.
 

@@ -19,4 +19,4 @@
 
 - [x] 4.1 RED→GREEN real Chromium: add `tests/clasificados.e2e.ts` for publishing, public discovery, session-gated contact and moderation/availability, and capture desktop/mobile evidence against the final change.
 - [x] 4.2 Validate OpenSpec strictly, run the full CI-equivalent matrix on guarded disposable PostgreSQL 18, and record command results, RED→GREEN summaries and untested cases.
-- [ ] 4.3 Run an independent strict review, reproduce and fix confirmed issues test-first, and record the outcome. Archive/sync only after the implementation PR merges.
+- [x] 4.3 Run an independent strict review, reproduce and fix confirmed issues test-first, and record the outcome. Archive/sync only after the implementation PR merges.

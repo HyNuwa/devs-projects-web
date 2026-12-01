@@ -13,7 +13,11 @@ import {
   targetColumns,
 } from './publication-policy.service';
 import { hideDecision, isQualifiedReporter } from './rules';
-import { loadTarget, updateTargetStatus } from './targets';
+import {
+  loadTarget,
+  lockClassifiedNotice,
+  updateTargetStatus,
+} from './targets';
 import { isPubliclyVisible } from './visibility';
 
 /** Reportes on published content (openspec moderation/cases). */
@@ -35,7 +39,11 @@ export class ReportsService {
       // Reportes on one content run one at a time: two first reportes would
       // otherwise both open a caso (one fails the unique index), and each would
       // count only its own report towards the hiding threshold.
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${target.id}, 0))`;
+      if (target.type === 'CLASSIFIED') {
+        await lockClassifiedNotice(tx, target.id);
+      } else {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${target.id}, 0))`;
+      }
       const snapshot = await loadTarget(tx, target);
       if (
         !snapshot ||

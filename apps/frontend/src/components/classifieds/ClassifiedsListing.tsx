@@ -19,6 +19,7 @@ import {
   type Notice,
 } from '@/lib/classifieds-client';
 import { useAuthStore } from '@/stores/authStore';
+import { useUbicacionStore } from '@/stores/ubicacionStore';
 
 const control = 'min-h-11 rounded-md border border-input bg-card px-3 text-sm';
 const tabs = [
@@ -52,12 +53,14 @@ export function ClassifiedsListing() {
   const router = useRouter();
   const viewer = useAuthStore((state) => state.user?.id);
   const authLoading = useAuthStore((state) => state.isLoading);
+  const locationReady = useUbicacionStore((state) => state.ready);
+  const preferredFacultyId = useUbicacionStore((state) => state.ubicacion?.facultyId);
   const { faculties } = useFacultyOptions();
   const subjects = useClassifiedSubjects();
   const query = params.toString();
   const tab = params.get('tab') ?? '';
   const saved = params.get('saved') === 'true';
-  const key = `${viewer ?? ''}:${query}`;
+  const key = `${viewer ?? ''}:${preferredFacultyId ?? ''}:${query}`;
   const [result, setResult] = useState<{
     key: string;
     items: Notice[];
@@ -66,9 +69,11 @@ export function ClassifiedsListing() {
   const [failed, setFailed] = useState('');
 
   useEffect(() => {
-    if (authLoading || (saved && !viewer)) return;
+    if (authLoading || !locationReady || (saved && !viewer)) return;
     let active = true;
-    void listNotices(new URLSearchParams(query))
+    const request = new URLSearchParams(query);
+    if (preferredFacultyId) request.set('preferredFacultyId', preferredFacultyId);
+    void listNotices(request)
       .then((page) => {
         if (active) {
           setFailed('');
@@ -81,7 +86,7 @@ export function ClassifiedsListing() {
     return () => {
       active = false;
     };
-  }, [authLoading, key, query, saved, viewer]);
+  }, [authLoading, key, locationReady, preferredFacultyId, query, saved, viewer]);
 
   function filter(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

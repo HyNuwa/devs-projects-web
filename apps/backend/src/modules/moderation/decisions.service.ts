@@ -24,6 +24,7 @@ import {
 } from './publication-policy.service';
 import {
   loadTarget,
+  lockClassifiedNotice,
   targetIdSelect,
   targetOf,
   targetWhere,
@@ -136,6 +137,20 @@ export class DecisionsService {
     const columns = targetColumns(target);
 
     await this.prisma.$transaction(async (tx) => {
+      if (target.type === 'CLASSIFIED') {
+        await lockClassifiedNotice(tx, target.id);
+        await assertCaseInScope(tx, moderator, caseId);
+        const current = await loadTarget(tx, target);
+        if (
+          !current ||
+          current.label !== snapshot.label ||
+          current.facultyId !== snapshot.facultyId
+        ) {
+          throw new ConflictException(
+            'El contenido cambió mientras decidías; volvé a abrir el caso',
+          );
+        }
+      }
       // Both writes are conditional: a concurrent decision that committed first
       // leaves them matching no row, and this one rolls back before any points
       // or events are written.
@@ -322,6 +337,8 @@ export class DecisionsService {
       },
     });
     if (!moderationCase) throw new NotFoundException('Caso no encontrado');
+    const target = targetOf(moderationCase);
+    if (target.type === 'CLASSIFIED') await lockClassifiedNotice(tx, target.id);
     const voidWarning = () =>
       tx.sanction.updateMany({
         where: { caseId: moderationCase.id, type: 'WARNING', voidedAt: null },
@@ -332,7 +349,6 @@ export class DecisionsService {
       await voidWarning();
       return;
     }
-    const target = targetOf(moderationCase);
     const snapshot = await loadTarget(tx, target);
     if (!snapshot) throw new NotFoundException('El contenido ya no existe');
 

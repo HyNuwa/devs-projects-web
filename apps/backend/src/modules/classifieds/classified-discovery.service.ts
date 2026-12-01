@@ -9,9 +9,10 @@ import {
   ClassifiedCategory,
   ClassifiedIntent,
   EventModality,
-  type Prisma,
+  Prisma,
 } from '../../generated/prisma';
 import { PrismaService } from '../../prisma/prisma.service';
+import { lockClassifiedNotice } from '../moderation/targets';
 import { normalizeClassifiedText } from './classified-input';
 import { classifiedPublicWhere } from './classified-visibility';
 import { noticeSelect } from './classifieds.service';
@@ -20,6 +21,7 @@ type Query = Record<string, unknown>;
 const itemIntents: ClassifiedIntent[] = ['SELL', 'SEEK_ITEM'];
 const tutorIntents: ClassifiedIntent[] = ['OFFER_TUTORING', 'SEEK_TUTORING'];
 const PAGE_SIZE = 24;
+const MAX_OFFSET = 10_000;
 const unavailable = () => new NotFoundException('Aviso no disponible.');
 
 function choice<T extends string>(
@@ -82,6 +84,7 @@ export class ClassifiedDiscoveryService {
       category,
       subjectId,
       facultyId,
+      preferredFacultyId,
       modality,
       availability,
       maxPrice,
@@ -120,6 +123,7 @@ export class ClassifiedDiscoveryService {
       'Modalidad',
     );
     const school = uuid(facultyId, 'Facultad');
+    const preferred = uuid(preferredFacultyId, 'Facultad de referencia');
     const subject = uuid(subjectId, 'Materia');
     const schedule = choice(
       availability,
@@ -127,7 +131,7 @@ export class ClassifiedDiscoveryService {
       'Disponibilidad',
     );
     const limitPrice = number(maxPrice, 'Precio', 2147483647);
-    const skip = number(offset, 'Desplazamiento', 10_000) ?? 0;
+    const skip = number(offset, 'Desplazamiento', MAX_OFFSET) ?? 0;
     const where: Prisma.ClassifiedNoticeWhereInput = {
       AND: [
         classifiedPublicWhere(),
@@ -152,13 +156,12 @@ export class ClassifiedDiscoveryService {
       ...(subject ? { subjects: { some: { subjectId: subject } } } : {}),
       ...(saved ? { saves: { some: { userId: viewer } } } : {}),
     };
-    const records = await this.prisma.classifiedNotice.findMany({
+    const records = await this.listPage(
       where,
-      select: noticeSelect,
-      orderBy,
       skip,
-      take: PAGE_SIZE + 1,
-    });
+      school ? undefined : viewer,
+      school ? undefined : preferred,
+    );
     const items = records.slice(0, PAGE_SIZE);
     const marks =
       viewer && items.length
@@ -176,8 +179,79 @@ export class ClassifiedDiscoveryService {
         ...notice,
         saved: savedIds.has(notice.id),
       })),
-      nextOffset: records.length > PAGE_SIZE ? skip + PAGE_SIZE : null,
+      nextOffset:
+        records.length > PAGE_SIZE && skip + PAGE_SIZE <= MAX_OFFSET
+          ? skip + PAGE_SIZE
+          : null,
     };
+  }
+
+  private async listPage(
+    where: Prisma.ClassifiedNoticeWhereInput,
+    offset: number,
+    viewer?: string,
+    preferred?: string,
+  ) {
+    const take = PAGE_SIZE + 1;
+    if (!viewer && !preferred) {
+      return this.prisma.classifiedNotice.findMany({
+        where,
+        select: noticeSelect,
+        orderBy,
+        skip: offset,
+        take,
+      });
+    }
+    return this.prisma.$transaction(
+      async (tx) => {
+        const plans = viewer
+          ? await tx.userStudyPlan.findMany({
+              where: { userId: viewer },
+              select: {
+                studyPlan: {
+                  select: { career: { select: { facultyId: true } } },
+                },
+              },
+            })
+          : [];
+        const ids = [
+          ...new Set(plans.map(({ studyPlan }) => studyPlan.career.facultyId)),
+        ];
+        if (!ids.length && preferred) ids.push(preferred);
+
+        const find = (
+          filter: Prisma.ClassifiedNoticeWhereInput,
+          skip: number,
+          size: number,
+        ) =>
+          tx.classifiedNotice.findMany({
+            where: filter,
+            select: noticeSelect,
+            orderBy,
+            skip,
+            take: size,
+          });
+        if (!ids.length) return find(where, offset, take);
+
+        const own = { ...where, facultyId: { in: ids } };
+        const first = await find(own, offset, take);
+        if (first.length === take) return first;
+        const skip =
+          offset && !first.length
+            ? Math.max(
+                0,
+                offset - (await tx.classifiedNotice.count({ where: own })),
+              )
+            : 0;
+        const remaining = await find(
+          { ...where, facultyId: { notIn: ids } },
+          skip,
+          take - first.length,
+        );
+        return [...first, ...remaining];
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
   }
 
   async detail(id: string, viewer?: string) {
@@ -213,7 +287,7 @@ export class ClassifiedDiscoveryService {
 
   async save(id: string, userId: string) {
     await this.prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${id}, 0))`;
+      await lockClassifiedNotice(tx, id);
       if (
         !(await tx.classifiedNotice.findFirst({
           where: { id, ...classifiedPublicWhere() },

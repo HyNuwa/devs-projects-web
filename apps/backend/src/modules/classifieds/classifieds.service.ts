@@ -8,6 +8,7 @@ import {
 import { Prisma, type Role } from '../../generated/prisma';
 import { PrismaService } from '../../prisma/prisma.service';
 import { PublicationPolicy } from '../moderation/publication-policy.service';
+import { lockClassifiedNotice } from '../moderation/targets';
 import {
   containsShortenedLink,
   isTutoring,
@@ -92,7 +93,7 @@ export class ClassifiedsService {
         }
         await this.validateCatalog(tx, fields.facultyId, subjectIds);
         await this.assertUnique(tx, authorId, fields, now);
-        const reason = await this.reviewReason(authorId, fields, now);
+        const reason = await this.reviewReason(tx, authorId, fields, now);
         const notice = await tx.classifiedNotice.create({
           data: {
             ...fields,
@@ -165,7 +166,7 @@ export class ClassifiedsService {
         const reason = resubmits
           ? 'RESUBMITTED'
           : current.status === 'PUBLISHED'
-            ? await this.reviewReason(authorId, fields, now)
+            ? await this.reviewReason(tx, authorId, fields, now)
             : null;
         if (
           reason &&
@@ -307,8 +308,7 @@ export class ClassifiedsService {
     authorId: string,
     id: string,
   ) {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${id}, 0))`;
-    await tx.$queryRaw`SELECT id FROM classified_notices WHERE id = ${id}::uuid FOR UPDATE`;
+    await lockClassifiedNotice(tx, id);
     const notice = await tx.classifiedNotice.findFirst({
       where: { id, authorId, deletedAt: null },
     });
@@ -372,6 +372,7 @@ export class ClassifiedsService {
   }
 
   private async reviewReason(
+    tx: Prisma.TransactionClient,
     authorId: string,
     fields:
       | ReturnType<typeof parseClassifiedInput>
@@ -379,10 +380,11 @@ export class ClassifiedsService {
     now: Date,
   ) {
     return (
-      (await this.policy.priorReviewFor(authorId, now)) ??
+      (await this.policy.priorReviewFor(authorId, now, tx)) ??
       (containsShortenedLink(
         fields.title,
         fields.description,
+        fields.condition,
         fields.schedule,
         fields.delivery,
       )
