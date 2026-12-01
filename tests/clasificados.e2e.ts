@@ -34,10 +34,36 @@ test('publishes a sale, gates contact, saves privately and removes a paused avis
     await screen.getByLabel('Estado', { exact: true }).fill('Usada en buen estado');
     await screen.getByLabel('Precio en pesos').fill('12000');
     await screen.getByLabel('Dato de contacto').fill(contact);
+    await browser.evaluate(async () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 640;
+      canvas.height = 420;
+      const context = canvas.getContext('2d')!;
+      context.fillStyle = '#1e40af';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      const jpeg = await (await fetch(canvas.toDataURL('image/jpeg'))).blob();
+      const upload = new DataTransfer();
+      upload.items.add(new File([jpeg], 'calculadora.jpg', { type: 'image/jpeg' }));
+      const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
+      input.files = upload.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
     await screen.getByRole('checkbox', 'Confirmo que mi aviso cumple las normas.').check();
-    await screen.getByRole('button', 'Publicar aviso').tap();
+    const [published] = await Promise.all([
+      browser.waitForResponse(/\/api\/v1\/classifieds$/),
+      screen.getByRole('button', 'Publicar aviso').tap(),
+    ]);
+    if (published.status !== 201) {
+      throw new Error(`JPEG publication returned ${published.status}: ${await published.text()}`);
+    }
     await browser.waitForURL(/\/clasificados\/[0-9a-f-]{36}$/);
     await expect(screen.getByRole('heading', title)).toBeVisible();
+    await expect(screen.getByRole('img', 'Foto 1 del aviso')).toBeVisible();
+    expect(await browser.evaluate(async () => {
+      const image = document.querySelector<HTMLImageElement>('img[alt="Foto 1 del aviso"]')!;
+      await image.decode();
+      return [image.naturalWidth, image.naturalHeight];
+    })).toEqual([640, 420]);
     const rows = await db().$queryRaw<{ id: string }[]>`SELECT id FROM classified_notices WHERE title = ${title}`;
     const id = rows[0]?.id;
     if (!id) throw new Error('No se encontró el aviso recién publicado.');

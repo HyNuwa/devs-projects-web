@@ -12,9 +12,10 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import type { Request } from 'express';
-import sharp from 'sharp';
+import * as sharpModule from 'sharp';
 import { EMPTY } from 'rxjs';
 
+const sharp = sharpModule.default ?? sharpModule;
 const MAX_IMAGES = 5;
 const MAX_BYTES = 5 * 1024 * 1024;
 const Upload = FilesInterceptor('images', MAX_IMAGES, {
@@ -25,6 +26,21 @@ const Upload = FilesInterceptor('images', MAX_IMAGES, {
     fieldSize: 16_384,
   },
 });
+
+function imageError(error: unknown, invalid: BadRequestException): never {
+  if (
+    error instanceof Error &&
+    (/^Input buffer (?:has corrupt header:|contains unsupported image format$)/.test(
+      error.message,
+    ) ||
+      /^(?:VipsJpeg: (?:premature end of JPEG image|JPEG datastream contains no image|(?:corrupt|invalid) JPEG data)|vipspng: libpng read error|webp: unable to (?:parse image|read pixels))/im.test(
+        error.message,
+      ))
+  ) {
+    throw invalid;
+  }
+  throw error;
+}
 
 @Injectable()
 export class ClassifiedUpload implements NestInterceptor {
@@ -57,30 +73,30 @@ export class ClassifiedPhotos {
     process.env.CLASSIFIEDS_PHOTO_ROOT ?? 'private-uploads/classifieds',
   );
 
-  async prepare(files: Express.Multer.File[]) {
+  async prepare(files: Pick<Express.Multer.File, 'buffer'>[]) {
     return Promise.all(
       files.map(async (file, position) => {
-        try {
-          const image = sharp(file.buffer, { limitInputPixels: 24_000_000 });
-          const { format } = await image.metadata();
-          if (!format || !['jpeg', 'png', 'webp'].includes(format))
-            throw new Error();
-          const bytes = await image
-            .rotate()
-            .resize({
-              width: 1200,
-              height: 1200,
-              fit: 'inside',
-              withoutEnlargement: true,
-            })
-            .webp()
-            .toBuffer();
-          return { position, storageKey: `${randomUUID()}.webp`, bytes };
-        } catch {
-          throw new BadRequestException(
-            `La foto ${position + 1} no es un JPG, PNG o WebP válido.`,
-          );
-        }
+        const invalid = new BadRequestException(
+          `La foto ${position + 1} no es un JPG, PNG o WebP válido.`,
+        );
+        if (!file.buffer.length) throw invalid;
+        const image = sharp(file.buffer, { limitInputPixels: 24_000_000 });
+        const { format } = await image
+          .metadata()
+          .catch((error: unknown) => imageError(error, invalid));
+        if (!format || !['jpeg', 'png', 'webp'].includes(format)) throw invalid;
+        const bytes = await image
+          .rotate()
+          .resize({
+            width: 1200,
+            height: 1200,
+            fit: 'inside',
+            withoutEnlargement: true,
+          })
+          .webp()
+          .toBuffer()
+          .catch((error: unknown) => imageError(error, invalid));
+        return { position, storageKey: `${randomUUID()}.webp`, bytes };
       }),
     );
   }

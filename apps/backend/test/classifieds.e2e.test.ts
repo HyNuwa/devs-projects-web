@@ -1,6 +1,6 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { randomUUID } from 'node:crypto';
-import sharp from 'sharp';
+import * as sharpModule from 'sharp';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FI_UNJU_FACULTY_ID } from '../src/modules/institutions/institutions.constants';
@@ -13,6 +13,7 @@ import {
   type E2eUser,
 } from './support/e2e-app';
 
+const sharp = sharpModule.default ?? sharpModule;
 const url = '/api/v1/classifieds';
 const sale = {
   facultyId: FI_UNJU_FACULTY_ID,
