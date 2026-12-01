@@ -48,7 +48,11 @@ export class ContributionPoints {
   async published(
     tx: Tx,
     contribution: Contribution,
-    options: { appeal?: boolean; replayAt?: Date } = {},
+    options: {
+      appeal?: boolean;
+      replayAt?: Date;
+      restoresRetiro?: boolean;
+    } = {},
   ) {
     const points = CONTRIBUTION_POINTS[contribution.type];
     if (contribution.isAnonymous || !points) return;
@@ -60,6 +64,9 @@ export class ContributionPoints {
       amount,
       appeal: options.appeal,
       replayAt: options.replayAt,
+      ...(contribution.type === 'EVENT' && options.restoresRetiro
+        ? { reinstate: true }
+        : {}),
     });
     if (contribution.type === 'MATERIAL') {
       // Its «Me sirvió» count again, oldest first, within the caps; the last
@@ -79,23 +86,11 @@ export class ContributionPoints {
         );
       }
     }
-    if (contribution.type === 'EVENT') {
-      const priorPopularity = await tx.pointTransaction.findFirst({
-        where: {
-          reason: 'EVENT_POPULAR',
-          referenceId: contribution.id,
-          amount: { gt: 0 },
-        },
-        select: { id: true },
+    if (contribution.type === 'EVENT' && options.restoresRetiro) {
+      await this.eventPopular(tx, contribution.authorId, contribution.id, {
+        appeal: options.appeal,
+        reinstate: true,
       });
-      if (priorPopularity) {
-        await this.eventPopular(
-          tx,
-          contribution.authorId,
-          contribution.id,
-          options,
-        );
-      }
     }
   }
 
@@ -103,14 +98,14 @@ export class ContributionPoints {
     tx: Tx,
     authorId: string,
     eventId: string,
-    options: { appeal?: boolean } = {},
+    options: { appeal?: boolean; reinstate?: boolean } = {},
   ) {
     await this.ledger.award(tx, {
       userId: authorId,
       reason: 'EVENT_POPULAR',
       referenceId: eventId,
       amount: 5,
-      appeal: options.appeal,
+      ...options,
     });
   }
 

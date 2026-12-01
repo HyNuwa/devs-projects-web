@@ -17,18 +17,17 @@ function setup() {
     { revoke: vi.fn() } as unknown as PioneerBonus,
     { marked: vi.fn() } as unknown as HelpfulPoints,
   );
-  const tx = { pointTransaction: { findFirst: vi.fn() } };
+  const tx = {} as Prisma.TransactionClient;
   return {
     ledger,
     points,
-    tx: tx as unknown as Prisma.TransactionClient,
-    priorAward: tx.pointTransaction.findFirst,
+    tx,
   };
 }
 
 describe('ContributionPoints', () => {
   it('awards event publication, reverses both movements and restores prior popularity', async () => {
-    const { ledger, points, tx, priorAward } = setup();
+    const { ledger, points, tx } = setup();
     const event = { type: 'EVENT', id: 'event-1', isAnonymous: false } as const;
 
     await points.published(tx, { ...event, authorId: 'user-1' });
@@ -48,11 +47,10 @@ describe('ContributionPoints', () => {
       [tx, { reason: 'EVENT_POPULAR', referenceId: event.id }],
     ]);
     expect(ledger.revertMatching).not.toHaveBeenCalled();
-    priorAward.mockResolvedValue({ id: 'award-1' });
     await points.published(
       tx,
       { ...event, authorId: 'user-1' },
-      { appeal: true },
+      { appeal: true, restoresRetiro: true },
     );
     expect(ledger.award).toHaveBeenLastCalledWith(
       tx,
@@ -61,6 +59,7 @@ describe('ContributionPoints', () => {
         referenceId: event.id,
         amount: 5,
         appeal: true,
+        reinstate: true,
       }),
     );
   });

@@ -4,6 +4,9 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { FI_UNJU_FACULTY_ID } from '../src/modules/institutions/institutions.constants';
+import { jujuyMonth, monthKey } from '../src/modules/events/event-rules';
+import { PointLedger } from '../src/modules/ranking/point-ledger';
+import { rebuildPoints } from '../src/modules/ranking/rebuild-points';
 import type { PrismaService } from '../src/prisma/prisma.service';
 import {
   bearer,
@@ -28,6 +31,20 @@ describe('Organizadores (e2e)', () => {
     contact: 'club@example.test',
     facultyId: FI_UNJU_FACULTY_ID,
   };
+  const events = '/api/v1/events';
+  const eventPayload = () => ({
+    title: `Taller ${randomUUID()}`,
+    description: 'Un taller práctico para aprender programación.',
+    category: 'WORKSHOP',
+    facultyId: FI_UNJU_FACULTY_ID,
+    audience: 'FACULTY',
+    modality: 'IN_PERSON',
+    place: 'Aula 15',
+    dates: [
+      { startsAt: new Date(Date.now() + 2 * 24 * 3_600_000).toISOString() },
+    ],
+    confirmed: true,
+  });
 
   beforeAll(async () => {
     ({ app, prisma } = await createE2eApp());
@@ -51,6 +68,171 @@ describe('Organizadores (e2e)', () => {
       [method](path)
       .set('Authorization', bearer(app, as));
   }
+
+  it('resets the publication cap at midnight in Jujuy, not UTC', async () => {
+    const author = await createUser(prisma);
+    const ledger = app.get(PointLedger);
+    const award = (at: string) =>
+      prisma.$transaction((tx) =>
+        ledger.award(tx, {
+          userId: author.id,
+          reason: 'EVENT_PUBLISHED',
+          referenceId: randomUUID(),
+          amount: 5,
+          replayAt: new Date(at),
+        }),
+      );
+    for (let i = 0; i < 4; i++)
+      expect(await award('2027-01-31T23:30:00Z')).toBe(true);
+    expect(await award('2027-02-01T02:59:59.999Z')).toBe(false);
+    expect(await award('2027-02-01T03:00:00Z')).toBe(true);
+  });
+
+  it('reinstates both earned movements on accepted appeal during a sanction and a full later month', async () => {
+    const author = await createUser(prisma);
+    const ledger = app.get(PointLedger);
+    const published = await api('post', events, author)
+      .send(eventPayload())
+      .expect(201);
+    const eventId = published.body.event.id as string;
+    const original = await prisma.pointTransaction.findFirstOrThrow({
+      where: { referenceId: eventId },
+    });
+    await prisma.pointTransaction.update({
+      where: { id: original.id },
+      data: { createdAt: new Date('2020-01-01T05:00:00Z') },
+    });
+    for (let i = 0; i < 4; i++) {
+      expect(
+        await prisma.$transaction((tx) =>
+          ledger.award(tx, {
+            userId: author.id,
+            reason: 'EVENT_PUBLISHED',
+            referenceId: randomUUID(),
+            amount: 5,
+          }),
+        ),
+      ).toBe(true);
+    }
+    await prisma.event.update({
+      where: { id: eventId },
+      data: { interestCount: 19 },
+    });
+    await api('put', `${events}/${eventId}/interest`, member).expect(200);
+    const reporter = await createUser(prisma);
+    await api('post', '/api/v1/reports', reporter)
+      .send({
+        targetType: 'EVENT',
+        targetId: eventId,
+        reason: 'DATOS_PERSONALES',
+      })
+      .expect(202);
+    const caso = await prisma.moderationCase.findFirstOrThrow({
+      where: { eventId, status: 'OPEN' },
+    });
+    const active = () =>
+      prisma.pointTransaction.findMany({
+        where: { referenceId: eventId, amount: { gt: 0 }, reversedBy: null },
+        select: { reason: true },
+      });
+    const hasBadge = async () => {
+      const { body: result } = await api(
+        'get',
+        '/api/v1/me/badges',
+        author,
+      ).expect(200);
+      return (result as { earned: { slug: string }[] }).earned.some(
+        ({ slug }) => slug === 'anfitrion',
+      );
+    };
+    const both = [{ reason: 'EVENT_PUBLISHED' }, { reason: 'EVENT_POPULAR' }];
+    expect(await active()).toEqual(expect.arrayContaining(both));
+    expect(await hasBadge()).toBe(true);
+    await prisma.event.update({
+      where: { id: eventId },
+      data: { status: 'HIDDEN', hiddenAt: new Date() },
+    });
+    expect(await hasBadge()).toBe(true);
+    expect(await active()).toHaveLength(2);
+    await api('post', `/api/v1/moderation/cases/${caso.id}/decision`, moderator)
+      .send({
+        decision: 'REMOVE',
+        reason: 'Hay datos personales',
+      })
+      .expect(201);
+    expect(await active()).toEqual([]);
+    expect(await hasBadge()).toBe(false);
+    const appeal = await api('post', '/api/v1/me/appeals', author)
+      .send({
+        kind: 'RETIRO',
+        caseId: caso.id,
+        explanation: 'El contacto corresponde a la facultad y es público.',
+      })
+      .expect(201);
+    await prisma.user.update({
+      where: { id: author.id },
+      data: { mutedUntil: new Date(Date.now() + 3_600_000) },
+    });
+    await api(
+      'post',
+      `/api/v1/moderation/appeals/${appeal.body.id as string}/answer`,
+      admin,
+    )
+      .send({
+        accept: true,
+        answer: 'Se retiró por error y corresponde restaurarlo.',
+      })
+      .expect(201);
+    expect(await active()).toEqual(expect.arrayContaining(both));
+    expect(await hasBadge()).toBe(true);
+    const movements = () =>
+      prisma.pointTransaction.findMany({
+        where: { userId: author.id },
+        orderBy: { id: 'asc' },
+      });
+    const before = await movements();
+    await rebuildPoints(prisma, { userIds: [author.id], apply: true });
+    expect(await movements()).toEqual(before);
+  });
+
+  it('does not publish for an organizer revoked while create is waiting on its row', async () => {
+    const pending = await api('post', organizations, owner)
+      .send(body)
+      .expect(201);
+    const id = pending.body.id as string;
+    await api('post', `${staff}/${id}/approve`, admin)
+      .send({ reason: 'Contacto confirmado' })
+      .expect(201);
+    const payload = { ...eventPayload(), organizationId: id };
+    const observer = await prisma.$transaction(async (tx) => {
+      const [blocker] = await tx.$queryRaw<
+        { pid: number }[]
+      >`SELECT pg_backend_pid() AS pid`;
+      await tx.$queryRaw`SELECT id FROM organizations WHERE id = ${id}::uuid FOR UPDATE`;
+      const publishing = api('post', events, owner)
+        .send(payload)
+        .then((result) => result);
+      const deadline = Date.now() + 3000;
+      while (true) {
+        const [pendingLock] = await prisma.$queryRaw<{ waiting: boolean }[]>`
+          SELECT EXISTS (
+            SELECT 1 FROM pg_stat_activity
+            WHERE ${blocker.pid}::int = ANY(pg_blocking_pids(pid))
+          ) AS waiting`;
+        if (pendingLock.waiting) break;
+        if (Date.now() >= deadline)
+          throw new Error('Create did not wait on the organization lock');
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      }
+      await tx.organization.update({
+        where: { id },
+        data: { status: 'REVOKED', reason: 'Verificación retirada' },
+      });
+      return { publishing };
+    });
+    expect((await observer.publishing).status).toBe(403);
+    expect(await prisma.event.count({ where: { organizationId: id } })).toBe(0);
+  });
 
   it('caps publication points and awards popularity once across concurrent marks', async () => {
     const author = await createUser(prisma);
@@ -123,6 +305,10 @@ describe('Organizadores (e2e)', () => {
   });
 
   it('accepts a private pending request and reserves its decision and contact for admins', async () => {
+    const muted = await createUser(prisma, 'USER', {
+      mutedUntil: new Date(Date.now() + 3_600_000),
+    });
+    await api('post', organizations, muted).send(body).expect(403);
     await api('post', organizations, owner)
       .send({ ...body, contact: 'n/a' })
       .expect(400);
@@ -131,6 +317,9 @@ describe('Organizadores (e2e)', () => {
       .expect(201);
     const id = pending.body.id;
     expect(pending.body).toMatchObject({ status: 'PENDING' });
+    await api('post', events, owner)
+      .send({ ...eventPayload(), organizationId: id })
+      .expect(403);
     const personal = await api('get', `${organizations}/mine`, owner).expect(
       200,
     );
@@ -167,6 +356,16 @@ describe('Organizadores (e2e)', () => {
       moderator,
     ).expect(200);
     expect(modAudit.body.items).toEqual([]);
+    const rejected = await api('post', organizations, owner)
+      .send({ ...body, contact: 'https://example.test/club' })
+      .expect(201);
+    const rejectedId = rejected.body.id as string;
+    await api('post', `${staff}/${rejectedId}/reject`, admin)
+      .send({ reason: 'No acreditó el contacto' })
+      .expect(201);
+    await api('post', events, owner)
+      .send({ ...eventPayload(), organizationId: rejectedId })
+      .expect(403);
   });
 
   it('restricts removal by scope and audits the scoped removal', async () => {
@@ -254,6 +453,12 @@ describe('Organizadores (e2e)', () => {
       })
       .expect(201);
     expect(prior.body.outcome).toBe('PENDING_REVIEW');
+    const priorId = prior.body.event.id as string;
+    const priorAward = () =>
+      prisma.pointTransaction.count({
+        where: { referenceId: priorId, reason: 'EVENT_PUBLISHED', amount: 5 },
+      });
+    expect(await priorAward()).toBe(0);
     const published = await api('post', events, member)
       .field('payload', JSON.stringify(payload))
       .expect(201);
@@ -296,6 +501,14 @@ describe('Organizadores (e2e)', () => {
     expect(filtered.body.items).toEqual([
       expect.objectContaining({ eventId, backing: { id, name: body.name } }),
     ]);
+    const month = monthKey(jujuyMonth(new Date(startsAt)));
+    const calendar = `${events}/month?month=${month}&followed=true`;
+    await request(app.getHttpServer()).get(calendar).expect(401);
+    expect(
+      (await api('get', calendar, outsider).expect(200)).body,
+    ).toMatchObject({
+      days: [{ entries: [expect.objectContaining({ eventId })] }],
+    });
     await api('delete', follow, outsider).expect(200);
     expect(
       (await api('get', `${events}?followed=true`, outsider).expect(200)).body
@@ -314,5 +527,16 @@ describe('Organizadores (e2e)', () => {
       (await api('get', `${events}?followed=true`, outsider).expect(200)).body
         .items,
     ).toEqual([]);
+    const review = await prisma.moderationCase.findFirstOrThrow({
+      where: { eventId: priorId, status: 'OPEN' },
+    });
+    await api(
+      'post',
+      `/api/v1/moderation/cases/${review.id}/decision`,
+      moderator,
+    )
+      .send({ decision: 'APPROVE' })
+      .expect(201);
+    expect(await priorAward()).toBe(1);
   });
 });
