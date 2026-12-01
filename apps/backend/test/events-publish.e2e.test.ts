@@ -673,6 +673,31 @@ describe('POST /events (e2e)', () => {
       });
 
       it.each([
+        ['an end', 'endsAt'],
+        ['a start', 'startsAt'],
+      ])(
+        'refuses a fecha with %s that is not a time, saying only that',
+        async (_case, field) => {
+          const year = new Date().getUTCFullYear() + 1;
+          const valid = {
+            startsAt: `${year}-01-10T17:30:00-03:00`,
+            endsAt: `${year}-01-10T19:30:00-03:00`,
+          };
+
+          for (const malformed of [`${year}-01-10T25:99:00-03:00`, 'mañana']) {
+            const response = await expectRefused(
+              validEvent({ dates: [{ ...valid, [field]: malformed }] }),
+              `dates.0.${field}: indicá la fecha y hora con su zona horaria (por ejemplo -03:00)`,
+            );
+
+            const message = JSON.stringify(response.body.message);
+            expect(message).not.toContain('después del inicio');
+            expect(message).not.toContain('7 días');
+          }
+        },
+      );
+
+      it.each([
         ['a start that is not a date', { startsAt: 'mañana' }],
         ['no start', { endsAt: iso(inDays(7)) }],
       ])('refuses %s', async (_case, fecha) => {

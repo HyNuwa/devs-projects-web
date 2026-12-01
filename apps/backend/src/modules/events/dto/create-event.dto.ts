@@ -57,12 +57,23 @@ const HTTPS_LINK = {
 const HTTPS_LINK_MESSAGE =
   '$property: los enlaces tienen que empezar con https://';
 
+/**
+ * How long a fecha lasts, in milliseconds, or null when either time is missing
+ * or unreadable: the format rule reports that one, so the rules that compare the
+ * two times stay silent.
+ */
+function fechaLengthMs(endsAt: unknown, args: ValidationArguments) {
+  const { startsAt } = args.object as { startsAt?: unknown };
+  if (typeof endsAt !== 'string' || typeof startsAt !== 'string') return null;
+  const length = new Date(endsAt).getTime() - new Date(startsAt).getTime();
+  return Number.isNaN(length) ? null : length;
+}
+
 @ValidatorConstraint({ name: 'endsAfterStart', async: false })
 class EndsAfterStartConstraint implements ValidatorConstraintInterface {
   validate(endsAt: unknown, args: ValidationArguments) {
-    const { startsAt } = args.object as { startsAt?: unknown };
-    if (typeof endsAt !== 'string' || typeof startsAt !== 'string') return true;
-    return new Date(endsAt).getTime() > new Date(startsAt).getTime();
+    const length = fechaLengthMs(endsAt, args);
+    return length === null || length > 0;
   }
 
   defaultMessage() {
@@ -76,11 +87,8 @@ const MAX_FECHA_MS = 7 * 24 * 3_600_000;
 @ValidatorConstraint({ name: 'lastsAtMostSevenDays', async: false })
 class LastsAtMostSevenDaysConstraint implements ValidatorConstraintInterface {
   validate(endsAt: unknown, args: ValidationArguments) {
-    const { startsAt } = args.object as { startsAt?: unknown };
-    if (typeof endsAt !== 'string' || typeof startsAt !== 'string') return true;
-    return (
-      new Date(endsAt).getTime() - new Date(startsAt).getTime() <= MAX_FECHA_MS
-    );
+    const length = fechaLengthMs(endsAt, args);
+    return length === null || length <= MAX_FECHA_MS;
   }
 
   defaultMessage() {
