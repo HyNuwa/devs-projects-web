@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
-import type { Prisma } from '../../generated/prisma';
+import { Prisma } from '../../generated/prisma';
 import { PrismaService } from '../../prisma/prisma.service';
 import { decodeHtml, htmlToText } from './html-to-text';
 import { PlanFetcher } from './plan-fetcher';
@@ -33,6 +33,14 @@ export type PlanReading = {
 /** `linked`: the plan a page pointed to, page or PDF. */
 type Trace = { linked: string | null; sources: PlanReading['sources'] };
 type Reservation = { id: string; createdAt: Date };
+const RETRYABLE_FINALIZATION_ERRORS = new Set([
+  'P1001',
+  'P1002',
+  'P1017',
+  'P2024',
+  'P2028',
+  'P2034',
+]);
 
 function lockDailyLimit(tx: Prisma.TransactionClient) {
   return tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('plan-reading:daily'))`;
@@ -220,7 +228,7 @@ export class PlanReadingService {
     );
   }
 
-  private record(
+  private async record(
     reservation: Reservation,
     actorId: string,
     careerId: string,
@@ -235,26 +243,46 @@ export class PlanReadingService {
       durationMs: number;
     },
   ) {
-    return this.prisma.$transaction(async (tx) => {
-      await lockDailyLimit(tx);
-      await tx.moderationEvent.create({
-        data: {
-          actorId,
-          action: 'CATALOG_PLAN_READ',
-          createdAt: reservation.createdAt,
-          metadata: {
-            kind: 'CAREER',
-            id: careerId,
-            label,
-            before: null,
-            after: result,
-          },
+    const finalize = () =>
+      this.prisma.$transaction(
+        async (tx) => {
+          await lockDailyLimit(tx);
+          const id = reservation.id;
+          const existing = await tx.moderationEvent.findUnique({
+            where: { id },
+            select: { id: true },
+          });
+          if (existing) return;
+          await tx.moderationEvent.create({
+            data: {
+              id,
+              actorId,
+              action: 'CATALOG_PLAN_READ',
+              createdAt: reservation.createdAt,
+              metadata: {
+                kind: 'CAREER',
+                id: careerId,
+                label,
+                before: null,
+                after: result,
+              },
+            },
+          });
+          await tx.planReadingReservation.deleteMany({ where: { id } });
         },
-      });
-      await tx.planReadingReservation.deleteMany({
-        where: { id: reservation.id },
-      });
-    });
+        { isolationLevel: 'ReadCommitted' },
+      );
+    try {
+      await finalize();
+    } catch (error) {
+      if (
+        !(error instanceof Prisma.PrismaClientKnownRequestError) ||
+        !RETRYABLE_FINALIZATION_ERRORS.has(error.code)
+      ) {
+        throw error;
+      }
+      await finalize();
+    }
   }
 }
 
