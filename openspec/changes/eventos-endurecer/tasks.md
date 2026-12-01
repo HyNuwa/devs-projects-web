@@ -36,8 +36,8 @@ Units A, B and C have disjoint edit surfaces and may run in parallel. Every task
 
 ## 4. Verification and review
 
-- [ ] 4.1 Full verification on a fresh throwaway PostgreSQL 17 cluster: backend lint, tsc (2 known), build, Jest, Vitest, both e2e batches, Jest e2e, migration suite (64/66 known on PG 17); frontend lint (5 known warnings), tsc, Vitest, build; UI e2e
-- [ ] 4.2 Read-only review by Devin on Fable 5.2, tree hash unchanged; confirmed should-fix findings fixed test-first, nits listed as follow-ups
+- [x] 4.1 Full verification on a fresh throwaway PostgreSQL 17 cluster: backend lint, tsc (2 known), build, Jest, Vitest, both e2e batches, Jest e2e, migration suite (64/66 known on PG 17); frontend lint (5 known warnings), tsc, Vitest, build; UI e2e
+- [x] 4.2 Read-only review by Devin on Fable 5.2, tree hash unchanged; confirmed should-fix findings fixed test-first, nits listed as follow-ups
 
 ## Notes
 
@@ -45,3 +45,37 @@ Units A, B and C have disjoint edit surfaces and may run in parallel. Every task
 - Orchestrator fixes after the units: `events-moderation.e2e.test.ts` now expects the evento title as caso label (2.8); `confirmed` keeps its raw-value transform without `@IsBoolean()`, because `StrictBoolean()` added an English «must be a boolean value» next to the Spanish message (RED test in `events-hardening-dto.e2e.test.ts`).
 - The resubmitted reason reuses the app's existing copy «Lo reenviaste: moderación lo revisa de nuevo antes de publicarlo.»; the publishing delta spec says so.
 - The UI-e2e weekend seed waits (at most 60 s) when the Jujuy week is about to end, then seeds the next weekend.
+
+## Verification (final, on 4f067d0)
+
+Fresh throwaway PostgreSQL 17.0 cluster on 127.0.0.1:55479 (builtin C.UTF-8, UTC), synthetic ignored `apps/backend/.env`, fail-closed guard before every database step, offline install, no downloads.
+
+| Step | Result |
+|---|---|
+| backend eslint | 0 problems |
+| backend tsc | 2 errors, the known pre-existing pair |
+| nest build | ok |
+| Jest | 335/335 |
+| backend Vitest | 481/481 |
+| backend e2e batch 1 / 2 | 614/614, 320/320 |
+| Jest e2e | 2/2 |
+| migration suite | 64/66, the known PostgreSQL 17 pair (23001 vs 23503) |
+| frontend eslint | 5 known warnings |
+| frontend tsc | 0 |
+| frontend Vitest | 1068/1068 |
+| next build | ok (run with `NODE_ENV` unset) |
+| UI e2e | 12/12 on a fresh `_e2e` database (the eventos UI tests refuse a database where their accounts already exist) |
+
+## Review
+
+- Fable 5.2, read-only (`--permission-mode auto`), tree hash identical before and after. 0 blockers, 2 should-fix, 5 nits.
+- Should-fix 1: an edit going to revisión previa and a report could deadlock (row lock and report advisory lock taken in opposite orders). Fixed in `4f067d0`: the edit takes the advisory lock before the row. RED: 500 and a PostgreSQL deadlock; GREEN: 202 and 409 `EVENT_UNDER_REPORT`.
+- Should-fix 2: description search did not fold like the title and the query. Fixed in `4f067d0` (NFD and every combining mark); RED: «Jūdō» in a description not found by «judo».
+- Nit 3 (the earlier-month test can be cut by the cap on a reused database) fixed in `4f067d0`.
+- Scoped re-review: findings 1–3 FIXED, no new blocker or should-fix, tree hash identical.
+- Follow-ups (not acted on):
+  - The UI-e2e weekend seed blocks with `Atomics.wait`, up to 61 s.
+  - Historial still names evento retiros and auto-hides «Evento».
+  - A stripped `images.N:` prefix no longer says which flyer failed.
+  - The combining-mark ranges are built at every module load (about 0.1 s).
+  - The SQL `\s` and `lower()` depend on the database locale, unlike `normalizeEventTitle`.
