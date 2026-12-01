@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 
-import type { Prisma } from '../../generated/prisma';
+import type { Prisma, PublicationStatus } from '../../generated/prisma';
 import { PrismaService } from '../../prisma/prisma.service';
 import { PublicationPolicy } from '../moderation/publication-policy.service';
 import {
@@ -123,6 +123,28 @@ const dateRows = (dates: EventDateDto[]) =>
     startsAt: new Date(startsAt),
     endsAt: endsAt ? new Date(endsAt) : null,
   }));
+
+type DateRow = ReturnType<typeof dateRows>[number];
+
+/**
+ * Design 1: a stored fecha with the same start and end as an incoming one
+ * keeps its id, so a shared `?date=` link keeps selecting it. Each stored fecha
+ * matches one incoming fecha at most.
+ */
+function diffDates(stored: (DateRow & { id: string })[], incoming: DateRow[]) {
+  const unmatched = [...stored];
+  const created = incoming.filter(({ startsAt, endsAt }) => {
+    const index = unmatched.findIndex(
+      (fecha) =>
+        fecha.startsAt.getTime() === startsAt.getTime() &&
+        (fecha.endsAt?.getTime() ?? null) === (endsAt?.getTime() ?? null),
+    );
+    if (index === -1) return true;
+    unmatched.splice(index, 1);
+    return false;
+  });
+  return { removed: unmatched.map(({ id: dateId }) => dateId), created };
+}
 
 @Injectable()
 export class EventsService {
@@ -257,10 +279,7 @@ export class EventsService {
       await this.lockAuthor(tx, authorId);
       // A parallel edit may have changed the status read above (a rejected
       // evento resubmitted twice would open two casos).
-      const { status } = await tx.event.findUniqueOrThrow({
-        where: { id },
-        select: { status: true },
-      });
+      const status = await this.lockEvent(tx, id);
       if (status !== current.status) {
         throw new ConflictException({
           code: 'EVENT_CHANGED',
@@ -290,18 +309,22 @@ export class EventsService {
         dto.dates,
         id,
       );
+      const { removed, created } = diffDates(
+        await tx.eventDate.findMany({
+          where: { eventId: id },
+          select: { id: true, startsAt: true, endsAt: true },
+        }),
+        dateRows(dto.dates),
+      );
       await tx.event.update({
         where: { id },
         data: {
           ...fields,
-          // A resubmission has no prior-review code of its own.
+          // A resubmission stores RESUBMITTED as its reason (design 3).
           ...(reason
-            ? {
-                status: 'PENDING_REVIEW' as const,
-                reviewReason: resubmits ? null : reason,
-              }
+            ? { status: 'PENDING_REVIEW' as const, reviewReason: reason }
             : {}),
-          dates: { deleteMany: {}, create: dateRows(dto.dates) },
+          dates: { deleteMany: { id: { in: removed } }, create: created },
         },
       });
       if (reason) {
@@ -388,9 +411,9 @@ export class EventsService {
    */
   async remove(authorId: string, id: string, now = new Date()) {
     await this.findOwnEvent(authorId, id, 'eliminar');
-    await this.prisma.event.update({
-      where: { id },
-      data: { deletedAt: now },
+    await this.prisma.$transaction(async (tx) => {
+      await this.lockEvent(tx, id);
+      await tx.event.update({ where: { id }, data: { deletedAt: now } });
     });
   }
 
@@ -415,6 +438,23 @@ export class EventsService {
       throw new ForbiddenException(`Solo el autor puede ${action} este evento`);
     }
     return event;
+  }
+
+  /**
+   * Locks the evento's row until `tx` ends and answers its status; a deleted
+   * evento is not found. Moderation decisions take the same row lock, so they
+   * and edits and deletes serialise (design 2).
+   */
+  private async lockEvent(tx: Prisma.TransactionClient, id: string) {
+    const [row] = await tx.$queryRaw<
+      { status: PublicationStatus; deletedAt: Date | null }[]
+    >`
+      SELECT "status"::text AS "status", "deleted_at" AS "deletedAt"
+      FROM "events" WHERE "id" = ${id}::uuid FOR UPDATE`;
+    if (!row || row.deletedAt) {
+      throw new NotFoundException('Evento no encontrado');
+    }
+    return row.status;
   }
 
   /** Serialises the author's creations and edits until `tx` ends. */

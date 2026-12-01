@@ -610,6 +610,68 @@ describe('PATCH and DELETE /events/:id (e2e)', () => {
         expect(await persistedDates(id)).toEqual(dates);
       });
 
+      it('«Shared fecha link after an edit»: an unchanged fecha keeps its id and its link, a fecha whose time changed gets a new one', async () => {
+        const author = await createUser(prisma);
+        const kept = { startsAt: iso(inDays(7)) };
+        const movedStart = inDays(8);
+        const moved = {
+          startsAt: iso(movedStart),
+          endsAt: iso(new Date(movedStart.getTime() + 2 * HOUR_MS)),
+        };
+        const { id, body } = await seedEvent(
+          author,
+          validEvent({ dates: [kept, moved] }),
+        );
+        const [keptRow, movedRow] = await prisma.eventDate.findMany({
+          where: { eventId: id },
+          orderBy: { startsAt: 'asc' },
+        });
+        const movedTo = {
+          startsAt: moved.startsAt,
+          endsAt: iso(new Date(movedStart.getTime() + 3 * HOUR_MS)),
+        };
+        const added = { startsAt: iso(inDays(12)) };
+
+        await expectUpdated(
+          await patch(author, id, {
+            ...body,
+            place: 'Aula 8',
+            dates: [added, kept, movedTo],
+          }),
+          id,
+        );
+
+        const rows = await prisma.eventDate.findMany({
+          where: { eventId: id },
+          orderBy: { startsAt: 'asc' },
+        });
+        expect(
+          rows.map(({ startsAt, endsAt }) => ({
+            startsAt: iso(startsAt),
+            endsAt: endsAt && iso(endsAt),
+          })),
+        ).toEqual([
+          { ...kept, endsAt: null },
+          movedTo,
+          { ...added, endsAt: null },
+        ]);
+        expect(rows[0].id).toBe(keptRow.id);
+        expect([keptRow.id, movedRow.id]).not.toContain(rows[1].id);
+        expect([keptRow.id, movedRow.id]).not.toContain(rows[2].id);
+        const ficha = await api().get(`/api/v1/events/${id}`).query({
+          date: keptRow.id,
+        });
+        expect(ficha.status).toBe(200);
+        expect(ficha.body).toMatchObject({
+          place: 'Aula 8',
+          selectedDate: {
+            id: keptRow.id,
+            startsAt: kept.startsAt,
+            endsAt: null,
+          },
+        });
+      });
+
       it.each([
         [
           'a past fecha the evento did not have',
@@ -1048,8 +1110,16 @@ describe('PATCH and DELETE /events/:id (e2e)', () => {
         const row = await prisma.event.findUniqueOrThrow({ where: { id } });
         expect(row).toMatchObject({
           status: 'PENDING_REVIEW',
-          reviewReason: null,
+          reviewReason: 'RESUBMITTED',
           registrationUrl: 'https://forms.example.com/git',
+        });
+        const editable = await api()
+          .get(`/api/v1/events/${id}/edit`)
+          .set('Authorization', bearer(app, author));
+        expect(editable.status).toBe(200);
+        expect(editable.body).toMatchObject({
+          status: 'PENDING_REVIEW',
+          reviewReason: 'RESUBMITTED',
         });
         const cases = await prisma.moderationCase.findMany({
           where: { eventId: id },
@@ -1096,21 +1166,27 @@ describe('PATCH and DELETE /events/:id (e2e)', () => {
           }),
         ]);
 
-        expect(responses.map(({ status }) => status).sort()).toEqual([
-          200, 409,
-        ]);
+        // The second save either waited for the first (409) or started after
+        // it committed, when the evento was already in revisión previa (200).
+        expect([
+          [200, 409],
+          [200, 200],
+        ]).toContainEqual(responses.map(({ status }) => status).sort());
+        for (const refused of responses.filter(
+          ({ status }) => status === 409,
+        )) {
+          expect(refused.body).toMatchObject({
+            code: 'EVENT_CHANGED',
+            message:
+              'El evento cambió mientras lo editabas. Recargá la página y probá de nuevo.',
+          });
+        }
         expect(
-          responses.find(({ status }) => status === 409)?.body,
-        ).toMatchObject({
-          code: 'EVENT_CHANGED',
-          message:
-            'El evento cambió mientras lo editabas. Recargá la página y probá de nuevo.',
-        });
-        expect(
-          await prisma.moderationCase.count({
-            where: { eventId: id, kind: 'PRIOR_REVIEW', status: 'OPEN' },
+          await prisma.moderationCase.findMany({
+            where: { eventId: id, status: 'OPEN' },
+            select: { kind: true },
           }),
-        ).toBe(1);
+        ).toEqual([{ kind: 'PRIOR_REVIEW' }]);
         expect(
           await prisma.moderationEvent.count({
             where: { eventId: id, action: 'RESUBMITTED' },
