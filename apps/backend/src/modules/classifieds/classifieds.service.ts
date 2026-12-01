@@ -70,27 +70,13 @@ export class ClassifiedsService {
     files: Express.Multer.File[] = [],
   ) {
     const { subjectIds, ...fields } = parseClassifiedInput(input);
+    await this.assertCreationLimit(this.prisma, authorId, new Date());
     const images = await this.preparePhotos(fields.intent, files);
     try {
       return await this.prisma.$transaction(async (tx) => {
         await this.lockAuthor(tx, authorId);
         const now = new Date();
-        const boundary = new Date(now.getTime() - DAY_MS);
-        const created = await tx.classifiedNotice.findMany({
-          where: { authorId, createdAt: { gt: boundary } },
-          select: { createdAt: true },
-          orderBy: { createdAt: 'asc' },
-          take: DAILY_LIMIT,
-        });
-        if (created.length >= DAILY_LIMIT) {
-          throw new HttpException(
-            {
-              message: 'Llegaste al límite de cinco avisos en 24 horas.',
-              retryAt: new Date(created[0].createdAt.getTime() + DAY_MS),
-            },
-            429,
-          );
-        }
+        await this.assertCreationLimit(tx, authorId, now);
         await this.validateCatalog(tx, fields.facultyId, subjectIds);
         await this.assertUnique(tx, authorId, fields, now);
         const reason = await this.reviewReason(tx, authorId, fields, now);
@@ -301,6 +287,28 @@ export class ClassifiedsService {
 
   private async lockAuthor(tx: Prisma.TransactionClient, authorId: string) {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`classifieds:${authorId}`}))`;
+  }
+
+  private async assertCreationLimit(
+    db: Pick<Prisma.TransactionClient, 'classifiedNotice'>,
+    authorId: string,
+    now: Date,
+  ) {
+    const created = await db.classifiedNotice.findMany({
+      where: { authorId, createdAt: { gt: new Date(now.getTime() - DAY_MS) } },
+      select: { createdAt: true },
+      orderBy: { createdAt: 'asc' },
+      take: DAILY_LIMIT,
+    });
+    if (created.length >= DAILY_LIMIT) {
+      throw new HttpException(
+        {
+          message: 'Llegaste al límite de cinco avisos en 24 horas.',
+          retryAt: new Date(created[0].createdAt.getTime() + DAY_MS),
+        },
+        429,
+      );
+    }
   }
 
   private async lockOwnedNotice(

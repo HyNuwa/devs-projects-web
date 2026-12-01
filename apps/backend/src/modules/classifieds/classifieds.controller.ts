@@ -24,6 +24,7 @@ import {
   type SessionUser,
 } from '../events/optional-session.guard';
 import { RequiresActiveAccount } from '../moderation/active-account.guard';
+import { RateLimit, RateLimitGuard } from '../rate-limit/rate-limit.guard';
 import { ClassifiedUpload } from './classified-photos';
 import { ClassifiedDiscoveryService } from './classified-discovery.service';
 import { ClassifiedsService } from './classifieds.service';
@@ -82,6 +83,8 @@ export class ClassifiedsController {
 
   @Post()
   @RequiresActiveAccount()
+  @RateLimit('communityWrite')
+  @UseGuards(RateLimitGuard)
   @UseInterceptors(ClassifiedUpload)
   create(
     @Request() req: SignedIn,
@@ -99,6 +102,8 @@ export class ClassifiedsController {
 
   @Patch(':id')
   @RequiresActiveAccount()
+  @RateLimit('communityWrite')
+  @UseGuards(RateLimitGuard)
   @UseInterceptors(ClassifiedUpload)
   edit(
     @Request() req: SignedIn,

@@ -1,7 +1,7 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { randomUUID } from 'node:crypto';
 import * as sharpModule from 'sharp';
-import request from 'supertest';
+import request, { type Test } from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FI_UNJU_FACULTY_ID } from '../src/modules/institutions/institutions.constants';
 import type { PrismaService } from '../src/prisma/prisma.service';
@@ -90,7 +90,7 @@ describe('Clasificados publishing', () => {
     }).expect(400);
   });
 
-  it('blocks equivalent concurrent titles and limits new notices to five per day', async () => {
+  it('blocks equivalent concurrent titles', async () => {
     const author = await createUser(prisma);
     const responses = await Promise.all([
       post(author),
@@ -100,15 +100,54 @@ describe('Clasificados publishing', () => {
       }),
     ]);
     expect(responses.map(({ status }) => status).sort()).toEqual([201, 409]);
-    for (let index = 1; index <= 4; index++) {
+  });
+
+  it('enforces the five-notice daily quota before decoding photos', async () => {
+    const author = await createUser(prisma);
+    for (let index = 1; index <= 5; index++) {
       await post(author, {
         ...sale,
         title: `Calculadora número ${index}`,
       }).expect(201);
     }
-    await post(author, { ...sale, title: 'Calculadora número seis' }).expect(
-      429,
-    );
+    await http()
+      .post(url)
+      .set('Authorization', bearer(app, author))
+      .field(
+        'payload',
+        JSON.stringify({ ...sale, title: 'Calculadora número seis' }),
+      )
+      .attach('images', Buffer.from('no es una foto'), 'foto.png')
+      .expect(429)
+      .expect(({ body }) => {
+        expect(body.message).toBe(
+          'Llegaste al límite de cinco avisos en 24 horas.',
+        );
+      });
+  });
+
+  it('rate limits repeated multipart create and edit requests per account', async () => {
+    const author = await createUser(prisma);
+    const other = await createUser(prisma);
+    const editUrl = `${url}/${randomUUID()}`;
+    const upload = (req: Test, actor: E2eUser) =>
+      req
+        .set('Authorization', bearer(app, actor))
+        .field('payload', '{}')
+        .attach('images', Buffer.from('no es una foto'), 'foto.png');
+    for (const attempt of [
+      () => http().post(url),
+      () => http().patch(editUrl),
+    ]) {
+      for (let index = 0; index < 6; index++) {
+        await upload(attempt(), author).expect(400);
+      }
+      await upload(attempt(), author)
+        .expect(429)
+        .expect('Retry-After', /\d+/)
+        .expect(({ body }) => expect(body.code).toBe('TOO_MANY_REQUESTS'));
+      await upload(attempt(), other).expect(400);
+    }
   });
 
   it('opens a prior review case for a shortened link and for a new account', async () => {
