@@ -227,6 +227,16 @@ describe('EventsListing (/eventos)', () => {
       await screen.findByRole('region', { name: 'Destacado' });
       expect(featuredRequests()).toEqual([['/events/featured', { params: {} }]]);
     });
+
+    it('does not show unrelated featured events in the followed-organizers view', async () => {
+      useAuthStore.setState({ isLoading: false, user: student });
+      openAt('?followed=true');
+      serve({ featured: entry(9), pages: { '/events?followed=true': page([entry(1)]) } });
+      render(<EventsListing />);
+      expect(await screen.findByRole('heading', { name: 'Evento 1' })).toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: 'Destacado' })).not.toBeInTheDocument();
+      expect(featuredRequests()).toHaveLength(0);
+    });
   });
 
   describe('filters kept in the URL', () => {

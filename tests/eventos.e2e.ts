@@ -141,7 +141,9 @@ describe('eventos', () => {
       await organizer.getByRole('button', 'Seguir').tap();
       await expect(organizer.getByRole('button', 'Siguiendo')).toBeVisible();
       await app.open('/eventos?followed=true');
-      await expect(screen.getByRole('link', title)).toBeVisible();
+      await expect(
+        screen.getByRole('region', 'Próximos eventos').getByRole('link', title),
+      ).toBeVisible();
 
       await signIn('admin');
       await app.open('/admin/organizadores');
