@@ -19,15 +19,17 @@
 
 ## 3. Workflow
 
-- [ ] 3.1 Check out the repo in each job before using the local composite action (pnpm, Node from `.nvmrc`, pnpm cache, frozen install, `prisma generate`); verify it in the PR run.
+- [x] 3.1 Check out the repo in each job before using the local composite action (pnpm, Node from `.nvmrc`, pnpm cache, frozen install, `prisma generate`); verify it in the PR run.
 - [x] 3.2 Add `.github/workflows/ci.yml` with triggers (`pull_request` and `push` to `main`, `workflow_dispatch`), `concurrency` with cancel-in-progress, and `permissions: contents: read`; verify with `actionlint` locally.
-- [ ] 3.3 Add `lint-typecheck` and `unit` jobs; verify both green on the PR run.
-- [ ] 3.4 Add `migrations` with a `postgres:18.1` service and `TZ=UTC`; verify 66/66 on the PR run and that the job log shows server version 18.
-- [ ] 3.5 Add `backend-e2e` (Vitest e2e then Jest e2e) with the Postgres 18 service and the non-secret test environment of design D3 (plus Redis if the app requires it at boot); verify green and record its duration.
-- [ ] 3.6 Add `build` (backend `nest build`, frontend `next build`) with the Next build cache; verify green and that a second run restores the cache.
+- [x] 3.3 Add `lint-typecheck` and `unit` jobs; verify both green on the PR run.
+- [x] 3.4 Add `migrations` with a `postgres:18.1` service and `TZ=UTC`; verify 66/66 on the PR run and that the job log shows server version 18.
+- [x] 3.5 Add `backend-e2e` (Vitest e2e then Jest e2e) with the Postgres 18 service and the non-secret test environment of design D3 (plus Redis if the app requires it at boot); verify green and record its duration.
+- [x] 3.6 Add `build` (backend `nest build`, frontend `next build`) with the Next build cache; verify green and that a second run restores the cache.
 - [ ] 3.7 Add required `ui-e2e` on every PR to `main`, with the Postgres 18 service, browser cache and `.e2e/` uploaded as an artifact on failure; verify green and that a forced failure uploads the artifact.
-- [ ] 3.8 Measure the unsharded `backend-e2e` job on Actions. If it takes over 15 minutes, consider sharding as a follow-up.
+- [x] 3.8 Measure the unsharded `backend-e2e` job on Actions. If it takes over 15 minutes, consider sharding as a follow-up.
 - [ ] 3.9 Prove the checks bite on a disposable branch: verify a lint error, a failing unit test and a failing migration test each turn the corresponding job red. Do not rewrite the implementation branch.
+
+The [first green Actions run](https://github.com/HyNuwa/devs-projects-web/actions/runs/46659619100) confirmed all six jobs and restored the Next and Chromium caches. The forced UI artifact upload and the disposable-branch failure exercise are still pending.
 
 ## 4. Documentation and handoff
 

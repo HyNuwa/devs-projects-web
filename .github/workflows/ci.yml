@@ -137,7 +137,7 @@ jobs:
       - run: pnpm --filter backend exec prisma migrate deploy
       - run: node --test tests/support/seed-e2e.test.ts
       - run: pnpm exec e2e run --retries 0
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: failure()
         with:
           name: ui-e2e-results

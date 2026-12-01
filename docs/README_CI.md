@@ -26,6 +26,8 @@ Los tiempos locales de referencia excluyen el setup común y no predicen la dura
 | `build` | `pnpm build:backend`; `NEXT_TELEMETRY_DISABLED=1 pnpm build:frontend` | 1 min 16 s |
 | `ui-e2e` | `pnpm exec e2e-web install chromium --with-deps` (en Linux); `pnpm --filter backend exec prisma migrate deploy`; `node --test tests/support/seed-e2e.test.ts`; `CI=1 pnpm exec e2e run --retries 0` | 54 s, con Chromium ya instalado |
 
+En la [primera corrida verde en Actions](https://github.com/HyNuwa/devs-projects-web/actions/runs/46659619100), los seis jobs demoraron 3 min 28 s en total. `backend-e2e` demoró 3 min 20 s, incluido el setup; queda sin dividir porque está por debajo de 15 min.
+
 Los siguientes scripts `tsx` de `apps/backend/package.json` se verificaron en PostgreSQL 18.1 y quedan **manuales**, no forman parte del job `migrations`. Para correrlos, usá `pnpm --filter backend run <script>` con `MIGRATION_TEST_DATABASE_URL` o `DATABASE_URL` apuntando a una base descartable y vacía:
 
 - `test:migration:material-context`
