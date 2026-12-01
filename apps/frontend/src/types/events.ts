@@ -74,7 +74,11 @@ export type EventEntry = {
   isFree: boolean;
   /** «Facultad cercana»: the viewer has a facultad and it is not this one. */
   nearby: boolean;
+  backing?: EventBacking;
 };
+
+export type EventBacking = { id: string; name: string };
+export type EventCreateInput = EventInput & { organizationId?: string };
 
 /**
  * `GET /discovery/upcoming-events`: up to 3 entries for the Portada, of the
@@ -130,6 +134,7 @@ export type EventFicha = {
   faculty: { id: string; name: string; shortName: string; universityName: string };
   description: string;
   organizer: EventOrganizer;
+  backing?: EventBacking & { eventCount: number; followerCount: number; following: boolean };
   modality: EventModality;
   /** Always `null` for a Virtual evento. */
   place: string | null;

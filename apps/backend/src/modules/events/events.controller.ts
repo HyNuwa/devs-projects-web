@@ -271,6 +271,22 @@ export class EventsController {
     return this.marks.unmark(req.user.id, id);
   }
 
+  @Put(':id/organizer-follow')
+  followOrganizer(
+    @Request() req: { user: { id: string } },
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.fichas.follow(req.user.id, id, true);
+  }
+
+  @Delete(':id/organizer-follow')
+  unfollowOrganizer(
+    @Request() req: { user: { id: string } },
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.fichas.follow(req.user.id, id, false);
+  }
+
   @Put(':id/save')
   @ApiOperation({
     summary: 'Guardar un evento',

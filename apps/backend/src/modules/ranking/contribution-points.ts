@@ -11,6 +11,8 @@ import { PointLedger } from './point-ledger';
 
 type Tx = Prisma.TransactionClient;
 
+export const EVENT_POPULAR_THRESHOLD = 20;
+
 /** What each contribution earns when published (README_PUNTOS_E_INSIGNIAS §3.1). */
 export const CONTRIBUTION_POINTS: Partial<
   Record<ModerationTargetType, { amount: number; reason: PointReason }>
@@ -18,6 +20,7 @@ export const CONTRIBUTION_POINTS: Partial<
   MATERIAL: { amount: 10, reason: 'MATERIAL_PUBLISHED' },
   COURSE_REVIEW: { amount: 5, reason: 'COURSE_REVIEWED' },
   EXAM_EXPERIENCE: { amount: 5, reason: 'EXAM_EXPERIENCE_SHARED' },
+  EVENT: { amount: 5, reason: 'EVENT_PUBLISHED' },
 };
 
 export type Contribution = {
@@ -76,6 +79,39 @@ export class ContributionPoints {
         );
       }
     }
+    if (contribution.type === 'EVENT') {
+      const priorPopularity = await tx.pointTransaction.findFirst({
+        where: {
+          reason: 'EVENT_POPULAR',
+          referenceId: contribution.id,
+          amount: { gt: 0 },
+        },
+        select: { id: true },
+      });
+      if (priorPopularity) {
+        await this.eventPopular(
+          tx,
+          contribution.authorId,
+          contribution.id,
+          options,
+        );
+      }
+    }
+  }
+
+  async eventPopular(
+    tx: Tx,
+    authorId: string,
+    eventId: string,
+    options: { appeal?: boolean } = {},
+  ) {
+    await this.ledger.award(tx, {
+      userId: authorId,
+      reason: 'EVENT_POPULAR',
+      referenceId: eventId,
+      amount: 5,
+      appeal: options.appeal,
+    });
   }
 
   /** The contribution stopped being `Publicado`: retired or deleted by its author. */
@@ -86,6 +122,12 @@ export class ContributionPoints {
       reason: points.reason,
       referenceId: contribution.id,
     });
+    if (contribution.type === 'EVENT') {
+      await this.ledger.revert(tx, {
+        reason: 'EVENT_POPULAR',
+        referenceId: contribution.id,
+      });
+    }
     if (contribution.type === 'MATERIAL') {
       await this.ledger.revertMatching(tx, {
         reason: 'HELPFUL_RECEIVED',

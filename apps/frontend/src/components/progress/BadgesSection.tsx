@@ -82,7 +82,7 @@ function Gem({
   size: number;
   slug: string;
 }) {
-  if (animate) {
+  if (animate && slug !== 'anfitrion') {
     return (
       <div aria-hidden="true" style={{ height: size, width: size }}>
         <DotLottieReact

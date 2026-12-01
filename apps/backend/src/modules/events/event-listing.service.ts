@@ -307,6 +307,11 @@ export class EventListingService {
     viewer: SessionUser | null,
     query: EventFiltersQueryDto,
   ) {
+    if (query.followed && !viewer) {
+      throw new UnauthorizedException(
+        'Iniciá sesión para ver los organizadores que seguís',
+      );
+    }
     if ((query.saved || query.interested) && !viewer) {
       throw new UnauthorizedException(
         'Iniciá sesión para ver tus eventos guardados o los que te interesan',

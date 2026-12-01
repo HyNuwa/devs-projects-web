@@ -210,7 +210,7 @@ Mientras una cuenta está silenciada (`isMuted`) o suspendida (`isBanned`): no g
 - Las publicaciones anónimas no cuentan para ninguna insignia, y solo cuentan los «Me sirvió» válidos (§3.2).
 - En el perfil público se pueden destacar hasta 3 insignias (3c). Hasta entonces, la API del perfil público lista las insignias ganadas con grado y edición, **sin fecha** (una fecha podría coincidir con un retiro) y **nunca «Ojo atento»**, que solo ve su dueño porque habla de reportar.
 - **Cuándo se evalúan:** al leerlas («Tu progreso», el perfil público y la reconstrucción de puntos), desde los datos actuales de la cuenta. La fecha «ganada» es cuándo se detectó por primera vez; se muestra con mes y año. Cuando lleguen las notificaciones habrá que evaluarlas en cada evento, con la misma función.
-- **Una insignia nueva** muestra la animación «entrada» de su gema la primera vez que se ve en «Tu progreso» (no con movimiento reducido).
+- **Una insignia nueva** muestra la animación «entrada» de su gema la primera vez que se ve en «Tu progreso» si la gema tiene animación y no se pidió movimiento reducido.
 - Los nombres son sustantivos o expresiones neutras. Ninguno usa «/a».
 
 ### 6.2 Catálogo inicial
@@ -237,6 +237,7 @@ Todas se pueden calcular con los modelos que ya existen, salvo donde se indica.
 | `GUARDIAN` | Ojo atento | 10 reportes confirmados por moderación | Rara | — |
 | `EDITOR` | Lupa | 10 correcciones aceptadas, aunque el material se retire después (implementada en 3c-2, slug `lupa`) | Rara | — |
 | `FOUNDER` | Primera camada | Cuenta con email verificado creada durante el primer cuatrimestre de la plataforma y al menos un aporte publicado en ese período | Edición única | — |
+| `HOST` | Anfitrión | Un evento elegible tuyo tiene al menos 20 «Me interesa» actuales | Rara | — |
 
 Notas sobre criterios:
 
@@ -334,6 +335,8 @@ Estos puntos e insignias dependen de funciones que todavía no existen en el esq
 | `EVENT_POPULAR` | Tu evento llegó a 20 interesados | +5 · uno por evento | Eventos |
 | `TUTOR_REVIEW_RECEIVED` | Opinión positiva (4 o 5 estrellas) sobre una tutoría tuya | +3 · una por estudiante y tutoría | Tutorías |
 | Insignia `HOST` | Anfitrión | Un evento tuyo llegó a 20 interesados | Eventos |
+
+En el cambio 6b, el tope de publicación usa el mes calendario de Jujuy. Los puntos son de la cuenta autora, con o sin respaldo verificado. Desmarcar «Me interesa» no quita el movimiento de popularidad; el retiro o borrado revierte los movimientos del evento. **Anfitrión** (rara) sí depende de que un evento elegible tenga 20 marcas actuales. Cuenta el ocultamiento preventivo, no la revisión previa, el retiro ni el borrado. No se inventan movimientos históricos al desplegar o reconstruir el saldo.
 | Insignia `HELPING_HAND` | Mano amiga | 5 opiniones positivas en tus tutorías | Tutorías |
 | `REPORT_CONFIRMED` en materiales | Reportes de materiales | Mismas reglas que en reseñas | Reportes de materiales |
 

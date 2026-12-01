@@ -40,6 +40,9 @@ const ADMIN_ONLY_ACTIONS: ModerationEventAction[] = [
   'CATALOG_BULK_APPLIED',
   'CAREER_REQUEST_RESOLVED',
   'CATALOG_PLAN_READ',
+  'ORGANIZATION_APPROVED',
+  'ORGANIZATION_REJECTED',
+  'ORGANIZATION_REVOKED',
 ];
 const CATALOG_ACTIONS: ReadonlySet<ModerationEventAction> = new Set(
   ADMIN_ONLY_ACTIONS.filter(
@@ -97,6 +100,7 @@ export class HistoryService {
               { courseReviewId: filters.contentId },
               { examExperienceId: filters.contentId },
               { eventId: filters.contentId },
+              { organizationId: filters.contentId },
             ],
           }
         : {}),
@@ -203,6 +207,9 @@ export class HistoryService {
             ? { username: users.get(event.targetUserId) ?? null }
             : null,
         caseId: aboutAccount ? null : event.caseId,
+        ...(event.organizationId
+          ? { organization: { id: event.organizationId, label } }
+          : {}),
         reason: hideReason ? null : event.reason,
         roleChange:
           event.action === 'ROLE_CHANGED' && metadata?.from && metadata.to
@@ -265,7 +272,7 @@ export class HistoryService {
     if (filters.contentId) {
       const id = Prisma.sql`${filters.contentId}::uuid`;
       conditions.push(
-        Prisma.sql`(e."material_id" = ${id} OR e."course_review_id" = ${id} OR e."exam_experience_id" = ${id} OR e."event_id" = ${id})`,
+        Prisma.sql`(e."material_id" = ${id} OR e."course_review_id" = ${id} OR e."exam_experience_id" = ${id} OR e."event_id" = ${id} OR e."organization_id" = ${id})`,
       );
     }
     if (filters.from) {

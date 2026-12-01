@@ -17,6 +17,7 @@ function migrationRows() {
   for (const migration of [
     '20261010000000_badges',
     '20261013000000_trust_privileges',
+    '20261202000000_organizadores_eventos',
   ]) {
     const sql = readFileSync(
       join(MIGRATIONS, migration, 'migration.sql'),

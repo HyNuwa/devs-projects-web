@@ -4,6 +4,7 @@ import { priorReviewReasonText } from '@/lib/publication-outcome';
 import type {
   EditableEvent,
   EventEdit,
+  EventCreateInput,
   EventEntry,
   EventFicha,
   EventInput,
@@ -74,7 +75,7 @@ function eventBody(payload: object, images: readonly File[]) {
  * `images`, in order; the first is the cover.
  */
 export async function createEvent(
-  input: EventInput,
+  input: EventCreateInput,
   images: readonly File[],
 ): Promise<EventPublication> {
   const { data } = await api.post<EventPublication>('/events', eventBody(input, images), MULTIPART);
@@ -87,6 +88,14 @@ export async function createEvent(
  */
 export function listEvents(query: URLSearchParams): Promise<EventListingPage> {
   return readWithDeviceFaculty<EventListingPage>('/events', query);
+}
+
+export async function setOrganizerFollow(eventId: string, following: boolean) {
+  const path = `/events/${encodeURIComponent(eventId)}/organizer-follow`;
+  const { data } = following
+    ? await api.put<{ following: boolean }>(path)
+    : await api.delete<{ following: boolean }>(path);
+  return data;
 }
 
 /**

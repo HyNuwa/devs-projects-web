@@ -127,6 +127,7 @@ export type HistoryItem = {
   actor: { system: true } | { system: false; username: string | null; hidden?: boolean };
   target: { type: ModerationTargetType; id: string | null; label: string | null } | null;
   targetUser: { username: string | null } | null;
+  organization?: { id: string; label: string | null };
   caseId: string | null;
   reason: string | null;
   /** Only for ROLE_CHANGED, which only admins see. */

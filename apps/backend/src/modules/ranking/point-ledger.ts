@@ -228,6 +228,27 @@ export class PointLedger {
         });
         return this.anyActive(tx, award.reason, siblings);
       }
+      case 'EVENT_PUBLISHED': {
+        const references = await tx.pointTransaction.findMany({
+          where: {
+            userId: award.userId,
+            reason: award.reason,
+            amount: { gt: 0 },
+            createdAt: {
+              gte: startOfLocalMonth(now),
+              lt: startOfLocalMonth(now, 1),
+            },
+          },
+          distinct: ['referenceId'],
+          select: { referenceId: true },
+        });
+        return (
+          references.length >= 4 &&
+          !references.some(
+            ({ referenceId }) => referenceId === award.referenceId,
+          )
+        );
+      }
       case 'HELPFUL_RECEIVED': {
         // `<materialId>:<giverId>`: 25 per material, 20 per day per author, and
         // 5 per month from the same giver to the same author.
@@ -334,7 +355,7 @@ export class PointLedger {
     const [account] = await tx.$queryRaw<SanctionState[]>`
       SELECT "muted_until" AS "mutedUntil", "is_banned" AS "isBanned",
              "banned_until" AS "bannedUntil"
-      FROM "users" WHERE "id" = ${userId}::uuid FOR UPDATE`;
+      FROM "users" WHERE "id" = ${userId}::uuid FOR NO KEY UPDATE`;
     return account;
   }
 

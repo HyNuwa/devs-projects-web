@@ -21,6 +21,7 @@ export type ListingFilters = {
   mine: boolean;
   saved: boolean;
   interested: boolean;
+  followed?: boolean;
 };
 
 export const NO_LISTING_FILTERS: ListingFilters = {
@@ -33,7 +34,7 @@ export const NO_LISTING_FILTERS: ListingFilters = {
   interested: false,
 };
 
-const BOOLEAN_FILTERS = ['free', 'mine', 'saved', 'interested'] as const;
+const BOOLEAN_FILTERS = ['free', 'mine', 'saved', 'interested', 'followed'] as const;
 
 const isOneOf = <T extends string>(values: readonly T[], value: string | null): value is T =>
   value !== null && (values as readonly string[]).includes(value);
@@ -54,6 +55,7 @@ export function readListingFilters(
     mine: params.get('mine') === 'true',
     saved: params.get('saved') === 'true',
     interested: params.get('interested') === 'true',
+    ...(params.get('followed') === 'true' ? { followed: true } : {}),
   };
 }
 

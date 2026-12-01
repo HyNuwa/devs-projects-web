@@ -163,9 +163,11 @@ export function eventScopeSql(faculties: string[]): Prisma.Sql {
     OR ${content('exam_experiences', 'exam_experience_id')}
     OR e."event_id" IN (
       SELECT ev."id" FROM "events" ev WHERE ev."faculty_id" = ANY(${ids}))
+    OR e."organization_id" IN (
+      SELECT o."id" FROM "organizations" o WHERE o."faculty_id" = ANY(${ids}))
     OR (
       e."material_id" IS NULL AND e."course_review_id" IS NULL AND e."exam_experience_id" IS NULL
-      AND e."event_id" IS NULL
+      AND e."event_id" IS NULL AND e."organization_id" IS NULL
       AND (
         EXISTS (
           SELECT 1 FROM "user_study_plans" usp

@@ -22,7 +22,14 @@ import { useAuthStore } from '@/stores/authStore';
 
 import { useModerationFaculty } from './useModerationFaculty';
 
-type Tab = 'casos' | 'correcciones' | 'usuarios' | 'apelaciones' | 'historial' | 'catalogo';
+type Tab =
+  | 'casos'
+  | 'correcciones'
+  | 'usuarios'
+  | 'apelaciones'
+  | 'historial'
+  | 'catalogo'
+  | 'organizadores';
 
 const ADMIN_ROLES = new Set(['ADMIN', 'SUPERADMIN']);
 
@@ -82,6 +89,7 @@ export function ModerationHeader({
     usuarios: isAdmin ? (summary?.pendingProposals ?? undefined) : undefined,
     apelaciones: summary?.pendingAppeals,
     historial: undefined,
+    organizadores: undefined,
     catalogo: isAdmin ? (requestCount ?? pendingRequests) : undefined,
   };
   const tabs: Array<{ id: Tab; label: string; href: string; icon: typeof History }> = [
@@ -90,6 +98,7 @@ export function ModerationHeader({
     { id: 'usuarios', label: 'Usuarios', href: '/admin/usuarios', icon: Users },
     { id: 'apelaciones', label: 'Apelaciones', href: '/admin/apelaciones', icon: Scale },
     { id: 'historial', label: 'Historial', href: '/admin/historial', icon: History },
+    { id: 'organizadores', label: 'Organizadores', href: '/admin/organizadores', icon: Building2 },
     // The catálogo is for admins only (openspec academic-structure/catalog-editing).
     ...(isAdmin
       ? [{ id: 'catalogo' as const, label: 'Catálogo', href: '/admin/catalogo', icon: Building2 }]

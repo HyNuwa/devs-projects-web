@@ -27,6 +27,7 @@ import {
   jujuyDateParts,
   markEventInterest,
   saveEvent,
+  setOrganizerFollow,
   unmarkEventInterest,
   unsaveEvent,
 } from '@/lib/events-client';
@@ -415,6 +416,14 @@ function FichaContent({ dateId, ficha }: { dateId?: string; ficha: Ficha }) {
               <h2 className={sectionTitle} id="ficha-organizer">
                 Quién organiza
               </h2>
+              {ficha.backing ? (
+                <VerifiedOrganizer
+                  backing={ficha.backing}
+                  eventId={ficha.id}
+                  returnPath={returnPath}
+                  signedIn={!!ficha.viewer}
+                />
+              ) : null}
               <p className="mt-3 font-sans text-base font-extrabold">
                 <Link
                   className="underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
@@ -423,9 +432,11 @@ function FichaContent({ dateId, ficha }: { dateId?: string; ficha: Ficha }) {
                   {ficha.organizer.displayName || ficha.organizer.username}
                 </Link>
               </p>
-              <p className="mt-1 font-sans text-sm font-semibold text-muted-foreground">
-                Publicado por la comunidad
-              </p>
+              {!ficha.backing ? (
+                <p className="mt-1 font-sans text-sm font-semibold text-muted-foreground">
+                  Publicado por la comunidad
+                </p>
+              ) : null}
             </section>
           </div>
 
@@ -495,6 +506,66 @@ function FichaContent({ dateId, ficha }: { dateId?: string; ficha: Ficha }) {
         </aside>
       </div>
     </section>
+  );
+}
+
+function VerifiedOrganizer({
+  backing,
+  eventId,
+  returnPath,
+  signedIn,
+}: {
+  backing: NonNullable<Ficha['backing']>;
+  eventId: string;
+  returnPath: string;
+  signedIn: boolean;
+}) {
+  const [state, setState] = useState({
+    following: backing.following,
+    count: backing.followerCount,
+  });
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  async function toggle() {
+    setBusy(true);
+    setFailed(false);
+    try {
+      const { following } = await setOrganizerFollow(eventId, !state.following);
+      setState((before) => ({
+        following,
+        count: before.count + Number(following) - Number(before.following),
+      }));
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="mt-3 space-y-2 font-sans">
+      <p className="font-extrabold">{backing.name}</p>
+      <p className="text-sm text-muted-foreground">
+        ✓ Organizador verificado · {backing.eventCount}{' '}
+        {backing.eventCount === 1 ? 'evento' : 'eventos'} este año
+        {' · '}
+        {state.count} {state.count === 1 ? 'seguidor' : 'seguidores'}
+      </p>
+      {signedIn ? (
+        <Button
+          aria-pressed={state.following}
+          disabled={busy}
+          onClick={() => void toggle()}
+          variant="outline"
+        >
+          {state.following ? 'Siguiendo' : 'Seguir'}
+        </Button>
+      ) : (
+        <Button asChild variant="outline">
+          <Link href={loginHrefForReturnPath(returnPath)}>Seguir</Link>
+        </Button>
+      )}
+      {failed ? <p role="alert">No pudimos actualizar a quién seguís. Probá de nuevo.</p> : null}
+    </div>
   );
 }
 

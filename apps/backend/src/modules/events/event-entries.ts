@@ -33,6 +33,8 @@ export type EntryRow = {
   facultyShortName: string;
   cover: string | null;
   own: boolean;
+  organizationId: string | null;
+  organizationName: string | null;
 };
 
 // The pg adapter sends a Date as its UTC wall clock and the session runs in
@@ -134,6 +136,11 @@ export function filterConditions(
       Prisma.sql`EXISTS (SELECT 1 FROM event_interests i WHERE i.event_id = m.id AND i.user_id = ${viewerId}::uuid)`,
     );
   }
+  if (query.followed) {
+    conditions.push(
+      Prisma.sql`EXISTS (SELECT 1 FROM organization_follows follow WHERE follow.organization_id = org.id AND follow.user_id = ${viewerId}::uuid)`,
+    );
+  }
   return conditions;
 }
 
@@ -159,7 +166,8 @@ export function selectEntries(
       m.title, m.category::text AS category, m.modality::text AS modality,
       m.place, m.interest_count AS "interestCount", m.is_free AS "isFree",
       f.id AS "facultyId", f.name AS "facultyName", f.short_name AS "facultyShortName",
-      cover.path AS cover, ${own} AS own
+      cover.path AS cover, ${own} AS own,
+      org.id AS "organizationId", org.name AS "organizationName"
     FROM event_dates d
     JOIN (
       SELECT e.*, e.status AS publication_status
@@ -167,6 +175,7 @@ export function selectEntries(
       WHERE e.deleted_at IS NULL
     ) m ON m.id = d.event_id
     JOIN faculties f ON f.id = m.faculty_id
+    LEFT JOIN organizations org ON org.id = m.organization_id AND org.status = 'VERIFIED'
     LEFT JOIN event_images cover ON cover.event_id = m.id AND cover.position = 0
     WHERE ${Prisma.join(where, ' AND ')}
     ORDER BY ${orderBy}
@@ -194,5 +203,8 @@ export function toEntry(row: EntryRow, facultyFirst: boolean) {
     interestCount: row.interestCount,
     isFree: row.isFree,
     nearby: facultyFirst && !row.own,
+    ...(row.organizationId && row.organizationName
+      ? { backing: { id: row.organizationId, name: row.organizationName } }
+      : {}),
   };
 }

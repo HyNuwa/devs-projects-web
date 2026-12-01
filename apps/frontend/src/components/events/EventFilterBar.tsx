@@ -66,6 +66,9 @@ export function EventsHeader() {
             Crear evento
           </Link>
         </Button>
+        <Button asChild variant="outline">
+          <Link href="/eventos/organizadores">Mis agrupaciones</Link>
+        </Button>
       </div>
     </header>
   );
@@ -73,10 +76,12 @@ export function EventsHeader() {
 
 /** Guardados and «Me interesan» opened without a session: sign in and come back. */
 export function SignInForList({
+  followed,
   interested,
   returnPath,
   view,
 }: {
+  followed?: boolean;
   interested: boolean;
   returnPath: string;
   view: EventsView;
@@ -88,9 +93,11 @@ export function SignInForList({
       className="grid justify-items-center gap-3 rounded-xl border-[1.5px] border-border bg-card px-6 py-8 text-center"
     >
       <h2 className="font-sans text-xl font-bold text-card-foreground" id={headingId}>
-        {interested
-          ? 'Iniciá sesión para ver los eventos que te interesan'
-          : 'Iniciá sesión para ver tus guardados'}
+        {followed
+          ? 'Iniciá sesión para ver los organizadores que seguís'
+          : interested
+            ? 'Iniciá sesión para ver los eventos que te interesan'
+            : 'Iniciá sesión para ver tus guardados'}
       </h2>
       <p className="font-sans text-sm text-muted-foreground">
         Son de tu cuenta. Después de iniciar sesión volvés{' '}
@@ -194,6 +201,18 @@ export function EventFilterBar({
           type="button"
         >
           Guardados
+        </button>
+        <button
+          aria-pressed={!!filters.followed}
+          className={pildora(!!filters.followed)}
+          onClick={() =>
+            filters.followed
+              ? onApply({ ...filters, followed: false })
+              : onApplyNeedingSession({ ...filters, followed: true })
+          }
+          type="button"
+        >
+          Organizadores que seguís
         </button>
         <button
           aria-pressed={filters.when === 'week'}

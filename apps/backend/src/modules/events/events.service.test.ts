@@ -6,6 +6,7 @@ import type { PublicationPolicy } from '../moderation/publication-policy.service
 import type { CreateEventDto } from './dto/create-event.dto';
 import type { EventImageService } from './event-image.service';
 import { EventsService } from './events.service';
+import type { ContributionPoints } from '../ranking/contribution-points';
 
 const NOW = new Date('2026-11-30T15:00:00.000Z');
 const HOUR_MS = 3_600_000;
@@ -94,6 +95,7 @@ function service(prisma: ReturnType<typeof fakePrisma>) {
     prisma as unknown as PrismaService,
     images as unknown as EventImageService,
     policy as unknown as PublicationPolicy,
+    { published: vi.fn(), withdrawn: vi.fn() } as unknown as ContributionPoints,
   );
   return { events, images };
 }

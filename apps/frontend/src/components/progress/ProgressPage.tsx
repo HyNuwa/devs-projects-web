@@ -34,6 +34,8 @@ function describe(movement: ProgressMovement) {
       ? `${title} publicada con nombre`
       : 'experiencia de final publicada con nombre',
     REPORT_CONFIRMED: 'reporte confirmado por moderación',
+    EVENT_PUBLISHED: 'evento publicado',
+    EVENT_POPULAR: 'tu evento llegó a 20 «Me interesa»',
     CORRECTION_ACCEPTED: 'corrección aceptada',
     GUIDE_CREATED: 'guía creada',
     LEGACY_ADJUSTMENT: 'ajuste de puntos anteriores',

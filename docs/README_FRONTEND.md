@@ -30,10 +30,12 @@ Aplicación web de DevsProject en `apps/frontend`. Consume la API descrita en [`
 | `/experiencias/escribir` | Elegir materia y tipo antes de ir al formulario (grupo `(focus)`, sin barra inferior). Desde «Cambiar» llega con `tipo`, `materia` y `desde=formulario` ya elegidos |
 | `/resenas`, `/resenas/[id]`, `/finales`, `/finales/[id]` | Listados y detalle de reseñas y finales; el detalle suma «La materia según…» y «Con el mismo contexto». Con `?publicada=1` muestra «Publicada» una vez y saca el parámetro de la URL |
 | `/materiales`, `/materiales/[...segments]`, `/materiales/[id]`, `/materiales/nuevo` | Navegación jerárquica de recursos, detalle y subida |
-| `/eventos` | Próximas fechas de eventos, una entrada por fecha, con la facultad del visitante primero, el Destacado y los filtros en la URL (`when`, `category`, `time`, `free`, `mine`, `saved`, `interested`) |
+| `/eventos` | Próximas fechas de eventos, una entrada por fecha, con la facultad del visitante primero, el Destacado y los filtros en la URL (`when`, `category`, `time`, `free`, `mine`, `saved`, `interested`, `followed`). Para usar `followed` hay que iniciar sesión. |
 | `/eventos/calendario` | Mes de eventos (`?month=AAAA-MM`, por defecto el actual) con los mismos filtros |
-| `/eventos/[id]` | Ficha de un evento; `?date=<id de la fecha>` elige «Esta fecha» |
+| `/eventos/[id]` | Ficha de un evento; `?date=<id de la fecha>` elige «Esta fecha». Muestra el respaldo vigente y permite seguir a la agrupación. |
 | `/eventos/nuevo`, `/eventos/[id]/editar` | Crear (con borrador local) o editar un evento (grupo `(focus)`, sin barra inferior) |
+| `/eventos/organizadores` | Pedir verificación, ver el estado y gestionar los miembros de tus agrupaciones |
+| `/admin/organizadores` | Verificación y gestión de miembros según el rol y el alcance de moderación |
 | `/buscar` | Resultados de búsqueda |
 | `/profile/me` | Perfil propio |
 | `/admin` | Panel de administración y moderación |

@@ -102,6 +102,26 @@ afterEach(() => {
 });
 
 describe('NewEventForm', () => {
+  it('publishes for a selected verified agrupación but keeps the personal default', async () => {
+    vi.mocked(api.get).mockImplementation(async (path) => ({
+      data:
+        path === '/organizations/eligible'
+          ? [{ id: 'club', name: 'Club de Programación' }]
+          : institutions,
+    }));
+    vi.mocked(api.post).mockResolvedValue({
+      data: { event: { id: 'event-new' }, outcome: 'PUBLISHED' },
+    });
+    const user = userEvent.setup();
+    render(<NewEventForm />);
+    const select = await screen.findByRole('combobox', { name: 'Publicar en nombre de' });
+    expect(select).toHaveValue('');
+    await user.selectOptions(select, 'club');
+    await fillValidEvent(user);
+    await user.click(screen.getByRole('button', { name: 'Publicar evento' }));
+    const payload = (vi.mocked(api.post).mock.calls[0][1] as FormData).get('payload') as string;
+    expect(JSON.parse(payload)).toMatchObject({ organizationId: 'club' });
+  });
   it('publishes the evento with its flyers and opens its ficha', async () => {
     vi.mocked(api.post).mockResolvedValue({
       data: { event: { id: 'event-new' }, outcome: 'PUBLISHED', reason: null },

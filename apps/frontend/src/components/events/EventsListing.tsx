@@ -144,6 +144,7 @@ export function EventsListing() {
 
         {needsSession ? (
           <SignInForList
+            followed={filters.followed}
             interested={filters.interested}
             returnPath={listingHref(filters)}
             view="list"

@@ -4,7 +4,7 @@ import { useId } from 'react';
 import { jujuyEntryLabel } from '@/lib/events-client';
 import type { EventEntry } from '@/types/events';
 
-import { EntryCover, fichaHref, InterestCount, TipoPill } from './EventCard';
+import { EntryCover, EventBackingLabel, fichaHref, InterestCount, TipoPill } from './EventCard';
 
 /**
  * The Destacado above the listing (openspec events/discovery «Destacado»), from
@@ -35,6 +35,7 @@ export function FeaturedEvent({ entry }: { entry: EventEntry }) {
               {entry.title}
             </Link>
           </h2>
+          <EventBackingLabel backing={entry.backing} />
           <p className="mt-3.5 font-sans text-[0.8125rem] font-bold uppercase leading-[1.7] tracking-[0.06em] text-secondary-foreground">
             <time dateTime={entry.startsAt}>{jujuyEntryLabel(entry.startsAt)}</time>
             <br />

@@ -11,6 +11,7 @@ import { randomUUID } from 'node:crypto';
 
 import type { Prisma, PublicationStatus } from '../../generated/prisma';
 import { PrismaService } from '../../prisma/prisma.service';
+import { ContributionPoints } from '../ranking/contribution-points';
 import { PublicationPolicy } from '../moderation/publication-policy.service';
 import {
   type EventPriorReviewReason,
@@ -25,6 +26,7 @@ import {
   normalizeEventTitle,
   usesUrlShortener,
 } from './event-rules';
+import { assertCanPublishFor } from './organizers.service';
 
 // openspec events/publishing «Automatic checks before publishing an evento».
 const DAILY_CREATION_LIMIT = 5;
@@ -152,6 +154,7 @@ export class EventsService {
     private readonly prisma: PrismaService,
     private readonly images: EventImageService,
     private readonly publicationPolicy: PublicationPolicy,
+    private readonly points: ContributionPoints,
   ) {}
 
   async create(
@@ -188,6 +191,9 @@ export class EventsService {
     // duplicate check together. A refusal discards the prepared flyers.
     const event = await this.images.saveWith(images, async (tx) => {
       await this.lockAuthor(tx, authorId);
+      if (dto.organizationId) {
+        await assertCanPublishFor(tx, dto.organizationId, authorId);
+      }
       await this.assertCreationLimit(tx, authorId, now);
       await this.assertNotDuplicate(
         tx,
@@ -200,6 +206,7 @@ export class EventsService {
           id,
           authorId,
           ...fields,
+          organizationId: dto.organizationId,
           status: reason ? 'PENDING_REVIEW' : 'PUBLISHED',
           reviewReason: reason,
           dates: { create: dateRows(dto.dates) },
@@ -217,6 +224,13 @@ export class EventsService {
           reason,
           created.title,
         );
+      } else {
+        await this.points.published(tx, {
+          type: 'EVENT',
+          id,
+          authorId,
+          isAnonymous: false,
+        });
       }
       return created;
     });
@@ -418,6 +432,11 @@ export class EventsService {
     await this.prisma.$transaction(async (tx) => {
       await this.lockEvent(tx, id);
       await tx.event.update({ where: { id }, data: { deletedAt: now } });
+      await this.points.withdrawn(tx, {
+        type: 'EVENT',
+        id,
+        isAnonymous: false,
+      });
     });
   }
 

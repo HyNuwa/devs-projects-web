@@ -31,6 +31,7 @@ export async function loadBadgeSnapshot(
     pioneerBonuses,
     reports,
     acceptedCorrections,
+    mostPopularEvent,
   ] = await Promise.all([
     tx.user.findUniqueOrThrow({
       where: { id: userId },
@@ -111,6 +112,15 @@ export async function loadBadgeSnapshot(
     tx.correctionSuggestion.count({
       where: { suggesterId: userId, status: 'ACCEPTED' },
     }),
+    tx.event.findFirst({
+      where: {
+        authorId: userId,
+        status: { in: [...COUNTED] },
+        deletedAt: null,
+      },
+      orderBy: { interestCount: 'desc' },
+      select: { interestCount: true },
+    }),
   ]);
 
   // The first material ever published in each of the account's materias, in
@@ -157,5 +167,6 @@ export async function loadBadgeSnapshot(
     pioneerBonuses,
     confirmedReports: reports.length,
     acceptedCorrections,
+    mostEventInterests: mostPopularEvent?.interestCount ?? 0,
   };
 }

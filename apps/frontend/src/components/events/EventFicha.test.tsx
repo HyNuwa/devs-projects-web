@@ -319,6 +319,30 @@ describe('EventFicha (/eventos/[id])', () => {
     expect(screen.getByText('5 interesados')).toBeInTheDocument();
   });
 
+  it('shows verified backing and follows without changing Me interesa', async () => {
+    signIn();
+    vi.mocked(api.put).mockResolvedValue({ data: { following: true } });
+    const user = userEvent.setup();
+    await open(
+      ficha({
+        viewer: notInterested,
+        backing: {
+          id: 'club',
+          name: 'Club de Programación',
+          eventCount: 2,
+          followerCount: 0,
+          following: false,
+        },
+      }),
+    );
+    const organizer = screen.getByRole('region', { name: 'Quién organiza' });
+    expect(organizer).toHaveTextContent('Club de Programación');
+    expect(organizer).not.toHaveTextContent('Publicado por la comunidad');
+    await user.click(within(organizer).getByRole('button', { name: 'Seguir' }));
+    expect(await within(organizer).findByRole('button', { name: 'Siguiendo' })).toBeEnabled();
+    expect(api.put).toHaveBeenCalledWith('/events/event-1/organizer-follow');
+  });
+
   it('Unmark: the count goes back to 4', async () => {
     signIn();
     vi.mocked(api.delete).mockResolvedValue({ data: { interested: false, interestCount: 4 } });

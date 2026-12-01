@@ -3,13 +3,14 @@
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/shadcn';
 import { createEvent, eventPublicationRefusal, eventRefusalMessage } from '@/lib/events-client';
+import { organizers } from '@/lib/organizers-client';
 import type { PriorReviewReason } from '@/lib/publication-outcome';
 import { useAuthStore } from '@/stores/authStore';
-import type { EventInput } from '@/types/events';
+import type { EventBacking, EventInput } from '@/types/events';
 
 import {
   clearEventDraft,
@@ -75,6 +76,27 @@ export function NewEventForm() {
   const [pendingReason, setPendingReason] = useState<PriorReviewReason | null>(null);
   const [draftOffer, setDraftOffer] = useState<DraftOffer | null>(null);
   const [restoredValues, setRestoredValues] = useState<EventFormValues>();
+  const [eligible, setEligible] = useState<{ ownerId: string; items: EventBacking[] }>();
+  const [selected, setSelected] = useState<{ ownerId: string; id: string }>();
+  const userId = user?.id;
+  const choices = eligible?.ownerId === userId ? (eligible?.items ?? []) : [];
+  const organizationId =
+    selected?.ownerId === userId && choices.some(({ id }) => id === selected?.id)
+      ? selected?.id
+      : undefined;
+  useEffect(() => {
+    if (!userId || isAuthLoading) return;
+    let active = true;
+    void organizers
+      .eligible()
+      .then((items) => {
+        if (active) setEligible({ ownerId: userId, items });
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [userId, isAuthLoading]);
 
   // Read the signed-in account's draft once, when it is known.
   if (user && draftOffer?.ownerId !== user.id) {
@@ -85,7 +107,7 @@ export function NewEventForm() {
     setRefusal(null);
     try {
       const result = await createEvent(
-        input,
+        organizationId ? { ...input, organizationId } : input,
         images.filter((image): image is File => image instanceof File),
       );
       clearEventDraft();
@@ -166,6 +188,30 @@ export function NewEventForm() {
         onRetryFaculties={retryFaculties}
         onSaveDraft={saveDraft}
         onSubmit={publish}
+        organizerPicker={
+          <div className="mb-3 grid gap-2 font-sans">
+            {choices.length > 0 ? (
+              <label className="grid gap-1 text-sm font-bold">
+                Publicar en nombre de
+                <select
+                  className="rounded-lg border border-border bg-card p-2"
+                  value={organizationId ?? ''}
+                  onChange={(event) => setSelected({ ownerId, id: event.target.value })}
+                >
+                  <option value="">A mi nombre</option>
+                  {choices.map(({ id, name }) => (
+                    <option key={id} value={id}>
+                      {name} · verificado
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+            <Link className="text-sm font-bold text-link underline" href="/eventos/organizadores">
+              Verificar o gestionar una agrupación
+            </Link>
+          </div>
+        }
         restoredValues={restoredValues}
         submitLabel="Publicar evento"
       />
