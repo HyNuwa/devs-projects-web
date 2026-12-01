@@ -4,6 +4,11 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  pdfjs-dist@6.5.438:
+    hash: a18b3d90657cf3d38551b737181cb978c8d2f1cc8d778ba7ca567eb987976f05
+    path: patches/pdfjs-dist@6.5.438.patch
+
 importers:
 
   .:
@@ -100,7 +105,7 @@ importers:
         version: 1.0.0
       pdfjs-dist:
         specifier: ^6.5.438
-        version: 6.5.438
+        version: 6.5.438(patch_hash=a18b3d90657cf3d38551b737181cb978c8d2f1cc8d778ba7ca567eb987976f05)
       pg:
         specifier: ^8.22.0
         version: 8.22.0
@@ -13991,7 +13996,7 @@ snapshots:
       pako: 1.0.11
       tslib: 1.14.1
 
-  pdfjs-dist@6.5.438:
+  pdfjs-dist@6.5.438(patch_hash=a18b3d90657cf3d38551b737181cb978c8d2f1cc8d778ba7ca567eb987976f05):
     optionalDependencies:
       '@napi-rs/canvas': 1.2.1
 

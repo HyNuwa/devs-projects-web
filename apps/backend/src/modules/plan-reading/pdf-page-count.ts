@@ -2,23 +2,15 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { Worker } from 'node:worker_threads';
 
+import { MAX_PLAN_PDF_PAGES } from './plan-reading.limits';
+
 const PAGE_COUNT_TIMEOUT_MS = 5_000;
 const PAGE_COUNT_WORKER = `
 const { parentPort, workerData } = require('node:worker_threads');
 
 async function countPages() {
-  const { getDocument } = await import(workerData.parserUrl);
-  const task = getDocument({
-    data: workerData.data,
-    password: '',
-    stopAtErrors: true,
-    verbosity: 0,
-  });
-  try {
-    return (await task.promise).numPages;
-  } finally {
-    await task.destroy();
-  }
+  const { countPageTreeLeaves } = await import(workerData.parserUrl);
+  return countPageTreeLeaves(workerData.data, workerData.limit);
 }
 
 countPages().then(
@@ -31,12 +23,12 @@ export async function countPdfPages(data: Buffer): Promise<number | null> {
   const bytes = new Uint8Array(data);
   const requireFromBackend = createRequire(__filename);
   const parserUrl = pathToFileURL(
-    requireFromBackend.resolve('pdfjs-dist/legacy/build/pdf.mjs'),
+    requireFromBackend.resolve('pdfjs-dist/legacy/build/pdf.worker.mjs'),
   ).href;
   return new Promise((resolve) => {
     const worker = new Worker(PAGE_COUNT_WORKER, {
       eval: true,
-      workerData: { data: bytes, parserUrl },
+      workerData: { data: bytes, parserUrl, limit: MAX_PLAN_PDF_PAGES },
       transferList: [bytes.buffer],
       resourceLimits: {
         maxOldGenerationSizeMb: 112,

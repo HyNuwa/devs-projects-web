@@ -1,5 +1,5 @@
 import type { WorkerOptions } from 'node:worker_threads';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFNumber } from 'pdf-lib';
 import { describe, expect, it, vi } from 'vitest';
 
 import { GeminiPlanModel } from './gemini-plan-model';
@@ -147,6 +147,21 @@ describe('GeminiPlanModel', () => {
     const model = new GeminiPlanModel({ apiKey: 'k' }, fetchMock);
     const result = await model
       .extract(await pdfWithPages(101))
+      .catch((error: unknown) => error);
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ code: 'PLAN_TOO_MANY_PAGES' });
+  });
+
+  it('refuses an oversized PDF even if its page tree declares only one page', async () => {
+    const pdf = await PDFDocument.create();
+    for (let i = 0; i < 150; i += 1) pdf.addPage();
+    pdf.catalog.Pages().set(PDFName.of('Count'), PDFNumber.of(1));
+
+    const fetchMock = vi.fn().mockResolvedValue(answer(JSON.stringify(output)));
+    const model = new GeminiPlanModel({ apiKey: 'k' }, fetchMock);
+    const result = await model
+      .extract(pdfInput(Buffer.from(await pdf.save())))
       .catch((error: unknown) => error);
 
     expect(fetchMock).not.toHaveBeenCalled();

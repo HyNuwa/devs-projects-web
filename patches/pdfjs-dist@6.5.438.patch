@@ -1,0 +1,68 @@
+diff --git a/legacy/build/pdf.worker.mjs b/legacy/build/pdf.worker.mjs
+index 7b0cb751f79191b4eb706ede7c3bd3dd891e428a..44d542e9f9596a12c1590a062708edeb236dd7fb 100644
+--- a/legacy/build/pdf.worker.mjs
++++ b/legacy/build/pdf.worker.mjs
+@@ -71720,6 +71720,62 @@ globalThis.pdfjsWorker = {
+   WorkerMessageHandler: WorkerMessageHandler
+ };
+ 
+-export { WorkerMessageHandler };
++async function countPageTreeLeaves(data, limit) {
++  setVerbosityLevel(0);
++  const manager = new LocalPdfManager({
++    source: data,
++    docId: "page-count",
++    password: "",
++    evaluatorOptions: { ignoreErrors: false }
++  });
++  try {
++    const document = manager.pdfDocument;
++    document.checkHeader();
++    document.parseStartXRef();
++    try {
++      document.parse(false);
++    } catch (error) {
++      if (!(error instanceof XRefParseException)) {
++        throw error;
++      }
++      document.parse(true);
++    }
++    const { catalog, xref } = document;
++    const visited = new Set();
++    const stack = [[catalog.toplevelPagesDict][Symbol.iterator]()];
++    let pages = 0;
++    while (stack.length > 0) {
++      const next = stack.at(-1).next();
++      if (next.done) {
++        stack.pop();
++        continue;
++      }
++      const node = xref.fetchIfRef(next.value);
++      if (!(node instanceof Dict) || visited.has(node)) {
++        throw new FormatError("Invalid or repeated page tree node.");
++      }
++      visited.add(node);
++      const type = node.get("Type");
++      if (isName(type, "Page") && !node.has("Kids")) {
++        if (++pages > limit) {
++          return pages;
++        }
++      } else if (isName(type, "Pages")) {
++        const kids = node.get("Kids");
++        if (!Array.isArray(kids)) {
++          throw new FormatError("Page tree Kids must be an array.");
++        }
++        stack.push(kids[Symbol.iterator]());
++      } else {
++        throw new FormatError("Invalid page tree node type.");
++      }
++    }
++    return pages;
++  } finally {
++    manager.terminate();
++  }
++}
++
++export { WorkerMessageHandler, countPageTreeLeaves };
+ 
+ //# sourceMappingURL=pdf.worker.mjs.map
