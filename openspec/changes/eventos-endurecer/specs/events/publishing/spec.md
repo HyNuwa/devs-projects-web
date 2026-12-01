@@ -1,0 +1,150 @@
+## MODIFIED Requirements
+
+### Requirement: What an evento holds
+An evento SHALL have:
+- a title of 5 to 120 characters;
+- a description of 20 to 2000 characters;
+- exactly one tipo: Competencia, Taller, Charla, Institucional, Centro de estudiantes, Deportes y cultura or Tutoría grupal;
+- exactly one facultad;
+- an audiencia: «Mi facultad» (the evento's facultad), «Toda la UNJu» or «Abierto a todos»;
+- a modalidad: Presencial, Virtual or Presencial y virtual;
+- between 1 and 10 fechas.
+
+A place (aula o espacio) SHALL be required unless the modalidad is Virtual. Optional fields:
+- an online link;
+- a registration link;
+- an informative cupo (a whole number from 1 to 2147483647). Both the form and the API SHALL refuse a cupo outside that range with a message in Spanish;
+- whether it is gratis;
+- for a paid evento, a price note of at most 80 characters. A gratis evento SHALL NOT have a price note. In the form, choosing «Con costo» SHALL require the price note; an evento sent through the API as not gratis and without a note has an unspecified cost.
+
+Every link SHALL be an `https` URL. Each fecha SHALL have a start and MAY have an end, which SHALL be after the start and at most 7 days after it. In the form, an end time earlier than the start time SHALL mean the next day, and the row SHALL say «Termina el día siguiente». When an evento is created or a fecha is added, the fecha's start SHALL be in the future and less than one year away. Times SHALL be entered and shown in the `America/Argentina/Jujuy` time zone.
+
+#### Scenario: Valid presencial evento
+- **WHEN** a student publishes a Taller at FI, presencial in «Aula 15», for one fecha next week, with no links
+- **THEN** the evento is created with that fecha
+
+#### Scenario: Presencial without a place
+- **WHEN** a student publishes a presencial evento with no place
+- **THEN** it is refused, naming the place field
+
+#### Scenario: Insecure link
+- **WHEN** a student enters `http://forms.example.com/x` as the registration link
+- **THEN** it is refused, saying links must start with `https://`
+
+#### Scenario: Fecha in the past
+- **WHEN** a student publishes an evento whose only fecha started yesterday
+- **THEN** it is refused, naming that fecha
+
+#### Scenario: Overnight fecha
+- **WHEN** a student enters a fecha on Friday from 22:00 to 02:00
+- **THEN** the fecha ends on Saturday at 02:00 and the row says «Termina el día siguiente»
+
+#### Scenario: Fecha longer than a week
+- **WHEN** an evento is sent with a fecha that ends 7 days and 1 minute after it starts
+- **THEN** it is refused, saying a fecha can last at most 7 days
+
+#### Scenario: Eleven fechas
+- **WHEN** a student publishes an evento with 11 fechas
+- **THEN** it is refused, saying the limit is 10
+
+#### Scenario: Cupo too large
+- **WHEN** an evento is sent with a cupo of 2147483648
+- **THEN** it is refused with a Spanish message giving the allowed range, and the form refuses the same value before sending
+
+#### Scenario: Con costo without a note
+- **WHEN** a student chooses «Con costo» and leaves the price note empty
+- **THEN** the form marks the price note as required and does not send the evento
+
+#### Scenario: Gratis with a price note
+- **WHEN** an evento is sent through the API as gratis with the price note «$500»
+- **THEN** it is refused, saying a gratis evento has no price
+
+### Requirement: Publishing an evento
+A signed-in account in good standing (not silenced or suspended) SHALL publish an evento from `/eventos/nuevo`. The form SHALL require confirming «Es un evento real y relacionado con la vida universitaria. No es publicidad de un negocio.» before publishing. It SHALL state that the evento is published immediately unless it needs revisión previa, that DevsProject takes no registrations and charges nothing, and that the cupo is informative. It SHALL link to `/normas`. A signed-out visitor who opens Crear evento SHALL be asked to sign in and returned to the form.
+
+A refusal from the server SHALL be shown in plain words, without the internal field name. When the facultades cannot be loaded, the form SHALL say so and offer «Reintentar» instead of an empty selector.
+
+#### Scenario: Established student publishes
+- **WHEN** an account that meets no revisión previa condition publishes a valid evento with the confirmation checked
+- **THEN** the evento is `Publicado` and appears in the listing at once
+
+#### Scenario: Confirmation unchecked
+- **WHEN** a student tries to publish without checking the confirmation
+- **THEN** the evento is not published and the confirmation is marked as required
+
+#### Scenario: Silenced account
+- **WHEN** a silenced account tries to publish an evento
+- **THEN** it is refused, saying until when the account is silenced
+
+#### Scenario: Server refusal without a field name
+- **WHEN** the server refuses an evento with `dates.0.startsAt: la fecha 1 tiene que empezar en el futuro`
+- **THEN** the form shows «la fecha 1 tiene que empezar en el futuro»
+
+#### Scenario: Facultades fail to load
+- **WHEN** the facultades request fails while a student opens the form
+- **THEN** the form says the facultades could not be loaded and offers «Reintentar», which loads them again
+
+### Requirement: Editing an evento
+The author SHALL edit any field of their evento, including adding, changing and removing fechas and images, from `/eventos/[id]/editar`, with the same rules as publishing. Fechas that already passed MAY stay unchanged; whether a fecha already started SHALL be judged when the edit is saved, not when the form was opened. A fecha whose start and end are unchanged SHALL keep its identity, so a shared link to it keeps selecting it. An edit SHALL NOT put a `Publicado` evento back into revisión previa, unless the author's account meets a revisión previa condition at that moment or the edit adds a shortened link. Editing SHALL NOT change the evento's Me interesa count. Only the author SHALL edit an evento.
+
+An edit SHALL NOT overwrite a moderation decision or a deletion that happened while the author was editing: it SHALL be refused, asking to reload, when the evento's status changed, and answered as not found when the evento was deleted.
+
+#### Scenario: Author changes the place
+- **WHEN** the author of a published evento changes the place from «Aula 15» to «Aula 8»
+- **THEN** the ficha shows «Aula 8» and the evento stays `Publicado`
+
+#### Scenario: Someone else tries to edit
+- **WHEN** another account sends an edit for that evento
+- **THEN** it is refused
+
+#### Scenario: Shared fecha link after an edit
+- **WHEN** someone shared the link to the 14 Nov fecha of an evento, and the author then changes its place and adds a fecha
+- **THEN** the shared link still opens the ficha with 14 Nov as «Esta fecha»
+
+#### Scenario: Fecha starts while the form is open
+- **WHEN** the author opens the edit form, one fecha starts while the form is open, and the author saves without touching that fecha
+- **THEN** the edit is saved and that fecha stays unchanged
+
+#### Scenario: Moderation decides during the edit
+- **WHEN** a moderator's retiro of the evento is saved while its author's edit is being saved
+- **THEN** the evento ends `Retirado` with the retiro's reason, and the edit is either refused asking to reload or applied before the retiro, never on top of it
+
+#### Scenario: Deleted during a resubmission
+- **WHEN** a rejected evento is deleted while its author's resubmission is being saved
+- **THEN** no caso is opened for the deleted evento
+
+### Requirement: Authors manage their eventos in Mis envíos
+«Mis envíos» SHALL list the author's eventos that were not deleted, each with its first upcoming fecha, its publication status (and the reason when it is in revisión previa, rejected or retirado), its Me interesa count, and links to edit it and to appeal a retiro (see moderation/appeals). An evento resubmitted after a rejection SHALL show «En revisión previa» with a reason saying it was corrected and sent again. The ficha SHALL tell the author of a rejected evento to correct it and send it again, never how to appeal.
+
+#### Scenario: Evento waiting for review
+- **WHEN** an author with an evento `En revisión previa` opens Mis envíos
+- **THEN** the evento shows «En revisión previa» with the reason, and an edit link
+
+#### Scenario: Resubmitted evento
+- **WHEN** an author corrects a rejected evento and saves it
+- **THEN** Mis envíos shows it «En revisión previa» with a reason saying it was corrected and sent again
+
+#### Scenario: Author opens a rejected evento
+- **WHEN** the author opens the ficha of their rejected evento
+- **THEN** it says to correct it and send it again, and says nothing about appealing
+
+### Requirement: Evento casos in the moderation panel
+A caso about an evento SHALL be named by the evento's title wherever casos are listed: the Casos queue, a user's moderation history and the Apelaciones tab. The caso SHALL show in Casos:
+- every flyer, in order, the first marked as the cover;
+- the title, tipo, facultad and audiencia;
+- gratis or the price note, and the cupo;
+- every fecha;
+- the place;
+- the links, as text, without opening them;
+- the description;
+- the author.
+
+The author is shown because eventos are never anonymous. The decisions available SHALL be the same as for any caso.
+
+#### Scenario: Moderator opens an evento caso
+- **WHEN** a moderator of FI opens a caso about an FI evento
+- **THEN** the caso shows the evento's cover, title, fechas, place, links and author, with the usual decision controls
+
+#### Scenario: Casos queue row
+- **WHEN** the Casos queue lists a caso about the evento «Taller de Git»
+- **THEN** its row reads «Taller de Git», not «Evento»
