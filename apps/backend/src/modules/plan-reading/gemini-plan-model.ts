@@ -1,5 +1,4 @@
-import { PDFDocument } from 'pdf-lib';
-
+import { countPdfPages } from './pdf-page-count';
 import {
   PlanModel,
   PlanModelCallBudget,
@@ -104,17 +103,8 @@ function parseOutput(text: string): ModelOutput | null {
 }
 
 async function checkPdf(data: Buffer) {
-  let pages: number;
-  try {
-    const document = await PDFDocument.load(data, {
-      updateMetadata: false,
-      throwOnInvalidObject: true,
-    });
-    pages = document.getPageCount();
-  } catch {
-    throw new PlanReadingError('PLAN_INVALID_PDF');
-  }
-  if (pages === 0) throw new PlanReadingError('PLAN_INVALID_PDF');
+  const pages = await countPdfPages(data).catch(() => null);
+  if (pages === null) throw new PlanReadingError('PLAN_INVALID_PDF');
   if (pages > MAX_PLAN_PDF_PAGES)
     throw new PlanReadingError('PLAN_TOO_MANY_PAGES');
 }

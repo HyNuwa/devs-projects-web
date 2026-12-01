@@ -1,9 +1,41 @@
+import type { WorkerOptions } from 'node:worker_threads';
 import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it, vi } from 'vitest';
 
 import { GeminiPlanModel } from './gemini-plan-model';
 import { PlanReadingError } from './plan-reading.errors';
 import { PlanModelCallBudget, type PlanModelInput } from './plan-model';
+
+const workerTest = vi.hoisted(() => ({
+  source: undefined as string | undefined,
+  options: undefined as WorkerOptions | undefined,
+  errors: [] as string[],
+  terminated: 0,
+}));
+
+vi.mock('node:worker_threads', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:worker_threads')>();
+  return {
+    ...actual,
+    Worker: class extends actual.Worker {
+      constructor(filename: string | URL, options?: WorkerOptions) {
+        workerTest.options = options;
+        super(
+          workerTest.source ?? filename,
+          workerTest.source ? { ...options, eval: true } : options,
+        );
+        this.once('error', (error: NodeJS.ErrnoException) => {
+          if (error.code) workerTest.errors.push(error.code);
+        });
+      }
+
+      override terminate() {
+        workerTest.terminated += 1;
+        return super.terminate();
+      }
+    },
+  };
+});
 
 const output = {
   materias: [
@@ -36,18 +68,25 @@ const html: PlanModelInput = {
     links: [{ url: 'https://exactas.unsa.edu.ar/plan.pdf', text: 'Plan' }],
   },
 };
+const pdfInput = (data: Buffer) => ({
+  ...html,
+  source: {
+    kind: 'pdf' as const,
+    url: 'https://exactas.unsa.edu.ar/plan.pdf',
+    data,
+  },
+});
+
 async function pdfWithPages(pages: number) {
   const document = await PDFDocument.create();
   for (let i = 0; i < pages; i += 1) document.addPage();
-  return {
-    ...html,
-    source: {
-      kind: 'pdf' as const,
-      url: 'https://exactas.unsa.edu.ar/plan.pdf',
-      data: Buffer.from(await document.save()),
-    },
-  };
+  return pdfInput(Buffer.from(await document.save()));
 }
+
+const permissionRestrictedPdf =
+  'JVBERi0xLjMKJeLjz9MKMSAwIG9iago8PAovUHJvZHVjZXIgPDkxMzg1Y2QwZTg+Cj4+CmVuZG9iagoyIDAgb2JqCjw8Ci9UeXBlIC9QYWdlcwovQ291bnQgMQovS2lkcyBbIDQgMCBSIF0KPj4KZW5kb2JqCjMgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDIgMCBSCj4+CmVuZG9iago0IDAgb2JqCjw8Ci9UeXBlIC9QYWdlCi9SZXNvdXJjZXMgPDwKPj4KL01lZGlhQm94IFsgMC4wIDAuMCAxMDAgMTAwIF0KL1BhcmVudCAyIDAgUgo+PgplbmRvYmoKNSAwIG9iago8PAovViAyCi9SIDMKL0xlbmd0aCAxMjgKL1AgNAovRmlsdGVyIC9TdGFuZGFyZAovTyA8NTY2ZmE4NzNlZTMzYzc5N2NkM2I5MDRmZGFkZjgxNGFmYTM0ZGY5YTM4ZjZlZDQxYjk4NGUyYzZkYTJhYTZmNT4KL1UgPDEzYzM0ZTc1NzI5MjVjZjdhOGU0MjUwYTMzNzdkNDQyMjhiZjRlNWU0ZTc1OGE0MTY0MDA0ZTU2ZmZmYTAxMDg+Cj4+CmVuZG9iagp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMTUgMDAwMDAgbiAKMDAwMDAwMDA1OSAwMDAwMCBuIAowMDAwMDAwMTE4IDAwMDAwIG4gCjAwMDAwMDAxNjcgMDAwMDAgbiAKMDAwMDAwMDI2MSAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9TaXplIDYKL1Jvb3QgMyAwIFIKL0luZm8gMSAwIFIKL0lEIFsgPGZiNDBkZmQ5YmRiNDBhMzUxNDgwZTc5NmE1NmM5Yzc5PiA8ZmI0MGRmZDliZGI0MGEzNTE0ODBlNzk2YTU2YzljNzk+IF0KL0VuY3J5cHQgNSAwIFIKPj4Kc3RhcnR4cmVmCjQ2NwolJUVPRgo=';
+const passwordRequiredPdf =
+  'JVBERi0xLjMKJeLjz9MKMSAwIG9iago8PAovUHJvZHVjZXIgPGI2ZWE1YmE4NGQ+Cj4+CmVuZG9iagoyIDAgb2JqCjw8Ci9UeXBlIC9QYWdlcwovQ291bnQgMQovS2lkcyBbIDQgMCBSIF0KPj4KZW5kb2JqCjMgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDIgMCBSCj4+CmVuZG9iago0IDAgb2JqCjw8Ci9UeXBlIC9QYWdlCi9SZXNvdXJjZXMgPDwKPj4KL01lZGlhQm94IFsgMC4wIDAuMCAxMDAgMTAwIF0KL1BhcmVudCAyIDAgUgo+PgplbmRvYmoKNSAwIG9iago8PAovViAyCi9SIDMKL0xlbmd0aCAxMjgKL1AgNAovRmlsdGVyIC9TdGFuZGFyZAovTyA8MGRhOTg4NTljODIzMzliZmNhMTZhZTc4NTY1NmYwMmFhNjdiYWM0OWMwMjE5ZDlmZDhmZGMxNzlkYTc5ODFkOT4KL1UgPGRiNGNkNGYzMTY2ODFkZGU0NjdjODBjNmU2NDIwMDdkMjhiZjRlNWU0ZTc1OGE0MTY0MDA0ZTU2ZmZmYTAxMDg+Cj4+CmVuZG9iagp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMTUgMDAwMDAgbiAKMDAwMDAwMDA1OSAwMDAwMCBuIAowMDAwMDAwMTE4IDAwMDAwIG4gCjAwMDAwMDAxNjcgMDAwMDAgbiAKMDAwMDAwMDI2MSAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9TaXplIDYKL1Jvb3QgMyAwIFIKL0luZm8gMSAwIFIKL0lEIFsgPDJiZTY2Mzc5ZTJlM2NiNzdkMmZiNmQzNTgyNTQyMWUwPiA8MmJlNjYzNzllMmUzY2I3N2QyZmI2ZDM1ODI1NDIxZTA+IF0KL0VuY3J5cHQgNSAwIFIKPj4Kc3RhcnR4cmVmCjQ2NwolJUVPRgo=';
 
 type Body = {
   systemInstruction: { parts: { text: string }[] };
@@ -128,6 +167,67 @@ describe('GeminiPlanModel', () => {
       }),
     ).rejects.toMatchObject({ code: 'PLAN_INVALID_PDF' });
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('submits an encrypted permissions-only PDF that opens with an empty password', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(answer(JSON.stringify(output)));
+    const model = new GeminiPlanModel({ apiKey: 'k' }, fetchMock);
+
+    await expect(
+      model.extract(pdfInput(Buffer.from(permissionRestrictedPdf, 'base64'))),
+    ).resolves.toEqual(output);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects a PDF that requires a password without calling Gemini', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(answer(JSON.stringify(output)));
+    const model = new GeminiPlanModel({ apiKey: 'k' }, fetchMock);
+
+    await expect(
+      model.extract(pdfInput(Buffer.from(passwordRequiredPdf, 'base64'))),
+    ).rejects.toMatchObject({ code: 'PLAN_INVALID_PDF' });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('terminates a hanging page counter and refuses the PDF without calling Gemini', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(answer(JSON.stringify(output)));
+    const model = new GeminiPlanModel({ apiKey: 'k' }, fetchMock);
+    const pdf = await pdfWithPages(1);
+    workerTest.source = 'setInterval(() => {}, 1000);';
+    workerTest.terminated = 0;
+    vi.useFakeTimers();
+    try {
+      const result = model.extract(pdf).catch((error: unknown) => error);
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(await result).toMatchObject({ code: 'PLAN_INVALID_PDF' });
+      expect(workerTest.terminated).toBe(1);
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+      workerTest.source = undefined;
+    }
+  });
+
+  it('refuses a PDF if its worker exceeds the heap limit before calling Gemini', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(answer(JSON.stringify(output)));
+    const model = new GeminiPlanModel({ apiKey: 'k' }, fetchMock);
+    const pdf = await pdfWithPages(1);
+    workerTest.source =
+      'const items = []; while (true) items.push(new Array(16384).fill(0));';
+    workerTest.errors = [];
+    try {
+      await expect(model.extract(pdf)).rejects.toMatchObject({
+        code: 'PLAN_INVALID_PDF',
+      });
+      expect(workerTest.options?.resourceLimits).toMatchObject({
+        maxOldGenerationSizeMb: expect.any(Number),
+        maxYoungGenerationSizeMb: expect.any(Number),
+      });
+      expect(workerTest.errors).toContain('ERR_WORKER_OUT_OF_MEMORY');
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      workerTest.source = undefined;
+    }
   });
 
   it('asks for strict JSON with the key in a header and no tools', async () => {
