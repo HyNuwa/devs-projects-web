@@ -8,7 +8,7 @@ export type Organizer = EventBacking & {
   facultyId: string;
   status: OrganizerStatus;
   contact?: string;
-  reason: string | null;
+  reason?: string | null;
   members: { user: { id: string; username: string } }[];
 };
 

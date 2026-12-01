@@ -340,6 +340,12 @@ describe('Organizadores (e2e)', () => {
     const scoped = await api('get', staff, moderator).expect(200);
     expect(scoped.body).toContainEqual(expect.objectContaining({ id }));
     expect(JSON.stringify(scoped.body)).not.toContain(body.contact);
+    expect(
+      (scoped.body as { id: string }[]).find((item) => item.id === id),
+    ).not.toHaveProperty('reason');
+    expect((await api('get', staff, admin).expect(200)).body).toContainEqual(
+      expect.objectContaining({ id, reason: 'Contacto confirmado' }),
+    );
     const audit = await api('get', `${history}?contentId=${id}`, admin).expect(
       200,
     );

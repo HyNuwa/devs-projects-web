@@ -145,7 +145,12 @@ export class OrganizersService {
         scope === 'ALL'
           ? { status }
           : { facultyId: { in: scope }, status: 'VERIFIED' },
-      select: { ...summary, contact: scope === 'ALL', members },
+      select: {
+        ...summary,
+        contact: scope === 'ALL',
+        reason: scope === 'ALL',
+        members,
+      },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     });
   }
