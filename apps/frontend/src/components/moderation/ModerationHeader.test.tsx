@@ -77,6 +77,7 @@ describe('ModerationHeader', () => {
       ['Usuarios', '/admin/usuarios'],
       ['Apelaciones', '/admin/apelaciones'],
       ['Historial', '/admin/historial'],
+      ['Organizadores', '/admin/organizadores'],
     ]);
     expect(within(nav).getByRole('link', { name: /Usuarios/ })).toHaveAttribute(
       'aria-current',

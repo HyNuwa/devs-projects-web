@@ -8,10 +8,13 @@ import type {
   MaterialResourceType,
   Shift,
 } from '../../../generated/prisma';
+import { EVENT_POPULAR_THRESHOLD } from '../contribution-points';
 import {
   examPeriodEdition,
   longestConsecutiveSemesters,
 } from './badge-calendar';
+
+export const HOST_BADGE_SLUG = 'anfitrion';
 
 /** A published material of the account, with its valid «Me sirvió». */
 export type SnapshotMaterial = {
@@ -59,6 +62,7 @@ export type BadgeSnapshot = {
   confirmedReports: number;
   /** Correction suggestions accepted, whatever happened to the material later. */
   acceptedCorrections: number;
+  mostEventInterests: number;
 };
 
 export type BadgeCalendar = { founder: { start: Date; end: Date } | null };
@@ -433,6 +437,18 @@ export const BADGE_CATALOG: BadgeDefinition[] = [
         progress: null,
       };
     },
+  },
+  {
+    slug: HOST_BADGE_SLUG,
+    name: 'Anfitrión',
+    description: 'Un evento tuyo llegó a 20 interesados.',
+    rarity: 'RARA',
+    evaluate: (s) =>
+      single(
+        s.mostEventInterests,
+        EVENT_POPULAR_THRESHOLD,
+        'Me interesa en un evento',
+      ),
   },
 ];
 

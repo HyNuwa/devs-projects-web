@@ -13,7 +13,7 @@ import type { EventFormValues } from './EventForm';
 export const EVENT_DRAFT_KEY = 'event-draft';
 export const EVENT_DRAFT_VERSION = 1;
 
-export type EventDraftValues = Omit<EventFormValues, 'confirmed'>;
+export type EventDraftValues = Omit<EventFormValues, 'confirmed'> & { organizationId?: string };
 
 const TEXT_FIELDS = [
   'title',
@@ -51,7 +51,7 @@ const isDateRow = (row: unknown): row is EventDateRow =>
 /** The draft's fields of `source`, or null when it does not have their shape. */
 function draftValues(source: unknown): EventDraftValues | null {
   if (!isRecord(source)) return null;
-  const { cost, dates } = source;
+  const { cost, dates, organizationId } = source;
   if (!TEXT_FIELDS.every((field) => typeof source[field] === 'string')) return null;
   const knownCost = COSTS.find((option) => option === cost);
   if (knownCost === undefined || !Array.isArray(dates) || dates.length === 0) return null;
@@ -62,6 +62,7 @@ function draftValues(source: unknown): EventDraftValues | null {
       (typeof TEXT_FIELDS)[number]
     >),
     cost: knownCost,
+    ...(typeof organizationId === 'string' && organizationId ? { organizationId } : {}),
     dates: dates.map(({ date, startTime, endTime }) => ({ date, startTime, endTime })),
   };
 }
@@ -77,7 +78,7 @@ function parse(raw: string): unknown {
 /** Saves the form's `values` as `ownerId`'s draft; false when storage refused it. */
 export function saveEventDraft(
   ownerId: string,
-  values: EventDraftValues | EventFormValues,
+  values: EventDraftValues & { confirmed?: boolean },
 ): boolean {
   const draft = { version: EVENT_DRAFT_VERSION, ownerId, values: draftValues(values) };
   try {

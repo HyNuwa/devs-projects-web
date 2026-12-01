@@ -300,6 +300,7 @@ export function EventForm({
   onRetryFaculties,
   onSaveDraft,
   onSubmit,
+  organizerPicker,
   pendingLabel = 'Publicando…',
   restoredValues,
   storedDates = NO_STORED_FECHAS,
@@ -320,6 +321,7 @@ export function EventForm({
   onSaveDraft?: (values: EventFormValues) => boolean;
   /** The flyers in order: a chosen `File`, or a flyer of `initialImages` as given. */
   onSubmit: (input: EventInput, images: (File | StoredEventImage)[]) => Promise<void>;
+  organizerPicker?: React.ReactNode;
   pendingLabel?: string;
   /** Values that replace what is typed (a restored draft); the flyers stay. */
   restoredValues?: EventFormValues;
@@ -821,6 +823,7 @@ export function EventForm({
           </FormSection>
 
           <FormSection number={6} title="Quién organiza">
+            {organizerPicker}
             <div className="flex items-center gap-3 rounded-xl border-[1.5px] border-foreground bg-secondary px-4 py-3">
               <span
                 aria-hidden="true"

@@ -114,6 +114,14 @@ export class EventFiltersQueryDto extends ViewerFacultyQueryDto {
   @Transform(queryBoolean)
   @IsBoolean()
   interested?: boolean;
+
+  @ApiPropertyOptional({
+    description: '«Organizadores que seguís»; necesita sesión',
+  })
+  @IsOptional()
+  @Transform(queryBoolean)
+  @IsBoolean()
+  followed?: boolean;
 }
 
 /** `GET /events/month` (openspec events/discovery «Month calendar»): the listing filters, without a cursor. */

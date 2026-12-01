@@ -86,9 +86,12 @@ async function rebuildAccount(
   ledger: PointLedger,
   contributions: ContributionPoints,
 ) {
-  // Guías are out of the product but keep the points they gave (§9.3).
+  // Guías and event movements cannot be reconstructed from current contributions.
   await tx.pointTransaction.deleteMany({
-    where: { userId, reason: { not: 'GUIDE_CREATED' } },
+    where: {
+      userId,
+      reason: { notIn: ['GUIDE_CREATED', 'EVENT_PUBLISHED', 'EVENT_POPULAR'] },
+    },
   });
   const { _sum } = await tx.pointTransaction.aggregate({
     where: { userId },

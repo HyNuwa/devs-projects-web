@@ -117,6 +117,8 @@ El rollback está en `openspec/changes/archive/*-catalogo-editable/rollback.sql`
 
 El rollback está en `openspec/changes/archive/2026-11-30-eventos-nucleo/rollback.sql`. Aborta si existe algún evento, aunque esté borrado, o si el historial ya nombra uno. Como Postgres no borra un valor de enum, recrea `ModerationTargetType` sin `EVENT` y restaura los CHECK de casos y reportes.
 
+**Organizadores (6b).** `Organization` guarda la agrupación, su facultad, cuenta responsable, contacto oficial y estado de verificación. `OrganizationMember` y `OrganizationFollow` usan claves únicas por agrupación y cuenta. `events.organization_id` es opcional: todos los eventos existentes conservan el autor y empiezan sin respaldo de una agrupación. Las decisiones de moderación llevan `organization_id` en el historial inmutable, sin clave foránea, y la migración registra los nuevos motivos de puntos y la insignia Anfitrión. Para un rollback de aplicación se conserva esta migración aditiva; no se borran agrupaciones ni movimientos del historial.
+
 **¿Hace falta una tabla para valorar materiales?** Sí, y existe: `MaterialRating` guarda una valoración de 1 a 5 por usuario y material (único por par), con comentario opcional. `Material.avgRating` y `ratingCount` son un caché de esa tabla. El «Me sirvió» es aparte (`MaterialHelpfulness`) y es la señal principal que se muestra.
 
 ## Lo que falta para las especificaciones

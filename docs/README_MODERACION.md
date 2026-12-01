@@ -236,13 +236,11 @@ Las sanciones sobre una publicación anónima se aplican a la cuenta del autor s
 
 ## 10. Organizadores verificados (Eventos)
 
-> **Pendiente:** esta sección llega con el cambio 6b (Organizadores). Con `eventos-nucleo`, todo evento se publica con la cuenta de su autor: la ficha muestra «Quién organiza» con su perfil público y «Publicado por la comunidad».
-
 - Una **agrupación** (centro de estudiantes, club, cátedra, secretaría) pide la verificación desde un formulario, con un contacto oficial (mail institucional o redes).
-- La verificación la aprueba un **`ADMIN`**.
-- Una agrupación verificada tiene **miembros** que publican en su nombre. Los agrega la persona responsable; moderación puede quitarlos.
+- **`ADMIN`** y **`SUPERADMIN`** pueden aprobar, rechazar o retirar la verificación con un motivo. El contacto solo se muestra a la persona responsable y a administración.
+- Una agrupación verificada tiene **miembros** que publican en su nombre. La persona responsable los agrega o quita; moderación puede quitarlos dentro de su facultad con un motivo. Las decisiones de verificación y las bajas por moderación quedan en el historial.
 - Los eventos muestran quién los respalda: «Publicado por la comunidad» o «✓ Centro de Estudiantes FI · verificado».
-- La verificación se puede retirar si la agrupación publica eventos que no cumplen las normas.
+- El evento sigue firmado y sujeto a revisión previa. Si se retira la verificación, deja de mostrar el respaldo y de aparecer en el filtro de organizadores seguidos, sin retirar el evento por ese solo motivo.
 
 ## 11. Historial y auditoría
 

@@ -10,6 +10,14 @@ type Tx = Prisma.TransactionClient;
  */
 const COUNTED = ['PUBLISHED', 'HIDDEN'] as const;
 
+export const countedBadgeEvents = (
+  authorId: string,
+): Prisma.EventWhereInput => ({
+  authorId,
+  status: { in: [...COUNTED] },
+  deletedAt: null,
+});
+
 /** Statuses a material had once it was published, for «Primera luz». */
 const EVER_PUBLISHED = ['PUBLISHED', 'HIDDEN', 'REMOVED'] as const;
 
@@ -31,6 +39,7 @@ export async function loadBadgeSnapshot(
     pioneerBonuses,
     reports,
     acceptedCorrections,
+    mostPopularEvent,
   ] = await Promise.all([
     tx.user.findUniqueOrThrow({
       where: { id: userId },
@@ -111,6 +120,11 @@ export async function loadBadgeSnapshot(
     tx.correctionSuggestion.count({
       where: { suggesterId: userId, status: 'ACCEPTED' },
     }),
+    tx.event.findFirst({
+      where: countedBadgeEvents(userId),
+      orderBy: { interestCount: 'desc' },
+      select: { interestCount: true },
+    }),
   ]);
 
   // The first material ever published in each of the account's materias, in
@@ -157,5 +171,6 @@ export async function loadBadgeSnapshot(
     pioneerBonuses,
     confirmedReports: reports.length,
     acceptedCorrections,
+    mostEventInterests: mostPopularEvent?.interestCount ?? 0,
   };
 }

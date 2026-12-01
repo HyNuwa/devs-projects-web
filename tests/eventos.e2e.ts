@@ -64,6 +64,102 @@ describe('eventos', () => {
   });
 
   eventosTest(
+    'approves an agrupación, publishes with backing, follows it and revokes backing',
+    { session: AUTHOR },
+    async ({ app, browser, screen, eventos }) => {
+      const name = `Club de Git ${eventos.tag}`;
+      const title = `Encuentro de Git ${eventos.tag}`;
+      const signIn = async (account: EventAccount | 'admin') => {
+        await browser.clearCookies();
+        const user = credentials.user(account);
+        await app.open('/auth/login');
+        await screen.getByLabel('Email').fill(user.username);
+        await screen.getByLabel('Contraseña').fill(user.password);
+        await screen.getByRole('button', 'Iniciar Sesión').tap();
+        await expect(browser).toHaveURL('/');
+      };
+
+      await app.open('/eventos/organizadores');
+      await screen.getByLabel('Nombre de la agrupación').fill(name);
+      await screen
+        .getByLabel('Facultad')
+        .selectOption({ label: eventos.facultyOption });
+      await screen
+        .getByLabel('Correo institucional o enlace al perfil oficial')
+        .fill('https://example.test/club');
+      await screen.getByRole('button', 'Pedir verificación').tap();
+      await expect(
+        screen.getByRole('heading', `${name} · Pendiente`),
+      ).toBeVisible();
+
+      await signIn('admin');
+      await app.open('/admin/organizadores');
+      const staff = screen.getByRole('region', name, { exact: true });
+      await staff.getByLabel('Motivo').fill('Contacto confirmado');
+      await staff.getByRole('button', 'Aprobar').tap();
+      await expect(
+        staff.getByRole('heading', `${name} · Verificada`),
+      ).toBeVisible();
+
+      await signIn(AUTHOR);
+      await app.open('/eventos/nuevo');
+      const form = screen.getByRole('form', 'Crear evento');
+      await form
+        .getByLabel('Publicar en nombre de')
+        .selectOption({ label: `${name} · verificado` });
+      await form.getByLabel('Nombre del evento').fill(title);
+      await form
+        .getByRole('group', 'Tipo')
+        .getByText('Taller', { exact: true })
+        .tap();
+      await form
+        .getByLabel('Descripción')
+        .fill('Un taller de Git para practicar en grupo.');
+      await form.getByLabel('Día').fill(jujuyDayIn(3));
+      await form.getByLabel('Empieza').fill('18:30');
+      await form
+        .getByRole('group', 'Modalidad')
+        .getByText('Presencial', { exact: true })
+        .tap();
+      await form
+        .getByLabel('Facultad')
+        .selectOption({ label: eventos.facultyOption });
+      await form.getByLabel('Aula o espacio').fill('Aula 15');
+      await form
+        .getByRole('group', '¿Para quiénes es?')
+        .getByText('Toda la UNJu', { exact: true })
+        .tap();
+      await form.getByRole('checkbox', CONFIRMATION).check();
+      await form.getByRole('button', 'Publicar evento').tap();
+      await browser.waitForURL(/\/eventos\/[0-9a-f-]{36}$/);
+      const [event] = await eventos.eventsOfFaculty();
+
+      await signIn(STUDENT);
+      await app.open(`/eventos/${event.id}`);
+      const organizer = screen.getByRole('region', 'Quién organiza');
+      await expect(organizer.getByText(name, { exact: true })).toBeVisible();
+      await organizer.getByRole('button', 'Seguir').tap();
+      await expect(organizer.getByRole('button', 'Siguiendo')).toBeVisible();
+      await app.open('/eventos?followed=true');
+      await expect(
+        screen.getByRole('region', 'Próximos eventos').getByRole('link', title),
+      ).toBeVisible();
+
+      await signIn('admin');
+      await app.open('/admin/organizadores');
+      await staff.getByLabel('Motivo').fill('Se retiró la verificación');
+      await staff.getByRole('button', 'Retirar verificación').tap();
+      await expect(
+        staff.getByRole('heading', `${name} · Verificación retirada`),
+      ).toBeVisible();
+      await app.open(`/eventos/${event.id}`);
+      await expect(
+        organizer.getByText('Publicado por la comunidad'),
+      ).toBeVisible();
+    },
+  );
+
+  eventosTest(
     'publishes an evento that the listing and its ficha show',
     { session: AUTHOR },
     async ({ app, browser, screen, eventos }) => {

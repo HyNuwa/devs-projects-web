@@ -319,6 +319,7 @@ export function EventsCalendar() {
 
         {needsSession ? (
           <SignInForList
+            followed={filters.followed}
             interested={filters.interested}
             returnPath={calendarHref(filters, monthParam)}
             view="calendar"

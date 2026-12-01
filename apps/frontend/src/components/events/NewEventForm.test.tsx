@@ -65,10 +65,14 @@ const draftValues = {
   dates: [{ date: jujuyDay(7), startTime: '17:30', endTime: '20:30' }],
 };
 
-function storeDraft(ownerId = currentUser.id) {
+function storeDraft(ownerId = currentUser.id, organizationId?: string) {
   localStorage.setItem(
     EVENT_DRAFT_KEY,
-    JSON.stringify({ version: EVENT_DRAFT_VERSION, ownerId, values: draftValues }),
+    JSON.stringify({
+      version: EVENT_DRAFT_VERSION,
+      ownerId,
+      values: { ...draftValues, organizationId },
+    }),
   );
 }
 
@@ -102,6 +106,26 @@ afterEach(() => {
 });
 
 describe('NewEventForm', () => {
+  it('publishes for a selected verified agrupación but keeps the personal default', async () => {
+    vi.mocked(api.get).mockImplementation(async (path) => ({
+      data:
+        path === '/organizations/eligible'
+          ? [{ id: 'club', name: 'Club de Programación' }]
+          : institutions,
+    }));
+    vi.mocked(api.post).mockResolvedValue({
+      data: { event: { id: 'event-new' }, outcome: 'PUBLISHED' },
+    });
+    const user = userEvent.setup();
+    render(<NewEventForm />);
+    const select = await screen.findByRole('combobox', { name: 'Publicar en nombre de' });
+    expect(select).toHaveValue('');
+    await user.selectOptions(select, 'club');
+    await fillValidEvent(user);
+    await user.click(screen.getByRole('button', { name: 'Publicar evento' }));
+    const payload = (vi.mocked(api.post).mock.calls[0][1] as FormData).get('payload') as string;
+    expect(JSON.parse(payload)).toMatchObject({ organizationId: 'club' });
+  });
   it('publishes the evento with its flyers and opens its ficha', async () => {
     vi.mocked(api.post).mockResolvedValue({
       data: { event: { id: 'event-new' }, outcome: 'PUBLISHED', reason: null },
@@ -266,6 +290,58 @@ describe('NewEventForm', () => {
   });
 
   describe('local draft', () => {
+    it('preserves a restored organizer on save until eligibility is known', async () => {
+      storeDraft(currentUser.id, 'club');
+      let finishEligibility!: (response: { data: { id: string; name: string }[] }) => void;
+      const eligibility = new Promise<{ data: { id: string; name: string }[] }>((resolve) => {
+        finishEligibility = resolve;
+      });
+      vi.mocked(api.get).mockImplementation((path) =>
+        path === '/organizations/eligible' ? eligibility : Promise.resolve({ data: institutions }),
+      );
+
+      const user = userEvent.setup();
+      const first = render(<NewEventForm />);
+      await user.click(screen.getByRole('button', { name: 'Restaurar' }));
+      expect(api.get).toHaveBeenCalledWith('/organizations/eligible');
+      expect(
+        screen.queryByRole('combobox', { name: 'Publicar en nombre de' }),
+      ).not.toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Guardar borrador' }));
+      expect(storedDraft()).toMatchObject({ values: { organizationId: 'club' } });
+
+      first.unmount();
+      render(<NewEventForm />);
+      await user.click(screen.getByRole('button', { name: 'Restaurar' }));
+      finishEligibility({ data: [{ id: 'another-club', name: 'Otro club' }] });
+      expect(await screen.findByRole('combobox', { name: 'Publicar en nombre de' })).toHaveValue(
+        '',
+      );
+      await user.click(screen.getByRole('button', { name: 'Guardar borrador' }));
+      expect(storedDraft()).not.toHaveProperty('values.organizationId');
+    });
+
+    it('restores the saved organizer choice if it is still eligible', async () => {
+      vi.mocked(api.get).mockImplementation((path) =>
+        Promise.resolve({
+          data: path === '/organizations/eligible' ? [{ id: 'club', name: 'Club' }] : institutions,
+        }),
+      );
+      const user = userEvent.setup();
+      const first = render(<NewEventForm />);
+      await user.selectOptions(
+        await screen.findByRole('combobox', { name: 'Publicar en nombre de' }),
+        'club',
+      );
+      await user.click(screen.getByRole('button', { name: 'Guardar borrador' }));
+      first.unmount();
+      render(<NewEventForm />);
+      await user.click(screen.getByRole('button', { name: 'Restaurar' }));
+      expect(await screen.findByRole('combobox', { name: 'Publicar en nombre de' })).toHaveValue(
+        'club',
+      );
+    });
+
     it('saves what is typed in this browser, without validating it or keeping the images', async () => {
       const user = userEvent.setup();
       render(<NewEventForm />);

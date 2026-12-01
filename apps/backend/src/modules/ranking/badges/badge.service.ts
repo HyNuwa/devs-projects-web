@@ -3,13 +3,15 @@ import { ConfigService } from '@nestjs/config';
 
 import type { BadgeTier } from '../../../generated/prisma';
 import { PrismaService } from '../../../prisma/prisma.service';
+import { EVENT_POPULAR_THRESHOLD } from '../contribution-points';
 import {
   BADGE_CATALOG,
   type BadgeState,
   evaluateBadges,
+  HOST_BADGE_SLUG,
 } from './badge-catalog';
 import { founderWindow } from './badge-calendar';
-import { loadBadgeSnapshot } from './badge-snapshot';
+import { countedBadgeEvents, loadBadgeSnapshot } from './badge-snapshot';
 
 const TIER_ORDER: BadgeTier[] = ['BRONCE', 'PLATA', 'ORO'];
 const tierRank = (tier: BadgeTier | null) =>
@@ -35,6 +37,23 @@ export class BadgeService {
     private readonly prisma: PrismaService,
     private readonly config: ConfigService,
   ) {}
+
+  async hostNeedsEvaluation(userId: string): Promise<boolean> {
+    const [qualifyingEvent, earnedBadge] = await Promise.all([
+      this.prisma.event.findFirst({
+        where: {
+          ...countedBadgeEvents(userId),
+          interestCount: { gte: EVENT_POPULAR_THRESHOLD },
+        },
+        select: { id: true },
+      }),
+      this.prisma.userBadge.findFirst({
+        where: { userId, badge: { slug: HOST_BADGE_SLUG } },
+        select: { id: true },
+      }),
+    ]);
+    return Boolean(qualifyingEvent) !== Boolean(earnedBadge);
+  }
 
   async evaluate(
     userId: string,

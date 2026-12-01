@@ -94,6 +94,32 @@ beforeEach(() => {
 });
 
 describe('BadgesSection («Tu progreso»)', () => {
+  it('renders the static Anfitrión gem when it has just been earned', async () => {
+    mocks.badges.mockResolvedValue({
+      ...badges,
+      earned: [
+        {
+          slug: 'anfitrion',
+          name: 'Anfitrión',
+          rarity: 'RARA',
+          tier: null,
+          edition: 0,
+          earnedAt: '2026-08-02T12:00:00.000Z',
+          seen: false,
+        },
+      ],
+    });
+    render(<BadgesSection />);
+    const item = within(await screen.findByRole('list', { name: 'Insignias ganadas' })).getByRole(
+      'listitem',
+    );
+    expect(item).toHaveTextContent('Anfitrión');
+    expect(item.querySelector('img')).toHaveAttribute(
+      'src',
+      '/assets/insignias/gema/anfitrion.svg',
+    );
+    expect(screen.queryByTestId('lottie')).not.toBeInTheDocument();
+  });
   it('lists earned insignias with rarity, grado, edición and month', async () => {
     render(<BadgesSection />);
 

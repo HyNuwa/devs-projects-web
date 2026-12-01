@@ -2,13 +2,13 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional } from 'class-validator';
 
 import { StrictBoolean } from '../../../common/validation/strict-boolean';
-import { CreateEventDto } from './create-event.dto';
+import { EventFieldsDto } from './create-event.dto';
 
 /**
  * An edit replaces every editable field of the evento (openspec events/publishing
  * «Editing an evento»), with the same rules as publishing.
  */
-export class UpdateEventDto extends CreateEventDto {
+export class UpdateEventDto extends EventFieldsDto {
   @ApiPropertyOptional({
     default: false,
     description:

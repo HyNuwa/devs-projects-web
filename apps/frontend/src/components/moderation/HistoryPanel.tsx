@@ -37,6 +37,10 @@ const ACTION_LABEL: Record<string, string> = {
   CATALOG_BULK_APPLIED: 'Carga masiva',
   CAREER_REQUEST_RESOLVED: 'Solicitud de carrera',
   CATALOG_PLAN_READ: 'Lectura del plan',
+  ORGANIZATION_APPROVED: 'Verificación aprobada',
+  ORGANIZATION_REJECTED: 'Verificación rechazada',
+  ORGANIZATION_REVOKED: 'Verificación retirada',
+  ORGANIZATION_MEMBER_REMOVED: 'Miembro de agrupación quitado',
 };
 
 const CATALOG_KIND: Record<string, string> = {
@@ -249,7 +253,9 @@ export function HistoryPanel() {
                       </Link>
                     ) : (
                       (item.target?.label ??
-                      (item.catalog ? catalogLabel(item.catalog, item.action) : '—'))
+                      (item.catalog
+                        ? catalogLabel(item.catalog, item.action)
+                        : (item.organization?.label ?? '—')))
                     )}
                     {item.targetUser?.username ? (
                       <span className="block text-xs text-muted-foreground">

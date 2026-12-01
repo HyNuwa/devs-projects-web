@@ -77,7 +77,7 @@ export function useEventFilters(hrefFor: (filters: ListingFilters) => string) {
     deviceFaculty,
     hasFaculty,
     filters,
-    needsSession: !signedIn && (filters.saved || filters.interested),
+    needsSession: !signedIn && Boolean(filters.saved || filters.interested || filters.followed),
     /** The filters and the device facultad, as the API takes them. */
     requestSearch: request.toString(),
     apply,

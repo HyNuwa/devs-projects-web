@@ -45,6 +45,7 @@ function snapshot(overrides: Partial<BadgeSnapshot> = {}): BadgeSnapshot {
     pioneerBonuses: 0,
     confirmedReports: 0,
     acceptedCorrections: 0,
+    mostEventInterests: 0,
     ...overrides,
   };
 }
@@ -67,7 +68,7 @@ const holds = (slug: string, data: BadgeSnapshot) =>
   stateOf(slug, data).earned.length > 0;
 
 describe('insignia catalog', () => {
-  it('offers the 18 insignias of §6.2, in order', () => {
+  it('offers the 19 insignias of §6.2, in order', () => {
     expect(BADGE_CATALOG.map((badge) => badge.slug)).toEqual([
       'primer-aporte',
       'primer-me-sirvio',
@@ -87,7 +88,15 @@ describe('insignia catalog', () => {
       'ojo-atento',
       'lupa',
       'primera-camada',
+      'anfitrion',
     ]);
+  });
+
+  it('Anfitrión takes 20 current marks on a single eligible evento', () => {
+    expect(holds('anfitrion', snapshot({ mostEventInterests: 19 }))).toBe(
+      false,
+    );
+    expect(holds('anfitrion', snapshot({ mostEventInterests: 20 }))).toBe(true);
   });
 
   it('Lupa takes 10 accepted corrections', () => {

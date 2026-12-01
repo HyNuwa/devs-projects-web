@@ -63,6 +63,14 @@ export function InterestCount({ className, count }: { className?: string; count:
   );
 }
 
+export function EventBackingLabel({ backing }: Pick<EventEntry, 'backing'>) {
+  return (
+    <p className="mt-2 font-sans text-xs font-semibold text-muted-foreground">
+      {backing ? `✓ ${backing.name} · verificado` : 'Publicado por la comunidad'}
+    </p>
+  );
+}
+
 /**
  * One entry of the eventos listing (openspec events/discovery «Eventos
  * listing»), from the canvas `tarjeta()`: the cover, the title linking to the
@@ -81,6 +89,7 @@ export function EventCard({ className, entry }: { className?: string; entry: Eve
           {entry.title}
         </Link>
       </h3>
+      <EventBackingLabel backing={entry.backing} />
       <div className="mt-2 flex flex-wrap gap-1.5">
         <TipoPill category={entry.category} />
         {entry.nearby ? (

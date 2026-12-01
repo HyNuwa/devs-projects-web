@@ -28,6 +28,11 @@ function entry(overrides: Partial<EventEntry> = {}): EventEntry {
 }
 
 describe('EventCard', () => {
+  it('names the verified organizer instead of the community label', () => {
+    render(<EventCard entry={entry({ backing: { id: 'club', name: 'Club de Programación' } })} />);
+    expect(screen.getByText(/Club de Programación · verificado/)).toBeInTheDocument();
+    expect(screen.queryByText('Publicado por la comunidad')).not.toBeInTheDocument();
+  });
   it('links the title to the ficha with that fecha selected', () => {
     render(<EventCard entry={entry()} />);
 

@@ -210,11 +210,15 @@ export class PublicProfileService {
     }));
   }
 
-  // Each view would otherwise lock and recompute another account; a short
-  // per-instance pause is enough, since the owner's «Tu progreso» always does.
+  // Avoid locking and recomputing every badge on repeated profile views, but
+  // check Anfitrión against the current interest counts even within the pause.
   private async evaluateBadges(userId: string) {
     const evaluatedAt = this.publicEvaluations.get(userId) ?? 0;
-    if (Date.now() - evaluatedAt <= PUBLIC_EVALUATION_TTL_MS) return;
+    if (
+      Date.now() - evaluatedAt <= PUBLIC_EVALUATION_TTL_MS &&
+      !(await this.badges.hostNeedsEvaluation(userId))
+    )
+      return;
     await this.badges.evaluate(userId);
     this.publicEvaluations.set(userId, Date.now());
     if (this.publicEvaluations.size > 5_000) this.publicEvaluations.clear();

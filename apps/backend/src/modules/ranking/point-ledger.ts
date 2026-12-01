@@ -69,6 +69,8 @@ export type PointAward = {
    * are counted around that date. Past sanciones are not reconstructed.
    */
   replayAt?: Date;
+  /** Reinstates a previously earned movement without consuming a new cap slot. */
+  reinstate?: boolean;
 };
 
 /**
@@ -89,7 +91,7 @@ export type PointAward = {
 export class PointLedger {
   /** Records the award unless the reference already holds an active one. */
   async award(tx: Tx, input: PointAward): Promise<boolean> {
-    const { appeal, replayAt, ...award } = input;
+    const { appeal, replayAt, reinstate, ...award } = input;
     const now = replayAt ?? new Date();
     const keyBase = `${award.reason}:${award.referenceId}`;
     const account = await this.lockAccount(tx, award.userId);
@@ -102,7 +104,6 @@ export class PointLedger {
     if (await this.activeAward(tx, award.reason, award.referenceId)) {
       return false;
     }
-    if (await this.capReached(tx, award, now)) return false;
     const reversals = await tx.pointTransaction.count({
       where: {
         reason: award.reason,
@@ -110,6 +111,9 @@ export class PointLedger {
         reversesId: { not: null },
       },
     });
+    if (reinstate ? reversals === 0 : await this.capReached(tx, award, now)) {
+      return false;
+    }
 
     await tx.pointTransaction.create({
       data: {
@@ -228,6 +232,21 @@ export class PointLedger {
         });
         return this.anyActive(tx, award.reason, siblings);
       }
+      case 'EVENT_PUBLISHED': {
+        const count = await tx.pointTransaction.count({
+          where: {
+            userId: award.userId,
+            reason: award.reason,
+            amount: { gt: 0 },
+            idempotencyKey: { endsWith: ':0' },
+            createdAt: {
+              gte: startOfLocalMonth(now),
+              lt: startOfLocalMonth(now, 1),
+            },
+          },
+        });
+        return count >= 4;
+      }
       case 'HELPFUL_RECEIVED': {
         // `<materialId>:<giverId>`: 25 per material, 20 per day per author, and
         // 5 per month from the same giver to the same author.
@@ -334,7 +353,7 @@ export class PointLedger {
     const [account] = await tx.$queryRaw<SanctionState[]>`
       SELECT "muted_until" AS "mutedUntil", "is_banned" AS "isBanned",
              "banned_until" AS "bannedUntil"
-      FROM "users" WHERE "id" = ${userId}::uuid FOR UPDATE`;
+      FROM "users" WHERE "id" = ${userId}::uuid FOR NO KEY UPDATE`;
     return account;
   }
 

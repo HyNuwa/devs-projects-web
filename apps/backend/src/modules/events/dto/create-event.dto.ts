@@ -143,7 +143,7 @@ export class EventDateDto {
  * evento holds»). The author is always the signed-in account: the body takes no
  * author, organizer name or anonymity.
  */
-export class CreateEventDto {
+export class EventFieldsDto {
   @ApiProperty({ minLength: 5, maxLength: 120 })
   @Transform(trim)
   @IsString()
@@ -252,4 +252,11 @@ export class CreateEventDto {
       '$property: confirmá que es un evento real y relacionado con la vida universitaria',
   })
   confirmed: boolean;
+}
+
+export class CreateEventDto extends EventFieldsDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  organizationId?: string;
 }

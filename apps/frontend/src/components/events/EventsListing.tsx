@@ -75,7 +75,7 @@ export function EventsListing() {
   }, [attempt, listingKey, needsSession, requestSearch, viewerReady]);
 
   useEffect(() => {
-    if (!viewerReady) return;
+    if (!viewerReady || filters.followed) return;
     let active = true;
     getFeaturedEvent(deviceFaculty)
       .then((entry) => {
@@ -87,7 +87,7 @@ export function EventsListing() {
     return () => {
       active = false;
     };
-  }, [deviceFaculty, viewerId, viewerReady]);
+  }, [deviceFaculty, filters.followed, viewerId, viewerReady]);
 
   const current = listing?.key === listingKey ? listing : null;
 
@@ -140,10 +140,11 @@ export function EventsListing() {
       />
 
       <div className="mt-6 grid gap-10">
-        {featured ? <FeaturedEvent entry={featured} /> : null}
+        {featured && !filters.followed ? <FeaturedEvent entry={featured} /> : null}
 
         {needsSession ? (
           <SignInForList
+            followed={filters.followed}
             interested={filters.interested}
             returnPath={listingHref(filters)}
             view="list"

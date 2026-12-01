@@ -221,7 +221,30 @@ export class DecisionsService {
         if (target.type === 'MATERIAL') await closeObsolete(tx, target.id);
       }
       if (decision === 'RESTORE' || decision === 'APPROVE') {
-        await this.points.published(tx, contribution);
+        if (target.type !== 'EVENT') {
+          await this.points.published(tx, contribution);
+        } else if (restoresRetiro) {
+          await this.points.published(tx, contribution, {
+            restoresRetiro: true,
+          });
+        } else if (
+          decision === 'APPROVE' &&
+          !(await tx.moderationEvent.findFirst({
+            where: {
+              eventId: target.id,
+              OR: [
+                { action: 'PRIOR_REVIEW_APPROVED' },
+                {
+                  action: 'PRIOR_REVIEW_OPENED',
+                  metadata: { path: ['previouslyPublished'], equals: true },
+                },
+              ],
+            },
+            select: { id: true },
+          }))
+        ) {
+          await this.points.published(tx, contribution);
+        }
       }
 
       const countDelta = materialCountDelta(
@@ -352,7 +375,9 @@ export class DecisionsService {
         authorId: snapshot.authorId,
         isAnonymous: snapshot.isAnonymous,
       },
-      { appeal: true },
+      target.type === 'EVENT'
+        ? { appeal: true, restoresRetiro: true }
+        : { appeal: true },
     );
     if (target.type === 'MATERIAL') {
       await tx.subject.update({

@@ -18,20 +18,50 @@ function setup() {
     { marked: vi.fn() } as unknown as HelpfulPoints,
   );
   const tx = {} as Prisma.TransactionClient;
-  return { ledger, points, tx };
+  return {
+    ledger,
+    points,
+    tx,
+  };
 }
 
 describe('ContributionPoints', () => {
-  it('moves no points when an evento is published or withdrawn', async () => {
+  it('awards event publication, reverses both movements and restores prior popularity', async () => {
     const { ledger, points, tx } = setup();
     const event = { type: 'EVENT', id: 'event-1', isAnonymous: false } as const;
 
     await points.published(tx, { ...event, authorId: 'user-1' });
     await points.withdrawn(tx, event);
 
-    expect(ledger.award).not.toHaveBeenCalled();
-    expect(ledger.revert).not.toHaveBeenCalled();
+    expect(ledger.award).toHaveBeenCalledTimes(1);
+    expect(ledger.award).toHaveBeenCalledWith(
+      tx,
+      expect.objectContaining({
+        reason: 'EVENT_PUBLISHED',
+        referenceId: event.id,
+        amount: 5,
+      }),
+    );
+    expect(ledger.revert.mock.calls).toEqual([
+      [tx, { reason: 'EVENT_PUBLISHED', referenceId: event.id }],
+      [tx, { reason: 'EVENT_POPULAR', referenceId: event.id }],
+    ]);
     expect(ledger.revertMatching).not.toHaveBeenCalled();
+    await points.published(
+      tx,
+      { ...event, authorId: 'user-1' },
+      { appeal: true, restoresRetiro: true },
+    );
+    expect(ledger.award).toHaveBeenLastCalledWith(
+      tx,
+      expect.objectContaining({
+        reason: 'EVENT_POPULAR',
+        referenceId: event.id,
+        amount: 5,
+        appeal: true,
+        reinstate: true,
+      }),
+    );
   });
 
   it('still awards a reseña its 5 points', async () => {

@@ -227,6 +227,16 @@ describe('EventsListing (/eventos)', () => {
       await screen.findByRole('region', { name: 'Destacado' });
       expect(featuredRequests()).toEqual([['/events/featured', { params: {} }]]);
     });
+
+    it('does not show unrelated featured events in the followed-organizers view', async () => {
+      useAuthStore.setState({ isLoading: false, user: student });
+      openAt('?followed=true');
+      serve({ featured: entry(9), pages: { '/events?followed=true': page([entry(1)]) } });
+      render(<EventsListing />);
+      expect(await screen.findByRole('heading', { name: 'Evento 1' })).toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: 'Destacado' })).not.toBeInTheDocument();
+      expect(featuredRequests()).toHaveLength(0);
+    });
   });
 
   describe('filters kept in the URL', () => {
@@ -460,6 +470,19 @@ describe('EventsListing (/eventos)', () => {
   });
 
   describe('Guardados and «Me interesan»', () => {
+    it('requires sign-in for the followed-organizers URL without requesting public results', async () => {
+      openAt('?followed=true');
+      serve({});
+      render(<EventsListing />);
+      const prompt = await screen.findByRole('region', {
+        name: 'Iniciá sesión para ver los organizadores que seguís',
+      });
+      expect(within(prompt).getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute(
+        'href',
+        '/auth/login?redirect=%2Feventos%3Ffollowed%3Dtrue',
+      );
+      expect(listingRequests()).toEqual([]);
+    });
     it('sends a signed-out visitor to sign in and back with Guardados applied (Guardados while signed out)', async () => {
       openAt('?when=week');
       serve({ pages: { '/events?when=week': page([entry(1)]) } });
