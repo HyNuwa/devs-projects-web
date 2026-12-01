@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
-import { CatalogModule } from '../catalog/catalog.module';
 import { GeminiPlanModel } from './gemini-plan-model';
 import { PlanFetcher, SafePlanFetcher } from './plan-fetcher';
 import { PlanModel } from './plan-model';
@@ -10,7 +9,6 @@ import { PlanReadingLimits } from './plan-reading.limits';
 import { PlanReadingService } from './plan-reading.service';
 
 @Module({
-  imports: [CatalogModule],
   controllers: [PlanReadingController],
   providers: [
     PlanReadingService,

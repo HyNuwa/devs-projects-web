@@ -1008,6 +1008,14 @@ model ModerationEvent {
   @@map("moderation_events")
 }
 
+model PlanReadingReservation {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @map("created_at")
+
+  @@index([createdAt])
+  @@map("plan_reading_reservations")
+}
+
 // ─── MODERACIÓN: SANCIONES Y APELACIONES ─────────────────────
 // See docs/README_MODERACION.md §6–§7 and openspec/specs/moderation/{sanctions,appeals}.
 // Raw SQL in the migration adds: one PENDING suspension proposal per account, and the

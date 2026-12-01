@@ -1,3 +1,5 @@
+import { MAX_PLAN_PDF_PAGES } from './plan-reading.limits';
+
 /**
  * Why a lectura del plan ended without a proposal (openspec
  * academic-structure/plan-reading, «Limits and errors»). Messages are in
@@ -8,6 +10,8 @@ export type PlanReadingErrorCode =
   | 'PLAN_UNREACHABLE'
   | 'PLAN_TOO_LARGE'
   | 'PLAN_UNSUPPORTED_TYPE'
+  | 'PLAN_INVALID_PDF'
+  | 'PLAN_TOO_MANY_PAGES'
   | 'PLAN_NOT_FOUND'
   | 'AI_NOT_CONFIGURED'
   | 'AI_QUOTA'
@@ -21,6 +25,9 @@ const MESSAGES: Record<PlanReadingErrorCode, string> = {
     'No pudimos abrir el link del plan. Revisá que funcione y probá de nuevo.',
   PLAN_TOO_LARGE: 'El archivo del plan es demasiado grande (más de 15 MB).',
   PLAN_UNSUPPORTED_TYPE: 'El link del plan no es una página web ni un PDF.',
+  PLAN_INVALID_PDF:
+    'No pudimos leer las páginas del PDF. Revisá el link o cargá la carrera a mano.',
+  PLAN_TOO_MANY_PAGES: `El PDF del plan tiene más de ${MAX_PLAN_PDF_PAGES} páginas. Usá un link a un PDF más corto o cargá la carrera a mano.`,
   PLAN_NOT_FOUND:
     'No encontramos el plan en ese link. Pegá el link directo al PDF del plan.',
   AI_NOT_CONFIGURED:

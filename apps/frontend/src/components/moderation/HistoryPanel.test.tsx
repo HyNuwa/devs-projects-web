@@ -158,18 +158,22 @@ describe('HistoryPanel', () => {
           notices: 0,
           error: 'PLAN_NOT_FOUND',
         }),
+        reading('ev-invalid-pdf', { error: 'PLAN_INVALID_PDF' }),
+        reading('ev-long-pdf', { error: 'PLAN_TOO_MANY_PAGES' }),
       ],
       nextCursor: null,
     });
     render(<HistoryPanel />);
 
     const table = await screen.findByRole('table', { name: 'Historial de moderación' });
-    const [ok, fail] = within(table).getAllByRole('row').slice(1);
+    const [ok, fail, invalidPdf, longPdf] = within(table).getAllByRole('row').slice(1);
     expect(ok).toHaveTextContent('Lectura del plan');
     expect(ok).toHaveTextContent(
       'Carrera Licenciatura en Física · https://exactas.unsa.edu.ar/lf → https://exactas.unsa.edu.ar/plan.pdf · 42 materias, 2 avisos',
     );
     expect(fail).toHaveTextContent('No encontró el plan');
+    expect(invalidPdf).toHaveTextContent('No se pudieron leer las páginas del PDF');
+    expect(longPdf).toHaveTextContent('PDF con demasiadas páginas');
     expect(ok).not.toHaveTextContent('CATALOG_PLAN_READ');
   });
 

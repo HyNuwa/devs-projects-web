@@ -6,12 +6,17 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
+import { Prisma } from '../../generated/prisma';
 import { PrismaService } from '../../prisma/prisma.service';
-import { CatalogService } from '../catalog/catalog.service';
 import { decodeHtml, htmlToText } from './html-to-text';
 import { PlanFetcher } from './plan-fetcher';
 import { buildLines } from './plan-lines';
-import { PlanModel, type ModelOutput, type PlanModelInput } from './plan-model';
+import {
+  PlanModel,
+  PlanModelCallBudget,
+  type ModelOutput,
+  type PlanModelInput,
+} from './plan-model';
 import { PlanReadingError } from './plan-reading.errors';
 import { PlanReadingLimits } from './plan-reading.limits';
 import type { FetchedPlan } from './safe-fetch';
@@ -27,6 +32,19 @@ export type PlanReading = {
 
 /** `linked`: the plan a page pointed to, page or PDF. */
 type Trace = { linked: string | null; sources: PlanReading['sources'] };
+type Reservation = { id: string; createdAt: Date };
+const RETRYABLE_FINALIZATION_ERRORS = new Set([
+  'P1001',
+  'P1002',
+  'P1017',
+  'P2024',
+  'P2028',
+  'P2034',
+]);
+
+function lockDailyLimit(tx: Prisma.TransactionClient) {
+  return tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('plan-reading:daily'))`;
+}
 
 export function startOfArgentinaDay(now: Date) {
   const local = new Date(now.getTime() - ARGENTINA_OFFSET_MS);
@@ -45,7 +63,6 @@ export function startOfArgentinaDay(now: Date) {
 export class PlanReadingService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly catalog: CatalogService,
     private readonly fetcher: PlanFetcher,
     private readonly model: PlanModel,
     private readonly limits: PlanReadingLimits,
@@ -76,48 +93,45 @@ export class PlanReadingService {
         message: 'Agregá el link al plan oficial de la carrera primero.',
       });
     }
-    await this.checkDailyLimit();
+    const planUrl = career.planUrl;
+    const reservation = await this.reserveDailySlot();
 
-    const started = Date.now();
     const trace: Trace = { linked: null, sources: [] };
+    const record = (lines: number, notices: number, error: string | null) =>
+      this.record(reservation, actorId, careerId, career.name, {
+        url: planUrl,
+        linked: trace.linked,
+        model: this.model.name,
+        lines,
+        notices,
+        error,
+        durationMs: Date.now() - reservation.createdAt.getTime(),
+      });
     const base = {
       career: career.name,
       faculty: career.faculty.name,
       university: career.faculty.university.name,
     };
+    let result: ReturnType<typeof buildLines>;
     try {
-      const output = await this.extract(career.planUrl, base, trace);
-      const { text, lines, notices } = buildLines(
-        output.materias,
-        output.notices,
-      );
-      if (lines === 0) throw new PlanReadingError('PLAN_NOT_FOUND');
+      const output = await this.extract(planUrl, base, trace);
+      result = buildLines(output.materias, output.notices);
+      if (result.lines === 0) throw new PlanReadingError('PLAN_NOT_FOUND');
       if (trace.linked) {
-        notices.unshift(
+        result.notices.unshift(
           `Leí el plan desde el enlace de la página: ${trace.linked}`,
         );
       }
-      await this.record(actorId, careerId, career.name, career.planUrl, {
-        ...trace,
-        lines,
-        notices: notices.length,
-        error: null,
-        durationMs: Date.now() - started,
-      });
-      return { text, notices, sources: trace.sources };
     } catch (error) {
       // Every lectura is on record and counts for the daily limit, even one
       // that failed in a way nobody planned for (it still answers 500).
       const known = error instanceof PlanReadingError;
-      await this.record(actorId, careerId, career.name, career.planUrl, {
-        ...trace,
-        lines: 0,
-        notices: 0,
-        error: known ? error.code : 'UNEXPECTED',
-        durationMs: Date.now() - started,
-      });
+      await record(0, 0, known ? error.code : 'UNEXPECTED');
       throw known ? toHttp(error) : error;
     }
+    const { text, lines, notices } = result;
+    await record(lines, notices.length, null);
+    return { text, notices, sources: trace.sources };
   }
 
   /**
@@ -129,18 +143,19 @@ export class PlanReadingService {
     base: Omit<PlanModelInput, 'source'>,
     trace: Trace,
   ): Promise<ModelOutput> {
+    const budget = new PlanModelCallBudget();
     const first = await this.fetch(url, trace);
     if (first.kind === 'pdf')
-      return this.found(await this.readSource(first, base));
+      return this.found(await this.readSource(first, base, budget));
 
     const { text, links } = htmlToText(
       decodeHtml(first.body, first.charset),
       first.url,
     );
-    const output = await this.model.extract({
-      ...base,
-      source: { kind: 'html', url: first.url, text, links },
-    });
+    const output = await this.model.extract(
+      { ...base, source: { kind: 'html', url: first.url, text, links } },
+      budget,
+    );
     if (output.materias.length > 0) return output;
 
     const link =
@@ -148,28 +163,32 @@ export class PlanReadingService {
     if (!link) throw new PlanReadingError('PLAN_NOT_FOUND');
     const linked = await this.fetch(link.url, trace);
     trace.linked = linked.url;
-    return this.found(await this.readSource(linked, base));
+    return this.found(await this.readSource(linked, base, budget));
   }
 
   /** A PDF as is, or a page as text without links, so it ends the search. */
   private readSource(
     fetched: FetchedPlan,
     base: Omit<PlanModelInput, 'source'>,
+    budget: PlanModelCallBudget,
   ) {
     if (fetched.kind === 'pdf') {
-      return this.model.extract({
-        ...base,
-        source: { kind: 'pdf', url: fetched.url, data: fetched.body },
-      });
+      return this.model.extract(
+        {
+          ...base,
+          source: { kind: 'pdf', url: fetched.url, data: fetched.body },
+        },
+        budget,
+      );
     }
     const { text } = htmlToText(
       decodeHtml(fetched.body, fetched.charset),
       fetched.url,
     );
-    return this.model.extract({
-      ...base,
-      source: { kind: 'html', url: fetched.url, text, links: [] },
-    });
+    return this.model.extract(
+      { ...base, source: { kind: 'html', url: fetched.url, text, links: [] } },
+      budget,
+    );
   }
 
   private async fetch(url: string, trace: Trace): Promise<FetchedPlan> {
@@ -185,50 +204,82 @@ export class PlanReadingService {
     return output;
   }
 
-  /**
-   * Counts today's lecturas. The count and the final record are not atomic,
-   * so two lecturas at once can pass the limit by one: fine for a cost guard.
-   */
-  private async checkDailyLimit() {
-    const today = await this.prisma.moderationEvent.count({
-      where: {
-        action: 'CATALOG_PLAN_READ',
-        createdAt: { gte: startOfArgentinaDay(new Date()) },
+  private reserveDailySlot(): Promise<Reservation> {
+    return this.prisma.$transaction(
+      async (tx) => {
+        await lockDailyLimit(tx);
+        const createdAt = new Date();
+        const day = startOfArgentinaDay(createdAt);
+        const completed = await tx.moderationEvent.count({
+          where: { action: 'CATALOG_PLAN_READ', createdAt: { gte: day } },
+        });
+        const pending = await tx.planReadingReservation.count({
+          where: { createdAt: { gte: day } },
+        });
+        if (completed + pending >= this.limits.daily) {
+          throw toHttp(new PlanReadingError('DAILY_LIMIT'));
+        }
+        return tx.planReadingReservation.create({ data: { createdAt } });
       },
-    });
-    if (today >= this.limits.daily)
-      throw toHttp(new PlanReadingError('DAILY_LIMIT'));
+      { isolationLevel: 'ReadCommitted' },
+    );
   }
 
-  private record(
+  private async record(
+    reservation: Reservation,
     actorId: string,
     careerId: string,
     label: string,
-    url: string,
     result: {
+      url: string;
       linked: string | null;
+      model: string;
       lines: number;
       notices: number;
       error: string | null;
       durationMs: number;
     },
   ) {
-    const { linked, lines, notices, error, durationMs } = result;
-    return this.catalog.record(this.prisma, actorId, 'CATALOG_PLAN_READ', {
-      kind: 'CAREER',
-      id: careerId,
-      label,
-      before: null,
-      after: {
-        url,
-        linked,
-        model: this.model.name,
-        lines,
-        notices,
-        error,
-        durationMs,
-      },
-    });
+    const finalize = () =>
+      this.prisma.$transaction(
+        async (tx) => {
+          await lockDailyLimit(tx);
+          const id = reservation.id;
+          const existing = await tx.moderationEvent.findUnique({
+            where: { id },
+            select: { id: true },
+          });
+          if (existing) return;
+          await tx.moderationEvent.create({
+            data: {
+              id,
+              actorId,
+              action: 'CATALOG_PLAN_READ',
+              createdAt: reservation.createdAt,
+              metadata: {
+                kind: 'CAREER',
+                id: careerId,
+                label,
+                before: null,
+                after: result,
+              },
+            },
+          });
+          await tx.planReadingReservation.deleteMany({ where: { id } });
+        },
+        { isolationLevel: 'ReadCommitted' },
+      );
+    try {
+      await finalize();
+    } catch (error) {
+      if (
+        !(error instanceof Prisma.PrismaClientKnownRequestError) ||
+        !RETRYABLE_FINALIZATION_ERRORS.has(error.code)
+      ) {
+        throw error;
+      }
+      await finalize();
+    }
   }
 }
 

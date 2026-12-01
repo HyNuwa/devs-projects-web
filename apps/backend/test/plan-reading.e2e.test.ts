@@ -1,11 +1,21 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
+import { Prisma } from '../src/generated/prisma';
 import {
   PlanModel,
   type ModelOutput,
+  type PlanModelCallBudget,
   type PlanModelInput,
 } from '../src/modules/plan-reading/plan-model';
 import { PlanFetcher } from '../src/modules/plan-reading/plan-fetcher';
@@ -43,13 +53,16 @@ class FakeModel extends PlanModel {
   readonly name = 'fake-model';
   readonly answers = new Map<string, ModelOutput | PlanReadingError>();
   readonly inputs: PlanModelInput[] = [];
-  extract(input: PlanModelInput) {
+  readonly budgets: PlanModelCallBudget[] = [];
+  beforeAnswer?: (input: PlanModelInput) => Promise<void>;
+  async extract(input: PlanModelInput, budget: PlanModelCallBudget) {
     this.inputs.push(input);
+    this.budgets.push(budget);
+    await this.beforeAnswer?.(input);
     const answer = this.answers.get(input.source.url);
-    if (!answer) return Promise.reject(new PlanReadingError('AI_FAILED'));
-    return answer instanceof PlanReadingError
-      ? Promise.reject(answer)
-      : Promise.resolve(answer);
+    if (!answer) throw new PlanReadingError('AI_FAILED');
+    if (answer instanceof PlanReadingError) throw answer;
+    return answer;
   }
 }
 
@@ -74,6 +87,14 @@ const materias = (...names: string[]): ModelOutput => ({
   notices: [],
   planLinkIndex: null,
 });
+
+function signal() {
+  let resolve!: () => void;
+  const promise = new Promise<void>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
 
 type Reading = {
   text: string;
@@ -165,8 +186,11 @@ describe('Lectura del plan (e2e)', () => {
 
   beforeEach(() => {
     fetcher.pages.clear();
+    fetcher.asked.length = 0;
     model.answers.clear();
     model.inputs.length = 0;
+    model.budgets.length = 0;
+    model.beforeAnswer = undefined;
   });
 
   it('returns carga masiva text from a PDF and changes nothing in the carrera', async () => {
@@ -234,6 +258,8 @@ describe('Lectura del plan (e2e)', () => {
       { url: file, kind: 'pdf' },
     ]);
     expect(body.notices).toContainEqual(expect.stringContaining(file));
+    expect(model.budgets[0]).toBeDefined();
+    expect(model.budgets[1]).toBe(model.budgets[0]);
     expect(model.inputs[0].source).toMatchObject({
       kind: 'html',
       links: [{ url: file, text: 'Plan de estudios' }],
@@ -408,6 +434,110 @@ describe('Lectura del plan (e2e)', () => {
     const noLink = await career('lr');
     for (let i = 0; i < 20; i += 1) await read(noLink, headers).expect(409);
     await read(noLink, headers).expect(429);
+  });
+
+  it('admits only one lectura when three admins share the last daily slot', async () => {
+    const firstUrl = `${site}/last-slot.pdf`;
+    const otherUrl = `${site}/other-slot.pdf`;
+    const first = await career('last-slot', firstUrl);
+    const other = await career('other-slot', otherUrl);
+    const otherAdmins = await Promise.all(
+      Array.from({ length: 2 }, () => createUser(prisma, 'ADMIN')),
+    );
+    for (const url of [firstUrl, otherUrl]) {
+      fetcher.pages.set(url, pdf(url));
+      model.answers.set(url, materias('Física'));
+    }
+    const entered = signal();
+    const release = signal();
+    model.beforeAnswer = async (input) => {
+      if (input.source.url !== firstUrl) return;
+      entered.resolve();
+      await release.promise;
+    };
+
+    const previousLimit = limits.daily;
+    const previousCount = await todayCount();
+    limits.daily = previousCount + 1;
+    const firstResponse = read(first).then((response) => response);
+    try {
+      await Promise.race([
+        entered.promise,
+        firstResponse.then(() => {
+          throw new Error('The first lectura ended before calling the AI');
+        }),
+      ]);
+      const competingResponses = await Promise.all(
+        otherAdmins.map((actor) =>
+          read(other, { Authorization: bearer(app, actor) }),
+        ),
+      );
+
+      expect(competingResponses.map((response) => response.status)).toEqual([
+        429, 429,
+      ]);
+      expect(competingResponses.map((response) => response.body.code)).toEqual([
+        'DAILY_LIMIT',
+        'DAILY_LIMIT',
+      ]);
+      expect(fetcher.asked).toEqual([firstUrl]);
+      expect(model.inputs).toHaveLength(1);
+    } finally {
+      release.resolve();
+      await firstResponse;
+      limits.daily = previousLimit;
+    }
+    expect((await firstResponse).status).toBe(200);
+    expect(await todayCount()).toBe(previousCount + 1);
+  });
+
+  it('preserves the reservation when both finalization attempts fail and a new day starts', async () => {
+    const url = `${site}/finalization-failure.pdf`;
+    const failed = await career('ff', url);
+    const next = await career('after-ff', url);
+    fetcher.pages.set(url, pdf(url));
+    model.answers.set(url, materias('Física'));
+    const day = startOfArgentinaDay(new Date());
+    const previousDay = new Date(day.getTime() - 1);
+    const reservationsBefore = await prisma.planReadingReservation.findMany({
+      select: { id: true },
+    });
+    const newReservations = {
+      id: { notIn: reservationsBefore.map(({ id }) => id) },
+    };
+    model.beforeAnswer = async () => {
+      await prisma.planReadingReservation.updateMany({
+        where: newReservations,
+        data: { createdAt: previousDay },
+      });
+    };
+    const transact = prisma.$transaction.bind(prisma);
+    const finalizationError = new Prisma.PrismaClientKnownRequestError(
+      'Simulated connection loss during finalization',
+      { code: 'P1017', clientVersion: 'test' },
+    );
+    const transaction = vi
+      .spyOn(prisma, '$transaction')
+      .mockImplementationOnce(transact)
+      .mockRejectedValueOnce(finalizationError)
+      .mockRejectedValueOnce(finalizationError);
+    try {
+      await read(failed).expect(500);
+      expect(transaction).toHaveBeenCalledTimes(3);
+    } finally {
+      transaction.mockRestore();
+      model.beforeAnswer = undefined;
+    }
+    expect(await events(failed)).toHaveLength(0);
+    const reservation = await prisma.planReadingReservation.findFirstOrThrow({
+      where: { ...newReservations, createdAt: previousDay },
+    });
+    await read(next).expect(200);
+    expect(
+      await prisma.planReadingReservation.findUnique({
+        where: { id: reservation.id },
+      }),
+    ).toEqual(reservation);
   });
 
   it('refuses once the daily limit is reached', async () => {

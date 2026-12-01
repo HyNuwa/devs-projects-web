@@ -1,4 +1,5 @@
 import type { PlanLink } from './html-to-text';
+import { PlanReadingError } from './plan-reading.errors';
 
 /** What the model reads: a cleaned page with its candidate links, or a PDF. */
 export type PlanSource =
@@ -28,11 +29,27 @@ export type ModelOutput = {
   planLinkIndex: number | null;
 };
 
+export class PlanModelCallBudget {
+  private remaining = 2;
+
+  get available() {
+    return this.remaining > 0;
+  }
+
+  consume() {
+    if (!this.available) throw new PlanReadingError('AI_FAILED');
+    this.remaining -= 1;
+  }
+}
+
 /**
  * The AI behind the lectura del plan. Gemini is the only implementation;
  * e2e tests replace it with a fake.
  */
 export abstract class PlanModel {
   abstract readonly name: string;
-  abstract extract(input: PlanModelInput): Promise<ModelOutput>;
+  abstract extract(
+    input: PlanModelInput,
+    budget: PlanModelCallBudget,
+  ): Promise<ModelOutput>;
 }
