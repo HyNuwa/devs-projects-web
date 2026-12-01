@@ -6,41 +6,55 @@ import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/shadcn';
 import { loginHrefForReturnPath } from '@/lib/auth-return-path';
-import { type PriorReviewReason, priorReviewReasonText } from '@/lib/publication-outcome';
+import { eventReviewReasonText } from '@/lib/events-client';
 import { getInstitutions } from '@/lib/study-plans-client';
+import type { EventReviewReason } from '@/types/events';
 
 import type { FacultyOption } from './EventForm';
 
 /** A refusal from the server: its message, and the evento it points to, if any. */
 export type EventRefusal = { message: string; existingId?: string };
 
-/** Every facultad, labelled with its university, for the Facultad select. */
+/**
+ * Every facultad, labelled with its university, for the Facultad select.
+ * `retryFaculties` is set only when they could not be loaded, and loads them again.
+ */
 export function useFacultyOptions() {
-  const [faculties, setFaculties] = useState<FacultyOption[]>([]);
+  const [loaded, setLoaded] = useState<{ faculties: FacultyOption[]; failed: boolean }>({
+    faculties: [],
+    failed: false,
+  });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let current = true;
     void getInstitutions()
       .then((tree) => {
         if (!current) return;
-        setFaculties(
-          tree.flatMap((university) =>
+        setLoaded({
+          faculties: tree.flatMap((university) =>
             university.faculties.map((faculty) => ({
               id: faculty.id,
               label: `${faculty.name} · ${university.shortName}`,
             })),
           ),
-        );
+          failed: false,
+        });
       })
       .catch(() => {
-        if (current) setFaculties([]);
+        if (current) setLoaded({ faculties: [], failed: true });
       });
     return () => {
       current = false;
     };
-  }, []);
+  }, [attempt]);
 
-  return faculties;
+  const retry = () => {
+    setLoaded({ faculties: [], failed: false });
+    setAttempt((count) => count + 1);
+  };
+
+  return { faculties: loaded.faculties, retryFaculties: loaded.failed ? retry : undefined };
 }
 
 export function CenteredMessage({ children }: { children: React.ReactNode }) {
@@ -87,16 +101,12 @@ export function SignInPrompt({
  * The confirmation of an evento that waits for revisión previa, with its reason;
  * `RESUBMITTED` is a rejected evento its author corrected and sent again.
  */
-export function PendingReviewNotice({ reason }: { reason: PriorReviewReason | 'RESUBMITTED' }) {
+export function PendingReviewNotice({ reason }: { reason: EventReviewReason }) {
   return (
     <section className="mx-auto grid max-w-2xl gap-4 px-5 py-14 text-center font-sans">
       <Clock aria-hidden="true" className="mx-auto size-10 text-primary" />
       <h1 className="text-4xl font-extrabold tracking-[-0.04em]">En revisión previa</h1>
-      <p className="text-muted-foreground">
-        {reason === 'RESUBMITTED'
-          ? 'Lo reenviaste: moderación lo revisa de nuevo antes de publicarlo.'
-          : priorReviewReasonText[reason]}
-      </p>
+      <p className="text-muted-foreground">{eventReviewReasonText(reason)}</p>
       <p className="font-semibold text-secondary-foreground">
         Tu evento se va a ver cuando moderación lo revise.
       </p>

@@ -40,6 +40,8 @@ const MAX_DESCRIPTION = 2000;
 const MAX_PLACE = 200;
 const MAX_LINK = 500;
 const MAX_PRICE_NOTE = 80;
+/** The largest cupo the API stores (its integer column). */
+const MAX_CAPACITY = 2147483647;
 const CONFIRMATION =
   'Es un evento real y relacionado con la vida universitaria. No es publicidad de un negocio.';
 
@@ -109,11 +111,11 @@ function storedFechaOf(row: EventDateRow, stored: readonly StoredFecha[]) {
 /**
  * Each fecha starts in the future, less than a year away, and ends after it
  * starts (an end earlier than the start is on the next day, an equal one is
- * refused); a fecha that already started may stay as it was (openspec
- * events/publishing «Editing an evento»). A stored fecha left untouched is
- * checked on its stored instants, since its end may be days later.
+ * refused); a stored fecha that already started when the form is sent may stay
+ * as it was (openspec events/publishing «Editing an evento»). A stored fecha
+ * left untouched is checked on its stored instants, since its end may be days later.
  */
-const datesSchemaFor = (started: readonly StoredFecha[], stored: readonly StoredFecha[]) =>
+const datesSchemaFor = (stored: readonly StoredFecha[]) =>
   z
     .array(z.object({ date: z.string(), startTime: z.string(), endTime: z.string() }))
     .min(1, 'Cargá al menos una fecha.')
@@ -128,11 +130,11 @@ const datesSchemaFor = (started: readonly StoredFecha[], stored: readonly Stored
           context.addIssue({ code: 'custom', message, path: [index, field] });
         if (!row.date) issue('date', `Elegí el día de la fecha ${number}.`);
         if (!row.startTime) issue('startTime', `Indicá a qué hora empieza la fecha ${number}.`);
-        if (!row.date || !row.startTime || storedFechaOf(row, started)) return;
+        if (!row.date || !row.startTime) return;
         const kept = storedFechaOf(row, stored);
         const start = kept ? new Date(kept.startsAt).getTime() : instant(row.date, row.startTime);
         const end = kept ? kept.endsAt : row.endTime && endInstantOf(row);
-        if (Number.isNaN(start)) return;
+        if (Number.isNaN(start) || (kept && start <= now)) return;
         if (start <= now) issue('date', `La fecha ${number} tiene que empezar en el futuro.`);
         else if (start >= yearAway.getTime()) {
           issue('date', `La fecha ${number} tiene que empezar dentro del próximo año.`);
@@ -144,7 +146,7 @@ const datesSchemaFor = (started: readonly StoredFecha[], stored: readonly Stored
     });
 
 /** The limits of the backend `CreateEventDto`, with the author-facing messages. */
-const eventSchemaFor = (started: readonly StoredFecha[], stored: readonly StoredFecha[]) =>
+const eventSchemaFor = (stored: readonly StoredFecha[]) =>
   z
     .object({
       title: z
@@ -171,15 +173,17 @@ const eventSchemaFor = (started: readonly StoredFecha[], stored: readonly Stored
         .string()
         .trim()
         .refine(
-          (value) => value === '' || (/^\d+$/.test(value) && Number(value) >= 1),
-          'El cupo tiene que ser un número entero mayor que 0.',
+          (value) =>
+            value === '' ||
+            (/^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= MAX_CAPACITY),
+          `El cupo tiene que ser un número entero de 1 a ${MAX_CAPACITY}.`,
         ),
       cost: z.enum(['', 'FREE', 'PAID']),
       priceNote: z
         .string()
         .trim()
         .max(MAX_PRICE_NOTE, `El precio puede tener hasta ${MAX_PRICE_NOTE} caracteres.`),
-      dates: datesSchemaFor(started, stored),
+      dates: datesSchemaFor(stored),
       confirmed: z
         .boolean()
         .refine(
@@ -191,6 +195,11 @@ const eventSchemaFor = (started: readonly StoredFecha[], stored: readonly Stored
       message: 'Indicá el aula o espacio, salvo que el evento sea virtual.',
       path: ['place'],
       // Shown with the other missing fields, not only once they are fixed.
+      when: () => true,
+    })
+    .refine((values) => values.cost !== 'PAID' || values.priceNote.trim() !== '', {
+      message: 'Indicá el costo o elegí Gratis.',
+      path: ['priceNote'],
       when: () => true,
     });
 
@@ -288,11 +297,11 @@ export function EventForm({
   formLabel = 'Crear evento',
   initialImages,
   initialValues = EMPTY_EVENT_VALUES,
+  onRetryFaculties,
   onSaveDraft,
   onSubmit,
   pendingLabel = 'Publicando…',
   restoredValues,
-  startedDates = NO_STORED_FECHAS,
   storedDates = NO_STORED_FECHAS,
   submitLabel,
 }: {
@@ -305,6 +314,8 @@ export function EventForm({
   /** The flyers the evento already has, in order. */
   initialImages?: StoredEventImage[];
   initialValues?: EventFormValues;
+  /** Set when the facultades could not be loaded: offered as «Reintentar» instead of the select. */
+  onRetryFaculties?: () => void;
   /** Shows «Guardar borrador»: keeps the values unvalidated, false when it could not. */
   onSaveDraft?: (values: EventFormValues) => boolean;
   /** The flyers in order: a chosen `File`, or a flyer of `initialImages` as given. */
@@ -312,19 +323,17 @@ export function EventForm({
   pendingLabel?: string;
   /** Values that replace what is typed (a restored draft); the flyers stay. */
   restoredValues?: EventFormValues;
-  /** Fechas of the evento that already started: they may stay unchanged. */
-  startedDates?: readonly StoredFecha[];
-  /** Every fecha the evento has: one left untouched keeps its stored instants. */
+  /**
+   * Every fecha the evento has: one left untouched keeps its stored instants,
+   * and may stay as it was once it started.
+   */
   storedDates?: readonly StoredFecha[];
   submitLabel: string;
 }) {
   const { blocked: restricted } = useAccountRestriction();
   const [images, setImages] = useState<EventImage[]>(() => initialImages ?? []);
   const [draftStatus, setDraftStatus] = useState<'saved' | 'failed' | null>(null);
-  const resolver = useMemo(
-    () => zodResolver(eventSchemaFor(startedDates, storedDates)),
-    [startedDates, storedDates],
-  );
+  const resolver = useMemo(() => zodResolver(eventSchemaFor(storedDates)), [storedDates]);
   const {
     control,
     formState: { errors, isSubmitting, submitCount },
@@ -583,35 +592,53 @@ export function EventForm({
 
               <FormField
                 error={errors.facultyId?.message}
-                htmlFor="facultyId"
+                group={Boolean(onRetryFaculties)}
+                htmlFor={onRetryFaculties ? undefined : 'facultyId'}
                 id="facultyId"
                 label="Facultad"
                 requirement="required"
               >
-                <Controller
-                  control={control}
-                  name="facultyId"
-                  render={({ field }) => (
-                    <select
-                      aria-describedby={describedBy('facultyId', Boolean(errors.facultyId))}
-                      aria-invalid={Boolean(errors.facultyId)}
-                      className={selectClass}
-                      id="facultyId"
-                      name={field.name}
-                      onBlur={field.onBlur}
-                      onChange={field.onChange}
-                      ref={field.ref}
-                      value={field.value}
+                {onRetryFaculties ? (
+                  <div className="flex flex-wrap items-center gap-3 rounded-[10px] border-[1.5px] border-destructive bg-destructive/10 px-3 py-2">
+                    <p className="font-sans text-sm font-bold text-destructive-ink" role="alert">
+                      No pudimos cargar las facultades.
+                    </p>
+                    <Button
+                      className="ml-auto"
+                      onClick={onRetryFaculties}
+                      size="sm"
+                      type="button"
+                      variant="outline"
                     >
-                      <option value="">Elegí la facultad</option>
-                      {faculties.map((faculty) => (
-                        <option key={faculty.id} value={faculty.id}>
-                          {faculty.label}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                />
+                      Reintentar
+                    </Button>
+                  </div>
+                ) : (
+                  <Controller
+                    control={control}
+                    name="facultyId"
+                    render={({ field }) => (
+                      <select
+                        aria-describedby={describedBy('facultyId', Boolean(errors.facultyId))}
+                        aria-invalid={Boolean(errors.facultyId)}
+                        className={selectClass}
+                        id="facultyId"
+                        name={field.name}
+                        onBlur={field.onBlur}
+                        onChange={field.onChange}
+                        ref={field.ref}
+                        value={field.value}
+                      >
+                        <option value="">Elegí la facultad</option>
+                        {faculties.map((faculty) => (
+                          <option key={faculty.id} value={faculty.id}>
+                            {faculty.label}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  />
+                )}
               </FormField>
 
               {showsPlace ? (
@@ -734,6 +761,7 @@ export function EventForm({
                     className="max-w-32"
                     id="capacity"
                     inputMode="numeric"
+                    max={MAX_CAPACITY}
                     min={1}
                     step={1}
                     type="number"
@@ -776,7 +804,7 @@ export function EventForm({
                     htmlFor="priceNote"
                     id="priceNote"
                     label="Precio"
-                    requirement="optional"
+                    requirement="required"
                   >
                     <Input
                       aria-describedby={describedBy('priceNote', Boolean(errors.priceNote))}

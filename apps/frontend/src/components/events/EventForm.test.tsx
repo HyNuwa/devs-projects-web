@@ -154,9 +154,80 @@ describe('EventForm', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Los links tienen que empezar con https://.')).toBeInTheDocument();
     expect(
-      screen.getByText('El cupo tiene que ser un número entero mayor que 0.'),
+      screen.getByText('El cupo tiene que ser un número entero de 1 a 2147483647.'),
     ).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('«Cupo too large»: refuses 2147483648 and 1.5 with the API’s range, and takes 2147483647', async () => {
+    const user = userEvent.setup();
+    await renderWithFaculty({
+      initialValues: validValues([{ date: jujuyDay(7), startTime: '17:30', endTime: '20:30' }]),
+    });
+    const cupo = screen.getByLabelText('Cupo');
+
+    for (const value of ['2147483648', '1.5']) {
+      await user.clear(cupo);
+      await user.type(cupo, value);
+      await user.click(publish());
+
+      expect(
+        await screen.findByText('El cupo tiene que ser un número entero de 1 a 2147483647.'),
+      ).toBeInTheDocument();
+      expect(cupo).toHaveAttribute('aria-invalid', 'true');
+      expect(onSubmit).not.toHaveBeenCalled();
+    }
+
+    await user.clear(cupo);
+    await user.type(cupo, '2147483647');
+    await user.click(publish());
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({ capacity: 2147483647 });
+    expect(cupo).toHaveAttribute('max', '2147483647');
+  });
+
+  describe('Costo', () => {
+    const values = () => validValues([{ date: jujuyDay(7), startTime: '17:30', endTime: '20:30' }]);
+
+    it('«Con costo without a note»: marks the price note as required and does not send the evento', async () => {
+      const user = userEvent.setup();
+      await renderWithFaculty({ initialValues: values() });
+
+      await user.click(screen.getByLabelText('Con costo'));
+      const precioHeading = screen.getByText('Precio', { selector: 'label' }).parentElement!;
+      expect(within(precioHeading).getByText('Obligatorio')).toBeInTheDocument();
+      await user.click(publish());
+
+      expect(await screen.findByText('Indicá el costo o elegí Gratis.')).toBeInTheDocument();
+      expect(screen.getByLabelText('Precio')).toHaveAttribute('aria-invalid', 'true');
+      expect(screen.getByLabelText('Precio')).toHaveFocus();
+      expect(onSubmit).not.toHaveBeenCalled();
+
+      await user.type(screen.getByLabelText('Precio'), '$500');
+      await user.click(publish());
+
+      await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+      expect(onSubmit.mock.calls[0][0]).toMatchObject({ isFree: false, priceNote: '$500' });
+      expect(screen.queryByText('Indicá el costo o elegí Gratis.')).not.toBeInTheDocument();
+    });
+
+    it('takes Gratis, or no cost at all, without a price note', async () => {
+      const user = userEvent.setup();
+      await renderWithFaculty({ initialValues: values() });
+
+      await user.click(publish());
+      await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+      expect(onSubmit.mock.calls[0][0]).not.toHaveProperty('isFree');
+      expect(onSubmit.mock.calls[0][0]).not.toHaveProperty('priceNote');
+
+      await user.click(screen.getByLabelText('Con costo'));
+      await user.click(screen.getByLabelText('Gratis'));
+      await user.click(publish());
+      await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(2));
+      expect(onSubmit.mock.calls[1][0]).toMatchObject({ isFree: true });
+      expect(onSubmit.mock.calls[1][0]).not.toHaveProperty('priceNote');
+    });
   });
 
   it('caps every text at the length the API accepts', async () => {

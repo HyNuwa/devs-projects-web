@@ -206,6 +206,22 @@ describe('MySubmissions', () => {
       );
     });
 
+    it('«Resubmitted evento»: En revisión previa with a reason saying it was sent again', async () => {
+      serveEvento({ status: 'PENDING_REVIEW', reason: 'RESUBMITTED' });
+      render(<MySubmissions />);
+
+      const row = await item(/Taller de Git/);
+      expect(within(row).getByText('En revisión previa')).toBeInTheDocument();
+      expect(row).toHaveTextContent(
+        'Por qué: Lo reenviaste: moderación lo revisa de nuevo antes de publicarlo.',
+      );
+      expect(row).not.toHaveTextContent('RESUBMITTED');
+      expect(within(row).getByRole('link', { name: 'Editar' })).toHaveAttribute(
+        'href',
+        '/eventos/ev-1/editar',
+      );
+    });
+
     it('shows a rechazado evento with its reason and an edit link to correct and resubmit it', async () => {
       serveEvento({ status: 'REJECTED', reason: 'El enlace acortado no lleva a la inscripción.' });
       render(<MySubmissions />);
