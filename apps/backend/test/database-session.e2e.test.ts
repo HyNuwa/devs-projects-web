@@ -1,8 +1,19 @@
+import { Logger } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { Client, Connection, type Pool } from 'pg';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
 import { normalizeEventTitle } from '../src/modules/events/event-rules';
 import { FI_UNJU_FACULTY_ID } from '../src/modules/institutions/institutions.constants';
+import { utcPool } from '../src/prisma/database-session';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { createUser } from './support/e2e-app';
 import { e2eDatabaseUrl } from './support/e2e-database';
@@ -81,4 +92,142 @@ describe('database session with a time zone in the URL (e2e)', () => {
     `;
     expect(row.epoch).toBe(STARTS_AT.getTime() / 1000);
   });
+});
+
+/**
+ * When a new connection cannot be put in UTC, no statement may run on it in
+ * another zone: the checkout fails and the failure is logged.
+ */
+describe('database session that cannot be put in UTC (e2e)', () => {
+  const probe = `session_probe_${randomUUID().slice(0, 8)}`;
+  const plain = new Client({ connectionString: e2eDatabaseUrl() });
+  let pool: Pool | undefined;
+
+  beforeAll(async () => {
+    await plain.connect();
+    await plain.query(`CREATE TABLE ${probe} (zone text NOT NULL)`);
+  });
+
+  afterEach(async () => {
+    vi.restoreAllMocks();
+    await pool?.end();
+    pool = undefined;
+  });
+
+  afterAll(async () => {
+    await plain.query(`DROP TABLE IF EXISTS ${probe}`);
+    await plain.end();
+  });
+
+  /** Waits until the server has closed every pooled session of this probe. */
+  async function untilTheProbeSessionsAreGone() {
+    for (let tries = 0; tries < 100; tries++) {
+      const { rows } = await plain.query<{ open: number }>(
+        `SELECT count(*)::int AS open FROM pg_stat_activity
+         WHERE application_name = $1`,
+        [probe],
+      );
+      if (rows[0].open === 0) return;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    throw new Error(`the sessions of ${probe} never closed`);
+  }
+
+  /** Makes the server reject the UTC statement, leaving every other query alone. */
+  function failTheUtcStatement() {
+    const query = Reflect.get(Client.prototype, 'query') as (
+      ...args: unknown[]
+    ) => unknown;
+    vi.spyOn(Client.prototype, 'query').mockImplementation(function (
+      this: Client,
+      ...args: unknown[]
+    ) {
+      if (args[0] === "SET TIME ZONE 'UTC'") {
+        args[0] = "SET TIME ZONE 'No/Such_Zone'";
+      }
+      return query.apply(this, args) as never;
+    });
+  }
+
+  /**
+   * Delivers an error response in the same read as the ready-for-query after
+   * it, as a pooler or a busy network may. The server itself flushes the error
+   * on its own, so without this the two always arrive apart.
+   */
+  function deliverErrorsWithTheirReadyForQuery() {
+    const connection = Connection.prototype as unknown as {
+      attachListeners: (this: unknown, stream: unknown) => void;
+    };
+    const attach = connection.attachListeners;
+    vi.spyOn(connection, 'attachListeners').mockImplementation(function (
+      this: unknown,
+      stream: NodeJS.ReadableStream,
+    ) {
+      const coalescing = {
+        on(event: string, listener: (chunk: Buffer) => void) {
+          if (event !== 'data') return stream.on(event, listener);
+          let held: Buffer | null = null;
+          return stream.on('data', (chunk: Buffer) => {
+            const read: Buffer = held ? Buffer.concat([held, chunk]) : chunk;
+            held = null;
+            if (lastMessageType(read) === 'E') held = read;
+            else listener(read);
+          });
+        },
+      };
+      attach.call(this, coalescing);
+    });
+  }
+
+  /** The type of the last whole backend message in `read`, if it ends on one. */
+  function lastMessageType(read: Buffer) {
+    let offset = 0;
+    let type: string | null = null;
+    while (offset + 5 <= read.length) {
+      type = String.fromCharCode(read[offset]);
+      offset += 1 + read.readUInt32BE(offset + 1);
+    }
+    return offset === read.length ? type : null;
+  }
+
+  it.each([
+    ['as the server sends them', () => undefined],
+    [
+      'with the error and the ready-for-query in one read',
+      deliverErrorsWithTheirReadyForQuery,
+    ],
+  ])(
+    'refuses the statement, runs nothing and logs why, with messages %s',
+    async (_case, deliver) => {
+      const logged = vi
+        .spyOn(Logger.prototype, 'error')
+        .mockImplementation(() => undefined);
+      deliver();
+      failTheUtcStatement();
+      const url = new URL(urlWithZoneOption());
+      url.searchParams.set('application_name', probe);
+      pool = utcPool(url.toString());
+
+      const outcome = await pool
+        .query(
+          `INSERT INTO ${probe} (zone) VALUES (current_setting('TimeZone'))`,
+        )
+        .then(
+          () => 'ran',
+          (error: Error) => error.message,
+        );
+
+      await untilTheProbeSessionsAreGone();
+      const { rows } = await plain.query(`SELECT zone FROM ${probe}`);
+      expect(rows).toEqual([]);
+      expect(outcome).toMatch(/TimeZone/);
+      expect(logged).toHaveBeenCalledTimes(1);
+      expect(logged.mock.contexts[0]).toMatchObject({
+        context: 'DatabaseSession',
+      });
+      const message = JSON.stringify(logged.mock.calls[0]);
+      expect(message).toContain('UTC');
+      expect(message).not.toContain(new URL(e2eDatabaseUrl()).password);
+    },
+  );
 });

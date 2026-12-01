@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { Pool, type Client } from 'pg';
 
 /**
@@ -11,19 +12,27 @@ import { Pool, type Client } from 'pg';
  */
 const SET_UTC = "SET TIME ZONE 'UTC'";
 
+const logger = new Logger('DatabaseSession');
+
 /** A pool whose every connection runs in UTC, whatever the URL says. */
 export function utcPool(connectionString: string | undefined): Pool {
-  const pool = new Pool({ connectionString });
-  // pg queues this before any query of the checkout that opened the connection.
-  // If it fails, the connection is closed so those queries fail instead of
-  // running in another zone.
-  pool.on('connect', (client) => {
-    client
-      .query(SET_UTC)
-      .catch(() => (client as unknown as Client).end())
-      .catch(() => undefined);
+  return new Pool({
+    connectionString,
+    // pg-pool awaits this before handing a new connection to anyone, so no
+    // query runs on it before the session is in UTC. If it fails, pg-pool closes
+    // the connection and the checkout fails with this error.
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises -- @types/pg types it as void, but pg-pool awaits it
+    onConnect: async (client) => {
+      try {
+        await client.query(SET_UTC);
+      } catch (error) {
+        logger.error(
+          `Could not put a new database session in UTC, closing it: ${(error as Error).message}`,
+        );
+        throw error;
+      }
+    },
   });
-  return pool;
 }
 
 /** Connects `client` and puts its session in UTC, whatever the URL says. */
