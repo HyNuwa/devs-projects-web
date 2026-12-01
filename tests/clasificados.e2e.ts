@@ -27,6 +27,15 @@ test('publishes a sale, gates contact, saves privately and removes a paused avis
     await signIn();
     await expect(browser).toHaveURL('/');
     await app.open('/clasificados/nuevo');
+    await browser.setViewport({ width: 1440, height: 1840 });
+    expect(await browser.evaluate(() => navigator.language)).toBe('en-US');
+    await screen.getByRole('button', 'Publicar aviso').tap();
+    await expect(screen.getByText('Ingresá un título.', { exact: true })).toBeVisible();
+    await expect(screen.getByText('Ingresá una descripción.', { exact: true })).toBeVisible();
+    await expect(screen.getByText('Elegí una facultad.', { exact: true })).toBeVisible();
+    await expect(screen.getByText('Confirmá que tu aviso cumple las normas.', { exact: true })).toBeVisible();
+    await browser.evaluate(() => window.scrollTo(0, 0));
+    await app.screenshot('desktop-validation');
     await screen.getByLabel('Título', { exact: true }).fill(title);
     await screen.getByLabel('Descripción').fill('Calculadora con funda, funciona bien.');
     await screen.getByLabel('Facultad').selectOption({ value: facultyId });

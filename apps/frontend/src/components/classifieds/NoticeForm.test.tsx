@@ -16,6 +16,32 @@ vi.mock('./ClassifiedsListing', () => ({
 }));
 afterEach(cleanup);
 
+it('shows Spanish inline errors for required fields on an empty submission', async () => {
+  render(<NoticeForm />);
+  const publish = screen.getByRole('button', { name: 'Publicar aviso' });
+
+  await userEvent.click(publish);
+
+  expect(screen.getByLabelText('Título')).toHaveAccessibleDescription('Ingresá un título.');
+  expect(screen.getByLabelText('Descripción')).toHaveAccessibleDescription(
+    'Ingresá una descripción.',
+  );
+  expect(screen.getByLabelText('Facultad')).toHaveAccessibleDescription('Elegí una facultad.');
+  expect(
+    screen.getByLabelText('Confirmo que mi aviso cumple las normas.'),
+  ).toHaveAccessibleDescription('Confirmá que tu aviso cumple las normas.');
+});
+
+it('shows a Spanish inline error for a non-integer price', async () => {
+  render(<NoticeForm />);
+  const price = screen.getByLabelText('Precio en pesos');
+  await userEvent.type(price, '1.5');
+
+  await userEvent.click(screen.getByRole('button', { name: 'Publicar aviso' }));
+
+  expect(price).toHaveAccessibleDescription('Ingresá un precio entero mayor que cero.');
+});
+
 it('switches between the four intents without exposing irrelevant controls', async () => {
   render(<NoticeForm />);
   const intent = screen.getByLabelText('¿Qué querés publicar?');

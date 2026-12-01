@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useFacultyOptions } from '@/components/events/event-page-parts';
+import { FormField } from '@/components/experiences/forms/FormSection';
 import { Button, Input, LoadingState } from '@/components/ui/shadcn';
 import { loginHrefForReturnPath } from '@/lib/auth-return-path';
 import { getApiError } from '@/lib/apiHelpers';
@@ -33,6 +34,77 @@ const options = (values: Record<string, string>) =>
       {text}
     </option>
   ));
+
+type NoticeFieldName =
+  | 'title'
+  | 'description'
+  | 'facultyId'
+  | 'category'
+  | 'condition'
+  | 'subjectIds'
+  | 'modality'
+  | 'price'
+  | 'contactValue'
+  | 'confirmed';
+
+type NoticeErrors = Partial<Record<NoticeFieldName, string>>;
+
+function validateNotice(
+  form: FormData,
+  intent: Intent,
+  priceMode: keyof typeof priceModes,
+  badPriceInput: boolean,
+): NoticeErrors {
+  const errors: NoticeErrors = {};
+  const text = (field: NoticeFieldName) => String(form.get(field) ?? '').trim();
+  const title = text('title');
+  if (!title) errors.title = 'Ingresá un título.';
+  else if (!/[\p{L}\p{N}]/u.test(title)) errors.title = 'El título necesita letras o números.';
+  if (!text('description')) errors.description = 'Ingresá una descripción.';
+  if (!text('facultyId')) errors.facultyId = 'Elegí una facultad.';
+
+  if (tutoringIntent(intent)) {
+    const subjects = form.getAll('subjectIds');
+    if (!subjects.length) errors.subjectIds = 'Elegí al menos una materia.';
+    else if (subjects.length > 10) errors.subjectIds = 'Elegí hasta diez materias.';
+    if (intent === 'OFFER_TUTORING' && !text('modality')) errors.modality = 'Elegí una modalidad.';
+  } else {
+    if (!text('category')) errors.category = 'Elegí una categoría.';
+    if (intent === 'SELL' && !text('condition'))
+      errors.condition = 'Ingresá el estado del artículo.';
+  }
+
+  const rawPrice = text('price');
+  const price = Number(rawPrice);
+  if (badPriceInput || (rawPrice && (!Number.isInteger(price) || price < 1))) {
+    errors.price = 'Ingresá un precio entero mayor que cero.';
+  } else if (price > 2147483647) {
+    errors.price = 'El precio no puede superar los 2147483647 pesos.';
+  } else if (!rawPrice && intent === 'SELL' && priceMode === 'FIXED') {
+    errors.price = 'Ingresá el precio.';
+  }
+
+  const contact = text('contactValue');
+  if (!contact) errors.contactValue = 'Ingresá un dato de contacto.';
+  else {
+    switch (form.get('contactMethod')) {
+      case 'EMAIL':
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(contact) || /[?&#%]/u.test(contact))
+          errors.contactValue = 'Ingresá un correo electrónico válido.';
+        break;
+      case 'TELEGRAM':
+        if (!/^@?[a-zA-Z][a-zA-Z0-9_]{4,31}$/.test(contact))
+          errors.contactValue = 'Ingresá un usuario de Telegram válido.';
+        break;
+      case 'WHATSAPP':
+        if (!/^[1-9][0-9]{7,14}$/.test(contact.replace(/[\s()+-]/g, '')))
+          errors.contactValue = 'Ingresá un número de WhatsApp válido.';
+        break;
+    }
+  }
+  if (form.get('confirmed') !== 'on') errors.confirmed = 'Confirmá que tu aviso cumple las normas.';
+  return errors;
+}
 
 export function NoticeForm({ id }: { id?: string }) {
   const viewer = useAuthStore((state) => state.user?.id);
@@ -93,18 +165,39 @@ function NoticeFields({ notice }: { notice?: EditableNotice }) {
   const [files, setFiles] = useState<File[]>([]);
   const [remove, setRemove] = useState(false);
   const [error, setError] = useState('');
+  const [errors, setErrors] = useState<NoticeErrors>({});
   const [outcome, setOutcome] = useState('');
   const [busy, setBusy] = useState(false);
   const tutoring = tutoringIntent(intent);
+  const field = (name: NoticeFieldName) => ({
+    id: `notice-${name}`,
+    htmlFor: `notice-${name}`,
+    error: errors[name],
+  });
+  const input = (name: NoticeFieldName) => ({
+    id: `notice-${name}`,
+    name,
+    'aria-invalid': Boolean(errors[name]),
+    'aria-describedby': errors[name] ? `notice-${name}-error` : undefined,
+  });
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError('');
+    const form = new FormData(event.currentTarget);
+    const priceControl = event.currentTarget.elements.namedItem('price');
+    const nextErrors = validateNotice(
+      form,
+      intent,
+      priceMode,
+      priceControl instanceof HTMLInputElement && priceControl.validity.badInput,
+    );
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length) return;
     if (files.length > 5 || files.some((file) => file.size > 5 * 1024 * 1024)) {
       setError('Elegí hasta cinco fotos de 5 MB cada una.');
       return;
     }
-    const form = new FormData(event.currentTarget);
     const fields: Record<string, unknown> = { intent, confirmed: form.get('confirmed') === 'on' };
     for (const [key, value] of form.entries()) {
       if (typeof value !== 'string' || !value.trim() || ['confirmed', 'subjectIds'].includes(key))
@@ -149,6 +242,7 @@ function NoticeFields({ notice }: { notice?: EditableNotice }) {
 
   return (
     <form
+      noValidate
       onSubmit={submit}
       className="grid gap-4 rounded-2xl border border-line bg-card p-5 sm:p-7"
     >
@@ -166,26 +260,23 @@ function NoticeFields({ notice }: { notice?: EditableNotice }) {
           {options(intents)}
         </select>
       </label>
-      <label className={label}>
-        Título
-        <Input name="title" defaultValue={notice?.title} required maxLength={120} />
-      </label>
-      <label className={label}>
-        Descripción
+      <FormField {...field('title')} label="Título">
+        <Input {...input('title')} defaultValue={notice?.title} required maxLength={120} />
+      </FormField>
+      <FormField {...field('description')} label="Descripción" className="grid">
         <textarea
+          {...input('description')}
           className={control}
           rows={5}
-          name="description"
           defaultValue={notice?.description}
           required
           maxLength={2000}
         />
-      </label>
-      <label className={label}>
-        Facultad
+      </FormField>
+      <FormField {...field('facultyId')} label="Facultad" className="grid">
         <select
+          {...input('facultyId')}
           className={control}
-          name="facultyId"
           defaultValue={notice?.facultyId ?? ''}
           required
         >
@@ -199,7 +290,7 @@ function NoticeFields({ notice }: { notice?: EditableNotice }) {
             </option>
           ))}
         </select>
-      </label>
+      </FormField>
       {retryFaculties ? (
         <Button variant="outline" type="button" onClick={retryFaculties}>
           Volver a cargar facultades
@@ -207,11 +298,10 @@ function NoticeFields({ notice }: { notice?: EditableNotice }) {
       ) : null}
       {tutoring ? (
         <div key="tutoring" className="grid gap-4">
-          <label className={label}>
-            Materias
+          <FormField {...field('subjectIds')} label="Materias" className="grid">
             <select
+              {...input('subjectIds')}
               className={control}
-              name="subjectIds"
               defaultValue={notice?.subjects.map(({ subject }) => subject.id)}
               required
               multiple
@@ -230,19 +320,18 @@ function NoticeFields({ notice }: { notice?: EditableNotice }) {
                 </option>
               ))}
             </select>
-          </label>
-          <label className={label}>
-            Modalidad
+          </FormField>
+          <FormField {...field('modality')} label="Modalidad" className="grid">
             <select
+              {...input('modality')}
               className={control}
-              name="modality"
               defaultValue={notice?.modality ?? ''}
               required={intent === 'OFFER_TUTORING'}
             >
               <option value="">Elegí una modalidad</option>
               {options(modalities)}
             </select>
-          </label>
+          </FormField>
           <label className={label}>
             Disponibilidad
             <Input name="schedule" defaultValue={notice?.schedule ?? ''} maxLength={200} />
@@ -250,29 +339,27 @@ function NoticeFields({ notice }: { notice?: EditableNotice }) {
         </div>
       ) : (
         <div key="items" className="grid gap-4">
-          <label className={label}>
-            Categoría
+          <FormField {...field('category')} label="Categoría" className="grid">
             <select
+              {...input('category')}
               className={control}
-              name="category"
               defaultValue={notice?.category ?? ''}
               required
             >
               <option value="">Elegí una categoría</option>
               {options(categories)}
             </select>
-          </label>
+          </FormField>
           {intent === 'SELL' ? (
             <>
-              <label className={label}>
-                Estado
+              <FormField {...field('condition')} label="Estado">
                 <Input
-                  name="condition"
+                  {...input('condition')}
                   defaultValue={notice?.condition ?? ''}
                   required
                   maxLength={80}
                 />
-              </label>
+              </FormField>
               <label className={label}>
                 Tipo de precio
                 <select
@@ -330,17 +417,16 @@ function NoticeFields({ notice }: { notice?: EditableNotice }) {
         </div>
       )}
       {intent !== 'SELL' || priceMode !== 'FREE' ? (
-        <label className={label}>
-          Precio en pesos
+        <FormField {...field('price')} label="Precio en pesos">
           <Input
-            name="price"
+            {...input('price')}
             type="number"
             min="1"
             max="2147483647"
             defaultValue={notice?.price ?? ''}
             required={intent === 'SELL' && priceMode === 'FIXED'}
           />
-        </label>
+        </FormField>
       ) : null}
       <label className={label}>
         Medio de contacto
@@ -352,20 +438,29 @@ function NoticeFields({ notice }: { notice?: EditableNotice }) {
           {options(methods)}
         </select>
       </label>
-      <label className={label}>
-        Dato de contacto
-        <Input name="contactValue" defaultValue={notice?.contactValue} maxLength={254} required />
-      </label>
+      <FormField {...field('contactValue')} label="Dato de contacto">
+        <Input
+          {...input('contactValue')}
+          defaultValue={notice?.contactValue}
+          maxLength={254}
+          required
+        />
+      </FormField>
       <p className="text-sm text-muted-foreground">
         Solo se muestra a quien inicia sesión y elige Contactar.
       </p>
       <div className="flex items-start gap-2 text-sm">
-        <input id="notice-confirmed" type="checkbox" name="confirmed" required />
+        <input {...input('confirmed')} type="checkbox" required />
         <label htmlFor="notice-confirmed">Confirmo que mi aviso cumple las normas.</label>{' '}
         <Link href="/normas" target="_blank" className="text-link underline">
           Leer normas
         </Link>
       </div>
+      {errors.confirmed ? (
+        <p id="notice-confirmed-error" className="text-sm font-bold text-destructive-ink">
+          {errors.confirmed}
+        </p>
+      ) : null}
       {error ? (
         <p role="alert" className="text-destructive-ink">
           {error}
