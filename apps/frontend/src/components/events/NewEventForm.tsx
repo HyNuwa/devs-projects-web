@@ -140,7 +140,7 @@ export function NewEventForm() {
   const closeOffer = () => setDraftOffer({ ownerId, values: null });
   const saveDraft = (values: EventFormValues) => {
     closeOffer();
-    return saveEventDraft(ownerId, values);
+    return saveEventDraft(ownerId, { ...values, organizationId });
   };
 
   return (
@@ -174,7 +174,9 @@ export function NewEventForm() {
             closeOffer();
           }}
           onRestore={() => {
-            setRestoredValues({ ...offeredDraft, confirmed: false });
+            const { organizationId, ...values } = offeredDraft;
+            setRestoredValues({ ...values, confirmed: false });
+            setSelected(organizationId ? { ownerId, id: organizationId } : undefined);
             closeOffer();
           }}
         />

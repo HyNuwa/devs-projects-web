@@ -286,6 +286,27 @@ describe('NewEventForm', () => {
   });
 
   describe('local draft', () => {
+    it('restores the saved organizer choice if it is still eligible', async () => {
+      vi.mocked(api.get).mockImplementation((path) =>
+        Promise.resolve({
+          data: path === '/organizations/eligible' ? [{ id: 'club', name: 'Club' }] : institutions,
+        }),
+      );
+      const user = userEvent.setup();
+      const first = render(<NewEventForm />);
+      await user.selectOptions(
+        await screen.findByRole('combobox', { name: 'Publicar en nombre de' }),
+        'club',
+      );
+      await user.click(screen.getByRole('button', { name: 'Guardar borrador' }));
+      first.unmount();
+      render(<NewEventForm />);
+      await user.click(screen.getByRole('button', { name: 'Restaurar' }));
+      expect(await screen.findByRole('combobox', { name: 'Publicar en nombre de' })).toHaveValue(
+        'club',
+      );
+    });
+
     it('saves what is typed in this browser, without validating it or keeping the images', async () => {
       const user = userEvent.setup();
       render(<NewEventForm />);
