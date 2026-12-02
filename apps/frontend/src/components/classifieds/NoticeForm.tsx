@@ -24,6 +24,7 @@ import {
   type Intent,
 } from '@/lib/classifieds-client';
 import { useAuthStore } from '@/stores/authStore';
+import { CatalogFeedback } from './CatalogFeedback';
 import { useClassifiedSubjects } from './ClassifiedsListing';
 
 const control = 'min-h-11 rounded-md border border-input bg-background px-3 py-2';
@@ -159,7 +160,7 @@ export function NoticeForm({ id }: { id?: string }) {
 function NoticeFields({ notice }: { notice?: EditableNotice }) {
   const router = useRouter();
   const { faculties, retryFaculties } = useFacultyOptions();
-  const subjects = useClassifiedSubjects();
+  const { subjects, subjectStatus, retrySubjects } = useClassifiedSubjects();
   const [intent, setIntent] = useState<Intent>(notice?.intent ?? 'SELL');
   const [priceMode, setPriceMode] = useState(notice?.priceMode ?? 'FIXED');
   const [files, setFiles] = useState<File[]>([]);
@@ -169,6 +170,12 @@ function NoticeFields({ notice }: { notice?: EditableNotice }) {
   const [outcome, setOutcome] = useState('');
   const [busy, setBusy] = useState(false);
   const tutoring = tutoringIntent(intent);
+  const subjectOptions = [
+    ...(notice?.subjects
+      .map(({ subject }) => ({ ...subject, code: null }))
+      .filter(({ id }) => !subjects.some((subject) => subject.id === id)) ?? []),
+    ...subjects,
+  ];
   const field = (name: NoticeFieldName) => ({
     id: `notice-${name}`,
     htmlFor: `notice-${name}`,
@@ -303,23 +310,18 @@ function NoticeFields({ notice }: { notice?: EditableNotice }) {
               {...input('subjectIds')}
               className={control}
               defaultValue={notice?.subjects.map(({ subject }) => subject.id)}
+              disabled={subjectStatus !== 'ready' && !subjectOptions.length}
               required
               multiple
             >
-              {notice?.subjects
-                .filter(({ subject }) => !subjects.some(({ id }) => id === subject.id))
-                .map(({ subject }) => (
-                  <option key={subject.id} value={subject.id}>
-                    {subject.name}
-                  </option>
-                ))}
-              {subjects.map(({ id, name, code }) => (
+              {subjectOptions.map(({ id, name, code }) => (
                 <option key={id} value={id}>
                   {name}
                   {code ? ` · ${code}` : ''}
                 </option>
               ))}
             </select>
+            <CatalogFeedback catalog="materias" status={subjectStatus} retry={retrySubjects} />
           </FormField>
           <FormField {...field('modality')} label="Modalidad" className="grid">
             <select
