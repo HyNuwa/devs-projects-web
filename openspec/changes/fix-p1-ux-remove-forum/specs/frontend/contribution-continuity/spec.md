@@ -12,7 +12,7 @@ The application SHALL preserve the local pathname, query and fragment of a prote
 - **THEN** login receives that complete local destination and successful login returns to it
 
 #### Scenario: Visitor switches to registration or recovery
-- **WHEN** the visitor follows registration or password recovery from login
+- **WHEN** the visitor follows registration or password recovery from login, using either the form links or the reduced header action
 - **THEN** auth links retain the destination, registration returns to it, and the recovery email and subsequent login retain it
 
 #### Scenario: Malicious destination
