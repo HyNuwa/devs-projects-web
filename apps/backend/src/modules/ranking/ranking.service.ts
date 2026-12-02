@@ -76,19 +76,45 @@ export class RankingService {
     const career = careerId
       ? await this.career(careerId)
       : await this.firstCareer();
+    return (await this.monthlyResult(career, now)).ranking;
+  }
+
+  async monthlyViewer(
+    userId: string,
+    careerId?: string,
+    fallbackCareerId?: string,
+    now = new Date(),
+  ) {
+    const resolvedId =
+      careerId ?? (await this.defaultCareerId(userId)) ?? fallbackCareerId;
+    const career = resolvedId
+      ? await this.career(resolvedId)
+      : await this.firstCareer();
+    return this.monthlyResult(career, now, userId);
+  }
+
+  private async monthlyResult(
+    career: { id: string; name: string },
+    now: Date,
+    userId?: string,
+  ) {
     const standings = await this.monthlyStandings(career.id, now);
+    const mine = userId && standings.find((entry) => entry.userId === userId);
     return {
-      career,
-      month: localMonth(now),
-      entries: standings
-        .slice(0, TOP)
-        .map(({ rank, username, displayName, level, points }) => ({
-          rank,
-          username,
-          displayName,
-          level,
-          points,
-        })),
+      ranking: {
+        career,
+        month: localMonth(now),
+        entries: standings
+          .slice(0, TOP)
+          .map(({ rank, username, displayName, level, points }) => ({
+            rank,
+            username,
+            displayName,
+            level,
+            points,
+          })),
+      },
+      me: mine ? { rank: mine.rank, points: mine.points } : null,
     };
   }
 
@@ -98,12 +124,7 @@ export class RankingService {
    * the page shows by default.
    */
   async monthlyMe(userId: string, careerId?: string, now = new Date()) {
-    const plan = await this.prisma.userStudyPlan.findFirst({
-      where: { userId, status: 'ACTIVE' },
-      orderBy: { createdAt: 'asc' },
-      select: { studyPlan: { select: { careerId: true } } },
-    });
-    const defaultCareerId = plan?.studyPlan.careerId ?? null;
+    const defaultCareerId = await this.defaultCareerId(userId);
     const career = careerId
       ? await this.career(careerId)
       : defaultCareerId
@@ -117,6 +138,15 @@ export class RankingService {
       defaultCareerId,
       me: mine ? { rank: mine.rank, points: mine.points } : null,
     };
+  }
+
+  private async defaultCareerId(userId: string) {
+    const plan = await this.prisma.userStudyPlan.findFirst({
+      where: { userId, status: 'ACTIVE' },
+      orderBy: { createdAt: 'asc' },
+      select: { studyPlan: { select: { careerId: true } } },
+    });
+    return plan?.studyPlan.careerId ?? null;
   }
 
   /**

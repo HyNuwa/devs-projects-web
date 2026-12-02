@@ -11,10 +11,9 @@ import {
   getLegends,
   getMonthlyRanking,
   getMyLegendsFaculty,
-  getMyMonthlyPlace,
+  getViewerMonthlyRanking,
   type Legends,
-  type MonthlyRanking,
-  type MyMonthlyPlace,
+  type ViewerMonthlyRanking,
 } from '@/lib/ranking-client';
 import { getInstitutions, type InstitutionTree } from '@/lib/study-plans-client';
 import { useAuthStore } from '@/stores/authStore';
@@ -123,7 +122,7 @@ function MonthlyPanel({ tree, treeSettled }: { tree: InstitutionTree; treeSettle
   const ubicacionCareer = firstCareerOf(tree, ubicacion?.facultyId);
   const [selected, setSelected] = useState<string>();
   const [reloadKey, setReloadKey] = useState(0);
-  const [state, setState] = useState<Load<{ ranking: MonthlyRanking; me: MyMonthlyPlace['me'] }>>({
+  const [state, setState] = useState<Load<ViewerMonthlyRanking>>({
     status: 'loading',
   });
 
@@ -131,24 +130,11 @@ function MonthlyPanel({ tree, treeSettled }: { tree: InstitutionTree; treeSettle
     if (waiting) return;
     let active = true;
     (async () => {
-      // The viewer's place is extra: the public list loads even when it fails.
-      const mine = user ? getMyMonthlyPlace(selected).catch(() => null) : Promise.resolve(null);
-      if (selected) {
-        const [place, ranking] = await Promise.all([mine, getMonthlyRanking(selected)]);
-        return { ranking, me: place?.me ?? null };
+      if (user) {
+        const result = await getViewerMonthlyRanking(selected, ubicacionCareer).catch(() => null);
+        if (result) return result;
       }
-      const place = await mine;
-      // Their carrera cursando first, then the ubicación's first carrera.
-      const careerId = place?.defaultCareerId ?? ubicacionCareer;
-      if (careerId && careerId !== place?.careerId) {
-        const [again, ranking] = await Promise.all([
-          user ? getMyMonthlyPlace(careerId).catch(() => null) : null,
-          getMonthlyRanking(careerId),
-        ]);
-        return { ranking, me: again?.me ?? null };
-      }
-      const ranking = await getMonthlyRanking(place?.careerId);
-      return { ranking, me: place?.me ?? null };
+      return { ranking: await getMonthlyRanking(selected ?? ubicacionCareer), me: null };
     })()
       .then((result) => {
         if (active) setState({ status: 'ready', ...result });

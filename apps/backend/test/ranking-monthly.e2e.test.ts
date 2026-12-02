@@ -1,7 +1,7 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { FI_UNJU_FACULTY_ID } from '../src/modules/institutions/institutions.constants';
 import { startOfLocalMonth } from '../src/modules/ranking/point-ledger';
@@ -276,6 +276,12 @@ describe('monthly ranking per carrera (e2e)', () => {
         .set('Authorization', bearer(app, excluded))
         .expect(200);
       expect(me.body.me).toBeNull();
+
+      const combined = await http()
+        .get(`/api/v1/ranking/monthly/viewer?careerId=${careerId}`)
+        .set('Authorization', bearer(app, excluded))
+        .expect(200);
+      expect(combined.body).toEqual({ ranking: body, me: null });
     }
   });
 
@@ -403,5 +409,82 @@ describe('monthly ranking per carrera (e2e)', () => {
 
   it('401s for /monthly/me without a session', async () => {
     await http().get('/api/v1/ranking/monthly/me').expect(401);
+  });
+
+  it('requires a session to load a combined ranking', async () => {
+    await http().get('/api/v1/ranking/monthly/viewer').expect(401);
+  });
+
+  it('chooses an explicit career, active plan, ubicación, then the public default', async () => {
+    const { id: activeCareer, planId } = await career([]);
+    const { id: fallbackCareer } = await career([]);
+    const { id: selectedCareer } = await career([]);
+    const user = await account();
+    const viewerRanking = (query: Record<string, string>) =>
+      http()
+        .get('/api/v1/ranking/monthly/viewer')
+        .query(query)
+        .set('Authorization', bearer(app, user))
+        .expect(200);
+
+    const first = await http().get('/api/v1/ranking/monthly').expect(200);
+    expect((await viewerRanking({})).body).toEqual({
+      ranking: first.body,
+      me: null,
+    });
+    expect(
+      (await viewerRanking({ fallbackCareerId: fallbackCareer })).body.ranking
+        .career.id,
+    ).toBe(fallbackCareer);
+
+    await prisma.userStudyPlan.create({
+      data: { userId: user.id, studyPlanId: planId, status: 'ACTIVE' },
+    });
+    expect(
+      (await viewerRanking({ fallbackCareerId: fallbackCareer })).body.ranking
+        .career.id,
+    ).toBe(activeCareer);
+    expect(
+      (
+        await viewerRanking({
+          careerId: selectedCareer,
+          fallbackCareerId: fallbackCareer,
+        })
+      ).body.ranking.career.id,
+    ).toBe(selectedCareer);
+  });
+
+  it('returns the same top 10 and viewer place with one monthly ledger read', async () => {
+    const subject = await createSubject(prisma);
+    const { id: careerId } = await career([subject.id]);
+    const user = await earner(subject.id, 9);
+    for (let i = 0; i < 10; i++) await earner(subject.id, 10);
+    const authorization = bearer(app, user);
+    const ledger = vi.spyOn(prisma.pointTransaction, 'findMany');
+    try {
+      const [ranking, place] = await Promise.all([
+        http().get(`/api/v1/ranking/monthly?careerId=${careerId}`).expect(200),
+        http()
+          .get(`/api/v1/ranking/monthly/me?careerId=${careerId}`)
+          .set('Authorization', authorization)
+          .expect(200),
+      ]);
+      expect(ranking.body.entries).toHaveLength(10);
+      expect(place.body.me).toEqual({ rank: 11, points: 9 });
+      expect(ledger).toHaveBeenCalledTimes(2);
+      ledger.mockClear();
+
+      const combined = await http()
+        .get(`/api/v1/ranking/monthly/viewer?careerId=${careerId}`)
+        .set('Authorization', authorization)
+        .expect(200);
+      expect(combined.body).toEqual({
+        ranking: ranking.body,
+        me: place.body.me,
+      });
+      expect(ledger).toHaveBeenCalledTimes(1);
+    } finally {
+      ledger.mockRestore();
+    }
   });
 });
