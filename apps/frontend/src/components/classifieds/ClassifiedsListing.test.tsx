@@ -31,6 +31,15 @@ const subjects = [
   { id: 'physics', name: 'Física', code: null },
 ];
 
+function mockEmptyResponses() {
+  vi.mocked(api.get).mockImplementation(async (path: string) => {
+    if (path === '/institutions') return { data: [] };
+    if (path === '/subjects') return { data: [] };
+    if (path === '/classifieds') return { data: { items: [], nextOffset: null } };
+    throw new Error(`Unexpected request: ${path}`);
+  });
+}
+
 function delayCatalogs() {
   const faculties = Promise.withResolvers<{ data: typeof institutions }>();
   const materias = Promise.withResolvers<{ data: typeof subjects }>();
@@ -104,4 +113,62 @@ it('keeps edits made while loading and restores selection on back and forward', 
     expect(screen.getByLabelText('Facultad')).toHaveValue(faculty);
     expect(screen.getByLabelText('Materia')).toHaveValue(subject);
   }
+});
+
+it('links "Ver todos los avisos" directly to the public listing when signed out on saved view', () => {
+  mockEmptyResponses();
+  nav.params = new URLSearchParams('saved=true');
+  render(<ClassifiedsListing />);
+
+  expect(screen.getByRole('link', { name: 'Ver todos los avisos' })).toHaveAttribute(
+    'href',
+    '/clasificados',
+  );
+  expect(screen.getByRole('link', { name: 'Ingresá para ver tus guardados' })).toHaveAttribute(
+    'href',
+    '/auth/login?redirect=%2Fclasificados%3Fsaved%3Dtrue',
+  );
+  expect(api.get).not.toHaveBeenCalledWith('/classifieds', expect.anything());
+});
+
+it('preserves active filters and drops saved/offset when exiting saved view while signed out', () => {
+  mockEmptyResponses();
+  nav.params = new URLSearchParams('saved=true&tab=items&q=libro&offset=24');
+  render(<ClassifiedsListing />);
+
+  expect(screen.getByRole('link', { name: 'Ver todos los avisos' })).toHaveAttribute(
+    'href',
+    '/clasificados?tab=items&q=libro',
+  );
+});
+
+it('still requires login when entering Guardados while signed out', () => {
+  mockEmptyResponses();
+  nav.params = new URLSearchParams('tab=items&offset=24');
+  render(<ClassifiedsListing />);
+
+  expect(screen.getByRole('link', { name: 'Guardados' })).toHaveAttribute(
+    'href',
+    '/auth/login?redirect=%2Fclasificados%3Ftab%3Ditems%26saved%3Dtrue',
+  );
+});
+
+it('toggles between Guardados and Ver todos los avisos without login redirect when signed in', () => {
+  mockEmptyResponses();
+  useAuthStore.setState({ user: { id: 'viewer-1' } as never, isLoading: false });
+  nav.params = new URLSearchParams('');
+  const { rerender } = render(<ClassifiedsListing />);
+
+  expect(screen.getByRole('link', { name: 'Guardados' })).toHaveAttribute(
+    'href',
+    '/clasificados?saved=true',
+  );
+
+  nav.params = new URLSearchParams('saved=true');
+  rerender(<ClassifiedsListing />);
+
+  expect(screen.getByRole('link', { name: 'Ver todos los avisos' })).toHaveAttribute(
+    'href',
+    '/clasificados',
+  );
 });
