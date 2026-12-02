@@ -44,6 +44,24 @@ export class RankingController {
     return this.rankingService.monthlyMe(req.user.id, careerId);
   }
 
+  @Get('monthly/viewer')
+  @ApiOperation({ summary: 'Ranking mensual y mi posición en una carrera' })
+  @ApiResponse({ status: 200, description: 'Top 10 del mes y mi posición' })
+  @ApiResponse({ status: 404, description: 'Carrera no encontrada' })
+  monthlyViewer(
+    @Request() req: { user: { id: string } },
+    @Query('careerId', new ParseUUIDPipe({ optional: true }))
+    careerId?: string,
+    @Query('fallbackCareerId', new ParseUUIDPipe({ optional: true }))
+    fallbackCareerId?: string,
+  ) {
+    return this.rankingService.monthlyViewer(
+      req.user.id,
+      careerId,
+      fallbackCareerId,
+    );
+  }
+
   @Get('legends')
   @Public()
   @ApiOperation({ summary: 'Leyendas de una facultad' })

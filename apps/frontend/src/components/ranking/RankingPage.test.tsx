@@ -6,7 +6,7 @@ import type { InstitutionTree } from '@/lib/study-plans-client';
 
 const mocks = vi.hoisted(() => ({
   monthly: vi.fn(),
-  monthlyMe: vi.fn(),
+  monthlyViewer: vi.fn(),
   legends: vi.fn(),
   legendsMe: vi.fn(),
   institutions: vi.fn(),
@@ -18,7 +18,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/lib/ranking-client', () => ({
   getMonthlyRanking: mocks.monthly,
-  getMyMonthlyPlace: mocks.monthlyMe,
+  getViewerMonthlyRanking: mocks.monthlyViewer,
   getLegends: mocks.legends,
   getMyLegendsFaculty: mocks.legendsMe,
 }));
@@ -109,7 +109,7 @@ describe('RankingPage (/ranking)', () => {
     mocks.replace.mockReset();
     mocks.institutions.mockReset().mockResolvedValue(tree);
     mocks.monthly.mockReset().mockImplementation(async (id?: string) => monthly(id ?? 'c-ind'));
-    mocks.monthlyMe.mockReset();
+    mocks.monthlyViewer.mockReset();
     mocks.legends
       .mockReset()
       .mockImplementation(async (id?: string) =>
@@ -134,7 +134,7 @@ describe('RankingPage (/ranking)', () => {
       '/usuarios/ana',
     );
     expect(mocks.monthly).toHaveBeenCalledWith(undefined);
-    expect(mocks.monthlyMe).not.toHaveBeenCalled();
+    expect(mocks.monthlyViewer).not.toHaveBeenCalled();
     expect(screen.getByRole('combobox', { name: 'Carrera' })).toHaveValue('c-ind');
     expect(screen.queryByText(/global|semanal|de todos los tiempos/i)).toBeNull();
   });
@@ -192,15 +192,15 @@ describe('RankingPage (/ranking)', () => {
 
   it('defaults to the viewer’s carrera and shows «Tu posición» outside the top 10', async () => {
     mocks.user = { id: 'u1', username: 'max' };
-    mocks.monthlyMe.mockResolvedValue({
-      careerId: 'c-inf',
-      defaultCareerId: 'c-inf',
+    mocks.monthlyViewer.mockResolvedValue({
+      ranking: monthly('c-inf'),
       me: { rank: 14, points: 3 },
     });
     render(<RankingPage />);
 
     await screen.findByRole('list', { name: 'Este mes en Ingeniería Informática' });
-    expect(mocks.monthly).toHaveBeenCalledWith('c-inf');
+    expect(mocks.monthlyViewer).toHaveBeenCalledExactlyOnceWith(undefined, undefined);
+    expect(mocks.monthly).not.toHaveBeenCalled();
     const mine = screen.getByRole('region', { name: 'Tu posición' });
     expect(mine).toHaveTextContent('14.º');
     expect(mine).toHaveTextContent('3 pts');
@@ -208,9 +208,8 @@ describe('RankingPage (/ranking)', () => {
 
   it('hides «Tu posición» inside the top 10 and changes the list with the select', async () => {
     mocks.user = { id: 'u1', username: 'max' };
-    mocks.monthlyMe.mockImplementation(async (id?: string) => ({
-      careerId: id ?? 'c-inf',
-      defaultCareerId: 'c-inf',
+    mocks.monthlyViewer.mockImplementation(async (id?: string) => ({
+      ranking: monthly(id ?? 'c-inf'),
       me: id === 'c-ind' ? null : { rank: 2, points: 25 },
     }));
     render(<RankingPage />);
@@ -221,8 +220,9 @@ describe('RankingPage (/ranking)', () => {
       target: { value: 'c-ind' },
     });
     await screen.findByRole('list', { name: 'Este mes en Ingeniería Industrial' });
-    expect(mocks.monthly).toHaveBeenLastCalledWith('c-ind');
-    expect(mocks.monthlyMe).toHaveBeenLastCalledWith('c-ind');
+    expect(mocks.monthly).not.toHaveBeenCalled();
+    expect(mocks.monthlyViewer).toHaveBeenLastCalledWith('c-ind', undefined);
+    expect(mocks.monthlyViewer).toHaveBeenCalledTimes(2);
   });
 
   it('shows the empty month and an error with retry', async () => {
@@ -245,7 +245,7 @@ describe('RankingPage (/ranking)', () => {
 
   it('still shows the public lists when the viewer’s own request fails', async () => {
     mocks.user = { id: 'u1', username: 'max' };
-    mocks.monthlyMe.mockRejectedValue(new Error('401'));
+    mocks.monthlyViewer.mockRejectedValue(new Error('401'));
     mocks.legendsMe.mockRejectedValue(new Error('401'));
     render(<RankingPage />);
     await screen.findByRole('list', { name: 'Este mes en Ingeniería Industrial' });
@@ -292,6 +292,27 @@ describe('RankingPage (/ranking)', () => {
     await waitFor(() => expect(mocks.monthly).toHaveBeenCalledWith('c-cont'));
     expect(mocks.monthly).not.toHaveBeenCalledWith(undefined);
     expect(await screen.findByRole('combobox', { name: 'Carrera' })).toHaveValue('c-cont');
+  });
+
+  it('passes the ubicación career into the single signed-in request', async () => {
+    mocks.user = { id: 'u1', username: 'max' };
+    window.localStorage.setItem(
+      UBICACION_STORAGE_KEY,
+      JSON.stringify({
+        universityId: 'u-unju',
+        universityShortName: 'UNJU',
+        facultyId: 'f-fce',
+        facultyShortName: 'FCE',
+      }),
+    );
+    mocks.monthlyViewer.mockResolvedValue({ ranking: monthly('c-cont'), me: null });
+
+    render(<RankingPage />);
+
+    await screen.findByRole('list', { name: 'Este mes en Ingeniería Industrial' });
+    expect(screen.getByRole('combobox', { name: 'Carrera' })).toHaveValue('c-cont');
+    expect(mocks.monthlyViewer).toHaveBeenCalledExactlyOnceWith(undefined, 'c-cont');
+    expect(mocks.monthly).not.toHaveBeenCalled();
   });
 
   it('starts Leyendas at the ubicación’s facultad', async () => {

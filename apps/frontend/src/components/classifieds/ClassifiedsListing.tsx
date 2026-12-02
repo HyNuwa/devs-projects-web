@@ -213,7 +213,9 @@ export function ClassifiedsListing() {
           );
         })}
         <Button asChild variant={saved ? 'primary' : 'outline'}>
-          <Link href={viewer ? href(switchSaved) : loginHrefForReturnPath(href(switchSaved))}>
+          <Link
+            href={saved || viewer ? href(switchSaved) : loginHrefForReturnPath(href(switchSaved))}
+          >
             {saved ? 'Ver todos los avisos' : 'Guardados'}
           </Link>
         </Button>
