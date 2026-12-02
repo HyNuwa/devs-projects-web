@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.mock('next/navigation', () => ({
   usePathname: () => '/',
   useSelectedLayoutSegments: () => ['auth', 'login'],
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 vi.mock('@/stores/authStore', () => ({

@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { type SuspensionNotice, suspensionNoticeOf } from '@/lib/account-restriction';
-import { safeReturnPath } from '@/lib/auth-return-path';
+import { authHrefForReturnPath, safeReturnPath } from '@/lib/auth-return-path';
 import { SuspendedAccount } from './SuspendedAccount';
 import { useAuthStore } from '@/stores/authStore';
 import styles from './LoginForm.module.css';
@@ -106,7 +106,10 @@ export function LoginForm() {
 
         <p className={styles.switch}>
           ¿Olvidaste tu contraseña?{' '}
-          <a href="/auth/forgot-password" className={styles.link}>
+          <a
+            href={authHrefForReturnPath('/auth/forgot-password', searchParams.get('redirect'))}
+            className={styles.link}
+          >
             Recuperar
           </a>
         </p>
@@ -173,7 +176,10 @@ export function LoginForm() {
 
         <p className={styles.switch}>
           ¿No tienes cuenta?{' '}
-          <a href="/auth/register" className={styles.link}>
+          <a
+            href={authHrefForReturnPath('/auth/register', searchParams.get('redirect'))}
+            className={styles.link}
+          >
             Registrarse
           </a>
         </p>

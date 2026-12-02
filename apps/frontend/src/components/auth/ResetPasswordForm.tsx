@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useToast } from '@/components/ui';
 import { api } from '@/lib/api';
+import { authHrefForReturnPath } from '@/lib/auth-return-path';
 import styles from './ResetPasswordForm.module.css';
 
 const resetPasswordSchema = z
@@ -30,6 +31,8 @@ type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
 export function ResetPasswordForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const redirect = searchParams.get('redirect');
+  const loginHref = authHrefForReturnPath('/auth/login', redirect);
   const { addToast } = useToast();
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -52,12 +55,15 @@ export function ResetPasswordForm() {
             El enlace de restablecimiento de contraseña es inválido o ha expirado. Solicita uno
             nuevo para continuar.
           </div>
-          <a href="/auth/forgot-password" className={styles.submitLink}>
+          <a
+            href={authHrefForReturnPath('/auth/forgot-password', redirect)}
+            className={styles.submitLink}
+          >
             Solicitar nuevo enlace
           </a>
           <p className={styles.switch}>
             ¿Ya tienes cuenta?{' '}
-            <a href="/auth/login" className={styles.link}>
+            <a href={loginHref} className={styles.link}>
               Iniciar sesión
             </a>
           </p>
@@ -74,7 +80,7 @@ export function ResetPasswordForm() {
         password: data.password,
       });
       addToast('Contraseña actualizada correctamente', 'success');
-      router.push('/auth/login');
+      router.push(loginHref);
     } catch (err: unknown) {
       const message =
         err && typeof err === 'object' && 'response' in err
@@ -127,7 +133,7 @@ export function ResetPasswordForm() {
 
         <p className={styles.switch}>
           ¿Ya tienes cuenta?{' '}
-          <a href="/auth/login" className={styles.link}>
+          <a href={loginHref} className={styles.link}>
             Iniciar sesión
           </a>
         </p>

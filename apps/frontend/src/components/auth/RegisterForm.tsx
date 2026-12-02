@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { authHrefForReturnPath, safeReturnPath } from '@/lib/auth-return-path';
 import { useAuthStore } from '@/stores/authStore';
 import styles from './RegisterForm.module.css';
 
@@ -30,6 +31,7 @@ type RegisterFormData = z.infer<typeof registerSchema>;
 
 export function RegisterForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const register = useAuthStore((state) => state.register);
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -49,7 +51,7 @@ export function RegisterForm() {
         email: data.email,
         password: data.password,
       });
-      router.push('/');
+      router.push(safeReturnPath(searchParams.get('redirect')));
     } catch (err: unknown) {
       const message =
         err && typeof err === 'object' && 'response' in err
@@ -186,7 +188,10 @@ export function RegisterForm() {
 
         <p className={styles.switch}>
           ¿Ya tienes cuenta?{' '}
-          <a href="/auth/login" className={styles.link}>
+          <a
+            href={authHrefForReturnPath('/auth/login', searchParams.get('redirect'))}
+            className={styles.link}
+          >
             Iniciar sesión
           </a>
         </p>

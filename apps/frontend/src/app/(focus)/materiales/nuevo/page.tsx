@@ -7,10 +7,17 @@ export const metadata: Metadata = {
   description: 'Comparte apuntes, libros y presentaciones con la comunidad',
 };
 
-export default function NuevoMaterialPage() {
+export default async function NuevoMaterialPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ subjectId?: string | string[] }>;
+}) {
+  const { subjectId } = await searchParams;
   return (
     <AuthGuard>
-      <MaterialCreateForm />
+      <MaterialCreateForm
+        initialSubjectId={typeof subjectId === 'string' ? subjectId : undefined}
+      />
     </AuthGuard>
   );
 }

@@ -41,7 +41,9 @@ Aplicación web de DevsProject en `apps/frontend`. Consume la API descrita en [`
 | `/admin` | Panel de administración y moderación |
 | `/validacion/pixel-notebook/*` | Páginas de validación del sistema visual (no son producto) |
 
-**Heredadas, fuera del producto:** `/foro`, `/foro/[categoria]`, `/profesores`, `/profesores/[id]` y `/ranking`, con sus componentes en `components/foro`, `components/professors` y `components/ranking`. No construir sobre ellas; se pueden borrar cuando se decida.
+**Foro retirado:** sus rutas, componentes y ejemplos de actividad fueron eliminados, sin reemplazo externo. Los enlaces antiguos responden con la página de no encontrado.
+
+**Heredadas, fuera del producto:** `/profesores`, `/profesores/[id]` y `/ranking`, con sus componentes en `components/professors` y `components/ranking`. No construir sobre ellas; se pueden borrar cuando se decida.
 
 ## Formularios de Experiencias
 
@@ -118,7 +120,7 @@ Adoptar el rediseño es un cambio planificado: pasa por OpenSpec (ver [`agents/w
 apps/frontend/src/
 ├── app/            rutas (App Router)
 ├── components/     por área: auth, community, discovery, experiences, materials, subjects, profile,
-│                   admin, home, layout, shared, ui, validation (+ foro, professors, ranking heredados)
+│                   admin, home, layout, shared, ui, validation (+ professors, ranking heredados)
 ├── lib/            api.ts y utilidades
 ├── stores/         zustand
 ├── styles/         tokens

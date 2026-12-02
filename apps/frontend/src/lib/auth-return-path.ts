@@ -15,7 +15,8 @@ export function safeReturnPath(candidate: string | null | undefined): string {
 
   try {
     const resolved = new URL(candidate, safeOrigin);
-    if (resolved.origin !== safeOrigin) return '/';
+    // Dot-segment normalization can turn a local-looking path into //host.
+    if (resolved.origin !== safeOrigin || resolved.pathname.startsWith('//')) return '/';
 
     return `${resolved.pathname}${resolved.search}${resolved.hash}`;
   } catch {
@@ -23,8 +24,17 @@ export function safeReturnPath(candidate: string | null | undefined): string {
   }
 }
 
+export function authHrefForReturnPath(
+  destination: '/auth/login' | '/auth/register' | '/auth/forgot-password',
+  returnPath: string | null | undefined,
+): string {
+  return returnPath
+    ? `${destination}?redirect=${encodeURIComponent(safeReturnPath(returnPath))}`
+    : destination;
+}
+
 export function loginHrefForReturnPath(returnPath: string): string {
-  return `/auth/login?redirect=${encodeURIComponent(safeReturnPath(returnPath))}`;
+  return authHrefForReturnPath('/auth/login', safeReturnPath(returnPath));
 }
 
 export function loginHrefForCurrentLocation(): string {

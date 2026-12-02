@@ -124,7 +124,15 @@ function TopMaterials({ entries, subjectName }: { entries: TopMaterial[]; subjec
   );
 }
 
-function MaterialList({ materials, query }: { materials: Material[]; query: string }) {
+function MaterialList({
+  materials,
+  query,
+  subjectId,
+}: {
+  materials: Material[];
+  query: string;
+  subjectId: string;
+}) {
   if (materials.length === 0) {
     return query ? (
       <EmptyState
@@ -135,10 +143,12 @@ function MaterialList({ materials, query }: { materials: Material[]; query: stri
       <EmptyState
         action={
           <Button asChild variant="outline">
-            <Link href="/materiales/nuevo">Subir material</Link>
+            <Link href={`/materiales/nuevo?subjectId=${encodeURIComponent(subjectId)}`}>
+              Subir material
+            </Link>
           </Button>
         }
-        description="Cuando haya recursos aprobados para esta materia, aparecerán en este archivo."
+        description="Cuando compartan materiales para esta materia, aparecerán en este archivo."
         heading="Todavía no hay materiales públicos"
       />
     );
@@ -388,11 +398,13 @@ export function SubjectHub({ code }: { code: string }) {
               <div>
                 <h2 className="font-sans text-3xl font-bold text-foreground">Materiales</h2>
                 <p className="mt-2 font-sans text-muted-foreground">
-                  Recursos aprobados para esta materia.
+                  Materiales compartidos para esta materia.
                 </p>
               </div>
               <Button asChild>
-                <Link href="/materiales/nuevo">Subir material</Link>
+                <Link href={`/materiales/nuevo?subjectId=${encodeURIComponent(subject.id)}`}>
+                  Subir material
+                </Link>
               </Button>
             </div>
             <form className="mt-6 flex flex-wrap gap-2" onSubmit={search} role="search">
@@ -414,7 +426,7 @@ export function SubjectHub({ code }: { code: string }) {
             </form>
             <div className="mt-6 grid gap-6">
               {query ? null : <TopMaterials entries={top} subjectName={subject.name} />}
-              <MaterialList materials={materials} query={query} />
+              <MaterialList materials={materials} query={query} subjectId={subject.id} />
             </div>
           </section>
         ) : null}
