@@ -83,18 +83,26 @@ function CatalogFilter({
   children: ReactNode;
 }) {
   const id = `classifieds-${name}`;
-  return status === 'ready' ? (
+  const [selection, setSelection] = useState(value);
+  return (
     <div className="grid gap-1 text-sm font-medium">
-      <label htmlFor={id}>{label}</label>
-      <select className={control} id={id} name={name} defaultValue={value}>
-        <option value="">Todas</option>
-        {children}
-      </select>
-    </div>
-  ) : (
-    <div className="grid content-start gap-1 text-sm font-medium">
-      <span>{label}</span>
-      <input type="hidden" name={name} value={value} />
+      {status === 'ready' || value ? (
+        <>
+          <label htmlFor={id}>{label}</label>
+          <select
+            className={control}
+            id={id}
+            name={name}
+            value={selection}
+            onChange={(event) => setSelection(event.target.value)}
+          >
+            <option value="">Todas</option>
+            {status === 'ready' ? children : <option value={value}>Filtro actual</option>}
+          </select>
+        </>
+      ) : (
+        <span>{label}</span>
+      )}
       <CatalogFeedback catalog={catalog} status={status} retry={retry} />
     </div>
   );

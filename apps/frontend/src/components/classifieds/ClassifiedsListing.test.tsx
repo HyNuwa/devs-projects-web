@@ -69,3 +69,37 @@ it('recovers faculty and subject filters independently without clearing the curr
   expect(get.mock.calls.filter(([path]) => path === '/institutions')).toHaveLength(2);
   expect(push).not.toHaveBeenCalled();
 });
+
+it('lets visitors clear an active filter while its catalog is unavailable', async () => {
+  let failSubjects = true;
+  vi.spyOn(api, 'get').mockImplementation(async (path) => {
+    if (path === '/institutions' || (path === '/subjects' && failSubjects)) {
+      throw new Error('Unavailable');
+    }
+    if (path === '/subjects') return { data: [{ id: 'algebra', name: 'Álgebra', code: 'A1' }] };
+    return { data: { items: [], nextOffset: null } };
+  });
+  render(<ClassifiedsListing />);
+  await screen.findByText('No pudimos cargar las facultades.');
+  await screen.findByText('No pudimos cargar las materias.');
+
+  const subject = screen.getByRole('combobox', { name: 'Materia' });
+  expect(subject).toHaveValue('algebra');
+  await userEvent.selectOptions(subject, '');
+  expect(push).not.toHaveBeenCalled();
+
+  const applyFilters = screen.getByRole('button', { name: 'Aplicar filtros' });
+  await userEvent.click(applyFilters);
+  expect(new URLSearchParams(push.mock.lastCall?.[0].split('?')[1]).get('subjectId')).toBeNull();
+
+  failSubjects = false;
+  await userEvent.click(screen.getByRole('button', { name: 'Volver a cargar materias' }));
+  expect(await screen.findByRole('option', { name: 'Álgebra · A1' })).toBeInTheDocument();
+  expect(subject).toHaveValue('');
+  await userEvent.click(applyFilters);
+
+  const applied = new URLSearchParams(push.mock.lastCall?.[0].split('?')[1]);
+  expect(applied.get('subjectId')).toBeNull();
+  expect(applied.get('facultyId')).toBe('fi');
+  expect(applied.get('q')).toBe('apuntes');
+});
