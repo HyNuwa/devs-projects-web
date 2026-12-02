@@ -265,10 +265,15 @@ export class ClassifiedsService {
       classifiedPublicWhere(),
     ];
     if (viewer) accessible.push({ authorId: viewer.id, deletedAt: null });
-    if (scope === 'ALL') accessible.push({});
-    else if (scope.length > 0) accessible.push({ facultyId: { in: scope } });
+    if (scope !== 'ALL' && scope.length > 0) {
+      accessible.push({ facultyId: { in: scope } });
+    }
     const photo = await this.prisma.classifiedPhoto.findFirst({
-      where: { id: photoId, noticeId: id, notice: { OR: accessible } },
+      where: {
+        id: photoId,
+        noticeId: id,
+        notice: scope === 'ALL' ? undefined : { OR: accessible },
+      },
       select: { storageKey: true },
     });
     if (!photo) throw new NotFoundException('Foto no disponible.');
