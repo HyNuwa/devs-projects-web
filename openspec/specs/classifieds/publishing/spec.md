@@ -43,3 +43,10 @@ A thing notice MAY include up to five validated JPG, PNG or WebP photos with the
 #### Scenario: Known photo URL after retirement
 - **WHEN** a previously public aviso is retired and a visitor requests its old photo URL
 - **THEN** the visitor receives no photo bytes, and authorized moderation can still inspect the photo
+
+### Requirement: Recover the tutoring subject picker
+The tutoring notice subject picker SHALL distinguish loading, failure and ready states. A subject catalog failure SHALL offer an inline retry without clearing the draft.
+
+#### Scenario: Retry subjects while drafting a tutor notice
+- **WHEN** the subject catalog fails while an author drafts a tutoring notice
+- **THEN** the form shows an error by the subject picker and the author can retry and select a subject without re-entering the draft
