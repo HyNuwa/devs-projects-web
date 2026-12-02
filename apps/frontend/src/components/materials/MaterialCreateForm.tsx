@@ -304,12 +304,7 @@ export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: st
                   <label htmlFor="material-subject" className={styles.fieldLabel}>
                     Materia *
                   </label>
-                  <select
-                    id="material-subject"
-                    className={styles.select}
-                    defaultValue=""
-                    {...subjectField}
-                  >
+                  <select id="material-subject" className={styles.select} {...subjectField}>
                     <option value="" disabled>
                       Selecciona una materia
                     </option>
