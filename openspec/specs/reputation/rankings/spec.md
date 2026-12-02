@@ -40,6 +40,20 @@ The monthly ranking SHALL show the top 10 with their display name, «Nv. N» and
 - **WHEN** a visitor whose ubicación is FI-UNJU opens the ranking
 - **THEN** it shows the first FI-UNJU carrera by name
 
+### Requirement: One standings computation per signed-in monthly panel load
+
+The successful signed-in monthly panel load SHALL resolve the career once and return the public top 10 and the authenticated viewer's place from the same set of standings. The public list SHALL remain available without a session and when the personalized request fails.
+
+#### Scenario: Viewer is outside the top ten
+
+- **WHEN** a signed-in viewer who is outside the top ten loads the monthly panel
+- **THEN** one standings computation supplies the ten entries and that viewer's own place and points
+
+#### Scenario: Viewer has an ubicación but no active plan
+
+- **WHEN** a signed-in viewer with no active plan loads the monthly panel without selecting a career
+- **THEN** the computation uses the first career of their ubicación when there is one, or the global first published career otherwise
+
 ### Requirement: Leyendas de la facultad
 The system SHALL list, for each facultad, every account whose nivel máximo alcanzado is 10 and that declared a carrera of that facultad as cursando or terminada. An account with carreras in two facultades SHALL appear in both, and an account without such a carrera SHALL appear in none. The list SHALL be ordered by display name, with each name linking to its perfil público. By default it SHALL show the facultad of the viewer's ubicación, and it SHALL offer a universidad and facultad selector.
 
