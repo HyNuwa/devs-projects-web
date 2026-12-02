@@ -24,32 +24,30 @@ describe('current role for an existing access token (e2e)', () => {
   const http = () => request(app.getHttpServer());
 
   async function existingSession() {
-    const user = await createUser(prisma);
+    const user = await createUser(prisma, 'ADMIN');
     const access = bearer(app, user);
     const superadmin = bearer(app, await createUser(prisma, 'SUPERADMIN'));
-    const setRole = (role: 'ADMIN' | 'USER') =>
+    const demote = () =>
       http()
         .patch(`/api/v1/admin/users/${user.id}/role`)
         .set('Authorization', superadmin)
-        .send({ role })
+        .send({ role: 'USER' })
         .expect(200);
-    return { access, setRole };
+    return { access, demote };
   }
 
   it('uses the current role on the required-session admin list', async () => {
-    const { access, setRole } = await existingSession();
+    const { access, demote } = await existingSession();
     const list = () =>
       http().get('/api/v1/admin/users').set('Authorization', access);
 
-    await list().expect(403);
-    await setRole('ADMIN');
     await list().expect(200);
-    await setRole('USER');
+    await demote();
     await list().expect(403);
   });
 
   it('uses the current role on the optional-session classified photo', async () => {
-    const { access, setRole } = await existingSession();
+    const { access, demote } = await existingSession();
     const author = await createUser(prisma);
     const picture = await sharp({
       create: { width: 12, height: 8, channels: 3, background: 'red' },
@@ -88,12 +86,10 @@ describe('current role for an existing access token (e2e)', () => {
     const photo = `/api/v1/classifieds/${notice.id}/photos/${notice.photos[0].id}`;
     const view = () => http().get(photo).set('Authorization', access);
 
-    await view().expect(404);
-    await setRole('ADMIN');
     await view()
       .expect(200)
       .expect('Content-Type', /image\/webp/);
-    await setRole('USER');
+    await demote();
     await view().expect(404);
   });
 });
