@@ -3,7 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({ segments: vi.fn() }));
 
-vi.mock('next/navigation', () => ({ useSelectedLayoutSegments: mocks.segments }));
+vi.mock('next/navigation', () => ({
+  useSelectedLayoutSegments: mocks.segments,
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 import { AccessHeader } from './AccessHeader';
 import { SiteFooter } from './SiteFooter';

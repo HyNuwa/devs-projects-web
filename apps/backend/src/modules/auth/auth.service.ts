@@ -227,7 +227,7 @@ export class AuthService {
     return { message: 'Email verificado correctamente' };
   }
 
-  async requestPasswordReset(email: string) {
+  async requestPasswordReset(email: string, redirect?: string) {
     const user = await this.prisma.user.findUnique({
       where: { email },
     });
@@ -261,7 +261,7 @@ export class AuthService {
     });
 
     this.mailService
-      .sendPasswordResetEmail(user.email, user.username, token)
+      .sendPasswordResetEmail(user.email, user.username, token, redirect)
       .catch((err) => {
         this.logger.error({
           msg: 'Error enviando email de reset',

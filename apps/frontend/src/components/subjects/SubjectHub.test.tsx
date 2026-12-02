@@ -150,6 +150,30 @@ const top: TopMaterials = {
 afterEach(cleanup);
 
 describe('SubjectHub', () => {
+  it('retains the subject also in the empty-materials call to action', async () => {
+    vi.mocked(getMaterialDiscovery).mockResolvedValue({
+      data: [],
+      meta: { total: 0, page: 1, limit: 20, totalPages: 0 },
+    });
+    render(<SubjectHub code="ED-01" />);
+    await userEvent.setup().click(await screen.findByRole('tab', { name: /^Materiales/ }));
+    await screen.findByText('Todavía no hay materiales públicos');
+    screen
+      .getAllByRole('link', { name: 'Subir material' })
+      .forEach((link) =>
+        expect(link).toHaveAttribute('href', '/materiales/nuevo?subjectId=subject-1'),
+      );
+    expect(screen.queryByText(/recursos aprobados/i)).not.toBeInTheDocument();
+  });
+  it('starts uploads with this subject and describes shared, not approved, materials', async () => {
+    render(<SubjectHub code="ED-01" />);
+    const uploadLinks = await screen.findAllByRole('link', { name: 'Subir material' });
+    uploadLinks.forEach((link) =>
+      expect(link).toHaveAttribute('href', '/materiales/nuevo?subjectId=subject-1'),
+    );
+    expect(screen.getByText('Materiales compartidos para esta materia.')).toBeInTheDocument();
+    expect(screen.queryByText(/recursos aprobados/i)).not.toBeInTheDocument();
+  });
   beforeEach(() => {
     vi.mocked(api.get).mockReset();
     vi.mocked(getMaterialDiscovery).mockReset();

@@ -130,7 +130,7 @@ export class AuthController {
   @ApiOperation({ summary: 'Solicitar recuperación de contraseña' })
   @ApiResponse({ status: 200, description: 'Solicitud procesada' })
   async forgotPassword(@Body() dto: ForgotPasswordDto) {
-    return this.authService.requestPasswordReset(dto.email);
+    return this.authService.requestPasswordReset(dto.email, dto.redirect);
   }
 
   @Public()

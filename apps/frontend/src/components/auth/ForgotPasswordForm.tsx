@@ -1,11 +1,13 @@
 'use client';
 
 import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useToast } from '@/components/ui';
 import { api } from '@/lib/api';
+import { authHrefForReturnPath, safeReturnPath } from '@/lib/auth-return-path';
 import styles from './ForgotPasswordForm.module.css';
 
 const forgotPasswordSchema = z.object({
@@ -15,6 +17,9 @@ const forgotPasswordSchema = z.object({
 type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
 
 export function ForgotPasswordForm() {
+  const searchParams = useSearchParams();
+  const redirect = searchParams.get('redirect');
+  const loginHref = authHrefForReturnPath('/auth/login', redirect);
   const { addToast } = useToast();
   const [submitted, setSubmitted] = useState(false);
 
@@ -28,7 +33,10 @@ export function ForgotPasswordForm() {
 
   const onSubmit = async (data: ForgotPasswordFormData) => {
     try {
-      await api.post('/auth/forgot-password', { email: data.email });
+      await api.post('/auth/forgot-password', {
+        email: data.email,
+        ...(redirect ? { redirect: safeReturnPath(redirect) } : {}),
+      });
       setSubmitted(true);
     } catch (err: unknown) {
       const message =
@@ -47,12 +55,12 @@ export function ForgotPasswordForm() {
           <div className={styles.success}>
             Si el email existe, recibirás instrucciones para restablecer tu contraseña.
           </div>
-          <a href="/auth/login" className={styles.submitLink}>
+          <a href={loginHref} className={styles.submitLink}>
             Volver a Iniciar Sesión
           </a>
           <p className={styles.switch}>
             ¿Ya tienes cuenta?{' '}
-            <a href="/auth/login" className={styles.link}>
+            <a href={loginHref} className={styles.link}>
               Iniciar sesión
             </a>
           </p>
@@ -89,7 +97,7 @@ export function ForgotPasswordForm() {
 
         <p className={styles.switch}>
           ¿Ya tienes cuenta?{' '}
-          <a href="/auth/login" className={styles.link}>
+          <a href={loginHref} className={styles.link}>
             Iniciar sesión
           </a>
         </p>

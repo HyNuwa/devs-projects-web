@@ -1,40 +1,123 @@
-import { api } from '@/lib/api';
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+
+import { api } from '@/lib/api';
+import { useAuthStore } from '@/stores/authStore';
+import { useUbicacionStore } from '@/stores/ubicacionStore';
+
 import { ClassifiedsListing } from './ClassifiedsListing';
 
-const { push } = vi.hoisted(() => ({ push: vi.fn() }));
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push }),
-  useSearchParams: () =>
-    new URLSearchParams('tab=tutoring&facultyId=fi&subjectId=algebra&q=apuntes'),
-}));
-vi.mock('@/stores/authStore', () => ({
-  useAuthStore: (select: (state: { isLoading: boolean }) => unknown) =>
-    select({ isLoading: false }),
-}));
-vi.mock('@/stores/ubicacionStore', () => ({
-  useUbicacionStore: (select: (state: { ready: boolean }) => unknown) => select({ ready: true }),
-}));
+const nav = vi.hoisted(() => ({ params: new URLSearchParams(), push: vi.fn() }));
 
-afterEach(() => {
-  cleanup();
-  vi.restoreAllMocks();
-  push.mockClear();
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: nav.push }),
+  useSearchParams: () => nav.params,
+}));
+vi.mock('@/lib/api', () => ({ api: { get: vi.fn() } }));
+
+const filteredUrl = 'tab=tutoring&facultyId=engineering&subjectId=algebra';
+const institutions = [
+  {
+    shortName: 'UNJU',
+    faculties: [
+      { id: 'engineering', name: 'Ingeniería' },
+      { id: 'humanities', name: 'Humanidades' },
+    ],
+  },
+];
+const subjects = [
+  { id: 'algebra', name: 'Álgebra', code: 'ALG' },
+  { id: 'physics', name: 'Física', code: null },
+];
+
+function delayCatalogs() {
+  const faculties = Promise.withResolvers<{ data: typeof institutions }>();
+  const materias = Promise.withResolvers<{ data: typeof subjects }>();
+  vi.mocked(api.get).mockImplementation(async (path: string) => {
+    if (path === '/institutions') return faculties.promise;
+    if (path === '/subjects') return materias.promise;
+    if (path === '/classifieds') return { data: { items: [], nextOffset: null } };
+    throw new Error(`Unexpected request: ${path}`);
+  });
+  return async () => {
+    await act(async () => {
+      faculties.resolve({ data: institutions });
+      materias.resolve({ data: subjects });
+    });
+  };
+}
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  nav.params = new URLSearchParams(filteredUrl);
+  useAuthStore.setState({ user: null, isLoading: false });
+  useUbicacionStore.setState({ ubicacion: null, ready: true });
+});
+
+afterEach(cleanup);
+
+it('submits the URL filters even before the catalogs arrive', async () => {
+  delayCatalogs();
+  render(<ClassifiedsListing />);
+
+  await screen.findByText('No hay avisos con estos filtros.');
+  expect(api.get).toHaveBeenCalledWith('/classifieds', {
+    params: new URLSearchParams(filteredUrl),
+  });
+  await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
+
+  expect(nav.push).toHaveBeenCalledWith(`/clasificados?${filteredUrl}`);
+});
+
+it('shows the selected catalog labels when delayed options arrive', async () => {
+  const loadCatalogs = delayCatalogs();
+  render(<ClassifiedsListing />);
+
+  await loadCatalogs();
+
+  expect(screen.getByLabelText('Facultad')).toHaveDisplayValue('Ingeniería · UNJU');
+  expect(screen.getByLabelText('Materia')).toHaveDisplayValue('Álgebra · ALG');
+  await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
+  expect(nav.push).toHaveBeenCalledWith(`/clasificados?${filteredUrl}`);
+});
+
+it('keeps edits made while loading and restores selection on back and forward', async () => {
+  const loadCatalogs = delayCatalogs();
+  const { rerender } = render(<ClassifiedsListing />);
+
+  await userEvent.selectOptions(screen.getByLabelText('Facultad'), '');
+  await loadCatalogs();
+  expect(screen.getByLabelText('Facultad')).toHaveValue('');
+  await userEvent.selectOptions(screen.getByLabelText('Materia'), 'physics');
+  await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
+  expect(nav.push).toHaveBeenCalledWith('/clasificados?tab=tutoring&subjectId=physics');
+
+  const nextUrl = 'tab=tutoring&subjectId=physics';
+  for (const [query, faculty, subject] of [
+    [nextUrl, '', 'physics'],
+    [filteredUrl, 'engineering', 'algebra'],
+    [nextUrl, '', 'physics'],
+  ]) {
+    nav.params = new URLSearchParams(query);
+    rerender(<ClassifiedsListing />);
+    expect(screen.getByLabelText('Facultad')).toHaveValue(faculty);
+    expect(screen.getByLabelText('Materia')).toHaveValue(subject);
+  }
 });
 
 it('recovers faculty and subject filters independently without clearing the current filters', async () => {
   let failFaculties = true;
+  nav.params = new URLSearchParams(`${filteredUrl}&q=apuntes`);
   let failSubjects = true;
-  const get = vi.spyOn(api, 'get').mockImplementation(async (path) => {
+  const get = vi.mocked(api.get).mockImplementation(async (path) => {
     if (path === '/institutions') {
       if (failFaculties) throw new Error('Unavailable');
-      return { data: [{ shortName: 'UNJu', faculties: [{ id: 'fi', name: 'Ingeniería' }] }] };
+      return { data: institutions };
     }
     if (path === '/subjects') {
       if (failSubjects) throw new Error('Unavailable');
-      return { data: [{ id: 'algebra', name: 'Álgebra', code: 'A1' }] };
+      return { data: subjects };
     }
     return { data: { items: [], nextOffset: null } };
   });
@@ -49,34 +132,35 @@ it('recovers faculty and subject filters independently without clearing the curr
   await userEvent.type(search, ' de álgebra');
   failFaculties = false;
   await userEvent.click(screen.getByRole('button', { name: 'Volver a cargar facultades' }));
-  expect(await screen.findByRole('option', { name: 'Ingeniería · UNJu' })).toBeInTheDocument();
-  expect(screen.getByLabelText('Facultad')).toHaveValue('fi');
+  expect(await screen.findByRole('option', { name: 'Ingeniería · UNJU' })).toBeInTheDocument();
+  expect(screen.getByLabelText('Facultad')).toHaveValue('engineering');
   expect(screen.getByText('No pudimos cargar las materias.')).toBeInTheDocument();
   expect(get.mock.calls.filter(([path]) => path === '/subjects')).toHaveLength(1);
-  expect(push).not.toHaveBeenCalled();
+  expect(nav.push).not.toHaveBeenCalled();
 
   await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
-  expect(new URLSearchParams(push.mock.lastCall?.[0].split('?')[1]).get('subjectId')).toBe(
+  expect(new URLSearchParams(nav.push.mock.lastCall?.[0].split('?')[1]).get('subjectId')).toBe(
     'algebra',
   );
-  push.mockClear();
+  nav.push.mockClear();
 
   failSubjects = false;
   await userEvent.click(screen.getByRole('button', { name: 'Volver a cargar materias' }));
-  expect(await screen.findByRole('option', { name: 'Álgebra · A1' })).toBeInTheDocument();
+  expect(await screen.findByRole('option', { name: 'Álgebra · ALG' })).toBeInTheDocument();
   expect(screen.getByLabelText('Materia')).toHaveValue('algebra');
   expect(search).toHaveValue('apuntes de álgebra');
   expect(get.mock.calls.filter(([path]) => path === '/institutions')).toHaveLength(2);
-  expect(push).not.toHaveBeenCalled();
+  expect(nav.push).not.toHaveBeenCalled();
 });
 
 it('lets visitors clear an active filter while its catalog is unavailable', async () => {
+  nav.params = new URLSearchParams(`${filteredUrl}&q=apuntes`);
   let failSubjects = true;
-  vi.spyOn(api, 'get').mockImplementation(async (path) => {
+  vi.mocked(api.get).mockImplementation(async (path) => {
     if (path === '/institutions' || (path === '/subjects' && failSubjects)) {
       throw new Error('Unavailable');
     }
-    if (path === '/subjects') return { data: [{ id: 'algebra', name: 'Álgebra', code: 'A1' }] };
+    if (path === '/subjects') return { data: subjects };
     return { data: { items: [], nextOffset: null } };
   });
   render(<ClassifiedsListing />);
@@ -86,20 +170,22 @@ it('lets visitors clear an active filter while its catalog is unavailable', asyn
   const subject = screen.getByRole('combobox', { name: 'Materia' });
   expect(subject).toHaveValue('algebra');
   await userEvent.selectOptions(subject, '');
-  expect(push).not.toHaveBeenCalled();
+  expect(nav.push).not.toHaveBeenCalled();
 
   const applyFilters = screen.getByRole('button', { name: 'Aplicar filtros' });
   await userEvent.click(applyFilters);
-  expect(new URLSearchParams(push.mock.lastCall?.[0].split('?')[1]).get('subjectId')).toBeNull();
+  expect(
+    new URLSearchParams(nav.push.mock.lastCall?.[0].split('?')[1]).get('subjectId'),
+  ).toBeNull();
 
   failSubjects = false;
   await userEvent.click(screen.getByRole('button', { name: 'Volver a cargar materias' }));
-  expect(await screen.findByRole('option', { name: 'Álgebra · A1' })).toBeInTheDocument();
+  expect(await screen.findByRole('option', { name: 'Álgebra · ALG' })).toBeInTheDocument();
   expect(subject).toHaveValue('');
   await userEvent.click(applyFilters);
 
-  const applied = new URLSearchParams(push.mock.lastCall?.[0].split('?')[1]);
+  const applied = new URLSearchParams(nav.push.mock.lastCall?.[0].split('?')[1]);
   expect(applied.get('subjectId')).toBeNull();
-  expect(applied.get('facultyId')).toBe('fi');
+  expect(applied.get('facultyId')).toBe('engineering');
   expect(applied.get('q')).toBe('apuntes');
 });

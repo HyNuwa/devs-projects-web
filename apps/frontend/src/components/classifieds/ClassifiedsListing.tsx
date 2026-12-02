@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useFacultyOptions } from '@/components/events/event-page-parts';
 import { Button, Input, LoadingState } from '@/components/ui/shadcn';
 import { api } from '@/lib/api';
@@ -68,41 +68,45 @@ export function useClassifiedSubjects() {
 function CatalogFilter({
   label,
   name,
-  value,
+  initialValue,
+  options,
+  selectedLabel,
   catalog,
   status,
   retry,
-  children,
 }: {
   label: string;
   name: string;
-  value: string;
+  initialValue: string;
+  options: { id: string; label: string }[];
+  selectedLabel: string;
   catalog: 'facultades' | 'materias';
   status: 'loading' | 'failed' | 'ready';
   retry?: () => void;
-  children: ReactNode;
 }) {
   const id = `classifieds-${name}`;
-  const [selection, setSelection] = useState(value);
+  const [value, setValue] = useState(initialValue);
+
   return (
     <div className="grid gap-1 text-sm font-medium">
-      {status === 'ready' || value ? (
-        <>
-          <label htmlFor={id}>{label}</label>
-          <select
-            className={control}
-            id={id}
-            name={name}
-            value={selection}
-            onChange={(event) => setSelection(event.target.value)}
-          >
-            <option value="">Todas</option>
-            {status === 'ready' ? children : <option value={value}>Filtro actual</option>}
-          </select>
-        </>
-      ) : (
-        <span>{label}</span>
-      )}
+      <label htmlFor={id}>{label}</label>
+      <select
+        className={control}
+        id={id}
+        name={name}
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+      >
+        <option value="">Todas</option>
+        {value && !options.some(({ id }) => id === value) ? (
+          <option value={value}>{selectedLabel}</option>
+        ) : null}
+        {options.map(({ id, label }) => (
+          <option key={id} value={id}>
+            {label}
+          </option>
+        ))}
+      </select>
       <CatalogFeedback catalog={catalog} status={status} retry={retry} />
     </div>
   );
@@ -231,17 +235,13 @@ export function ClassifiedsListing() {
         <CatalogFilter
           label="Facultad"
           name="facultyId"
-          value={params.get('facultyId') ?? ''}
+          initialValue={params.get('facultyId') ?? ''}
+          options={faculties}
+          selectedLabel="Facultad seleccionada"
           catalog="facultades"
           status={facultyStatus}
           retry={retryFaculties}
-        >
-          {faculties.map(({ id, label }) => (
-            <option key={id} value={id}>
-              {label}
-            </option>
-          ))}
-        </CatalogFilter>
+        />
         <label className="grid gap-1 text-sm font-medium">
           Intención
           <select className={control} name="intent" defaultValue={params.get('intent') ?? ''}>
@@ -270,18 +270,16 @@ export function ClassifiedsListing() {
             <CatalogFilter
               label="Materia"
               name="subjectId"
-              value={params.get('subjectId') ?? ''}
+              initialValue={params.get('subjectId') ?? ''}
+              options={subjects.map(({ id, name, code }) => ({
+                id,
+                label: code ? `${name} · ${code}` : name,
+              }))}
+              selectedLabel="Materia seleccionada"
               catalog="materias"
               status={subjectStatus}
               retry={retrySubjects}
-            >
-              {subjects.map(({ id, name, code }) => (
-                <option key={id} value={id}>
-                  {name}
-                  {code ? ` · ${code}` : ''}
-                </option>
-              ))}
-            </CatalogFilter>
+            />
             <label className="grid gap-1 text-sm font-medium">
               Modalidad
               <select
