@@ -1,0 +1,51 @@
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useAuthStore } from '@/stores/authStore';
+import { RegisterForm } from './RegisterForm';
+
+const navigation = vi.hoisted(() => ({ push: vi.fn(), searchParams: new URLSearchParams() }));
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: navigation.push }),
+  useSearchParams: () => navigation.searchParams,
+}));
+
+afterEach(cleanup);
+beforeEach(() => {
+  vi.clearAllMocks();
+  useAuthStore.setState({ register: vi.fn().mockResolvedValue(undefined) });
+});
+
+describe('RegisterForm return destination', () => {
+  it.each([
+    '/materiales/nuevo?subjectId=sub-1#archivo',
+    'https://untrusted.example',
+    '//untrusted.example',
+    '/\\untrusted.example',
+  ])('registers and navigates safely from %s', async (redirect) => {
+    navigation.searchParams = new URLSearchParams({ redirect });
+    const user = userEvent.setup();
+    render(<RegisterForm />);
+    await user.type(screen.getByLabelText('Nombre de usuario'), 'estudiante');
+    await user.type(screen.getByLabelText('Email'), 'estudiante@example.com');
+    await user.type(screen.getByLabelText('Contraseña'), 'Ejemplo-seguro9!');
+    await user.type(screen.getByLabelText('Confirmar contraseña'), 'Ejemplo-seguro9!');
+    await user.click(screen.getByRole('button', { name: 'Crear Cuenta' }));
+    await waitFor(() =>
+      expect(navigation.push).toHaveBeenCalledWith(
+        redirect.startsWith('/materiales/') ? redirect : '/',
+      ),
+    );
+  });
+
+  it('retains the destination when returning to login', () => {
+    navigation.searchParams = new URLSearchParams({
+      redirect: '/materiales/nuevo?subjectId=sub-1',
+    });
+    render(<RegisterForm />);
+    expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute(
+      'href',
+      '/auth/login?redirect=%2Fmateriales%2Fnuevo%3FsubjectId%3Dsub-1',
+    );
+  });
+});

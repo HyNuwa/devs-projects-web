@@ -150,6 +150,15 @@ const top: TopMaterials = {
 afterEach(cleanup);
 
 describe('SubjectHub', () => {
+  it('starts uploads with this subject and describes shared, not approved, materials', async () => {
+    render(<SubjectHub code="ED-01" />);
+    const uploadLinks = await screen.findAllByRole('link', { name: 'Subir material' });
+    uploadLinks.forEach((link) =>
+      expect(link).toHaveAttribute('href', '/materiales/nuevo?subjectId=subject-1'),
+    );
+    expect(screen.getByText('Materiales compartidos para esta materia.')).toBeInTheDocument();
+    expect(screen.queryByText(/recursos aprobados/i)).not.toBeInTheDocument();
+  });
   beforeEach(() => {
     vi.mocked(api.get).mockReset();
     vi.mocked(getMaterialDiscovery).mockReset();

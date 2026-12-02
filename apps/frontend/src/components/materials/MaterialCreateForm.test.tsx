@@ -39,6 +39,33 @@ async function fillAndSubmit() {
 }
 
 describe('MaterialCreateForm', () => {
+  it('selects a known initial subject once options load and leaves it editable', async () => {
+    mocks.get.mockResolvedValue({
+      data: [
+        { id: 'sub-1', name: 'Álgebra Lineal', code: 'AL-01' },
+        { id: 'sub-2', name: 'Análisis Matemático', code: 'AM-01' },
+      ],
+    });
+    const user = userEvent.setup();
+    render(
+      <ToastProvider>
+        <MaterialCreateForm initialSubjectId="sub-1" />
+      </ToastProvider>,
+    );
+    await waitFor(() => expect(screen.getByLabelText('Materia *')).toHaveValue('sub-1'));
+    await user.selectOptions(screen.getByLabelText('Materia *'), 'sub-2');
+    expect(screen.getByLabelText('Materia *')).toHaveValue('sub-2');
+  });
+
+  it('does not select a subject absent from the loaded options', async () => {
+    render(
+      <ToastProvider>
+        <MaterialCreateForm initialSubjectId="unknown" />
+      </ToastProvider>,
+    );
+    await screen.findByRole('option', { name: 'Álgebra Lineal' });
+    expect(screen.getByLabelText('Materia *')).toHaveValue('');
+  });
   it('says contributions are published immediately and links to the rules', () => {
     render(
       <ToastProvider>
