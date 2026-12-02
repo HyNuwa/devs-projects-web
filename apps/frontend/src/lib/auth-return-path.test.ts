@@ -13,10 +13,13 @@ describe('auth return paths', () => {
     );
   });
 
-  it.each(['https://untrusted.example/materiales', '//untrusted.example', '/\\untrusted'])(
-    'rejects an external or malformed return path: %s',
-    (candidate) => {
-      expect(safeReturnPath(candidate)).toBe('/');
-    },
-  );
+  it.each([
+    'https://untrusted.example/materiales',
+    '//untrusted.example',
+    '/\\untrusted',
+    '/safe/..//untrusted.example',
+    '/safe/%2e%2e//untrusted.example',
+  ])('rejects an external or malformed return path: %s', (candidate) => {
+    expect(safeReturnPath(candidate)).toBe('/');
+  });
 });

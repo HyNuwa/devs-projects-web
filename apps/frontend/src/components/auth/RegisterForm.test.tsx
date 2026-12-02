@@ -22,6 +22,7 @@ describe('RegisterForm return destination', () => {
     'https://untrusted.example',
     '//untrusted.example',
     '/\\untrusted.example',
+    '/safe/..//untrusted.example',
   ])('registers and navigates safely from %s', async (redirect) => {
     navigation.searchParams = new URLSearchParams({ redirect });
     const user = userEvent.setup();

@@ -15,7 +15,8 @@ export function safeReturnPath(candidate: string | null | undefined): string {
 
   try {
     const resolved = new URL(candidate, safeOrigin);
-    if (resolved.origin !== safeOrigin) return '/';
+    // Dot-segment normalization can turn a local-looking path into //host.
+    if (resolved.origin !== safeOrigin || resolved.pathname.startsWith('//')) return '/';
 
     return `${resolved.pathname}${resolved.search}${resolved.hash}`;
   } catch {

@@ -119,7 +119,7 @@ export class MailService {
     ) {
       try {
         const local = new URL(redirect, this.frontendUrl);
-        if (local.origin === url.origin) {
+        if (local.origin === url.origin && !local.pathname.startsWith('//')) {
           url.searchParams.set(
             'redirect',
             `${local.pathname}${local.search}${local.hash}`,

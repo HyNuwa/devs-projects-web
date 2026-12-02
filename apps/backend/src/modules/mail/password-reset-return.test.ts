@@ -41,6 +41,7 @@ describe('password reset email return destination', () => {
     'https://untrusted.example',
     '//untrusted.example',
     '/\\untrusted.example',
+    '/safe/..//untrusted.example',
     '/\n/[',
   ])('ignores an absent or unsafe destination: %s', async (redirect) => {
     const { mail, send } = service();
