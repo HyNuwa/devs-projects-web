@@ -23,8 +23,17 @@ export function safeReturnPath(candidate: string | null | undefined): string {
   }
 }
 
+export function authHrefForReturnPath(
+  destination: '/auth/login' | '/auth/register' | '/auth/forgot-password',
+  returnPath: string | null | undefined,
+): string {
+  return returnPath
+    ? `${destination}?redirect=${encodeURIComponent(safeReturnPath(returnPath))}`
+    : destination;
+}
+
 export function loginHrefForReturnPath(returnPath: string): string {
-  return `/auth/login?redirect=${encodeURIComponent(safeReturnPath(returnPath))}`;
+  return authHrefForReturnPath('/auth/login', safeReturnPath(returnPath));
 }
 
 export function loginHrefForCurrentLocation(): string {

@@ -27,11 +27,11 @@ describe('LoginForm', () => {
 
   it('keeps the intended contribution when switching auth forms', () => {
     render(<LoginForm />);
-    expect(screen.getByRole('link', { name: /Crear cuenta/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Registrarse' })).toHaveAttribute(
       'href',
       '/auth/register?redirect=%2Fmateriales%2Fingenieria-informatica%3Farchivo%3Dmaterial-2',
     );
-    expect(screen.getByRole('link', { name: /Olvidaste/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Recuperar' })).toHaveAttribute(
       'href',
       '/auth/forgot-password?redirect=%2Fmateriales%2Fingenieria-informatica%3Farchivo%3Dmaterial-2',
     );

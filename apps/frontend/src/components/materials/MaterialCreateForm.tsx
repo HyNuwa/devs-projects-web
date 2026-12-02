@@ -50,7 +50,7 @@ function formatFileSize(bytes: number) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export function MaterialCreateForm() {
+export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: string } = {}) {
   const { addToast } = useToast();
 
   const [subjects, setSubjects] = useState<Subject[]>([]);
@@ -64,6 +64,7 @@ export function MaterialCreateForm() {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<MaterialFormData>({
     resolver: zodResolver(materialSchema),
@@ -72,9 +73,15 @@ export function MaterialCreateForm() {
   useEffect(() => {
     api
       .get('/subjects')
-      .then((res) => setSubjects(getData<Subject[]>(res)))
+      .then((res) => {
+        const loaded = getData<Subject[]>(res);
+        setSubjects(loaded);
+        if (initialSubjectId && loaded.some((subject) => subject.id === initialSubjectId)) {
+          setValue('subjectId', initialSubjectId);
+        }
+      })
       .catch(() => addToast('No se pudieron cargar las materias', 'error'));
-  }, [addToast]);
+  }, [addToast, initialSubjectId, setValue]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0] ?? null;

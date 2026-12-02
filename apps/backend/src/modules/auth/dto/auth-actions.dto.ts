@@ -1,5 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsString, MinLength, Matches } from 'class-validator';
+import {
+  IsEmail,
+  IsOptional,
+  IsString,
+  MaxLength,
+  MinLength,
+  Matches,
+} from 'class-validator';
 
 export class VerifyEmailDto {
   @ApiProperty({ example: 'abc123-token' })
@@ -11,6 +18,15 @@ export class ForgotPasswordDto {
   @ApiProperty({ example: 'user@example.com' })
   @IsEmail()
   email: string;
+
+  @ApiProperty({
+    required: false,
+    description: 'Destino local tras autenticarse',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(2048)
+  redirect?: string;
 }
 
 export class ResetPasswordDto {

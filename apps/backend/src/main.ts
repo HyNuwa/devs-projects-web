@@ -19,7 +19,7 @@ async function bootstrap() {
   if (nodeEnv !== 'production') {
     const swaggerConfig = new DocumentBuilder()
       .setTitle('DEVs Project API')
-      .setDescription('API del foro universitario DEVs Project')
+      .setDescription('API de la comunidad académica DevsProject')
       .setVersion('1.0')
       .addBearerAuth()
       .build();

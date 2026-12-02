@@ -14,6 +14,54 @@ beforeEach(() => {
 });
 
 describe('AuthGuard contribution continuity', () => {
+  it('renders authorized content without redirecting an existing session', () => {
+    useAuthStore.setState({
+      user: {
+        id: 'user-1',
+        username: 'estudiante',
+        email: 'estudiante@example.test',
+        role: 'USER',
+        displayName: null,
+        bio: null,
+        avatarUrl: null,
+        emailVerified: true,
+        createdAt: '2026-01-01',
+        updatedAt: '2026-01-01',
+      },
+    });
+    render(
+      <AuthGuard>
+        <p>Contenido protegido</p>
+      </AuthGuard>,
+    );
+    expect(screen.getByText('Contenido protegido')).toBeInTheDocument();
+    expect(navigation.replace).not.toHaveBeenCalled();
+  });
+
+  it('keeps the role restriction after authentication', () => {
+    useAuthStore.setState({
+      user: {
+        id: 'user-1',
+        username: 'estudiante',
+        email: 'estudiante@example.test',
+        role: 'USER',
+        displayName: null,
+        bio: null,
+        avatarUrl: null,
+        emailVerified: true,
+        createdAt: '2026-01-01',
+        updatedAt: '2026-01-01',
+      },
+    });
+    render(
+      <AuthGuard allowedRoles={['ADMIN']}>
+        <p>Contenido protegido</p>
+      </AuthGuard>,
+    );
+    expect(screen.getByText('Acceso denegado')).toBeInTheDocument();
+    expect(screen.queryByText('Contenido protegido')).not.toBeInTheDocument();
+    expect(navigation.replace).not.toHaveBeenCalled();
+  });
   it('keeps query and fragment and replaces the inaccessible history entry', async () => {
     render(
       <AuthGuard>

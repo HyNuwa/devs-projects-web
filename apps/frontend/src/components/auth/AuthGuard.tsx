@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/stores/authStore';
 import { Role } from '@/types/auth';
+import { loginHrefForCurrentLocation } from '@/lib/auth-return-path';
 
 interface AuthGuardProps {
   children: React.ReactNode;
@@ -17,7 +18,7 @@ export function AuthGuard({ children, allowedRoles }: AuthGuardProps) {
 
   useEffect(() => {
     if (!isLoading && !user) {
-      router.push('/auth/login');
+      router.replace(loginHrefForCurrentLocation());
     }
   }, [isLoading, user, router]);
 

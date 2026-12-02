@@ -39,6 +39,27 @@ async function fillAndSubmit() {
 }
 
 describe('MaterialCreateForm', () => {
+  it('submits the contextual subject without asking for it again', async () => {
+    mocks.post.mockResolvedValue({
+      data: { material: { id: 'mat-9' }, outcome: 'PUBLISHED', reason: null },
+    });
+    const user = userEvent.setup();
+    render(
+      <ToastProvider>
+        <MaterialCreateForm initialSubjectId="sub-1" />
+      </ToastProvider>,
+    );
+    await user.upload(
+      screen.getByLabelText(/Arrastrá tu archivo/),
+      new File(['%PDF'], 'parcial.pdf', { type: 'application/pdf' }),
+    );
+    await user.type(screen.getByLabelText('Título *'), 'Parcial de álgebra');
+    await waitFor(() => expect(screen.getByLabelText('Materia *')).toHaveValue('sub-1'));
+    await user.selectOptions(screen.getByLabelText('Tipo de recurso *'), 'PARCIAL');
+    await user.click(screen.getByRole('button', { name: 'Publicar material' }));
+    await waitFor(() => expect(mocks.post).toHaveBeenCalled());
+    expect((mocks.post.mock.calls[0][1] as FormData).get('subjectId')).toBe('sub-1');
+  });
   it('selects a known initial subject once options load and leaves it editable', async () => {
     mocks.get.mockResolvedValue({
       data: [
@@ -52,16 +73,25 @@ describe('MaterialCreateForm', () => {
         <MaterialCreateForm initialSubjectId="sub-1" />
       </ToastProvider>,
     );
+    await user.upload(
+      screen.getByLabelText(/Arrastrá tu archivo/),
+      new File(['%PDF'], 'parcial.pdf', { type: 'application/pdf' }),
+    );
     await waitFor(() => expect(screen.getByLabelText('Materia *')).toHaveValue('sub-1'));
     await user.selectOptions(screen.getByLabelText('Materia *'), 'sub-2');
     expect(screen.getByLabelText('Materia *')).toHaveValue('sub-2');
   });
 
   it('does not select a subject absent from the loaded options', async () => {
+    const user = userEvent.setup();
     render(
       <ToastProvider>
         <MaterialCreateForm initialSubjectId="unknown" />
       </ToastProvider>,
+    );
+    await user.upload(
+      screen.getByLabelText(/Arrastrá tu archivo/),
+      new File(['%PDF'], 'parcial.pdf', { type: 'application/pdf' }),
     );
     await screen.findByRole('option', { name: 'Álgebra Lineal' });
     expect(screen.getByLabelText('Materia *')).toHaveValue('');

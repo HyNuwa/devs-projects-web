@@ -1,12 +1,12 @@
 ## 1. Authentication and contribution
 
-- [ ] 1.1 Add regression coverage for guard return, registration/auth links, safe destinations and subject preselection; verify failures before implementation.
-- [ ] 1.2 Preserve safe auth destinations, including recovery email/reset, and retain validated editable subject context in upload.
+- [x] 1.1 Add regression coverage for guard return, registration/auth links, safe destinations and subject preselection; verify failures before implementation.
+- [x] 1.2 Preserve safe auth destinations, including recovery email/reset, and retain validated editable subject context in upload.
 
 ## 2. Trust and retired forum
 
-- [ ] 2.1 Replace academic-approval copy in subject material sections and empty states.
-- [ ] 2.2 Remove forum pages, components, orphan demo/home pieces and misleading current product references; preserve live community features and historical migrations.
+- [x] 2.1 Replace academic-approval copy in subject material sections and empty states.
+- [x] 2.2 Remove forum pages, components, orphan demo/home pieces and misleading current product references; preserve live community features and historical migrations.
 
 ## 3. Verification and handoff
 
