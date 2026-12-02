@@ -16,9 +16,8 @@ export type MonthlyRanking = {
   entries: MonthlyEntry[];
 };
 
-export type MyMonthlyPlace = {
-  careerId: string;
-  defaultCareerId: string | null;
+export type ViewerMonthlyRanking = {
+  ranking: MonthlyRanking;
   me: { rank: number; points: number } | null;
 };
 
@@ -53,9 +52,13 @@ export async function getMonthlyRanking(careerId?: string): Promise<MonthlyRanki
   return data;
 }
 
-export async function getMyMonthlyPlace(careerId?: string): Promise<MyMonthlyPlace> {
-  const { data } = await api.get<MyMonthlyPlace>('/ranking/monthly/me', {
-    params: careerId ? { careerId } : undefined,
+export async function getViewerMonthlyRanking(
+  careerId?: string,
+  fallbackCareerId?: string,
+): Promise<ViewerMonthlyRanking> {
+  const { data } = await api.get<ViewerMonthlyRanking>('/ranking/monthly/viewer', {
+    params: { careerId, fallbackCareerId },
+    skipAuthRedirect: true,
   });
   return data;
 }
