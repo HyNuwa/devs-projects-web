@@ -115,6 +115,90 @@ it('keeps edits made while loading and restores selection on back and forward', 
   }
 });
 
+it('recovers faculty and subject filters independently without clearing the current filters', async () => {
+  let failFaculties = true;
+  nav.params = new URLSearchParams(`${filteredUrl}&q=apuntes`);
+  let failSubjects = true;
+  const get = vi.mocked(api.get).mockImplementation(async (path) => {
+    if (path === '/institutions') {
+      if (failFaculties) throw new Error('Unavailable');
+      return { data: institutions };
+    }
+    if (path === '/subjects') {
+      if (failSubjects) throw new Error('Unavailable');
+      return { data: subjects };
+    }
+    return { data: { items: [], nextOffset: null } };
+  });
+
+  render(<ClassifiedsListing />);
+  expect.soft(screen.queryByText('Cargando facultades…')).toBeInTheDocument();
+  expect.soft(screen.queryByText('Cargando materias…')).toBeInTheDocument();
+  expect(await screen.findByText('No pudimos cargar las facultades.')).toBeInTheDocument();
+  expect(await screen.findByText('No pudimos cargar las materias.')).toBeInTheDocument();
+
+  const search = screen.getByLabelText('Buscar avisos');
+  await userEvent.type(search, ' de álgebra');
+  failFaculties = false;
+  await userEvent.click(screen.getByRole('button', { name: 'Volver a cargar facultades' }));
+  expect(await screen.findByRole('option', { name: 'Ingeniería · UNJU' })).toBeInTheDocument();
+  expect(screen.getByLabelText('Facultad')).toHaveValue('engineering');
+  expect(screen.getByText('No pudimos cargar las materias.')).toBeInTheDocument();
+  expect(get.mock.calls.filter(([path]) => path === '/subjects')).toHaveLength(1);
+  expect(nav.push).not.toHaveBeenCalled();
+
+  await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
+  expect(new URLSearchParams(nav.push.mock.lastCall?.[0].split('?')[1]).get('subjectId')).toBe(
+    'algebra',
+  );
+  nav.push.mockClear();
+
+  failSubjects = false;
+  await userEvent.click(screen.getByRole('button', { name: 'Volver a cargar materias' }));
+  expect(await screen.findByRole('option', { name: 'Álgebra · ALG' })).toBeInTheDocument();
+  expect(screen.getByLabelText('Materia')).toHaveValue('algebra');
+  expect(search).toHaveValue('apuntes de álgebra');
+  expect(get.mock.calls.filter(([path]) => path === '/institutions')).toHaveLength(2);
+  expect(nav.push).not.toHaveBeenCalled();
+});
+
+it('lets visitors clear an active filter while its catalog is unavailable', async () => {
+  nav.params = new URLSearchParams(`${filteredUrl}&q=apuntes`);
+  let failSubjects = true;
+  vi.mocked(api.get).mockImplementation(async (path) => {
+    if (path === '/institutions' || (path === '/subjects' && failSubjects)) {
+      throw new Error('Unavailable');
+    }
+    if (path === '/subjects') return { data: subjects };
+    return { data: { items: [], nextOffset: null } };
+  });
+  render(<ClassifiedsListing />);
+  await screen.findByText('No pudimos cargar las facultades.');
+  await screen.findByText('No pudimos cargar las materias.');
+
+  const subject = screen.getByRole('combobox', { name: 'Materia' });
+  expect(subject).toHaveValue('algebra');
+  await userEvent.selectOptions(subject, '');
+  expect(nav.push).not.toHaveBeenCalled();
+
+  const applyFilters = screen.getByRole('button', { name: 'Aplicar filtros' });
+  await userEvent.click(applyFilters);
+  expect(
+    new URLSearchParams(nav.push.mock.lastCall?.[0].split('?')[1]).get('subjectId'),
+  ).toBeNull();
+
+  failSubjects = false;
+  await userEvent.click(screen.getByRole('button', { name: 'Volver a cargar materias' }));
+  expect(await screen.findByRole('option', { name: 'Álgebra · ALG' })).toBeInTheDocument();
+  expect(subject).toHaveValue('');
+  await userEvent.click(applyFilters);
+
+  const applied = new URLSearchParams(nav.push.mock.lastCall?.[0].split('?')[1]);
+  expect(applied.get('subjectId')).toBeNull();
+  expect(applied.get('facultyId')).toBe('engineering');
+  expect(applied.get('q')).toBe('apuntes');
+});
+
 it('links "Ver todos los avisos" directly to the public listing when signed out on saved view', () => {
   mockEmptyResponses();
   nav.params = new URLSearchParams('saved=true');

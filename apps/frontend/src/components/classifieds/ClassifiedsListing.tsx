@@ -20,6 +20,7 @@ import {
 } from '@/lib/classifieds-client';
 import { useAuthStore } from '@/stores/authStore';
 import { useUbicacionStore } from '@/stores/ubicacionStore';
+import { CatalogFeedback } from './CatalogFeedback';
 
 const control = 'min-h-11 rounded-md border border-input bg-card px-3 text-sm';
 const tabs = [
@@ -31,54 +32,84 @@ const href = (params: URLSearchParams) =>
   params.size ? `/clasificados?${params}` : '/clasificados';
 type SubjectOption = { id: string; name: string; code: string | null };
 
-function CatalogFilter({
-  name,
-  initialValue,
-  options,
-  selectedLabel,
-}: {
-  name: string;
-  initialValue: string;
-  options: { id: string; label: string }[];
-  selectedLabel: string;
-}) {
-  const [value, setValue] = useState(initialValue);
-
-  return (
-    <select
-      className={control}
-      name={name}
-      value={value}
-      onChange={(event) => setValue(event.target.value)}
-    >
-      <option value="">Todas</option>
-      {value && !options.some(({ id }) => id === value) ? (
-        <option value={value}>{selectedLabel}</option>
-      ) : null}
-      {options.map(({ id, label }) => (
-        <option key={id} value={id}>
-          {label}
-        </option>
-      ))}
-    </select>
-  );
-}
-
 export function useClassifiedSubjects() {
-  const [subjects, setSubjects] = useState<SubjectOption[]>([]);
+  const [loaded, setLoaded] = useState<{
+    subjects: SubjectOption[];
+    status: 'loading' | 'failed' | 'ready';
+  }>({ subjects: [], status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
     let active = true;
     void api
       .get<SubjectOption[]>('/subjects')
       .then(({ data }) => {
-        if (active) setSubjects(data);
+        if (active) setLoaded({ subjects: data, status: 'ready' });
       })
-      .catch(() => {});
+      .catch(() => {
+        if (active) setLoaded({ subjects: [], status: 'failed' });
+      });
     return () => {
       active = false;
     };
-  }, []);
-  return subjects;
+  }, [attempt]);
+
+  const retry = () => {
+    setLoaded({ subjects: [], status: 'loading' });
+    setAttempt((count) => count + 1);
+  };
+  return {
+    subjects: loaded.subjects,
+    subjectStatus: loaded.status,
+    retrySubjects: loaded.status === 'failed' ? retry : undefined,
+  };
+}
+
+function CatalogFilter({
+  label,
+  name,
+  initialValue,
+  options,
+  selectedLabel,
+  catalog,
+  status,
+  retry,
+}: {
+  label: string;
+  name: string;
+  initialValue: string;
+  options: { id: string; label: string }[];
+  selectedLabel: string;
+  catalog: 'facultades' | 'materias';
+  status: 'loading' | 'failed' | 'ready';
+  retry?: () => void;
+}) {
+  const id = `classifieds-${name}`;
+  const [value, setValue] = useState(initialValue);
+
+  return (
+    <div className="grid gap-1 text-sm font-medium">
+      <label htmlFor={id}>{label}</label>
+      <select
+        className={control}
+        id={id}
+        name={name}
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+      >
+        <option value="">Todas</option>
+        {value && !options.some(({ id }) => id === value) ? (
+          <option value={value}>{selectedLabel}</option>
+        ) : null}
+        {options.map(({ id, label }) => (
+          <option key={id} value={id}>
+            {label}
+          </option>
+        ))}
+      </select>
+      <CatalogFeedback catalog={catalog} status={status} retry={retry} />
+    </div>
+  );
 }
 
 export function ClassifiedsListing() {
@@ -88,8 +119,8 @@ export function ClassifiedsListing() {
   const authLoading = useAuthStore((state) => state.isLoading);
   const locationReady = useUbicacionStore((state) => state.ready);
   const preferredFacultyId = useUbicacionStore((state) => state.ubicacion?.facultyId);
-  const { faculties } = useFacultyOptions();
-  const subjects = useClassifiedSubjects();
+  const { faculties, facultyStatus, retryFaculties } = useFacultyOptions();
+  const { subjects, subjectStatus, retrySubjects } = useClassifiedSubjects();
   const query = params.toString();
   const tab = params.get('tab') ?? '';
   const saved = params.get('saved') === 'true';
@@ -192,7 +223,7 @@ export function ClassifiedsListing() {
       <form
         key={query}
         onSubmit={filter}
-        className="grid gap-3 rounded-2xl border border-line bg-card p-4 sm:grid-cols-3 lg:grid-cols-4"
+        className="grid items-start gap-3 rounded-2xl border border-line bg-card p-4 sm:grid-cols-3 lg:grid-cols-4"
       >
         <label className="grid gap-1 text-sm font-medium">
           Buscar avisos
@@ -203,15 +234,16 @@ export function ClassifiedsListing() {
             maxLength={120}
           />
         </label>
-        <label className="grid gap-1 text-sm font-medium">
-          Facultad
-          <CatalogFilter
-            name="facultyId"
-            initialValue={params.get('facultyId') ?? ''}
-            options={faculties}
-            selectedLabel="Facultad seleccionada"
-          />
-        </label>
+        <CatalogFilter
+          label="Facultad"
+          name="facultyId"
+          initialValue={params.get('facultyId') ?? ''}
+          options={faculties}
+          selectedLabel="Facultad seleccionada"
+          catalog="facultades"
+          status={facultyStatus}
+          retry={retryFaculties}
+        />
         <label className="grid gap-1 text-sm font-medium">
           Intención
           <select className={control} name="intent" defaultValue={params.get('intent') ?? ''}>
@@ -237,18 +269,19 @@ export function ClassifiedsListing() {
         ) : null}
         {tab === 'tutoring' ? (
           <>
-            <label className="grid gap-1 text-sm font-medium">
-              Materia
-              <CatalogFilter
-                name="subjectId"
-                initialValue={params.get('subjectId') ?? ''}
-                options={subjects.map(({ id, name, code }) => ({
-                  id,
-                  label: code ? `${name} · ${code}` : name,
-                }))}
-                selectedLabel="Materia seleccionada"
-              />
-            </label>
+            <CatalogFilter
+              label="Materia"
+              name="subjectId"
+              initialValue={params.get('subjectId') ?? ''}
+              options={subjects.map(({ id, name, code }) => ({
+                id,
+                label: code ? `${name} · ${code}` : name,
+              }))}
+              selectedLabel="Materia seleccionada"
+              catalog="materias"
+              status={subjectStatus}
+              retry={retrySubjects}
+            />
             <label className="grid gap-1 text-sm font-medium">
               Modalidad
               <select

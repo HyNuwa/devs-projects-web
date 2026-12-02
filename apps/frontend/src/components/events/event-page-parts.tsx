@@ -20,9 +20,12 @@ export type EventRefusal = { message: string; existingId?: string };
  * `retryFaculties` is set only when they could not be loaded, and loads them again.
  */
 export function useFacultyOptions() {
-  const [loaded, setLoaded] = useState<{ faculties: FacultyOption[]; failed: boolean }>({
+  const [loaded, setLoaded] = useState<{
+    faculties: FacultyOption[];
+    status: 'loading' | 'failed' | 'ready';
+  }>({
     faculties: [],
-    failed: false,
+    status: 'loading',
   });
   const [attempt, setAttempt] = useState(0);
 
@@ -38,11 +41,11 @@ export function useFacultyOptions() {
               label: `${faculty.name} · ${university.shortName}`,
             })),
           ),
-          failed: false,
+          status: 'ready',
         });
       })
       .catch(() => {
-        if (current) setLoaded({ faculties: [], failed: true });
+        if (current) setLoaded({ faculties: [], status: 'failed' });
       });
     return () => {
       current = false;
@@ -50,11 +53,15 @@ export function useFacultyOptions() {
   }, [attempt]);
 
   const retry = () => {
-    setLoaded({ faculties: [], failed: false });
+    setLoaded({ faculties: [], status: 'loading' });
     setAttempt((count) => count + 1);
   };
 
-  return { faculties: loaded.faculties, retryFaculties: loaded.failed ? retry : undefined };
+  return {
+    faculties: loaded.faculties,
+    facultyStatus: loaded.status,
+    retryFaculties: loaded.status === 'failed' ? retry : undefined,
+  };
 }
 
 export function CenteredMessage({ children }: { children: React.ReactNode }) {
