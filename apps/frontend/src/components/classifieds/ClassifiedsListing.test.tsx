@@ -1,0 +1,107 @@
+import { act, cleanup, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+
+import { api } from '@/lib/api';
+import { useAuthStore } from '@/stores/authStore';
+import { useUbicacionStore } from '@/stores/ubicacionStore';
+
+import { ClassifiedsListing } from './ClassifiedsListing';
+
+const nav = vi.hoisted(() => ({ params: new URLSearchParams(), push: vi.fn() }));
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: nav.push }),
+  useSearchParams: () => nav.params,
+}));
+vi.mock('@/lib/api', () => ({ api: { get: vi.fn() } }));
+
+const filteredUrl = 'tab=tutoring&facultyId=engineering&subjectId=algebra';
+const institutions = [
+  {
+    shortName: 'UNJU',
+    faculties: [
+      { id: 'engineering', name: 'Ingeniería' },
+      { id: 'humanities', name: 'Humanidades' },
+    ],
+  },
+];
+const subjects = [
+  { id: 'algebra', name: 'Álgebra', code: 'ALG' },
+  { id: 'physics', name: 'Física', code: null },
+];
+
+function delayCatalogs() {
+  const faculties = Promise.withResolvers<{ data: typeof institutions }>();
+  const materias = Promise.withResolvers<{ data: typeof subjects }>();
+  vi.mocked(api.get).mockImplementation(async (path: string) => {
+    if (path === '/institutions') return faculties.promise;
+    if (path === '/subjects') return materias.promise;
+    if (path === '/classifieds') return { data: { items: [], nextOffset: null } };
+    throw new Error(`Unexpected request: ${path}`);
+  });
+  return async () => {
+    await act(async () => {
+      faculties.resolve({ data: institutions });
+      materias.resolve({ data: subjects });
+    });
+  };
+}
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  nav.params = new URLSearchParams(filteredUrl);
+  useAuthStore.setState({ user: null, isLoading: false });
+  useUbicacionStore.setState({ ubicacion: null, ready: true });
+});
+
+afterEach(cleanup);
+
+it('submits the URL filters even before the catalogs arrive', async () => {
+  delayCatalogs();
+  render(<ClassifiedsListing />);
+
+  await screen.findByText('No hay avisos con estos filtros.');
+  expect(api.get).toHaveBeenCalledWith('/classifieds', {
+    params: new URLSearchParams(filteredUrl),
+  });
+  await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
+
+  expect(nav.push).toHaveBeenCalledWith(`/clasificados?${filteredUrl}`);
+});
+
+it('shows the selected catalog labels when delayed options arrive', async () => {
+  const loadCatalogs = delayCatalogs();
+  render(<ClassifiedsListing />);
+
+  await loadCatalogs();
+
+  expect(screen.getByLabelText('Facultad')).toHaveDisplayValue('Ingeniería · UNJU');
+  expect(screen.getByLabelText('Materia')).toHaveDisplayValue('Álgebra · ALG');
+  await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
+  expect(nav.push).toHaveBeenCalledWith(`/clasificados?${filteredUrl}`);
+});
+
+it('keeps edits made while loading and restores selection on back and forward', async () => {
+  const loadCatalogs = delayCatalogs();
+  const { rerender } = render(<ClassifiedsListing />);
+
+  await userEvent.selectOptions(screen.getByLabelText('Facultad'), '');
+  await loadCatalogs();
+  expect(screen.getByLabelText('Facultad')).toHaveValue('');
+  await userEvent.selectOptions(screen.getByLabelText('Materia'), 'physics');
+  await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
+  expect(nav.push).toHaveBeenCalledWith('/clasificados?tab=tutoring&subjectId=physics');
+
+  const nextUrl = 'tab=tutoring&subjectId=physics';
+  for (const [query, faculty, subject] of [
+    [nextUrl, '', 'physics'],
+    [filteredUrl, 'engineering', 'algebra'],
+    [nextUrl, '', 'physics'],
+  ]) {
+    nav.params = new URLSearchParams(query);
+    rerender(<ClassifiedsListing />);
+    expect(screen.getByLabelText('Facultad')).toHaveValue(faculty);
+    expect(screen.getByLabelText('Materia')).toHaveValue(subject);
+  }
+});

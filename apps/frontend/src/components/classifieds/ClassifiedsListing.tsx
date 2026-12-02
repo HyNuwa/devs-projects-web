@@ -31,6 +31,39 @@ const href = (params: URLSearchParams) =>
   params.size ? `/clasificados?${params}` : '/clasificados';
 type SubjectOption = { id: string; name: string; code: string | null };
 
+function CatalogFilter({
+  name,
+  initialValue,
+  options,
+  selectedLabel,
+}: {
+  name: string;
+  initialValue: string;
+  options: { id: string; label: string }[];
+  selectedLabel: string;
+}) {
+  const [value, setValue] = useState(initialValue);
+
+  return (
+    <select
+      className={control}
+      name={name}
+      value={value}
+      onChange={(event) => setValue(event.target.value)}
+    >
+      <option value="">Todas</option>
+      {value && !options.some(({ id }) => id === value) ? (
+        <option value={value}>{selectedLabel}</option>
+      ) : null}
+      {options.map(({ id, label }) => (
+        <option key={id} value={id}>
+          {label}
+        </option>
+      ))}
+    </select>
+  );
+}
+
 export function useClassifiedSubjects() {
   const [subjects, setSubjects] = useState<SubjectOption[]>([]);
   useEffect(() => {
@@ -170,14 +203,12 @@ export function ClassifiedsListing() {
         </label>
         <label className="grid gap-1 text-sm font-medium">
           Facultad
-          <select className={control} name="facultyId" defaultValue={params.get('facultyId') ?? ''}>
-            <option value="">Todas</option>
-            {faculties.map(({ id, label }) => (
-              <option key={id} value={id}>
-                {label}
-              </option>
-            ))}
-          </select>
+          <CatalogFilter
+            name="facultyId"
+            initialValue={params.get('facultyId') ?? ''}
+            options={faculties}
+            selectedLabel="Facultad seleccionada"
+          />
         </label>
         <label className="grid gap-1 text-sm font-medium">
           Intención
@@ -206,19 +237,15 @@ export function ClassifiedsListing() {
           <>
             <label className="grid gap-1 text-sm font-medium">
               Materia
-              <select
-                className={control}
+              <CatalogFilter
                 name="subjectId"
-                defaultValue={params.get('subjectId') ?? ''}
-              >
-                <option value="">Todas</option>
-                {subjects.map(({ id, name, code }) => (
-                  <option key={id} value={id}>
-                    {name}
-                    {code ? ` · ${code}` : ''}
-                  </option>
-                ))}
-              </select>
+                initialValue={params.get('subjectId') ?? ''}
+                options={subjects.map(({ id, name, code }) => ({
+                  id,
+                  label: code ? `${name} · ${code}` : name,
+                }))}
+                selectedLabel="Materia seleccionada"
+              />
             </label>
             <label className="grid gap-1 text-sm font-medium">
               Modalidad
