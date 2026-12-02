@@ -1,9 +1,9 @@
 {
-  "name": "devs-project-foro",
+  "name": "devs-projects-web",
   "version": "1.0.0",
   "private": true,
   "packageManager": "pnpm@10.32.1",
-  "description": "DevsProject Foro - Plataforma universitaria",
+  "description": "DevsProject - Comunidad académica universitaria",
   "scripts": {
     "prepare": "husky",
     "dev:frontend": "pnpm --filter frontend dev",

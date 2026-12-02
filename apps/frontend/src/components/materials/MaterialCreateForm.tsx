@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useController, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import Link from 'next/link';
@@ -50,7 +50,7 @@ function formatFileSize(bytes: number) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export function MaterialCreateForm() {
+export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: string } = {}) {
   const { addToast } = useToast();
 
   const [subjects, setSubjects] = useState<Subject[]>([]);
@@ -64,17 +64,30 @@ export function MaterialCreateForm() {
   const {
     register,
     handleSubmit,
+    setValue,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<MaterialFormData>({
     resolver: zodResolver(materialSchema),
+  });
+  const { field: subjectField } = useController({
+    control,
+    name: 'subjectId',
+    defaultValue: '',
   });
 
   useEffect(() => {
     api
       .get('/subjects')
-      .then((res) => setSubjects(getData<Subject[]>(res)))
+      .then((res) => {
+        const loaded = getData<Subject[]>(res);
+        setSubjects(loaded);
+        if (initialSubjectId && loaded.some((subject) => subject.id === initialSubjectId)) {
+          setValue('subjectId', initialSubjectId);
+        }
+      })
       .catch(() => addToast('No se pudieron cargar las materias', 'error'));
-  }, [addToast]);
+  }, [addToast, initialSubjectId, setValue]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0] ?? null;
@@ -291,12 +304,7 @@ export function MaterialCreateForm() {
                   <label htmlFor="material-subject" className={styles.fieldLabel}>
                     Materia *
                   </label>
-                  <select
-                    id="material-subject"
-                    className={styles.select}
-                    defaultValue=""
-                    {...register('subjectId')}
-                  >
+                  <select id="material-subject" className={styles.select} {...subjectField}>
                     <option value="" disabled>
                       Selecciona una materia
                     </option>

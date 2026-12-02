@@ -61,6 +61,23 @@ describe('authentication logs hold no email addresses', () => {
   };
   let auth: AuthService;
 
+  it('forwards the recovery destination without logging the address', async () => {
+    prisma.user.findUnique.mockResolvedValue({
+      id: 'u1',
+      email: EMAIL,
+      username: 'alguien',
+    });
+    const redirect = '/materiales/nuevo?subjectId=sub-1#archivo';
+    await auth.requestPasswordReset(EMAIL, redirect);
+    expect(mail.sendPasswordResetEmail).toHaveBeenCalledWith(
+      EMAIL,
+      'alguien',
+      expect.any(String),
+      redirect,
+    );
+    expect(logs.text()).not.toContain(EMAIL);
+  });
+
   beforeEach(() => {
     logs = captureLogs();
     prisma = prismaDouble();

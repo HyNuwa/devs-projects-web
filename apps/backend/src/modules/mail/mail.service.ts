@@ -104,8 +104,32 @@ export class MailService {
     );
   }
 
-  async sendPasswordResetEmail(to: string, username: string, token: string) {
-    const link = `${this.frontendUrl}/auth/reset-password?token=${token}`;
+  async sendPasswordResetEmail(
+    to: string,
+    username: string,
+    token: string,
+    redirect?: string,
+  ) {
+    const url = new URL(`${this.frontendUrl}/auth/reset-password`);
+    url.searchParams.set('token', token);
+    if (
+      redirect?.startsWith('/') &&
+      !redirect.startsWith('//') &&
+      !redirect.includes('\\')
+    ) {
+      try {
+        const local = new URL(redirect, this.frontendUrl);
+        if (local.origin === url.origin && !local.pathname.startsWith('//')) {
+          url.searchParams.set(
+            'redirect',
+            `${local.pathname}${local.search}${local.hash}`,
+          );
+        }
+      } catch {
+        // An invalid return destination must not prevent password recovery.
+      }
+    }
+    const link = escapeHtml(url.toString());
 
     await this.send(
       to,

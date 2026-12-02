@@ -30,7 +30,7 @@ Students search by materia or assessment need, inspect subject-first results, na
 - The redesign in the «DevsProject · Home» canvas (sources in `design/canvas/`) is the visual authority. It is implemented through a sequence of OpenSpec changes, starting with the shared base (`base-visual`: tokens, typography, header, account menu and mobile bottom bar); later changes redesign the pages on top of it.
 - Prototype data is synthetic and bounded; production work must preserve existing backend capabilities while adding the academic context, publicación inmediata with moderación posterior, and usefulness contracts required by the approved experience.
 - Authentication must not block reading, searching, previewing, or downloading. Mutating community actions may require sign-in and must preserve the user's return path.
-- The external Lemmy forum remains separate from the academic-resource experience.
+- The forum was discontinued. Do not expose forum pages, demo activity, links or a replacement Lemmy integration. Events, Classifieds, Experiences and academic-resource comments remain in the product.
 - The interface is responsive, supports keyboard navigation, and respects reduced-motion preferences.
 
 ## Brand Commitments
