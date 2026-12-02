@@ -39,6 +39,40 @@ async function fillAndSubmit() {
 }
 
 describe('MaterialCreateForm', () => {
+  it('shows and submits the same linked subject when the file is chosen before subjects arrive', async () => {
+    let resolveSubjects!: (value: { data: { id: string; name: string; code: string }[] }) => void;
+    mocks.get.mockReturnValue(
+      new Promise((resolve) => {
+        resolveSubjects = resolve;
+      }),
+    );
+    mocks.post.mockResolvedValue({
+      data: { material: { id: 'mat-9' }, outcome: 'PUBLISHED', reason: null },
+    });
+    const user = userEvent.setup();
+    render(
+      <ToastProvider>
+        <MaterialCreateForm initialSubjectId="sub-2" />
+      </ToastProvider>,
+    );
+    await user.upload(
+      screen.getByLabelText(/Arrastrá tu archivo/),
+      new File(['%PDF'], 'parcial.pdf', { type: 'application/pdf' }),
+    );
+    resolveSubjects({
+      data: [
+        { id: 'sub-1', name: 'Álgebra Lineal', code: 'AL-01' },
+        { id: 'sub-2', name: 'Análisis Matemático', code: 'AM-01' },
+      ],
+    });
+    await screen.findByRole('option', { name: 'Análisis Matemático' });
+    expect(screen.getByLabelText('Materia *')).toHaveValue('sub-2');
+    await user.type(screen.getByLabelText('Título *'), 'Parcial de análisis');
+    await user.selectOptions(screen.getByLabelText('Tipo de recurso *'), 'PARCIAL');
+    await user.click(screen.getByRole('button', { name: 'Publicar material' }));
+    await waitFor(() => expect(mocks.post).toHaveBeenCalled());
+    expect((mocks.post.mock.calls[0][1] as FormData).get('subjectId')).toBe('sub-2');
+  });
   it('submits the contextual subject without asking for it again', async () => {
     mocks.post.mockResolvedValue({
       data: { material: { id: 'mat-9' }, outcome: 'PUBLISHED', reason: null },

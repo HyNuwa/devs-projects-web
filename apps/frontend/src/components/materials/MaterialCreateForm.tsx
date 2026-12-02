@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useController, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import Link from 'next/link';
@@ -65,9 +65,15 @@ export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: st
     register,
     handleSubmit,
     setValue,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<MaterialFormData>({
     resolver: zodResolver(materialSchema),
+  });
+  const { field: subjectField } = useController({
+    control,
+    name: 'subjectId',
+    defaultValue: '',
   });
 
   useEffect(() => {
@@ -302,7 +308,7 @@ export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: st
                     id="material-subject"
                     className={styles.select}
                     defaultValue=""
-                    {...register('subjectId')}
+                    {...subjectField}
                   >
                     <option value="" disabled>
                       Selecciona una materia
