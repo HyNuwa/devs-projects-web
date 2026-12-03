@@ -196,7 +196,7 @@ function LandingContent({ state }: { state: ExperiencesLandingState }) {
 
   return (
     <div className="min-h-[calc(100dvh-4.5rem)] pb-16">
-      <section className="relative overflow-hidden">
+      <section className="relative">
         <div className="relative mx-auto grid max-w-[1180px] gap-8 px-3 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-10">
           <div className="min-w-0">
             <p className="font-mono text-[0.68rem] font-extrabold uppercase tracking-[0.08em] text-primary">
@@ -220,7 +220,10 @@ function LandingContent({ state }: { state: ExperiencesLandingState }) {
               />
             </div>
           </div>
-          <div className="relative hidden min-h-[15rem] lg:block" aria-hidden="true">
+          <div
+            className="relative hidden min-h-[15rem] overflow-y-clip lg:block"
+            aria-hidden="true"
+          >
             {/* eslint-disable-next-line @next/next/no-img-element -- canvas illustration */}
             <img
               alt=""
