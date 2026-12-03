@@ -66,6 +66,26 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
+it.each(['', 'tab=items'])(
+  'loads subjects only after entering the tutoring tab from "%s"',
+  async (query) => {
+    const loadCatalogs = delayCatalogs();
+    nav.params = new URLSearchParams(query);
+    const { rerender } = render(<ClassifiedsListing />);
+
+    await screen.findByText('No hay avisos con estos filtros.');
+    expect(screen.queryByLabelText('Materia')).not.toBeInTheDocument();
+    expect(api.get).not.toHaveBeenCalledWith('/subjects');
+
+    nav.params = new URLSearchParams('tab=tutoring');
+    rerender(<ClassifiedsListing />);
+    await loadCatalogs();
+    expect(api.get).toHaveBeenCalledWith('/subjects');
+    await userEvent.selectOptions(screen.getByLabelText('Materia'), 'algebra');
+    expect(screen.getByLabelText('Materia')).toHaveDisplayValue('Álgebra · ALG');
+  },
+);
+
 it('submits the URL filters even before the catalogs arrive', async () => {
   delayCatalogs();
   render(<ClassifiedsListing />);
