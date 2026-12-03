@@ -72,7 +72,7 @@ describe('SubjectSearch', () => {
     });
     await waitFor(() =>
       expect(getGroupedSuggestions).toHaveBeenCalledWith(
-        expect.objectContaining({ facultyId, q: 'anali' }),
+        expect.objectContaining({ facultyId, q: 'anali', scope: 'subjects' }),
       ),
     );
 
@@ -108,6 +108,9 @@ describe('SubjectSearch', () => {
       expect(getGroupedSuggestions).toHaveBeenLastCalledWith(
         expect.not.objectContaining({ facultyId }),
       ),
+    );
+    expect(getGroupedSuggestions).toHaveBeenLastCalledWith(
+      expect.objectContaining({ scope: 'subjects' }),
     );
     expect(
       await screen.findByRole('option', { name: '06 · Análisis Matemático II' }),

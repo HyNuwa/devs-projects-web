@@ -1,6 +1,7 @@
 import { Transform, Type } from 'class-transformer';
 import { ApiPropertyOptional, ApiProperty } from '@nestjs/swagger';
 import {
+  IsIn,
   IsInt,
   IsNotEmpty,
   IsString,
@@ -47,4 +48,12 @@ export class DiscoverySuggestionsQueryDto {
   @IsOptional()
   @IsUUID()
   facultyId?: string;
+
+  @ApiPropertyOptional({
+    enum: ['subjects'],
+    description: 'Busca solo materias; los demás grupos se devuelven vacíos.',
+  })
+  @IsOptional()
+  @IsIn(['subjects'])
+  scope?: 'subjects';
 }
