@@ -234,6 +234,46 @@ describe('UpcomingEventsBlock (Portada «Próximamente»)', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  // The concept's «Esta semana» card counts the eventos of the listing's week filter.
+  it("counts this week's eventos once each in the «Esta semana» card", async () => {
+    serve({
+      '/discovery/upcoming-events': { faculty: null, entries: [entry(1), entry(2)] },
+      '/events?when=week': {
+        items: [entry(1), { ...entry(1), dateId: 'date-1b' }, entry(2), entry(5)],
+        nextCursor: null,
+      } as unknown as Answer,
+    });
+
+    render(<UpcomingEventsBlock />);
+
+    const week = await screen.findByRole('link', { name: /Esta semana/ });
+    expect(week).toHaveTextContent('3 eventos');
+    expect(week).toHaveAttribute('href', '/eventos?when=week');
+    expect(cardTitles()).toEqual(['Evento 1', 'Evento 2']);
+  });
+
+  it('marks a partial count with + and leaves the card out when the week is empty', async () => {
+    serve({
+      '/discovery/upcoming-events': { faculty: null, entries: [entry(1)] },
+      '/events?when=week': { items: [entry(1)], nextCursor: 'next' } as unknown as Answer,
+    });
+
+    render(<UpcomingEventsBlock />);
+    expect(await screen.findByRole('link', { name: /Esta semana/ })).toHaveTextContent(
+      '1+ eventos',
+    );
+    cleanup();
+
+    serve({
+      '/discovery/upcoming-events': { faculty: null, entries: [entry(1)] },
+      '/events?when=week': { items: [], nextCursor: null } as unknown as Answer,
+    });
+    render(<UpcomingEventsBlock />);
+    await screen.findByRole('heading', { level: 2, name: 'Próximamente en la UNJu' });
+    await act(async () => {});
+    expect(screen.queryByRole('link', { name: /Esta semana/ })).not.toBeInTheDocument();
+  });
+
   describe('when the viewer signs in or out with the Portada open', () => {
     it('reads the FI eventos again when a visitor without a device facultad signs in', async () => {
       serveByViewer();
