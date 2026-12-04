@@ -27,6 +27,18 @@ describe('/puntos', () => {
     }
   });
 
+  it('says levels already unlock profile personalization, in the present tense', () => {
+    render(<PuntosPage />);
+
+    const levels = screen.getByRole('region', { name: 'Niveles' });
+    expect(levels).not.toHaveTextContent(/va a desbloquear|Lo vas a ver/);
+    expect(levels).toHaveTextContent('Cada nivel desbloquea formas de personalizar tu perfil');
+    expect(within(levels).getByRole('link', { name: 'tu perfil' })).toHaveAttribute(
+      'href',
+      '/profile/me#perfil-publico',
+    );
+  });
+
   it('says that anonymous entries never earn points', () => {
     render(<PuntosPage />);
 
