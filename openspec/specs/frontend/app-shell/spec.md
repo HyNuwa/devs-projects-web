@@ -108,6 +108,10 @@ Below the desktop breakpoint (1024px) the shell SHALL replace the desktop header
 - **WHEN** a user views a page at 1024px wide or more
 - **THEN** the bottom bar is not rendered visibly and the desktop header is shown
 
+#### Scenario: Materia with long titles on a narrow viewport
+- **WHEN** a user opens a materia page at 390px wide whose «Más útiles este cuatrimestre» list has titles longer than the screen
+- **THEN** the titles end in an ellipsis and no part of the page is wider than the screen
+
 ### Requirement: Shell variants for access and focus screens
 Access routes (`/auth/**`) SHALL use a reduced header with the logo and a single link to the complementary access action (`Crear cuenta` on sign-in screens, `Ingresar` on registration), with no primary menu, bottom bar or footer. Focus screens (`/materiales/nuevo`, `/materias/<codigo>/resenar`, `/materias/<codigo>/final`, `/experiencias/escribir`) SHALL keep the header but SHALL NOT show the bottom bar.
 
