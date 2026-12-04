@@ -356,6 +356,35 @@ describe('CasesPanel', () => {
     await waitFor(() => expect(mocks.detail).toHaveBeenLastCalledWith('case-hidden'));
   });
 
+  it('marks an overdue caso as «Vencido» in its detail too, never «Quedan 0 h»', async () => {
+    mocks.queue.mockResolvedValue({
+      ...queue,
+      vencidos: [
+        queueItem({
+          caseId: 'case-late',
+          label: 'Guía vencida',
+          targetStatus: 'HIDDEN',
+          openedAt: '2026-09-20T07:00:00.000Z',
+          dueAt: '2026-09-22T07:00:00.000Z',
+        }),
+      ],
+    });
+    mocks.detail.mockResolvedValue(
+      detail({
+        caseId: 'case-late',
+        openedAt: '2026-09-20T07:00:00.000Z',
+        target: { ...(detail().target as ContentCaseTarget), label: 'Guía vencida' },
+      }),
+    );
+    render(<CasesPanel />);
+
+    const heading = await screen.findByRole('heading', { level: 2, name: 'Guía vencida' });
+    const article = heading.closest('article') as HTMLElement;
+    expect(within(article).getByText('Vencido')).toBeInTheDocument();
+    expect(article).not.toHaveTextContent(/Quedan \d+ h/);
+    expect(screen.queryByText('Quedan 0 h')).toBeNull();
+  });
+
   it('offers «Advertir también» when retiring, checked when it is the suggested step', async () => {
     const user = userEvent.setup();
     mocks.detail.mockResolvedValue(detail({ caseId: 'case-hidden', warnSuggested: true }));

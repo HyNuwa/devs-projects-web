@@ -25,6 +25,16 @@ vi.mock('next/navigation', () => ({
 describe('LoginForm', () => {
   const login = vi.fn();
 
+  it('offers no sign-in provider the backend does not support', () => {
+    render(<LoginForm />);
+
+    for (const name of ['Google', 'Discord', 'GitHub']) {
+      expect(screen.queryByRole('button', { name })).toBeNull();
+    }
+    expect(screen.queryByText('O continúa con')).toBeNull();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+  });
+
   it('keeps the intended contribution when switching auth forms', () => {
     render(<LoginForm />);
     expect(screen.getByRole('link', { name: 'Registrarse' })).toHaveAttribute(

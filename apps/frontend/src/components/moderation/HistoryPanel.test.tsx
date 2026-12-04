@@ -186,6 +186,98 @@ describe('HistoryPanel', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('names sanction, appeal and scope actions and prior-review reasons in plain words', async () => {
+    const internal = [
+      'WARNED',
+      'MUTED',
+      'SUSPENDED',
+      'SANCTION_LIFTED',
+      'SUSPENSION_PROPOSED',
+      'SUSPENSION_REJECTED',
+      'APPEAL_FILED',
+      'APPEAL_ACCEPTED',
+      'APPEAL_REJECTED',
+      'MODERATOR_SCOPE_CHANGED',
+    ];
+    mocks.history.mockResolvedValue({
+      items: [
+        ...internal.map((action, index) => ({
+          id: `ev-${action}`,
+          createdAt: `2026-09-${String(10 + index).padStart(2, '0')}T12:00:00.000Z`,
+          action,
+          actor: { system: false, username: 'admin' },
+          target: null,
+          targetUser: { username: 'fede.b' },
+          caseId: null,
+          reason: 'Insultos a compañeros.',
+        })),
+        ...[
+          'NEW_ACCOUNT',
+          'UNVERIFIED_EMAIL',
+          'RECENT_REMOVAL',
+          'REPEATED_EVENT_REMOVALS',
+          'URL_SHORTENER',
+        ].map((reason) => ({
+          id: `ev-prior-${reason}`,
+          createdAt: '2026-09-30T12:00:00.000Z',
+          action: 'PRIOR_REVIEW_OPENED',
+          actor: { system: true },
+          target: { type: 'MATERIAL', id: 'mat-9', label: 'Resumen unidad 1' },
+          targetUser: null,
+          caseId: 'case-9',
+          reason,
+        })),
+        {
+          id: 'ev-resubmitted',
+          createdAt: '2026-09-30T13:00:00.000Z',
+          action: 'RESUBMITTED',
+          actor: { system: true },
+          target: { type: 'MATERIAL', id: 'mat-9', label: 'Resumen unidad 1' },
+          targetUser: null,
+          caseId: 'case-9',
+          reason: 'RESUBMITTED',
+        },
+      ],
+      nextCursor: null,
+    });
+    render(<HistoryPanel />);
+
+    const table = await screen.findByRole('table', { name: 'Historial de moderación' });
+    const rows = within(table).getAllByRole('row').slice(1);
+    expect(rows).toHaveLength(16);
+    for (const row of rows) {
+      expect(row.textContent).not.toMatch(/[A-Z]{2,}_[A-Z_]+|WARNED|MUTED|SUSPENDED/);
+    }
+    expect(rows[0]).toHaveTextContent('Advertencia');
+    expect(rows[4]).toHaveTextContent('Suspensión propuesta');
+    expect(rows[10]).toHaveTextContent('Cuenta nueva');
+    expect(
+      within(screen.getByLabelText('Acción')).getByRole('option', { name: 'Suspensión propuesta' }),
+    ).toHaveValue('SUSPENSION_PROPOSED');
+  });
+
+  it('keeps a reason a person wrote as it is, even on a prior review', async () => {
+    mocks.history.mockResolvedValue({
+      items: [
+        {
+          id: 'ev-free',
+          createdAt: '2026-09-30T12:00:00.000Z',
+          action: 'REMOVED',
+          actor: { system: false, username: 'admin' },
+          target: { type: 'MATERIAL', id: 'mat-9', label: 'Resumen unidad 1' },
+          targetUser: null,
+          caseId: 'case-9',
+          reason: 'NEW_ACCOUNT',
+        },
+      ],
+      nextCursor: null,
+    });
+    render(<HistoryPanel />);
+
+    const table = await screen.findByRole('table', { name: 'Historial de moderación' });
+    expect(within(table).getAllByRole('row')[1]).toHaveTextContent('NEW_ACCOUNT');
+  });
+
   it('filters by action', async () => {
     const user = userEvent.setup();
     render(<HistoryPanel />);
