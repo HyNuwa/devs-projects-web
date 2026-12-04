@@ -151,6 +151,19 @@ describe('ProgressPage («Tu progreso»)', () => {
     expect(unlock).toHaveTextContent('Marco de avatar y banner ilustrado en el perfil');
   });
 
+  it('sends to the profile to use what is unlocked, without promising it for later', async () => {
+    render(<ProgressPage />);
+
+    const unlock = await screen.findByRole('region', {
+      name: 'Al llegar a Nv. 5 se desbloquea',
+    });
+    expect(unlock).not.toHaveTextContent(/llega pronto/);
+    expect(within(unlock).getByRole('link', { name: /Personalizá tu perfil/ })).toHaveAttribute(
+      'href',
+      '/profile/me#perfil-publico',
+    );
+  });
+
   it('draws the path of the ten levels, marking the current one', async () => {
     render(<ProgressPage />);
 

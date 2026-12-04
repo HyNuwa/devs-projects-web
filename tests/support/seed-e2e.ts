@@ -23,6 +23,8 @@ type Db = {
     findUnique(args: unknown): Promise<{ name: string; code: string | null } | null>;
   };
   careerRequest: { create(args: unknown): Promise<{ id: string }> };
+  material: { create(args: unknown): Promise<{ id: string }> };
+  materialHelpfulness: { create(args: unknown): Promise<{ id: string }> };
   $queryRaw<T>(strings: TemplateStringsArray, ...values: unknown[]): Promise<T>;
   $disconnect(): Promise<void>;
 };
@@ -83,6 +85,44 @@ export async function seedFaculty() {
 export async function seedSubject(facultyId: string, name: string, code: string) {
   return db().subject.create({
     data: { facultyId, name, code, searchKey: `${name.toLowerCase()} ${code}` },
+    select: { id: true },
+  });
+}
+
+/** A published material of the seeded admin; its file is never downloaded by the UI tests. */
+export async function seedMaterial(subjectId: string, title: string) {
+  const admin = await db().user.findUniqueOrThrow({
+    where: { email: ADMIN_EMAIL },
+    select: { id: true },
+  });
+  return db().material.create({
+    data: {
+      title,
+      subjectId,
+      authorId: admin.id,
+      resourceType: 'PARCIAL',
+      fileUrl: `e2e/${randomUUID()}.pdf`,
+      fileType: 'pdf',
+      fileSize: 1024,
+    },
+    select: { id: true },
+  });
+}
+
+/** A «Me sirvió» on the material from a new verified student, so it ranks in «Más útiles». */
+export async function seedHelpful(materialId: string) {
+  const tag = randomUUID().slice(0, 8);
+  const giver = await db().user.create({
+    data: {
+      username: `e2e_ui_${tag}`,
+      email: `e2e_ui_${tag}@devsproject.test`,
+      passwordHash: 'x',
+      emailVerified: true,
+    },
+    select: { id: true },
+  });
+  return db().materialHelpfulness.create({
+    data: { userId: giver.id, materialId },
     select: { id: true },
   });
 }

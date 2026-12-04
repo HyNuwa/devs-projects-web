@@ -189,8 +189,14 @@ export function ProgressPage() {
               Al llegar a Nv. {next.level} se desbloquea
             </h2>
             <p className="text-base font-extrabold">{next.unlocks}</p>
-            <p className="mt-auto text-xs font-semibold text-muted-foreground">
-              La personalización del perfil llega pronto; lo que desbloquees queda guardado.
+            <p className="mt-auto text-sm font-semibold text-muted-foreground">
+              Lo que ya desbloqueaste lo elegís en tu perfil.{' '}
+              <Link
+                className="inline-flex min-h-11 items-center font-bold text-link"
+                href="/profile/me#perfil-publico"
+              >
+                Personalizá tu perfil →
+              </Link>
             </p>
           </section>
         ) : null}

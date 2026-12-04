@@ -197,7 +197,7 @@ function LandingContent({ state }: { state: ExperiencesLandingState }) {
   return (
     <div className="min-h-[calc(100dvh-4.5rem)] pb-16">
       <section className="relative">
-        <div className="relative mx-auto grid max-w-[1180px] gap-8 px-3 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-10">
+        <div className="relative mx-auto grid max-w-[1180px] gap-8 px-3 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-10">
           <div className="min-w-0">
             <p className="font-mono text-[0.68rem] font-extrabold uppercase tracking-[0.08em] text-primary">
               Experiencias · Comunidad
@@ -227,10 +227,10 @@ function LandingContent({ state }: { state: ExperiencesLandingState }) {
             {/* eslint-disable-next-line @next/next/no-img-element -- canvas illustration */}
             <img
               alt=""
-              className="absolute right-0 top-0 w-[21rem]"
+              className="absolute right-0 top-0 w-[18rem]"
               src="/assets/hero-experiencias.png"
             />
-            <span className="absolute left-0 top-7 w-32 rotate-[-5deg] text-center font-hand text-xl leading-[1.05] text-foreground">
+            <span className="absolute left-0 top-7 w-28 rotate-[-5deg] text-center font-hand text-xl leading-[1.05] text-foreground">
               lo que nadie te cuenta, te lo cuentan acá ♥
             </span>
           </div>

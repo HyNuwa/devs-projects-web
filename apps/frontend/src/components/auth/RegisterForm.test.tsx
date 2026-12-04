@@ -17,6 +17,19 @@ beforeEach(() => {
 });
 
 describe('RegisterForm return destination', () => {
+  it('offers no sign-up provider the backend does not support, and a Spanish example', () => {
+    render(<RegisterForm />);
+
+    for (const name of ['Google', 'Discord', 'GitHub']) {
+      expect(screen.queryByRole('button', { name })).toBeNull();
+    }
+    expect(screen.queryByText(/regístrate con/i)).toBeNull();
+    expect(screen.getByLabelText('Nombre de usuario')).not.toHaveAttribute(
+      'placeholder',
+      'john_doe',
+    );
+  });
+
   it.each([
     '/materiales/nuevo?subjectId=sub-1#archivo',
     'https://untrusted.example',

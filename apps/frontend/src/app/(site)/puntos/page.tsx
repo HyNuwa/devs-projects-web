@@ -166,9 +166,13 @@ export default function PuntosPage() {
 
       <Section title="Niveles">
         <p className="text-muted-foreground">
-          Cada nivel va a desbloquear formas de personalizar tu perfil. Lo vas a ver en{' '}
+          Cada nivel desbloquea formas de personalizar tu perfil. Mirá qué te falta en{' '}
           <Link className="font-bold text-link" href="/mi-espacio/progreso">
             Tu progreso
+          </Link>{' '}
+          y elegí lo desbloqueado en{' '}
+          <Link className="font-bold text-link" href="/profile/me#perfil-publico">
+            tu perfil
           </Link>
           .
         </p>
