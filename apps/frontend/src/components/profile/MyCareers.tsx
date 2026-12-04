@@ -14,6 +14,7 @@ import {
   type InstitutionTree,
   type StudyPlanStatus,
 } from '@/lib/study-plans-client';
+import { useUbicacionStore } from '@/stores/ubicacionStore';
 
 const STATUS_LABEL: Record<StudyPlanStatus, string> = {
   ACTIVE: 'Cursando',
@@ -107,6 +108,7 @@ export function MyCareers() {
     setSaveError(null);
     try {
       const updated = await replaceMyCareers(next);
+      useUbicacionStore.getState().setMyCareers(updated);
       setState((current) =>
         current.status === 'ready' ? { ...current, careers: updated } : current,
       );

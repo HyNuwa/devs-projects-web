@@ -2,6 +2,7 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { UbicacionChip } from '@/components/layout/UbicacionChip';
 import {
   getInstitutions,
   getMyCareers,
@@ -9,13 +10,20 @@ import {
   type DeclaredCareer,
   type InstitutionTree,
 } from '@/lib/study-plans-client';
+import { resetUbicacionStore } from '@/stores/ubicacionStore';
 
 import { MyCareers } from './MyCareers';
 
-vi.mock('@/lib/study-plans-client', () => ({
+vi.mock('@/lib/study-plans-client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/study-plans-client')>()),
   getInstitutions: vi.fn(),
   getMyCareers: vi.fn(),
   replaceMyCareers: vi.fn(),
+}));
+
+vi.mock('@/stores/authStore', () => ({
+  useAuthStore: (selector: (state: unknown) => unknown) =>
+    selector({ user: { id: 'student' }, isLoading: false }),
 }));
 
 const unju = { id: 'u-unju', name: 'Universidad Nacional de Jujuy', shortName: 'UNJU' };
@@ -56,6 +64,8 @@ afterEach(cleanup);
 
 describe('MyCareers («Mi carrera»)', () => {
   beforeEach(() => {
+    resetUbicacionStore();
+    window.localStorage.clear();
     vi.mocked(getInstitutions).mockReset().mockResolvedValue(tree);
     vi.mocked(getMyCareers).mockReset();
     vi.mocked(replaceMyCareers).mockReset();
@@ -118,6 +128,28 @@ describe('MyCareers («Mi carrera»)', () => {
     render(<MyCareers />);
     const link = await screen.findByRole('link', { name: 'No encuentro mi carrera' });
     expect(link).toHaveAttribute('href', '/universidades/pedir?facultad=f-fi');
+  });
+
+  it('updates the mounted header chip after saving the first carrera cursando', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getMyCareers).mockResolvedValue([]);
+    vi.mocked(replaceMyCareers).mockResolvedValue([declared(informatica, 'ACTIVE')]);
+
+    render(
+      <>
+        <UbicacionChip />
+        <MyCareers />
+      </>,
+    );
+
+    expect(await screen.findByRole('button', { name: 'Elegí tu facultad' })).toBeInTheDocument();
+    await user.selectOptions(await screen.findByRole('combobox', { name: 'Carrera' }), 'c-inf');
+    await user.click(screen.getByRole('button', { name: 'Agregar carrera' }));
+
+    expect(await screen.findByText('Ingeniería Informática')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: 'Tu ubicación: UNJU · FI' }),
+    ).toBeInTheDocument();
   });
 
   it('sends the full list when a status changes or a carrera is removed', async () => {
