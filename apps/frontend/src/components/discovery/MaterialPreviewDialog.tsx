@@ -128,7 +128,7 @@ function PreviewFallback({
         <FileText aria-hidden="true" className="size-4 shrink-0 text-primary" strokeWidth={1.8} />
         <span className="min-w-0 truncate font-bold">{identity.title}</span>
         {identity.fileType ? (
-          <span className="shrink-0 font-mono text-[0.68rem] font-extrabold uppercase tracking-[0.08em] text-primary">
+          <span className="shrink-0 font-sans text-xs font-extrabold uppercase tracking-[0.08em] text-primary">
             {identity.fileType}
           </span>
         ) : null}
@@ -202,11 +202,10 @@ function CommunityRatingSummary({ average, count }: { average: string; count: nu
       aria-label={label}
       className="flex flex-wrap items-center gap-2 text-sm text-secondary-foreground"
     >
-      <span aria-hidden="true" className="flex gap-0.5 text-primary">
+      <span aria-hidden="true" className="flex gap-0.5 text-foreground">
         {[1, 2, 3, 4, 5].map((value) => (
           <Star
-            className="size-4"
-            fill={value <= roundedAverage ? 'currentColor' : 'none'}
+            className={value <= roundedAverage ? 'size-4 fill-gold' : 'size-4'}
             key={value}
             strokeWidth={1.8}
           />

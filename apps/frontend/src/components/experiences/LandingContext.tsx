@@ -28,7 +28,7 @@ const typeSegments: { kind: LandingKind; label: string }[] = [
 function ChipRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="w-14 shrink-0 font-mono text-[0.68rem] font-extrabold uppercase tracking-[0.14em] text-muted-foreground">
+      <span className="w-14 shrink-0 font-sans text-xs font-extrabold uppercase tracking-[0.14em] text-muted-foreground">
         {label}
       </span>
       <div className="flex min-w-0 gap-2 overflow-x-auto pb-1">{children}</div>

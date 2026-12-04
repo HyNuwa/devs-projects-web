@@ -14,6 +14,14 @@
   --dp-orange: #fa6304;
   --dp-gold: #e9b949;
   --dp-green: #187a5b;
+  --dp-danger: #b42318;
+  --dp-lime: #c8fb10;
+  --dp-pastel-pink: #fed3df;
+  --dp-pastel-blue: #d6e5fb;
+  --dp-pastel-lime: #f0f7c9;
+  --dp-pastel-green: #e1f5e4;
+  --dp-pastel-orange: #fde7d0;
+  --dp-pastel-mint: #d8f1e8;
 
   --dp-radius-sm: 8px;
   --dp-radius-md: 11px;
@@ -22,6 +30,7 @@
   --dp-radius-pill: 999px;
   --dp-outline: 1.5px;
   --dp-shadow-pop: 3px 3px 0 var(--dp-ink);
+  --dp-shadow-pop-lg: 6px 6px 0 var(--dp-ink);
 
   --dp-grid-line: rgba(2, 18, 56, 0.032);
   --dp-grid-size: 44px;

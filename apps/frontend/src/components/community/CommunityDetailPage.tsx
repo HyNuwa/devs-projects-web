@@ -143,7 +143,7 @@ function DetailActions({
 
   return (
     <aside className="grid content-start gap-3 border border-border bg-card p-4 min-[820px]:sticky min-[820px]:top-24">
-      <p className="font-mono text-[0.68rem] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+      <p className="font-sans text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground">
         Acciones
       </p>
       <Button onClick={share} variant="outline">
@@ -216,7 +216,7 @@ function CommunityDetailContent({
   const title = `${sectionLabel}: ${detail.subject.name}`;
 
   return (
-    <section className="mx-auto grid w-full max-w-[1180px] gap-6 px-3 py-7 sm:px-6 sm:py-10">
+    <section className="page-container grid gap-6 py-7 sm:py-10">
       <nav aria-label="Ruta de comunidad" className="flex flex-wrap items-center gap-2 text-sm">
         <Link
           className="inline-flex min-h-11 items-center gap-2 font-bold text-primary underline-offset-4 hover:underline focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
@@ -247,7 +247,7 @@ function CommunityDetailContent({
           ) : null}
           <div className="flex flex-wrap items-start justify-between gap-5">
             <div className="min-w-0">
-              <p className="font-mono text-[0.7rem] font-bold uppercase tracking-[0.08em] text-primary">
+              <p className="font-sans text-xs font-bold uppercase tracking-[0.08em] text-primary">
                 {sectionLabel}
               </p>
               <h1 className="mt-2 font-sans text-4xl font-bold leading-[0.95] text-card-foreground sm:text-5xl">
@@ -366,7 +366,7 @@ export function CommunityDetailPage({
 
   if (state.status === 'loading') {
     return (
-      <section className="mx-auto grid w-full max-w-[1180px] px-3 py-12 sm:px-6 sm:py-16">
+      <section className="page-container grid py-12 sm:py-16">
         <div
           aria-live="polite"
           className="flex items-center gap-3 font-sans text-muted-foreground"

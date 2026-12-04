@@ -44,10 +44,10 @@ export function UpcomingEventsBlock() {
 
   return (
     <section aria-labelledby={labelId} className="border-b border-border">
-      <div className="mx-auto max-w-[1180px] px-5 py-14 sm:px-10 lg:py-20">
+      <div className="page-container py-14 lg:py-20">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="font-mono text-[0.68rem] font-extrabold uppercase tracking-[0.08em] text-primary">
+            <p className="font-sans text-xs font-extrabold uppercase tracking-[0.08em] text-primary">
               Eventos
             </p>
             <h2

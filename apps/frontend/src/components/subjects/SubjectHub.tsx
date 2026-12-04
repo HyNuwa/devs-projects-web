@@ -171,7 +171,7 @@ function MaterialList({
               {resourceTypeLabel(material.resourceType)} · {material.downloadCount} descargas
             </span>
           </span>
-          <span className="font-mono text-[0.65rem] font-bold uppercase tracking-[0.06em] text-primary">
+          <span className="font-sans text-xs font-bold uppercase tracking-[0.06em] text-primary">
             Abrir
           </span>
         </Link>
@@ -265,7 +265,7 @@ export function SubjectHub({ code }: { code: string }) {
 
   if (state.status === 'loading') {
     return (
-      <div className="mx-auto grid w-full max-w-[1180px] px-3 py-12 sm:px-6 sm:py-16">
+      <div className="page-container grid py-12 sm:py-16">
         <LoadingState
           description="Estamos reuniendo el contexto y los aportes de esta materia."
           heading="Cargando materia"
@@ -302,7 +302,7 @@ export function SubjectHub({ code }: { code: string }) {
     : browsePath.universities();
 
   return (
-    <div className="mx-auto grid w-full max-w-[1180px] gap-8 px-3 py-7 sm:px-6 sm:py-10">
+    <div className="page-container grid gap-8 py-7 sm:py-10">
       <Breadcrumb
         aria-label="Ruta"
         items={[
@@ -329,7 +329,7 @@ export function SubjectHub({ code }: { code: string }) {
 
       <header className="grid gap-6 border-b border-line pb-8 lg:grid-cols-[1fr_auto] lg:items-end">
         <div>
-          <p className="flex items-center gap-2 font-mono text-[0.7rem] font-bold uppercase tracking-[0.1em] text-primary">
+          <p className="flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-[0.1em] text-primary">
             <Sparkles aria-hidden="true" className="size-4" strokeWidth={1.8} />
             Materia
           </p>

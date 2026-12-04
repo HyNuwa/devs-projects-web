@@ -57,9 +57,9 @@ export function CommunityFactList({
   return (
     <dl className={cn('mt-5 flex flex-wrap gap-2', className)}>
       {knownFacts.map(([label, value]) => (
-        <div className="border border-border bg-secondary px-2.5 py-1.5" key={label}>
+        <div className="rounded-full border border-border bg-secondary px-3 py-1.5" key={label}>
           <dt className="sr-only">{label}</dt>
-          <dd className="font-mono text-[0.68rem] font-bold leading-tight text-secondary-foreground">
+          <dd className="font-sans text-xs font-bold leading-tight text-secondary-foreground">
             {value}
           </dd>
         </div>
@@ -74,13 +74,14 @@ export function StarRecommendation({ value }: { value: number }) {
   return (
     <span
       aria-label={`Recomendación: ${safeValue} de 5 estrellas`}
-      className="flex gap-0.5 text-primary"
+      className="flex gap-0.5 text-foreground"
       role="img"
     >
+      {/* Concept stars: gold fill with a navy outline; empty ones keep the outline. */}
       {Array.from({ length: 5 }, (_, index) => (
         <Star
           aria-hidden="true"
-          className={cn('size-4', index < safeValue && 'fill-current')}
+          className={cn('size-4 text-foreground', index < safeValue && 'fill-gold')}
           key={index}
           strokeWidth={1.7}
         />

@@ -140,7 +140,7 @@ export function SubjectSummary({ summary }: { summary: SubjectExperiencesSummary
       className="overflow-hidden rounded-xl border-[1.5px] border-foreground bg-card"
     >
       <header className="border-b-[1.5px] border-line px-5 pb-4 pt-5 sm:px-6">
-        <p className="font-mono text-[0.65rem] font-extrabold uppercase tracking-[0.18em] text-primary">
+        <p className="font-sans text-xs font-extrabold uppercase tracking-[0.18em] text-primary">
           Cómo les fue
         </p>
         <h2 className="mt-1.5 font-sans text-2xl font-extrabold tracking-[-0.02em] text-card-foreground">
@@ -364,7 +364,7 @@ function CountBar({
           style={{ width: `${width}%` }}
         />
       </span>
-      <span className="text-right font-mono text-[0.7rem] font-bold text-card-foreground">
+      <span className="text-right font-sans text-xs font-bold text-card-foreground">
         {numberFormatter.format(count)}
       </span>
     </li>

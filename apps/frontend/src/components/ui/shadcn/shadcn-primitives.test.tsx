@@ -51,6 +51,22 @@ describe('shadcn primitives', () => {
     expect(save).toHaveFocus();
   });
 
+  it('outlines secondary buttons in navy and paints destructive ones in the danger red', () => {
+    render(
+      <>
+        <Button variant="outline">Cancelar</Button>
+        <Button variant="destructive">Retirar</Button>
+      </>,
+    );
+
+    expect(screen.getByRole('button', { name: 'Cancelar' })).toHaveClass('border-foreground');
+    expect(screen.getByRole('button', { name: 'Cancelar' })).not.toHaveClass('border-line');
+    expect(screen.getByRole('button', { name: 'Retirar' })).toHaveClass(
+      'bg-danger',
+      'text-danger-foreground',
+    );
+  });
+
   it('offers the emphasized pop button with the canvas offset shadow', () => {
     render(<Button variant="pop">Subir</Button>);
 

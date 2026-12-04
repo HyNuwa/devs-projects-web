@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-import { Breadcrumb, type BreadcrumbItem } from '@/components/ui/shadcn';
+import { Breadcrumb, type BreadcrumbItem, PageTitle } from '@/components/ui/shadcn';
 
 /** Page frame shared by the four browsing steps (openspec academic-structure/browsing). */
 export function BrowseShell({
@@ -25,10 +25,7 @@ export function BrowseShell({
       <header className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
         <div className="min-w-0">
           <p className="text-xs font-bold uppercase tracking-[0.15em] text-link">{eyebrow}</p>
-          <h1 className="mt-1 break-words text-4xl font-extrabold leading-none tracking-[-0.05em] sm:text-5xl">
-            {title}
-            <span className="text-primary">.</span>
-          </h1>
+          <PageTitle className="mt-1 break-words" lead={title} />
           <p className="mt-3 max-w-2xl text-base font-semibold text-muted-foreground">
             {description}
           </p>
