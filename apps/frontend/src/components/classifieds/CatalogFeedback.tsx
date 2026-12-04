@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui/shadcn';
+import { RetryFeedback } from './RetryFeedback';
 
 export function CatalogFeedback({
   catalog,
@@ -18,14 +18,11 @@ export function CatalogFeedback({
   }
   if (status === 'failed') {
     return (
-      <div className="grid justify-items-start gap-2 rounded-md border border-destructive bg-destructive/10 p-3">
-        <p className="text-sm font-bold text-destructive-ink" role="alert">
-          No pudimos cargar las {catalog}.
-        </p>
-        <Button onClick={retry} size="sm" type="button" variant="outline">
-          Volver a cargar {catalog}
-        </Button>
-      </div>
+      <RetryFeedback
+        message={`No pudimos cargar las ${catalog}.`}
+        label={`Volver a cargar ${catalog}`}
+        retry={retry}
+      />
     );
   }
   return null;

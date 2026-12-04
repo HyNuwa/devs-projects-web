@@ -66,6 +66,63 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
+function mockFailedNoticeList() {
+  const recovery = Promise.withResolvers<{ data: { items: []; nextOffset: null } }>();
+  const list = vi
+    .fn()
+    .mockRejectedValueOnce(new Error('Unavailable'))
+    .mockReturnValue(recovery.promise);
+  vi.mocked(api.get).mockImplementation(async (path, config) => {
+    if (path === '/classifieds') return list(config?.params);
+    if (path === '/institutions') return { data: institutions };
+    if (path === '/subjects') return { data: subjects };
+    throw new Error(`Unexpected request: ${path}`);
+  });
+  const recover = () => recovery.resolve({ data: { items: [], nextOffset: null } });
+  return { list, recover };
+}
+
+it('retries the failed notice list in place without applying draft filters or reloading catalogs', async () => {
+  const { list, recover } = mockFailedNoticeList();
+  render(<ClassifiedsListing />);
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos cargar los avisos.');
+  const search = screen.getByLabelText('Buscar avisos');
+  await userEvent.type(search, 'borrador');
+  await userEvent.click(screen.getByRole('button', { name: 'Volver a cargar avisos' }));
+
+  expect(screen.getByRole('status')).toHaveTextContent('Cargando avisos…');
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(list.mock.calls).toEqual([
+    [new URLSearchParams(filteredUrl)],
+    [new URLSearchParams(filteredUrl)],
+  ]);
+  expect(api.get).toHaveBeenCalledTimes(4);
+  expect(nav.push).not.toHaveBeenCalled();
+
+  recover();
+  expect(await screen.findByText('No hay avisos con estos filtros.')).toBeInTheDocument();
+  expect(search).toHaveValue('borrador');
+});
+
+it.each([filteredUrl, 'subjectId=algebra&facultyId=engineering&tab=tutoring'])(
+  'refetches the failed notice list when applying unchanged filters (%s)',
+  async (url) => {
+    nav.params = new URLSearchParams(url);
+    const { list, recover } = mockFailedNoticeList();
+    render(<ClassifiedsListing />);
+
+    await screen.findByRole('alert');
+    await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
+
+    expect(list.mock.calls).toEqual([[new URLSearchParams(url)], [new URLSearchParams(url)]]);
+    expect(nav.push).not.toHaveBeenCalled();
+
+    recover();
+    expect(await screen.findByText('No hay avisos con estos filtros.')).toBeInTheDocument();
+  },
+);
+
 it('submits the URL filters even before the catalogs arrive', async () => {
   delayCatalogs();
   render(<ClassifiedsListing />);
