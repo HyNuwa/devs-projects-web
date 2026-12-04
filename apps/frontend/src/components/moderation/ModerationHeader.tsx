@@ -13,6 +13,7 @@ import {
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { PageTitle } from '@/components/ui/shadcn';
 
 import { cn } from '@/components/ui/shadcn/utils';
 import { catalogAdmin } from '@/lib/catalog-admin-client';
@@ -180,9 +181,7 @@ export function ModerationHeader({
         </div>
       ) : null}
       <div>
-        <h1 className="text-5xl font-extrabold tracking-[-0.05em] sm:text-6xl">
-          Moderación<span className="text-primary">.</span>
-        </h1>
+        <PageTitle className="text-5xl sm:text-6xl" lead="Moderación" />
         <p className="mt-3 max-w-[60ch] text-muted-foreground">{description}</p>
       </div>
     </header>

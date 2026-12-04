@@ -23,6 +23,18 @@
   --dp-gold: #e9b949;
   --dp-green: #187a5b;
   --dp-green-ink: #136249;
+  --dp-orange-ink: #9a3412;
+  /* Destructive actions (Retirar, Eliminar): white text reaches 6.5:1. */
+  --dp-danger: #b42318;
+  /* Accent lime from the concept: navy text only. */
+  --dp-lime: #c8fb10;
+  /* Concept pastels. Text on them: navy ink, or the paired *-ink tone (all >= 4.5:1). */
+  --dp-pastel-pink: #fed3df; /* ink: --dp-red-ink */
+  --dp-pastel-blue: #d6e5fb; /* ink: --dp-link */
+  --dp-pastel-lime: #f0f7c9; /* ink: --dp-green-ink */
+  --dp-pastel-green: #e1f5e4; /* ink: --dp-green-ink */
+  --dp-pastel-orange: #fde7d0; /* ink: --dp-orange-ink */
+  --dp-pastel-mint: #d8f1e8; /* ink: --dp-green-ink */
 
   --dp-radius-sm: 8px;
   --dp-radius-md: 11px;
@@ -31,6 +43,11 @@
   --dp-radius-pill: 999px;
   --dp-outline: 1.5px;
   --dp-shadow-pop: 3px 3px 0 var(--dp-ink);
+  /* Featured cards, dialogs and sticky asides. */
+  --dp-shadow-pop-lg: 6px 6px 0 var(--dp-ink);
+
+  /* Shared content container: 1312px of content inside 64px side margins. */
+  --dp-content-width: 1312px;
 
   --dp-grid-line: rgba(2, 18, 56, 0.032);
   --dp-grid-size: 44px;

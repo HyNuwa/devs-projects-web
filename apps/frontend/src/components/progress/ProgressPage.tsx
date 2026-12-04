@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { avatarSrc } from '@/components/layout/account';
 import { BadgesSection } from '@/components/progress/BadgesSection';
 import { PrivilegesCard } from '@/components/progress/PrivilegesCard';
-import { Button, EmptyState, ErrorState, LoadingState } from '@/components/ui/shadcn';
+import { Button, EmptyState, ErrorState, LoadingState, PageTitle } from '@/components/ui/shadcn';
 import { getApiError } from '@/lib/apiHelpers';
 import { getMyProgress, type Progress, type ProgressMovement } from '@/lib/progress-client';
 import { cn } from '@/components/ui/shadcn/utils';
@@ -136,10 +136,7 @@ export function ProgressPage() {
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-link">Tu nivel</p>
-            <h1 className="mt-1 text-4xl font-extrabold leading-none tracking-[-0.05em] sm:text-5xl">
-              {progress.levelName}
-              <span className="text-primary">.</span>
-            </h1>
+            <PageTitle className="mt-1 leading-none" lead={progress.levelName} />
             <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2 text-sm font-bold text-muted-foreground">
               <span>
                 <b className="text-2xl tabular-nums text-foreground">

@@ -57,7 +57,7 @@ export function ExperiencePreview(props: ExperiencePreviewProps) {
         <Eye aria-hidden="true" className="size-4" strokeWidth={2} />
         Así se va a ver
       </p>
-      <article className="mt-3.5 rounded-xl border-[1.5px] border-foreground bg-card px-5 py-[1.125rem] shadow-[5px_5px_0_var(--foreground)]">
+      <article className="mt-3.5 rounded-xl border-[1.5px] border-foreground bg-card px-5 py-[1.125rem] shadow-pop-lg">
         <div className="flex items-center gap-3">
           {author.anonymous || !author.avatarSrc ? (
             <AnonymousMark />

@@ -177,7 +177,7 @@ export function SubjectSearch({
                 role="option"
                 type="button"
               >
-                <span className="font-mono text-[0.7rem] font-extrabold text-primary">
+                <span className="font-sans text-xs font-extrabold text-primary">
                   {subject.code}
                 </span>
                 {' · '}

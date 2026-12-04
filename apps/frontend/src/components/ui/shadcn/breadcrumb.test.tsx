@@ -56,6 +56,20 @@ describe('Breadcrumb', () => {
     expect(results.violations).toHaveLength(0);
   });
 
+  it('renders as the concept bar: white, navy outline and a decorative map icon', () => {
+    render(
+      <Breadcrumb
+        items={[{ href: '/universidades', label: 'Universidades' }, { label: 'UNJu' }]}
+      />,
+    );
+
+    const navigation = screen.getByRole('navigation');
+    expect(navigation).toHaveClass('rounded-xl', 'border-foreground', 'bg-card');
+    const icon = navigation.querySelector('[data-slot="breadcrumb-icon"]');
+    expect(icon).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('link', { name: 'Universidades' })).toHaveClass('min-h-11');
+  });
+
   it('keeps first and current locations usable in its compact narrow and zoom layout', () => {
     const { container } = render(
       <Breadcrumb

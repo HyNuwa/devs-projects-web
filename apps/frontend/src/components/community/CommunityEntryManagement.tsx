@@ -187,7 +187,7 @@ export function CommunityEntryManagement({
       <div className="grid gap-4">
         <OwnerRemovalEvidence management={state.management} />
         <aside className="grid content-start gap-3 border border-border bg-card p-4">
-          <p className="font-mono text-[0.68rem] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+          <p className="font-sans text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground">
             Gestión de tu publicación
           </p>
           {editHref ? (
@@ -206,7 +206,7 @@ export function CommunityEntryManagement({
 
   return (
     <aside className="grid content-start gap-3 border border-border bg-card p-4">
-      <p className="font-mono text-[0.68rem] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+      <p className="font-sans text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground">
         Gestión de tu publicación
       </p>
       {editHref ? (

@@ -37,6 +37,27 @@ describe('SiteFooter', () => {
     expect(within(footer).queryByRole('link', { name: /Foro/ })).not.toBeInTheDocument();
   });
 
+  it('keeps the community description and draws the concept wave as decoration', () => {
+    render(<SiteFooter />);
+
+    const footer = screen.getByRole('contentinfo');
+    expect(footer).toHaveTextContent('Parciales, apuntes y experiencias de la comunidad');
+    const wave = footer.querySelector('[data-slot="footer-wave"]');
+    expect(wave).toHaveAttribute('aria-hidden', 'true');
+    expect(footer.querySelector('[data-slot="footer-body"]')).toHaveClass(
+      'bg-primary',
+      'text-primary-foreground',
+    );
+  });
+
+  it('gives every footer link a 44px target', () => {
+    render(<SiteFooter />);
+
+    for (const link of within(screen.getByRole('contentinfo')).getAllByRole('link')) {
+      expect(link).toHaveClass('min-h-11');
+    }
+  });
+
   it('shows the copyright year', () => {
     render(<SiteFooter />);
 

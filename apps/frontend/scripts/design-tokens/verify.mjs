@@ -15,6 +15,20 @@ const forbiddenPatterns = [
   [/(?<![\w-])(?:[a-z-]+:)*shadow-(?:control|surface|field)\b/, 'removed offset-shadow class'],
   [/Press[ _]Start[ _]2P/i, 'Press Start 2P font'],
   [/pixel-notebook-tokens\.css/, 'Pixel Notebook token file'],
+  // Concept parity (shared visual base): solid shadows come from the pop tokens,
+  // corners stay rounded, content uses the shared page container, labels use Figtree.
+  // Monospace stays allowed for machine content (URLs, bulk-load syntax), never for
+  // uppercase or tracked labels.
+  [
+    /(?<![\w-])(?:[a-z-]+:)*shadow-\[\d+px_\d+px_0/,
+    'hand-written solid shadow (use shadow-pop or shadow-pop-lg)',
+  ],
+  [/(?<![\w-])(?:[a-z-]+:)*rounded-none\b/, 'square corners'],
+  [/max-w-\[1180px\]/, 'legacy content width (use page-container)'],
+  [
+    /(?<![\w-])font-mono\b(?=.*(?:\buppercase\b|tracking-\[))|(?:\buppercase\b|tracking-\[).*(?<![\w-])font-mono\b/,
+    'monospace label',
+  ],
 ];
 
 // Approved values from the «DevsProject · Home» canvas (design/canvas/home/project).
@@ -34,6 +48,14 @@ const canonicalTokens = new Map([
   ['--dp-orange', '#fa6304'],
   ['--dp-gold', '#e9b949'],
   ['--dp-green', '#187a5b'],
+  ['--dp-danger', '#b42318'],
+  ['--dp-lime', '#c8fb10'],
+  ['--dp-pastel-pink', '#fed3df'],
+  ['--dp-pastel-blue', '#d6e5fb'],
+  ['--dp-pastel-lime', '#f0f7c9'],
+  ['--dp-pastel-green', '#e1f5e4'],
+  ['--dp-pastel-orange', '#fde7d0'],
+  ['--dp-pastel-mint', '#d8f1e8'],
   ['--dp-radius-sm', '8px'],
   ['--dp-radius-md', '11px'],
   ['--dp-radius-lg', '14px'],
@@ -41,6 +63,7 @@ const canonicalTokens = new Map([
   ['--dp-radius-pill', '999px'],
   ['--dp-outline', '1.5px'],
   ['--dp-shadow-pop', '3px 3px 0 var(--dp-ink)'],
+  ['--dp-shadow-pop-lg', '6px 6px 0 var(--dp-ink)'],
   ['--dp-grid-line', 'rgba(2, 18, 56, 0.032)'],
   ['--dp-grid-size', '44px'],
   ['--dp-grid-size-compact', '32px'],
@@ -67,6 +90,8 @@ const semanticRoles = [
   '--accent-foreground',
   '--destructive',
   '--destructive-foreground',
+  '--danger',
+  '--danger-foreground',
   '--success',
   '--border',
   '--line',
@@ -78,6 +103,7 @@ const semanticRoles = [
   '--ui-font-hand',
   '--ui-font-mono',
   '--elevation-pop',
+  '--elevation-pop-lg',
 ];
 
 // Tailwind theme variables exposed through `@theme inline`.
@@ -99,6 +125,8 @@ const themeMappings = new Map([
     'accent-foreground',
     'destructive',
     'destructive-foreground',
+    'danger',
+    'danger-foreground',
     'success',
     'border',
     'line',
@@ -114,6 +142,7 @@ const themeMappings = new Map([
   ['--radius-lg', 'var(--dp-radius-lg)'],
   ['--radius-xl', 'var(--dp-radius-xl)'],
   ['--shadow-pop', 'var(--elevation-pop)'],
+  ['--shadow-pop-lg', 'var(--elevation-pop-lg)'],
 ]);
 
 const normalize = (value) => value.replace(/\s+/g, ' ').trim().toLowerCase();
@@ -130,7 +159,9 @@ function checkDeclaration(css, file, name, isValid, expected) {
   if (values.length !== 1) {
     return [`${file}: ${name} must be declared exactly once (found ${values.length})`];
   }
-  return isValid(values[0]) ? [] : [`${file}: ${name} must be ${expected}, found \`${values[0].trim()}\``];
+  return isValid(values[0])
+    ? []
+    : [`${file}: ${name} must be ${expected}, found \`${values[0].trim()}\``];
 }
 
 async function readStylesheet(frontendRoot, file) {

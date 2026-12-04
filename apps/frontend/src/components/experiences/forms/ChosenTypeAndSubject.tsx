@@ -57,7 +57,7 @@ export function ChosenTypeAndSubject({
         </div>
       </div>
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl bg-muted px-3.5 py-2.5">
-        <span className="rounded-md bg-secondary px-1.5 py-0.5 font-mono text-[0.68rem] font-extrabold tracking-[0.06em] text-primary">
+        <span className="rounded-md bg-secondary px-1.5 py-0.5 font-sans text-xs font-extrabold tracking-[0.06em] text-primary">
           {subjectCode}
         </span>
         {subjectName ? (

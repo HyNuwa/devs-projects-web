@@ -6,7 +6,7 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, LoaderCircle, Star, X } from 'lucide-react';
+import { LoaderCircle, Star, X } from 'lucide-react';
 import { z } from 'zod';
 
 import { ChoiceLabel } from '@/components/community/CommunityFormPrimitives';
@@ -24,7 +24,7 @@ import { PublicationSection } from '@/components/experiences/forms/PublicationSe
 import { avatarSrc } from '@/components/layout/account';
 import { PriorReviewNotice } from '@/components/moderation/PriorReviewNotice';
 import { RestrictionNotice } from '@/components/moderation/RestrictionNotice';
-import { Button, Input } from '@/components/ui/shadcn';
+import { Breadcrumb, Button, Input } from '@/components/ui/shadcn';
 import { cn } from '@/components/ui/shadcn/utils';
 import { useAccountRestriction } from '@/hooks/useAccountRestriction';
 import { api } from '@/lib/api';
@@ -512,17 +512,17 @@ export function ReviewForm() {
       : professors.find((professor) => professor.id === professorChoice)?.name;
 
   return (
-    <div className="mx-auto w-full max-w-[1180px] px-3 py-8 sm:px-6 sm:py-10">
-      <Link
-        className="inline-flex min-h-11 items-center gap-2 font-sans text-sm font-bold text-primary underline decoration-primary/35 underline-offset-4"
-        href={`/materias/${code}`}
-      >
-        <ArrowLeft aria-hidden="true" className="size-4" />
-        Volver a la materia
-      </Link>
+    <div className="page-container py-8 sm:py-10">
+      <Breadcrumb
+        items={[
+          { href: '/experiencias', label: 'Experiencias' },
+          { href: `/materias/${code}`, label: subject?.name ?? code },
+          { label: 'Escribir reseña' },
+        ]}
+      />
 
       <header className="mt-5">
-        <p className="font-mono text-[0.68rem] font-extrabold uppercase tracking-[0.14em] text-primary">
+        <p className="font-sans text-xs font-extrabold uppercase tracking-[0.14em] text-primary">
           Tu experiencia
         </p>
         <h1 className="mt-3 font-sans text-5xl font-extrabold leading-[0.92] tracking-[-0.05em] text-foreground sm:text-6xl">
@@ -801,10 +801,10 @@ export function ReviewForm() {
                           value={star}
                           {...register('recommendation')}
                         />
-                        <span className="grid size-11 place-items-center rounded-md text-primary peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring">
+                        <span className="grid size-11 place-items-center rounded-md text-foreground peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring">
                           <Star
                             aria-hidden="true"
-                            className={cn('size-7', recommendation >= star && 'fill-current')}
+                            className={cn('size-7', recommendation >= star && 'fill-gold')}
                             strokeWidth={1.5}
                           />
                         </span>

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PageTitle } from '@/components/ui/shadcn';
 
 import { CareerRequestForm } from '@/components/catalog/CareerRequestForm';
 
@@ -17,9 +18,7 @@ export default async function AskForCareerPage({ searchParams }: Props) {
     <div className="mx-auto grid w-full max-w-3xl gap-6 px-4 py-10 font-sans">
       <div className="grid gap-2">
         <p className="text-xs font-bold uppercase tracking-[0.15em] text-link">Universidades</p>
-        <h1 className="text-4xl font-extrabold tracking-[-0.05em] sm:text-5xl">
-          Pedí tu carrera<span className="text-primary">.</span>
-        </h1>
+        <PageTitle accent="carrera" lead="Pedí tu" />
         <p className="max-w-[60ch] text-muted-foreground">
           Dejanos el link al plan de estudios oficial y la cargamos. Si alguien ya la pidió, sumate:
           así sabemos cuáles cargar primero.

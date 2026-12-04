@@ -119,7 +119,7 @@ export function WriteExperienceChooser() {
               <CheckCircle2 aria-hidden="true" className="size-4 text-primary" strokeWidth={2} />
               {subjectName ?? <span>{subject.code}</span>}
               {subject.code && subjectName ? (
-                <span className="font-mono text-xs font-bold text-muted-foreground">
+                <span className="font-sans text-xs font-bold text-muted-foreground">
                   ({subject.code})
                 </span>
               ) : null}

@@ -203,16 +203,16 @@ function AverageEvidence({ average, count }: { average: number | null; count: nu
   return (
     <dl className="grid grid-cols-2 border border-primary bg-background sm:w-[22rem]">
       <div className="border-r border-primary px-4 py-3">
-        <dt className="font-mono text-[0.62rem] font-extrabold uppercase tracking-[0.08em] text-primary">
+        <dt className="font-sans text-xs font-extrabold uppercase tracking-[0.08em] text-primary">
           Promedio
         </dt>
         <dd className="mt-1 flex items-center gap-1 font-sans text-2xl font-bold text-foreground">
-          <Star aria-hidden="true" className="size-4 fill-current text-primary" strokeWidth={1.7} />
+          <Star aria-hidden="true" className="size-4 fill-gold text-foreground" strokeWidth={1.7} />
           {formattedAverage}
         </dd>
       </div>
       <div className="px-4 py-3">
-        <dt className="font-mono text-[0.62rem] font-extrabold uppercase tracking-[0.08em] text-primary">
+        <dt className="font-sans text-xs font-extrabold uppercase tracking-[0.08em] text-primary">
           Reseñas
         </dt>
         <dd className="mt-1 font-sans text-2xl font-bold text-foreground">{count}</dd>
@@ -309,7 +309,7 @@ function ReviewListContent({ state }: { state: CourseReviewDiscoveryState }) {
           aria-hidden="true"
           className="absolute inset-0 bg-[linear-gradient(90deg,transparent_0,transparent_49.8%,rgb(255_255_255/0.1)_50%,transparent_50.2%)]"
         />
-        <div className="relative mx-auto grid max-w-[1180px] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+        <div className="page-container relative grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
           <div className="px-3 py-12 sm:px-6 sm:py-16 lg:py-20">
             <Link
               className="inline-flex min-h-11 items-center gap-1.5 font-sans text-sm font-bold text-primary-foreground/85 underline-offset-4 outline-none transition-colors hover:text-primary-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
@@ -318,7 +318,7 @@ function ReviewListContent({ state }: { state: CourseReviewDiscoveryState }) {
               <ArrowLeft aria-hidden="true" className="size-4" />
               Experiencias
             </Link>
-            <p className="font-mono text-[0.68rem] font-extrabold uppercase tracking-[0.08em] text-primary-foreground/75">
+            <p className="font-sans text-xs font-extrabold uppercase tracking-[0.08em] text-primary-foreground/75">
               Archivo cobalto
             </p>
             <h1 className="mt-4 max-w-[10ch] font-sans text-[clamp(3.1rem,6vw,5.4rem)] font-bold leading-[0.9] tracking-[-0.045em]">
@@ -342,10 +342,10 @@ function ReviewListContent({ state }: { state: CourseReviewDiscoveryState }) {
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1180px] px-3 py-9 sm:px-6 sm:py-12">
+      <div className="page-container py-9 sm:py-12">
         <div className="flex flex-col gap-6 border-y border-line py-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="font-mono text-[0.68rem] font-extrabold uppercase tracking-[0.08em] text-primary">
+            <p className="font-sans text-xs font-extrabold uppercase tracking-[0.08em] text-primary">
               Voz de la comunidad
             </p>
             <h2 className="mt-2 font-sans text-3xl font-bold leading-tight text-foreground sm:text-4xl">

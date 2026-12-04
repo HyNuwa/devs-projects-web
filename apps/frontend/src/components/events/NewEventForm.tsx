@@ -1,11 +1,10 @@
 'use client';
 
-import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { Button } from '@/components/ui/shadcn';
+import { Breadcrumb, Button, PageTitle } from '@/components/ui/shadcn';
 import { createEvent, eventPublicationRefusal, eventRefusalMessage } from '@/lib/events-client';
 import { organizers } from '@/lib/organizers-client';
 import type { PriorReviewReason } from '@/lib/publication-outcome';
@@ -147,23 +146,18 @@ export function NewEventForm() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1180px] px-3 py-8 sm:px-6 sm:py-10">
-      <Link
-        className="inline-flex min-h-11 items-center gap-2 font-sans text-sm font-bold text-primary underline decoration-primary/35 underline-offset-4"
-        href="/eventos"
-      >
-        <ArrowLeft aria-hidden="true" className="size-4" />
-        Volver a eventos
-      </Link>
+    <div className="page-container py-8 sm:py-10">
+      <Breadcrumb items={[{ href: '/eventos', label: 'Eventos' }, { label: 'Crear evento' }]} />
 
       <header className="mt-5 mb-7">
-        <p className="font-mono text-[0.68rem] font-extrabold tracking-[0.14em] text-primary uppercase">
+        <p className="font-sans text-xs font-extrabold tracking-[0.14em] text-primary uppercase">
           Nuevo evento
         </p>
-        <h1 className="mt-3 font-sans text-5xl leading-[0.92] font-extrabold tracking-[-0.055em] text-foreground sm:text-6xl">
-          Publicá un <span className="text-primary">evento</span>
-          <span className="text-[#FA6304]">.</span>
-        </h1>
+        <PageTitle
+          accent="evento"
+          className="mt-3 text-5xl leading-[0.92] tracking-[-0.055em] sm:text-6xl"
+          lead="Publicá un"
+        />
         <p className="mt-4 max-w-[60ch] font-sans text-base leading-relaxed font-medium text-secondary-foreground">
           Charlas, talleres, torneos o repasos: si pasa en el ambiente universitario, va acá.
           Publicar es gratis.

@@ -11,10 +11,11 @@ const buttonVariants = cva(
         primary: 'border-primary bg-primary text-primary-foreground hover:bg-primary/90',
         secondary:
           'border-secondary bg-secondary text-secondary-foreground hover:border-foreground/20',
-        outline: 'border-line bg-card text-foreground hover:border-foreground',
+        // Concept secondary action: white with a navy outline.
+        outline: 'border-foreground bg-card text-foreground hover:bg-secondary',
         ghost: 'border-transparent bg-transparent text-foreground hover:bg-muted',
-        destructive:
-          'border-destructive bg-destructive text-destructive-foreground hover:bg-destructive/90',
+        // Destructive actions use the concept's danger red (white text 6.5:1).
+        destructive: 'border-danger bg-danger text-danger-foreground hover:bg-danger/90',
         // The canvas' emphasized action (Subir): navy outline with a hard offset shadow
         // that collapses on press.
         pop: 'border-foreground bg-primary text-primary-foreground shadow-pop hover:bg-primary/90 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none',

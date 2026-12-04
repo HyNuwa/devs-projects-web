@@ -15,12 +15,12 @@ export function FeaturedEvent({ entry }: { entry: EventEntry }) {
   const labelId = useId();
   return (
     <section aria-labelledby={labelId}>
-      <article className="grid gap-6 rounded-2xl border-[1.5px] border-foreground bg-card p-4 shadow-[6px_6px_0_var(--dp-ink)] md:grid-cols-[minmax(0,360px)_minmax(0,1fr)] md:items-center md:gap-7">
+      <article className="grid gap-6 rounded-2xl border-[1.5px] border-foreground bg-card p-4 shadow-pop-lg md:grid-cols-[minmax(0,360px)_minmax(0,1fr)] md:items-center md:gap-7">
         <EntryCover entry={entry} />
         <div className="md:pr-3">
           <div className="flex flex-wrap gap-2">
             <span
-              className="inline-flex items-center rounded-full border-[1.5px] border-foreground bg-[#C8FB10] px-2.5 py-[3px] font-mono text-[0.6875rem] font-extrabold uppercase tracking-[0.08em] text-foreground"
+              className="inline-flex items-center rounded-full border-[1.5px] border-foreground bg-lime px-2.5 py-[3px] font-sans text-xs font-extrabold uppercase tracking-[0.08em] text-foreground"
               id={labelId}
             >
               Destacado

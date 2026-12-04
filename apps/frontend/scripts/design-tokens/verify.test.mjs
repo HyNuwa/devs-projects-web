@@ -68,6 +68,11 @@ describe('verify-design-tokens', () => {
     ['the pixel font class', 'font-pixel'],
     ['the serif font class', 'font-serif'],
     ['a removed offset-shadow class', 'shadow-control'],
+    ['a hand-written solid shadow', 'shadow-[6px_6px_0_var(--dp-ink)]'],
+    ['square corners', 'rounded-none'],
+    ['a narrow legacy content width', 'max-w-[1180px]'],
+    ['a monospace uppercase label', 'font-mono uppercase'],
+    ['a monospace tracked label', 'font-mono tracking-[0.08em]'],
   ])('fails when a component uses %s', (_label, className) => {
     const root = fixtureRoot();
     edit(root, 'src/components/Card.tsx', (source) => source.replace('font-sans', className));
@@ -80,12 +85,59 @@ describe('verify-design-tokens', () => {
 
   it('fails naming the token when a canonical value drifts from the canvas', () => {
     const root = fixtureRoot();
-    edit(root, 'src/styles/tokens.css', (css) => css.replace('--dp-blue: #0261fe;', '--dp-blue: #0069aa;'));
+    edit(root, 'src/styles/tokens.css', (css) =>
+      css.replace('--dp-blue: #0261fe;', '--dp-blue: #0069aa;'),
+    );
 
     const { status, output } = verify(root);
 
     expect(status).toBe(1);
     expect(output).toContain('--dp-blue');
+  });
+
+  it.each([
+    '--dp-pastel-pink',
+    '--dp-pastel-blue',
+    '--dp-pastel-lime',
+    '--dp-pastel-green',
+    '--dp-pastel-orange',
+    '--dp-pastel-mint',
+    '--dp-lime',
+    '--dp-danger',
+    '--dp-shadow-pop-lg',
+  ])('requires the concept token %s', (token) => {
+    const root = fixtureRoot();
+    edit(root, 'src/styles/tokens.css', (css) =>
+      css.replace(new RegExp(`\\s*${token}:[^;]+;`), ''),
+    );
+
+    const { status, output } = verify(root);
+
+    expect(status).toBe(1);
+    expect(output).toContain(token);
+  });
+
+  it.each(['--danger', '--elevation-pop-lg', '--color-danger', '--shadow-pop-lg'])(
+    'requires the semantic role or theme mapping %s',
+    (name) => {
+      const root = fixtureRoot();
+      edit(root, 'src/app/globals.css', (css) => css.replace(new RegExp(`\\s*${name}:[^;]+;`), ''));
+
+      const { status, output } = verify(root);
+
+      expect(status).toBe(1);
+      expect(output).toContain(name);
+    },
+  );
+
+  it('keeps monospace for machine content such as URLs', () => {
+    const root = fixtureRoot();
+    writeFileSync(
+      path.join(root, 'src', 'components', 'Url.tsx'),
+      'export const Url = () => <span className="break-all font-mono text-xs">x</span>;\n',
+    );
+
+    expect(verify(root).status).toBe(0);
   });
 
   it('fails when a canonical token is missing', () => {
