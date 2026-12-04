@@ -79,7 +79,12 @@ function StatusBadge({
   item: Pick<QueueItem, 'kind' | 'overdueHidden' | 'openedAt' | 'targetStatus'>;
   overdue?: boolean;
 }) {
-  if (overdue) {
+  // A hidden caso past its 48 h target is overdue even before the queue says so.
+  const hiddenLeft =
+    item.targetStatus === 'HIDDEN' && !item.overdueHidden
+      ? Math.round(HIDDEN_TARGET_HOURS - hoursSince(item.openedAt))
+      : null;
+  if (overdue || (item.kind !== 'PRIOR_REVIEW' && hiddenLeft !== null && hiddenLeft <= 0)) {
     return <Badge tone="bg-destructive/10 text-destructive-ink">Vencido</Badge>;
   }
   if (item.kind === 'PRIOR_REVIEW') {
@@ -88,9 +93,8 @@ function StatusBadge({
   if (item.overdueHidden) {
     return <Badge tone="bg-destructive/10 text-destructive-ink">Visible de nuevo</Badge>;
   }
-  if (item.targetStatus === 'HIDDEN') {
-    const left = Math.max(0, Math.round(HIDDEN_TARGET_HOURS - hoursSince(item.openedAt)));
-    return <Badge tone="bg-destructive/10 text-destructive-ink">Quedan {left} h</Badge>;
+  if (hiddenLeft !== null) {
+    return <Badge tone="bg-destructive/10 text-destructive-ink">Quedan {hiddenLeft} h</Badge>;
   }
   return <Badge tone="bg-success/12 text-success-ink">Visible</Badge>;
 }
@@ -496,9 +500,11 @@ function CaseDetailView({
   detail,
   onDecided,
   onRevealed,
+  overdue,
   reasonRef,
 }: {
   detail: CaseDetail;
+  overdue: boolean;
   onDecided: () => void;
   onRevealed: (author: CaseDetail['author']) => void;
   reasonRef: React.RefObject<HTMLTextAreaElement | null>;
@@ -533,6 +539,7 @@ function CaseDetailView({
             overdueHidden: detail.overdueHidden,
             targetStatus: detail.target.status,
           }}
+          overdue={overdue}
         />
       </header>
 
@@ -843,6 +850,9 @@ export function CasesPanel() {
                 setQueueKey((key) => key + 1);
               }}
               onRevealed={(author) => setDetail({ ...detail, author })}
+              overdue={(queueState.queue.vencidos ?? []).some(
+                (item) => item.caseId === detail.caseId,
+              )}
               reasonRef={reasonRef}
             />
           ) : selectedId ? (

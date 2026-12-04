@@ -88,7 +88,7 @@ function TopMaterials({ entries, subjectName }: { entries: TopMaterial[]; subjec
         <Sparkles aria-hidden="true" className="size-5 text-primary" strokeWidth={1.7} />
         Más útiles este cuatrimestre
       </h3>
-      <ol className="mt-3 grid gap-2">
+      <ol className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2">
         {entries.map(({ rank, material, helpful }) => (
           <li className="flex items-center gap-3" key={material.id}>
             <span className="w-9 shrink-0 font-sans text-sm font-extrabold tabular-nums">

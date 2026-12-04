@@ -27,7 +27,17 @@ const ACTION_LABEL: Record<string, string> = {
   RESTORED: 'Restauración',
   AUTHOR_REVEALED: 'Ver autor',
   LEGACY_ACTION: 'Acción anterior',
+  WARNED: 'Advertencia',
+  MUTED: 'Silenciamiento',
+  SUSPENDED: 'Suspensión',
+  SANCTION_LIFTED: 'Sanción levantada',
+  SUSPENSION_PROPOSED: 'Suspensión propuesta',
+  SUSPENSION_REJECTED: 'Suspensión rechazada',
+  APPEAL_FILED: 'Apelación',
+  APPEAL_ACCEPTED: 'Apelación aceptada',
+  APPEAL_REJECTED: 'Apelación rechazada',
   ROLE_CHANGED: 'Cambio de rol',
+  MODERATOR_SCOPE_CHANGED: 'Facultades de moderación',
   CATALOG_CREATED: 'Catálogo: alta',
   CATALOG_UPDATED: 'Catálogo: edición',
   CATALOG_DELETED: 'Catálogo: baja',
@@ -42,6 +52,23 @@ const ACTION_LABEL: Record<string, string> = {
   ORGANIZATION_REVOKED: 'Verificación retirada',
   ORGANIZATION_MEMBER_REMOVED: 'Miembro de agrupación quitado',
 };
+
+/** Why the system opened a revisión previa; the event stores the code as its reason. */
+const PRIOR_REVIEW_REASON: Record<string, string> = {
+  NEW_ACCOUNT: 'Cuenta nueva',
+  UNVERIFIED_EMAIL: 'Email sin verificar',
+  RECENT_REMOVAL: 'Retiro en los últimos 90 días',
+  REPEATED_EVENT_REMOVALS: 'Eventos retirados antes',
+  URL_SHORTENER: 'Link acortado',
+  RESUBMITTED: 'Reenvío tras un rechazo',
+};
+
+const PRIOR_REVIEW_ACTIONS = new Set(['PRIOR_REVIEW_OPENED', 'RESUBMITTED']);
+
+function reasonLabel(action: string, reason: string | null) {
+  if (!reason) return '—';
+  return PRIOR_REVIEW_ACTIONS.has(action) ? (PRIOR_REVIEW_REASON[reason] ?? reason) : reason;
+}
 
 const CATALOG_KIND: Record<string, string> = {
   UNIVERSITY: 'Universidad',
@@ -266,7 +293,7 @@ export function HistoryPanel() {
                   <td className="p-3 text-muted-foreground">
                     {item.roleChange
                       ? `De ${roleName(item.roleChange.from)} a ${roleName(item.roleChange.to)}`
-                      : (item.reason ?? '—')}
+                      : reasonLabel(item.action, item.reason)}
                   </td>
                 </tr>
               ))}
