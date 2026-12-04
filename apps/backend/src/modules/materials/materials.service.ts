@@ -649,45 +649,52 @@ export class MaterialsService {
   }
 
   async rate(id: string, userId: string, dto: RateMaterialDto) {
-    const material = await this.prisma.material.findFirst({
-      where: { id, isDeleted: false, ...publicVisibility(new Date()) },
-    });
+    return this.prisma.$transaction(
+      async (tx) => {
+        await tx.$queryRaw`SELECT 1 FROM "materials" WHERE "id" = ${id}::uuid FOR NO KEY UPDATE`;
+        const material = await tx.material.findFirst({
+          where: { id, isDeleted: false, ...publicVisibility(new Date()) },
+          select: { id: true },
+        });
 
-    if (!material) {
-      throw new NotFoundException('Material no encontrado');
-    }
+        if (!material) {
+          throw new NotFoundException('Material no encontrado');
+        }
 
-    await this.prisma.materialRating.upsert({
-      where: { userId_materialId: { userId, materialId: id } },
-      create: {
-        userId,
-        materialId: id,
-        rating: dto.rating,
-        comment: dto.comment,
-      },
-      update: {
-        rating: dto.rating,
-        comment: dto.comment,
-      },
-    });
+        await tx.materialRating.upsert({
+          where: { userId_materialId: { userId, materialId: id } },
+          create: {
+            userId,
+            materialId: id,
+            rating: dto.rating,
+            comment: dto.comment,
+          },
+          update: {
+            rating: dto.rating,
+            comment: dto.comment,
+          },
+        });
 
-    const agg = await this.prisma.materialRating.aggregate({
-      where: { materialId: id },
-      _avg: { rating: true },
-      _count: true,
-    });
+        const agg = await tx.materialRating.aggregate({
+          where: { materialId: id },
+          _avg: { rating: true },
+          _count: true,
+        });
 
-    return this.prisma.material.update({
-      where: { id },
-      data: {
-        avgRating: agg._avg.rating ?? 0,
-        ratingCount: agg._count,
+        return tx.material.update({
+          where: { id },
+          data: {
+            avgRating: agg._avg.rating ?? 0,
+            ratingCount: agg._count,
+          },
+          include: {
+            author: authorSelect,
+            subject: true,
+          },
+        });
       },
-      include: {
-        author: authorSelect,
-        subject: true,
-      },
-    });
+      { isolationLevel: 'ReadCommitted' },
+    );
   }
 
   async setHelpfulness(id: string, userId: string, isHelpful: boolean) {
