@@ -60,7 +60,7 @@ The shell SHALL expose a labelled search control on every shell variant that sho
 - **THEN** the browser navigates to `/buscar`
 
 ### Requirement: Account affordance
-The header SHALL show `Iniciar sesión` (desktop) or `Ingresar` (mobile) to signed-out visitors, and an avatar pill with the user's display name (or username) to signed-in users. The avatar pill SHALL open an account menu listing, in order: Mi perfil (`/profile/me`), Mis envíos (the submissions section of `/profile/me`), Moderación (`/admin`, only for moderators, admins and superadmins) and Cerrar sesión.
+The header SHALL show `Iniciar sesión` (desktop) or `Ingresar` (mobile) to signed-out visitors, and an avatar pill with the user's display name (or username) to signed-in users. The avatar pill SHALL open an account menu listing, in order: Mi perfil (`/profile/me`), Tu progreso (`/mi-espacio/progreso`), Mis envíos (the submissions section of `/profile/me`), Moderación (`/admin`, only for moderators, admins and superadmins) and Cerrar sesión.
 
 #### Scenario: Signed-out visitor
 - **WHEN** no user is signed in
@@ -68,7 +68,7 @@ The header SHALL show `Iniciar sesión` (desktop) or `Ingresar` (mobile) to sign
 
 #### Scenario: Student opens the account menu
 - **WHEN** a signed-in user with role USER opens the avatar pill
-- **THEN** the menu lists Mi perfil, Mis envíos and Cerrar sesión, and does not list Moderación
+- **THEN** the menu lists Mi perfil, Tu progreso, Mis envíos and Cerrar sesión, and does not list Moderación
 
 #### Scenario: Moderator opens the account menu
 - **WHEN** a signed-in user with role MODERATOR, ADMIN or SUPERADMIN opens the avatar pill
@@ -132,11 +132,19 @@ Access routes (`/auth/**`) SHALL use a reduced header with the logo and a single
 - **THEN** the compact header is shown and the bottom bar is not
 
 ### Requirement: Minimal footer
-Pages with the full shell SHALL end with a footer showing the DevsProject brand, a one-line description of the community, links to the primary destinations, `Subir material` and `Normas`, and the copyright year. The footer SHALL NOT link to legacy routes (Foro, Profesores, Ranking, Materiales, Finales as separate destinations).
+Pages with the full shell SHALL end with the concept's footer: a blue band opened by a decorative wave, showing the DevsProject brand, a one-line description of the community, links to the primary destinations, `Subir material` and `Normas`, and the copyright year. Text and focus indicators on the band SHALL meet WCAG AA contrast, every footer link SHALL have a 44px target, and any handwritten phrase SHALL be decorative only. The footer SHALL NOT show community counters or calls to action without a destination, and SHALL NOT link to legacy routes (Foro, Profesores, Ranking, Materiales, Finales as separate destinations).
 
 #### Scenario: Footer content
 - **WHEN** a page with the full shell renders
-- **THEN** the footer links only to Inicio, Materias, Experiencias, Subir material and Normas (`/normas`), and contains no Foro link
+- **THEN** the footer links only to the brand home, Inicio, Materias, Experiencias, Eventos, Clasificados, Subir material and Normas (`/normas`), shows the description and the year, and contains no Foro link
+
+#### Scenario: Footer style
+- **WHEN** a page with the full shell renders
+- **THEN** the footer is a blue band with white text under a wave drawn as decoration hidden from assistive technology
+
+#### Scenario: Access screens
+- **WHEN** a visitor opens any `/auth/**` route
+- **THEN** no footer is rendered
 
 ### Requirement: Skip link
 Every shell variant SHALL provide a skip link as the first focusable element that moves focus to the main content.
