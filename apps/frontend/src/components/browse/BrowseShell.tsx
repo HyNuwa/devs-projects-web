@@ -20,7 +20,7 @@ export function BrowseShell({
   children: ReactNode;
 }) {
   return (
-    <article className="mx-auto grid w-full max-w-5xl grid-cols-[minmax(0,1fr)] gap-6 px-4 py-10 font-sans sm:py-14">
+    <article className="page-container grid grid-cols-[minmax(0,1fr)] gap-6 py-10 font-sans sm:py-14">
       {trail.length > 1 ? <Breadcrumb aria-label="Ruta" items={trail} /> : null}
       <header className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
         <div className="min-w-0">
