@@ -105,10 +105,10 @@ export function PixelNotebookHome() {
         aria-hidden="true"
         className="pointer-events-none absolute bottom-3 right-3 z-10 size-9 border-b-2 border-r-2 border-border sm:bottom-5 sm:right-5"
       />
-      <div className="mx-auto grid min-h-[min(640px,calc(100dvh-72px))] w-full max-w-[1180px] lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+      <div className="page-container grid min-h-[min(640px,calc(100dvh-72px))] lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
         <div className="relative z-10 flex items-start bg-background px-5 py-12 sm:px-10 sm:py-16 lg:py-[clamp(4.5rem,8vw,7.5rem)]">
           <div className="w-full max-w-xl">
-            <p className="font-mono text-[0.68rem] font-extrabold uppercase tracking-[0.08em] text-primary">
+            <p className="font-sans text-xs font-extrabold uppercase tracking-[0.08em] text-primary">
               Comunidad FI · UNJu
             </p>
             <h1
@@ -187,7 +187,7 @@ export function PixelNotebookHome() {
                     <div className="grid grid-cols-1">
                       <section aria-labelledby="homepage-subject-suggestions">
                         <h2
-                          className="border-b border-border bg-secondary px-4 py-3 font-mono text-[0.68rem] font-extrabold uppercase tracking-[0.08em] text-primary"
+                          className="border-b border-border bg-secondary px-4 py-3 font-sans text-xs font-extrabold uppercase tracking-[0.08em] text-primary"
                           id="homepage-subject-suggestions"
                         >
                           Materias
@@ -217,7 +217,7 @@ export function PixelNotebookHome() {
                         className="border-t border-primary"
                       >
                         <h2
-                          className="border-b border-border bg-secondary px-4 py-3 font-mono text-[0.68rem] font-extrabold uppercase tracking-[0.08em] text-primary"
+                          className="border-b border-border bg-secondary px-4 py-3 font-sans text-xs font-extrabold uppercase tracking-[0.08em] text-primary"
                           id="homepage-material-suggestions"
                         >
                           Recursos
@@ -252,7 +252,7 @@ export function PixelNotebookHome() {
                           className="border-t border-primary"
                         >
                           <h2
-                            className="border-b border-border bg-secondary px-4 py-3 font-mono text-[0.68rem] font-extrabold uppercase tracking-[0.08em] text-primary"
+                            className="border-b border-border bg-secondary px-4 py-3 font-sans text-xs font-extrabold uppercase tracking-[0.08em] text-primary"
                             id="homepage-event-suggestions"
                           >
                             Eventos
@@ -280,7 +280,7 @@ export function PixelNotebookHome() {
                         >
                           <h2
                             id="homepage-classified-suggestions"
-                            className="border-b border-border bg-secondary px-4 py-3 font-mono text-xs font-extrabold uppercase text-primary"
+                            className="border-b border-border bg-secondary px-4 py-3 font-sans text-xs font-extrabold uppercase text-primary"
                           >
                             Clasificados
                           </h2>
@@ -320,7 +320,7 @@ export function PixelNotebookHome() {
             <nav aria-label="Atajos por tipo de recurso" className="mt-6 flex flex-wrap gap-2">
               {shortcuts.map(({ Icon, label, resourceType }) => (
                 <Link
-                  className="inline-flex min-h-11 items-center gap-2 border border-primary bg-background px-3 font-mono text-xs font-bold text-primary outline-none transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  className="inline-flex min-h-11 items-center gap-2 border border-primary bg-background px-3 font-sans text-xs font-bold text-primary outline-none transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   href={toSearchHref({ resourceType })}
                   key={label}
                 >

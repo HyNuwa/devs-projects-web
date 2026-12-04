@@ -36,7 +36,7 @@ export function SubjectExperiencesPage({ code, subject }: { code: string; subjec
     summary.summary.exams.count === 0;
 
   return (
-    <div className="mx-auto w-full max-w-[1180px] px-3 pb-12 pt-6 sm:px-6">
+    <div className="page-container pb-12 pt-6">
       <nav
         aria-label="Ruta"
         className="flex flex-wrap items-center gap-1.5 font-sans text-sm font-semibold text-muted-foreground"
@@ -59,7 +59,7 @@ export function SubjectExperiencesPage({ code, subject }: { code: string; subjec
       <header className="mt-5 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           {eyebrow ? (
-            <p className="font-mono text-[0.7rem] font-extrabold uppercase tracking-[0.18em] text-primary">
+            <p className="font-sans text-xs font-extrabold uppercase tracking-[0.18em] text-primary">
               {`Experiencias · ${eyebrow}`}
             </p>
           ) : null}

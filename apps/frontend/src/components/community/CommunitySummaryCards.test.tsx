@@ -25,6 +25,15 @@ describe('shared community facts', () => {
     ).toBeInTheDocument();
   });
 
+  it('draws filled stars in gold with a navy outline', () => {
+    const { container } = render(<StarRecommendation value={3} />);
+
+    const stars = container.querySelectorAll('svg');
+    expect(stars).toHaveLength(5);
+    expect(stars[0]).toHaveClass('fill-gold', 'text-foreground');
+    expect(stars[3]).not.toHaveClass('fill-gold');
+  });
+
   it('lists only known facts and stays quiet when all are missing', () => {
     render(
       <CommunityFactList

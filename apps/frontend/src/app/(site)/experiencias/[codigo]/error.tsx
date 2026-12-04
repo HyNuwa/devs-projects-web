@@ -11,7 +11,7 @@ export default function ExperienciasMateriaError({
   reset: () => void;
 }) {
   return (
-    <div className="mx-auto w-full max-w-[1180px] px-3 py-16 sm:px-6">
+    <div className="page-container py-16">
       <ErrorState
         action={
           <div className="flex flex-wrap justify-center gap-2">

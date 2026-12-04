@@ -18,6 +18,18 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-lime: var(--dp-lime);
+  --color-orange: var(--dp-orange);
+  --color-orange-ink: var(--dp-orange-ink);
+  --color-gold: var(--dp-gold);
+  --color-pastel-pink: var(--dp-pastel-pink);
+  --color-pastel-blue: var(--dp-pastel-blue);
+  --color-pastel-lime: var(--dp-pastel-lime);
+  --color-pastel-green: var(--dp-pastel-green);
+  --color-pastel-orange: var(--dp-pastel-orange);
+  --color-pastel-mint: var(--dp-pastel-mint);
   --color-destructive-ink: var(--destructive-ink);
   --color-success: var(--success);
   --color-success-ink: var(--success-ink);
@@ -34,6 +46,7 @@
   --radius-lg: var(--dp-radius-lg);
   --radius-xl: var(--dp-radius-xl);
   --shadow-pop: var(--elevation-pop);
+  --shadow-pop-lg: var(--elevation-pop-lg);
 }
 
 :root {
@@ -54,6 +67,8 @@
   --accent-foreground: var(--dp-ink);
   --destructive: var(--dp-red);
   --destructive-foreground: var(--dp-surface);
+  --danger: var(--dp-danger);
+  --danger-foreground: var(--dp-surface);
   --destructive-ink: var(--dp-red-ink);
   --success: var(--dp-green);
   --success-ink: var(--dp-green-ink);
@@ -67,6 +82,26 @@
   --ui-font-hand: var(--dp-font-hand);
   --ui-font-mono: var(--dp-font-mono);
   --elevation-pop: var(--dp-shadow-pop);
+  --elevation-pop-lg: var(--dp-shadow-pop-lg);
+}
+
+/*
+ * Shared page container: the header's 1440px frame with 64px side margins on wide
+ * screens (1312px of content), 40px from lg and 16px on phones.
+ */
+@utility page-container {
+  margin-inline: auto;
+  width: 100%;
+  max-width: calc(var(--dp-content-width) + 128px);
+  padding-inline: 1rem;
+
+  @media (width >= 64rem) {
+    padding-inline: 2.5rem;
+  }
+
+  @media (width >= 80rem) {
+    padding-inline: 4rem;
+  }
 }
 
 @layer base {

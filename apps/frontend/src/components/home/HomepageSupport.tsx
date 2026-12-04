@@ -66,7 +66,7 @@ function ResourceRows({ materials }: { materials: Material[] }) {
               {material.subject.name}
             </span>
           </span>
-          <span className="flex items-center gap-2 px-1 font-mono text-[0.68rem] font-bold uppercase tracking-[0.06em] text-primary sm:px-3">
+          <span className="flex items-center gap-2 px-1 font-sans text-xs font-bold uppercase tracking-[0.06em] text-primary sm:px-3">
             <FileText aria-hidden="true" className="size-4" strokeWidth={1.8} />
             {resourceTypeLabel(material.resourceType)}
           </span>
@@ -148,7 +148,7 @@ export function HomepageSupport() {
         aria-labelledby="home-recent-subjects"
         className="border-b border-border bg-secondary/55"
       >
-        <div className="mx-auto grid max-w-[1180px] gap-8 px-5 py-14 sm:px-10 lg:grid-cols-12 lg:gap-12 lg:py-20">
+        <div className="page-container grid gap-8 py-14 lg:grid-cols-12 lg:gap-12 lg:py-20">
           <div className="lg:col-span-4">
             <BookOpenText aria-hidden="true" className="size-7 text-primary" strokeWidth={1.6} />
             <h2
@@ -207,7 +207,7 @@ export function HomepageSupport() {
       </section>
 
       <section aria-labelledby="home-recent-materials" className="border-b border-border">
-        <div className="mx-auto grid max-w-[1180px] gap-10 px-5 py-14 sm:px-10 lg:grid-cols-12 lg:gap-12 lg:py-20">
+        <div className="page-container grid gap-10 py-14 lg:grid-cols-12 lg:gap-12 lg:py-20">
           <div className="lg:col-span-7">
             <h2
               className="max-w-[14ch] font-sans text-4xl font-bold leading-[0.94] tracking-[-0.035em] text-foreground sm:text-5xl"
@@ -251,7 +251,7 @@ export function HomepageSupport() {
         aria-labelledby="home-final-materials"
         className="border-b border-border bg-muted/45"
       >
-        <div className="mx-auto grid max-w-[1180px] gap-10 px-5 py-14 sm:px-10 lg:grid-cols-12 lg:gap-12 lg:py-20">
+        <div className="page-container grid gap-10 py-14 lg:grid-cols-12 lg:gap-12 lg:py-20">
           <div className="lg:col-span-4">
             <FileText aria-hidden="true" className="size-7 text-primary" strokeWidth={1.6} />
             <h2
@@ -292,7 +292,7 @@ export function HomepageSupport() {
       <UpcomingEventsBlock />
 
       <section aria-labelledby="home-student-experiences" className="border-b border-border">
-        <div className="mx-auto grid max-w-[1180px] gap-10 px-5 py-14 sm:px-10 lg:grid-cols-12 lg:gap-12 lg:py-20">
+        <div className="page-container grid gap-10 py-14 lg:grid-cols-12 lg:gap-12 lg:py-20">
           <div className="lg:col-span-4">
             <MessageCircle aria-hidden="true" className="size-7 text-primary" strokeWidth={1.6} />
             <h2
@@ -331,7 +331,7 @@ export function HomepageSupport() {
       </section>
 
       <section aria-labelledby="home-contribution" className="bg-primary text-primary-foreground">
-        <div className="mx-auto grid max-w-[1180px] gap-8 px-5 py-14 sm:px-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:py-20">
+        <div className="page-container grid gap-8 py-14 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:py-20">
           <div>
             <Upload aria-hidden="true" className="size-7" strokeWidth={1.6} />
             <h2

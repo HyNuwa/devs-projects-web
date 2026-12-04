@@ -18,6 +18,8 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
   --color-success: var(--success);
   --color-border: var(--border);
   --color-line: var(--line);
@@ -32,6 +34,7 @@
   --radius-lg: var(--dp-radius-lg);
   --radius-xl: var(--dp-radius-xl);
   --shadow-pop: var(--elevation-pop);
+  --shadow-pop-lg: var(--elevation-pop-lg);
 }
 
 :root {
@@ -52,6 +55,8 @@
   --accent-foreground: var(--dp-ink);
   --destructive: var(--dp-red);
   --destructive-foreground: var(--dp-surface);
+  --danger: var(--dp-danger);
+  --danger-foreground: var(--dp-surface);
   --success: var(--dp-green);
   --border: var(--dp-ink);
   --line: var(--dp-line);
@@ -63,4 +68,5 @@
   --ui-font-hand: var(--dp-font-hand);
   --ui-font-mono: var(--dp-font-mono);
   --elevation-pop: var(--dp-shadow-pop);
+  --elevation-pop-lg: var(--dp-shadow-pop-lg);
 }

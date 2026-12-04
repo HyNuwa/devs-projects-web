@@ -39,3 +39,10 @@ After verifying an access token, the API SHALL use the current role of the accou
 #### Scenario: Demoted admin requests a non-public photo
 - **WHEN** a demoted account uses its existing access token to request a non-public classified photo it could only see as an admin
 - **THEN** the API responds with 404 without requiring a token refresh
+
+### Requirement: Only supported sign-in methods are offered
+The sign-in and registration pages SHALL offer only the methods the backend supports, which today is email and password. They SHALL NOT show buttons for other providers (such as Google, Discord or GitHub) until the backend supports them.
+
+#### Scenario: Sign-in page
+- **WHEN** a visitor opens `/auth/login` or `/auth/register`
+- **THEN** the only way to continue is the email and password form, and no provider button is shown

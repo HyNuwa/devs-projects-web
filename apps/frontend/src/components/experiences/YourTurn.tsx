@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/shadcn';
 export function YourTurn() {
   return (
     <aside className="relative flex min-h-[15rem] flex-col overflow-hidden rounded-2xl border-[1.5px] border-foreground bg-[#FECDDD] p-5">
-      <p className="font-mono text-[0.66rem] font-extrabold uppercase tracking-[0.16em] text-[#C31B5E]">
+      <p className="font-sans text-xs font-extrabold uppercase tracking-[0.16em] text-[#C31B5E]">
         Tu turno
       </p>
       <h3 className="mt-2.5 max-w-[13rem] font-sans text-[1.375rem] font-extrabold leading-[1.08] tracking-[-0.035em] text-foreground">

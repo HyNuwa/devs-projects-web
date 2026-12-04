@@ -16,10 +16,10 @@ export function ChoiceLabel({
   return (
     <span
       className={cn(
-        'inline-flex min-h-10 items-center justify-center border px-3 py-2 text-center font-sans text-sm font-bold transition-colors peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring',
+        'inline-flex min-h-11 items-center justify-center rounded-md border-[1.5px] px-3 py-2 text-center font-sans text-sm font-bold transition-colors peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2',
         checked
           ? 'border-primary bg-primary text-primary-foreground'
-          : 'border-border bg-background text-foreground hover:bg-secondary',
+          : 'border-foreground bg-card text-foreground hover:bg-secondary',
         className,
       )}
     >

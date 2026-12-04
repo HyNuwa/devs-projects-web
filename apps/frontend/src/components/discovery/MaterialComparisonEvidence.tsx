@@ -68,7 +68,7 @@ export function MaterialCommunityEvidence({
       </span>
       <span
         aria-label={rating.accessibleName}
-        className="inline-flex items-center gap-1 font-mono font-bold text-primary"
+        className="inline-flex items-center gap-1 font-sans font-bold text-primary"
       >
         <Star aria-hidden="true" className="size-4" strokeWidth={1.8} />
         {rating.visibleText}

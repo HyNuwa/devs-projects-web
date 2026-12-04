@@ -23,4 +23,12 @@ describe('ChoiceLabel', () => {
       'bg-primary',
     );
   });
+
+  it('renders unchecked options as rounded white pills, as in the concept', () => {
+    render(<ChoiceLabel>Tarde</ChoiceLabel>);
+
+    const option = screen.getByText('Tarde');
+    expect(option).toHaveClass('rounded-md', 'bg-card', 'border-foreground', 'min-h-11');
+    expect(option).not.toHaveClass('bg-background');
+  });
 });
