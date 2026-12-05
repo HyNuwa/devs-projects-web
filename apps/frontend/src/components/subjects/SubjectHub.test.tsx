@@ -4,10 +4,15 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { api } from '@/lib/api';
-import { getMaterialDiscovery } from '@/lib/discovery-client';
+import {
+  getCourseReviewDiscovery,
+  getExamExperienceDiscovery,
+  getMaterialDiscovery,
+} from '@/lib/discovery-client';
 import { getSubjectExperiencesSummary } from '@/lib/experiences-client';
 import { summaryFixture } from '@/test/experiences';
 import { getTopMaterials, type TopMaterials } from '@/lib/ranking-client';
+import type { DiscoveryCourseReview, DiscoveryExamExperience } from '@/types/discovery';
 import type { SubjectHub as SubjectHubType } from '@/types/subject';
 
 import { SubjectHub } from './SubjectHub';
@@ -50,7 +55,12 @@ vi.mock('@/lib/experiences-client', async (importOriginal) => ({
 vi.mock('@/lib/discovery-client', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/discovery-client')>();
 
-  return { ...actual, getMaterialDiscovery: vi.fn() };
+  return {
+    ...actual,
+    getCourseReviewDiscovery: vi.fn(),
+    getExamExperienceDiscovery: vi.fn(),
+    getMaterialDiscovery: vi.fn(),
+  };
 });
 
 const subject: SubjectHubType = {
@@ -151,6 +161,56 @@ const top: TopMaterials = {
 
 afterEach(cleanup);
 
+/** The list requests, without the per-type count reads (limit 1). */
+const listRequests = () =>
+  vi
+    .mocked(getMaterialDiscovery)
+    .mock.calls.map(([query]) => query)
+    .filter((query) => query.limit !== 1);
+
+function review(id: string, createdAt: string, excerpt: string): DiscoveryCourseReview {
+  return {
+    academicYear: 2025,
+    attempt: 'PRIMERA_CURSADA',
+    author: { username: 'Anónimo' },
+    condition: 'REGULAR',
+    createdAt,
+    difficulty: 'MEDIA',
+    excerpt,
+    id,
+    professor: null,
+    professorName: null,
+    recommendation: 4,
+    shift: 'TARDE',
+    subject: {
+      code: 'ED-01',
+      href: '/materias/ED-01',
+      id: 'subject-1',
+      name: 'Estructuras de Datos',
+    },
+    updatedAt: createdAt,
+  };
+}
+
+function exam(id: string, createdAt: string, excerpt: string): DiscoveryExamExperience {
+  return {
+    author: { username: 'Anónimo' },
+    createdAt,
+    excerpt,
+    format: 'ESCRITO',
+    id,
+    session: 'DICIEMBRE',
+    subject: {
+      code: 'ED-01',
+      href: '/materias/ED-01',
+      id: 'subject-1',
+      name: 'Estructuras de Datos',
+    },
+    updatedAt: createdAt,
+    year: 2025,
+  };
+}
+
 describe('SubjectHub', () => {
   it('retains the subject also in the empty-materials call to action', async () => {
     vi.mocked(getMaterialDiscovery).mockResolvedValue({
@@ -158,7 +218,6 @@ describe('SubjectHub', () => {
       meta: { total: 0, page: 1, limit: 20, totalPages: 0 },
     });
     render(<SubjectHub code="ED-01" />);
-    await userEvent.setup().click(await screen.findByRole('tab', { name: /^Materiales/ }));
     await screen.findByText('Todavía no hay materiales públicos');
     screen
       .getAllByRole('link', { name: 'Subir material' })
@@ -192,6 +251,25 @@ describe('SubjectHub', () => {
       });
     mockHubRequests();
     vi.mocked(getTopMaterials).mockReset().mockResolvedValue(emptyTop);
+    vi.mocked(getCourseReviewDiscovery)
+      .mockReset()
+      .mockResolvedValue({
+        aggregate: { averageRecommendation: 4, reviewCount: 2 },
+        data: [
+          review('review-1', '2026-08-03T12:00:00.000Z', 'Las guías salvan el parcial.'),
+          review('review-2', '2026-06-01T12:00:00.000Z', 'Cursada exigente pero clara.'),
+        ],
+        meta: { limit: 3, page: 1, total: 2, totalPages: 1 },
+      } as never);
+    vi.mocked(getExamExperienceDiscovery)
+      .mockReset()
+      .mockResolvedValue({
+        data: [
+          exam('exam-1', '2026-07-10T12:00:00.000Z', 'Tomaron árboles AVL.'),
+          exam('exam-2', '2026-01-10T12:00:00.000Z', 'Final oral muy corto.'),
+        ],
+        meta: { limit: 3, page: 1, total: 2, totalPages: 1 },
+      } as never);
     vi.mocked(getMaterialDiscovery).mockResolvedValue({
       data: [
         {
@@ -307,13 +385,13 @@ describe('SubjectHub', () => {
     render(<SubjectHub code="ED-01" />);
 
     await screen.findByRole('heading', { name: 'Estructuras de Datos' });
-    await userEvent.setup().click(await screen.findByRole('tab', { name: 'Materiales (1)' }));
+    await screen.findByRole('link', { name: /parcial 1 resuelto/i });
 
     expect(screen.getByRole('link', { name: /parcial 1 resuelto/i })).toHaveAttribute(
       'href',
       '/materiales/material-1',
     );
-    expect(getMaterialDiscovery).toHaveBeenCalledWith({
+    expect(listRequests()).toContainEqual({
       limit: 20,
       page: 1,
       sort: 'RECENT',
@@ -326,7 +404,7 @@ describe('SubjectHub', () => {
     vi.mocked(getMaterialDiscovery).mockRejectedValueOnce(new Error('down'));
     render(<SubjectHub code="ED-01" />);
 
-    const panel = within(await screen.findByRole('tabpanel'));
+    const panel = within(await screen.findByRole('region', { name: 'Materiales' }));
     expect(await panel.findByRole('alert')).toHaveTextContent('No pudimos cargar los materiales');
     expect(panel.queryByText('No encontramos materiales para «parcial»')).not.toBeInTheDocument();
   });
@@ -336,7 +414,7 @@ describe('SubjectHub', () => {
     vi.mocked(getMaterialDiscovery).mockRejectedValueOnce(new Error('down'));
     render(<SubjectHub code="ED-01" />);
 
-    const panel = within(await screen.findByRole('tabpanel'));
+    const panel = within(await screen.findByRole('region', { name: 'Materiales' }));
     await userEvent.setup().click(await panel.findByRole('button', { name: 'Reintentar' }));
     expect(await panel.findByRole('link', { name: /parcial 1 resuelto/i })).toBeInTheDocument();
     expect(panel.queryByRole('alert')).not.toBeInTheDocument();
@@ -347,8 +425,10 @@ describe('SubjectHub', () => {
       sort: 'RELEVANCE',
       subjectId: subject.id,
     };
-    expect(vi.mocked(getMaterialDiscovery).mock.calls).toEqual([[request], [request]]);
-    expect(api.get).toHaveBeenCalledTimes(1);
+    expect(listRequests()).toEqual([request, request]);
+    expect(
+      vi.mocked(api.get).mock.calls.filter(([path]) => path === '/subjects/ED-01'),
+    ).toHaveLength(1);
   });
 
   it('still shows no matches for a successful search with no results', async () => {
@@ -359,7 +439,7 @@ describe('SubjectHub', () => {
     });
     render(<SubjectHub code="ED-01" />);
 
-    const panel = within(await screen.findByRole('tabpanel'));
+    const panel = within(await screen.findByRole('region', { name: 'Materiales' }));
     expect(await panel.findByText('No encontramos materiales para «parcial»')).toBeInTheDocument();
     expect(panel.queryByRole('alert')).not.toBeInTheDocument();
   });
@@ -380,7 +460,7 @@ describe('SubjectHub', () => {
     render(<SubjectHub code="ED-01" />);
 
     await screen.findByRole('heading', { name: 'Estructuras de Datos' });
-    await user.click(await screen.findByRole('tab', { name: 'Materiales (1)' }));
+    await screen.findByRole('link', { name: /parcial 1 resuelto/i });
     expect(screen.getByRole('link', { name: /parcial 1 resuelto/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));
@@ -395,7 +475,7 @@ describe('SubjectHub', () => {
     render(<SubjectHub code="ED-01" />);
 
     await screen.findByRole('heading', { name: 'Estructuras de Datos' });
-    await user.click(await screen.findByRole('tab', { name: 'Materiales (1)' }));
+    await screen.findByRole('link', { name: /parcial 1 resuelto/i });
 
     const section = screen.getByRole('region', { name: 'Más útiles este cuatrimestre' });
     const items = within(section).getAllByRole('listitem');
@@ -414,17 +494,16 @@ describe('SubjectHub', () => {
   });
 
   it('hides «Más útiles» when empty or when it cannot load', async () => {
-    const user = userEvent.setup();
     render(<SubjectHub code="ED-01" />);
     await screen.findByRole('heading', { name: 'Estructuras de Datos' });
-    await user.click(await screen.findByRole('tab', { name: 'Materiales (1)' }));
+    await screen.findByRole('link', { name: /parcial 1 resuelto/i });
     expect(screen.queryByRole('region', { name: 'Más útiles este cuatrimestre' })).toBeNull();
     cleanup();
 
     vi.mocked(getTopMaterials).mockRejectedValue(new Error('boom'));
     render(<SubjectHub code="ED-01" />);
     await screen.findByRole('heading', { name: 'Estructuras de Datos' });
-    await user.click(await screen.findByRole('tab', { name: 'Materiales (1)' }));
+    await screen.findByRole('link', { name: /parcial 1 resuelto/i });
     expect(screen.getByRole('link', { name: /parcial 1 resuelto/i })).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Más útiles este cuatrimestre' })).toBeNull();
   });
@@ -436,5 +515,161 @@ describe('SubjectHub', () => {
     const calls = vi.mocked(api.get).mock.calls.map(([path]) => String(path));
     expect(calls).not.toContain('/subjects/ED-01/reviews');
     expect(calls).not.toContain('/subjects/ED-01/exams');
+  });
+  it('shows one tile per material type with its count, linking to the filtered list', async () => {
+    const totals: Record<string, number> = { PARCIAL: 24, FINAL: 12, APUNTE: 0 };
+    vi.mocked(getMaterialDiscovery).mockImplementation(async (query) =>
+      query.limit === 1
+        ? ({
+            data: [],
+            meta: {
+              limit: 1,
+              page: 1,
+              total: totals[query.resourceType ?? ''] ?? 3,
+              totalPages: 1,
+            },
+          } as never)
+        : ({ data: [], meta: { limit: 20, page: 1, total: 0, totalPages: 0 } } as never),
+    );
+    navigation.query = 'q=arbol';
+    render(<SubjectHub code="ED-01" />);
+
+    const tiles = within(await screen.findByRole('navigation', { name: 'Tipos de material' }));
+    const parciales = await tiles.findByRole('link', { name: /Parciales.*24/ });
+    expect(parciales).toHaveAttribute('href', '/materias/ED-01?q=arbol&resourceType=PARCIAL');
+    expect(parciales).not.toHaveAttribute('aria-current');
+    expect(tiles.getByRole('link', { name: /Finales.*12/ })).toBeInTheDocument();
+    expect(tiles.getByRole('link', { name: /Guías de ejercicios/ })).toBeInTheDocument();
+    expect(tiles.getAllByRole('link')).toHaveLength(6);
+    expect(getMaterialDiscovery).toHaveBeenCalledWith({
+      limit: 1,
+      page: 1,
+      resourceType: 'PARCIAL',
+      subjectId: subject.id,
+    });
+  });
+
+  it('filters the list by the type in the URL and clears it from the active tile', async () => {
+    navigation.query = 'resourceType=PARCIAL';
+    render(<SubjectHub code="ED-01" />);
+
+    const active = await within(
+      await screen.findByRole('navigation', { name: 'Tipos de material' }),
+    ).findByRole('link', { name: /Parciales/ });
+    expect(active).toHaveAttribute('aria-current', 'true');
+    expect(active).toHaveAttribute('href', '/materias/ED-01');
+    expect(await screen.findByRole('heading', { level: 2, name: 'Parciales' })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(listRequests()).toContainEqual({
+        limit: 20,
+        page: 1,
+        resourceType: 'PARCIAL',
+        sort: 'RECENT',
+        subjectId: subject.id,
+      }),
+    );
+  });
+
+  it('shows each material as a card with its context and «Ver»', async () => {
+    vi.mocked(getMaterialDiscovery).mockResolvedValue({
+      data: [
+        {
+          academicYear: 2025,
+          downloadCount: 12,
+          fileType: 'application/pdf',
+          helpfulCount: 42,
+          id: 'material-1',
+          professor: { id: 'prof-1', name: 'Gómez' },
+          resourceType: 'PARCIAL',
+          title: 'Parcial 1 resuelto',
+        },
+        {
+          academicYear: null,
+          fileType: 'application/pdf',
+          helpfulCount: 0,
+          id: 'material-2',
+          professor: { id: 'prof-2', name: 'Dr. Juan Pérez' },
+          resourceType: 'FINAL',
+          title: 'Final julio',
+        },
+      ],
+      meta: { limit: 20, page: 1, total: 2, totalPages: 1 },
+    } as never);
+    render(<SubjectHub code="ED-01" />);
+
+    expect(await screen.findByText('Dr. Juan Pérez · PDF')).toBeInTheDocument();
+    const card = within(
+      (await screen.findByRole('heading', { level: 3, name: 'Parcial 1 resuelto' })).closest(
+        'article',
+      )!,
+    );
+    expect(card.getByText('Ciclo 2025 · Prof. Gómez · PDF')).toBeInTheDocument();
+    expect(card.getByText('42')).toBeInTheDocument();
+    expect(card.getByRole('link', { name: /Ver Parcial 1 resuelto/ })).toHaveAttribute(
+      'href',
+      '/materiales/material-1',
+    );
+  });
+
+  it('shows «Cómo les fue» with the three latest experiencias of the materia', async () => {
+    render(<SubjectHub code="ED-01" />);
+
+    const section = within(await screen.findByRole('region', { name: 'Cómo les fue' }));
+    expect(await section.findByText(/Las guías salvan el parcial/)).toBeInTheDocument();
+    expect(section.getByText(/Tomaron árboles AVL/)).toBeInTheDocument();
+    expect(section.getByText(/Cursada exigente pero clara/)).toBeInTheDocument();
+    expect(section.queryByText(/Final oral muy corto/)).toBeNull();
+    expect(section.getByRole('link', { name: /Ver las 58/ })).toHaveAttribute(
+      'href',
+      '/experiencias/ED-01',
+    );
+    expect(getCourseReviewDiscovery).toHaveBeenCalledWith({
+      limit: 3,
+      sort: 'RECENT',
+      subjectId: subject.id,
+    });
+    expect(section.queryByText(/me sirvió/i)).toBeNull();
+  });
+
+  it('keeps materials when the experiencias fail and retries only them', async () => {
+    vi.mocked(getCourseReviewDiscovery).mockRejectedValueOnce(new Error('down'));
+    const user = userEvent.setup();
+    render(<SubjectHub code="ED-01" />);
+
+    const section = within(await screen.findByRole('region', { name: 'Cómo les fue' }));
+    expect(await section.findByRole('alert')).toHaveTextContent(
+      'No pudimos cargar las experiencias',
+    );
+    expect(await screen.findByRole('link', { name: /parcial 1 resuelto/i })).toBeInTheDocument();
+    await user.click(section.getByRole('button', { name: 'Reintentar' }));
+    expect(await section.findByText(/Las guías salvan el parcial/)).toBeInTheDocument();
+  });
+
+  it('lists the cátedra with links and the write card actions', async () => {
+    const hub = vi.mocked(api.get).getMockImplementation()!;
+    vi.mocked(api.get).mockImplementation((path, ...rest) =>
+      path === '/subjects/ED-01'
+        ? Promise.resolve({
+            data: {
+              ...subject,
+              professors: [{ professor: { bio: null, id: 'prof-1', name: 'Ana Gómez' } }],
+            },
+          })
+        : hub(path, ...rest),
+    );
+    render(<SubjectHub code="ED-01" />);
+
+    const catedra = within(await screen.findByRole('region', { name: 'Cátedra' }));
+    expect(catedra.getByRole('link', { name: /Ana Gómez/ })).toHaveAttribute(
+      'href',
+      '/profesores/prof-1',
+    );
+    expect(catedra.getByText('AG')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Escribir reseña' })).toHaveAttribute(
+      'href',
+      '/materias/ED-01/resenar',
+    );
+    expect(screen.queryByRole('tablist')).toBeNull();
+    expect(screen.queryByText(/plan 20/i)).toBeNull();
   });
 });

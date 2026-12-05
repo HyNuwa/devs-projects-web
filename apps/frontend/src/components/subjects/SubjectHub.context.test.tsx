@@ -172,8 +172,7 @@ describe('SubjectHub: search within the materia', () => {
   it('keeps the query in the URL and searches only this materia', async () => {
     mocks.searchParams = new URLSearchParams('carrera=ii&q=parcial');
     render(<SubjectHub code="AL-01" />);
-    fireEvent.click(await screen.findByRole('tab', { name: /Materiales/ }));
-    const field = screen.getByRole('searchbox', { name: 'Buscar en Álgebra Lineal' });
+    const field = await screen.findByRole('searchbox', { name: 'Buscar en Álgebra Lineal' });
     expect(field).toHaveValue('parcial');
     await waitFor(() =>
       expect(getMaterialDiscovery).toHaveBeenCalledWith(

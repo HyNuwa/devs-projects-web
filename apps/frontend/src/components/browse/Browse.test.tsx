@@ -1,4 +1,5 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { CareerPage, FacultyPage, UniversityCard, UniversityPage } from '@/lib/catalog-client';
@@ -70,10 +71,54 @@ describe('UniversitiesView', () => {
     expect(items[1]).toHaveTextContent('7 facultades');
     expect(items[1]).toHaveTextContent('120 materiales');
     expect(screen.queryByText(/estudiantes|Próximamente|Avisame/i)).toBeNull();
-    expect(screen.getByRole('link', { name: /¿No está la tuya\?/ })).toHaveAttribute(
+    const closing = screen.getByRole('complementary', { name: '¿No está la tuya?' });
+    expect(within(closing).getByRole('link', { name: /Pedí tu carrera/ })).toHaveAttribute(
       'href',
       '/universidades/pedir',
     );
+  });
+
+  it('opens with the hero, the material search, the four steps and the location bar', () => {
+    render(<UniversitiesView universities={universities} />);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Elegí tu universidad');
+    const search = screen.getByRole('searchbox', { name: /Buscá/ });
+    expect(search).toHaveAttribute('name', 'q');
+    expect(search.closest('form')).toHaveAttribute('action', '/buscar');
+    const steps = within(screen.getByRole('list', { name: /pasos/i })).getAllByRole('listitem');
+    expect(steps.map((step) => step.textContent)).toEqual([
+      expect.stringContaining('Universidad'),
+      expect.stringContaining('Facultad'),
+      expect.stringContaining('Carrera'),
+      expect.stringContaining('Materia'),
+    ]);
+    const trail = screen.getByRole('navigation', { name: /ruta/i });
+    expect(within(trail).getByText('Universidades')).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('fills the action only for universidades with materials and shows initials', () => {
+    render(<UniversitiesView universities={universities} />);
+    const items = within(screen.getByRole('list', { name: 'Universidades' })).getAllByRole(
+      'listitem',
+    );
+    expect(within(items[0]).getByRole('link', { name: /Ver facultades/ })).toHaveAttribute(
+      'data-variant',
+      'outline',
+    );
+    expect(within(items[1]).getByRole('link', { name: /Ver facultades/ })).toHaveAttribute(
+      'data-variant',
+      'filled',
+    );
+    expect(items[1]).toHaveTextContent('UNJU');
+  });
+
+  it('features the ubicación’s universidad', () => {
+    mocks.ubicacion = { facultyId: 'f-fi', universityId: 'u-unju' };
+    render(<UniversitiesView universities={universities} />);
+    const items = within(screen.getByRole('list', { name: 'Universidades' })).getAllByRole(
+      'listitem',
+    );
+    expect(items[0]).toHaveTextContent('Tu ubicación');
+    expect(items[1]).not.toHaveTextContent('Tu ubicación');
   });
 
   it('puts the ubicación’s universidad first', () => {
@@ -149,6 +194,24 @@ describe('UniversityView', () => {
     );
     expect(within(trail).getByText(unju.shortName)).toHaveAttribute('aria-current', 'page');
   });
+
+  it('shows the two-tone name, real count chips, the kind and «Pedí tu carrera»', () => {
+    render(<UniversityView data={data} />);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Universidad Nacional de Jujuy',
+    );
+    expect(screen.getByText('2 unidades académicas')).toBeInTheDocument();
+    expect(screen.getByText('6 carreras', { selector: 'li' })).toBeInTheDocument();
+    expect(screen.getByText('120 materiales', { selector: 'li' })).toBeInTheDocument();
+    const items = within(screen.getByRole('list', { name: 'Facultades' })).getAllByRole('listitem');
+    expect(within(items[0]).getByText('Facultad')).toBeInTheDocument();
+    expect(within(items[0]).getByText('FI · UNJU')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Pedí tu carrera/ })).toHaveAttribute(
+      'href',
+      '/universidades/pedir',
+    );
+    expect(screen.queryByText(/estudiantes|Próximamente|Avisame|Activa/i)).toBeNull();
+  });
 });
 
 describe('FacultyView', () => {
@@ -171,6 +234,10 @@ describe('FacultyView', () => {
     render(<FacultyView data={data} />);
     const item = within(screen.getByRole('list', { name: 'Carreras' })).getByRole('listitem');
     expect(item).toHaveTextContent('49 materias');
+    expect(item).toHaveTextContent('5 años');
+    expect(item).toHaveTextContent('120 materiales');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Carreras de Ingeniería');
+    expect(screen.queryByText(/Plan 20|planes anteriores|vigente|Más consultada/i)).toBeNull();
     expect(within(item).getByRole('link', { name: /Ver materias/ })).toHaveAttribute(
       'href',
       '/universidades/unju/fi/ii',
@@ -245,7 +312,6 @@ describe('CareerView', () => {
     );
     expect(screen.getByRole('region', { name: '2.º año' })).toHaveTextContent('Bases de Datos');
     expect(screen.getByText('5 años')).toBeInTheDocument();
-    expect(screen.getByText('22 créditos')).toBeInTheDocument();
   });
 
   it('lists materias anuales first in their año', () => {
@@ -279,7 +345,7 @@ describe('CareerView', () => {
     expect(within(year1).getByRole('list', { name: 'Anual' })).toHaveTextContent('Anatomía');
   });
 
-  it('lists optativas by name in their own section after the last año', () => {
+  it('lists optativas by name in their own section after the last año', async () => {
     render(
       <CareerView
         data={{
@@ -298,6 +364,8 @@ describe('CareerView', () => {
       'optativas',
     ]);
     const optativas = screen.getByRole('region', { name: 'Optativas' });
+    expect(optativas).toHaveTextContent('Inteligencia Artificial · Robótica');
+    await userEvent.click(within(optativas).getByRole('button', { name: /Ver/ }));
     expect(
       within(optativas).getByRole('link', { name: /Inteligencia Artificial/ }),
     ).toHaveAttribute('href', '/materias/IA?carrera=ii');
@@ -334,6 +402,64 @@ describe('CareerView', () => {
     );
     expect(screen.getByText('Todavía no cargamos sus materias.')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Plan oficial/ })).toBeNull();
+  });
+
+  it('sums the carrera’s materiales in its summary', () => {
+    render(<CareerView data={data} />);
+    const summary = screen.getByRole('complementary', { name: /Plan de estudios/ });
+    expect(summary).toHaveTextContent(/materiales compartidos\s*4/);
+    expect(summary).toHaveTextContent(/créditos\s*22/);
+  });
+
+  const fiveYears: CareerPage = {
+    ...data,
+    subjects: [
+      ...data.subjects,
+      {
+        id: 's5',
+        code: 'SO',
+        name: 'Sistemas Operativos',
+        year: 3,
+        semester: 1,
+        credits: 6,
+        materialCount: 0,
+      },
+    ],
+  };
+
+  it('starts later años collapsed with their names, and opens them on demand', async () => {
+    render(<CareerView data={fiveYears} />);
+    const year3 = screen.getByRole('region', { name: '3.º año' });
+    expect(year3).toHaveTextContent('Sistemas Operativos');
+    expect(within(year3).queryByRole('link')).toBeNull();
+    const toggle = within(year3).getByRole('button', { name: /Ver/ });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(toggle);
+    expect(within(year3).getByRole('link', { name: /Sistemas Operativos/ })).toHaveAttribute(
+      'href',
+      '/materias/SO?carrera=ii',
+    );
+  });
+
+  it('filters by año chip and by search, and says when nothing matches', async () => {
+    render(<CareerView data={fiveYears} />);
+    await userEvent.click(screen.getByRole('button', { name: '3.º año', pressed: false }));
+    expect(screen.queryByRole('region', { name: '1.º año' })).toBeNull();
+    expect(
+      within(screen.getByRole('region', { name: '3.º año' })).getByRole('link', {
+        name: /Sistemas Operativos/,
+      }),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Todas' }));
+    await userEvent.type(screen.getByRole('searchbox', { name: /Buscá una materia/ }), 'bases');
+    expect(screen.getAllByRole('region').map((r) => r.getAttribute('aria-labelledby'))).toEqual([
+      'anio-2',
+    ]);
+    await userEvent.clear(screen.getByRole('searchbox', { name: /Buscá una materia/ }));
+    await userEvent.type(screen.getByRole('searchbox', { name: /Buscá una materia/ }), 'algebra');
+    expect(screen.getByRole('region', { name: '1.º año' })).toHaveTextContent('Álgebra Lineal');
+    await userEvent.type(screen.getByRole('searchbox', { name: /Buscá una materia/ }), 'zzz');
+    expect(screen.getByText(/Ninguna materia coincide/)).toBeInTheDocument();
   });
 
   it('shows the full trail up to the carrera', () => {

@@ -77,3 +77,65 @@ Clasificados SHALL offer a retry when the notice list request fails. Retrying SH
 #### Scenario: Reapply unchanged filters after failure
 - **WHEN** a notice list request fails and the visitor applies the same filters
 - **THEN** the listing makes a new request without requiring a URL change
+
+### Requirement: Listing hero and filter bar
+The Clasificados listing SHALL open with a hero holding its title, «Publicar algo», «Ver mis publicaciones» and the notice search, which applies together with the active filters. A single bar SHALL hold the Todo, Compra y venta and Tutorías views, category chips outside Tutorías, intent chips in Tutorías, and the list order. Choosing a chip SHALL change only that filter in the URL, keep the other active filters and restart pagination.
+
+#### Scenario: Pick a category chip
+- **WHEN** a visitor on `/clasificados?tab=items&q=libro&offset=24` chooses «Calculadoras»
+- **THEN** the URL becomes `/clasificados?tab=items&q=libro&category=CALCULATORS`
+
+#### Scenario: Search from the hero
+- **WHEN** a visitor types in the hero search and presses «Buscar»
+- **THEN** the listing applies the search together with the active filters
+
+### Requirement: Listing cards without ratings
+Cards SHALL show the notice intent as a chip and its publication time from the notice data. Tutoring cards SHALL show the author, materias, price, modality and schedule when supplied, and SHALL NOT show ratings, review counts or a contact channel.
+
+#### Scenario: Browse tutoring
+- **WHEN** a visitor opens Tutorías
+- **THEN** tutor cards show who publishes, the materias and the modality, with no stars or review counts
+
+### Requirement: Listing guidance per view
+Todo and Compra y venta SHALL show the safety panel and Tutorías SHALL show how tutoring works. On phones, the filters other than search and chips SHALL stay collapsed until opened or until one of them is active.
+
+#### Scenario: Open Tutorías on a phone
+- **WHEN** a visitor opens Tutorías at 390px without active filters
+- **THEN** the list follows the chips directly and «Filtros» opens the remaining filters
+
+### Requirement: Aviso ficha by intent
+The ficha of an item aviso SHALL show a breadcrumb to its category, its photos with thumbnails, its description, price, facts and publication time, who publishes with a link to their profile, and the safety advice. The ficha of a tutoring aviso SHALL show the author, title, facultad, modality, price, the materias with links to each materia, and the availability. Neither SHALL show ratings, review counts or a contact channel before the contact request.
+
+#### Scenario: Open an item aviso
+- **WHEN** a visitor opens a public aviso «Vendo» with two photos
+- **THEN** the ficha shows the first photo, a button for each photo and the link to the seller's profile, and no contact channel
+
+#### Scenario: Open a tutoring aviso with composed availability
+- **WHEN** a visitor opens a tutoring aviso whose schedule is «Lun y Mié · Tarde · cerca del parcial»
+- **THEN** the availability shows as a grid with Lunes and Miércoles marked in the afternoon and the detail «cerca del parcial»
+
+#### Scenario: Open a tutoring aviso with free-text availability
+- **WHEN** the schedule is «Martes»
+- **THEN** the ficha shows «Martes» as written and no grid
+
+### Requirement: Similar avisos in the ficha
+The ficha of an item aviso with a category SHALL list up to four other public avisos of that category, and SHALL show nothing when there are none or the list fails.
+
+#### Scenario: Similar avisos exclude the current one
+- **WHEN** the ficha of a «Calculadoras» aviso loads
+- **THEN** the similar avisos come from the public listing for «Calculadoras» and do not include the aviso being viewed
+
+### Requirement: Recover a failed notice detail
+The classified notice detail SHALL offer an in-place retry when a notice request fails, except when the notice is unavailable or the identifier is invalid. Changing the notice identifier or viewer SHALL start a fresh request without retaining the previous failure.
+
+#### Scenario: Retry a temporary failure
+- **WHEN** a notice detail request fails temporarily and the visitor chooses to retry
+- **THEN** the detail refetches the same notice without navigation and displays the notice if the request succeeds
+
+#### Scenario: Open an unavailable notice
+- **WHEN** the API indicates that a notice is unavailable or the identifier is invalid
+- **THEN** the detail shows «Aviso no disponible.» without a retry action
+
+#### Scenario: Change the notice or viewer after a failed request
+- **WHEN** the notice identifier or viewer changes after a failed request
+- **THEN** the detail requests the notice for the current viewer and displays the new result instead of the previous failure

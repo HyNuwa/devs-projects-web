@@ -73,7 +73,7 @@ export function SectionHeader({
       <div className="min-w-0">
         {eyebrow ? <SectionEyebrow className="mb-2.5">{eyebrow}</SectionEyebrow> : null}
         <h2
-          className="font-sans text-[1.625rem] font-extrabold leading-tight tracking-[-0.035em] text-foreground sm:text-[1.9375rem]"
+          className="font-sans text-[1.625rem] font-extrabold leading-tight tracking-[-0.035em] text-balance text-foreground sm:text-[1.9375rem]"
           id={id}
         >
           {title}
@@ -112,6 +112,12 @@ export const illustrations = {
   },
   gatoIdea: { src: '/assets/ilustraciones/gato-idea.webp', width: 300, height: 298 },
   heroTutoria: { src: '/assets/ilustraciones/hero-tutoria.webp', width: 760, height: 385 },
+  heroUniversidades: {
+    src: '/assets/ilustraciones/hero-universidades.webp',
+    width: 840,
+    height: 439,
+  },
+  heroIngenieria: { src: '/assets/ilustraciones/hero-ingenieria.webp', width: 820, height: 410 },
 } as const;
 
 export function Illustration({

@@ -39,8 +39,8 @@ test('publishes a sale, gates contact, saves privately and removes a paused avis
     await screen.getByLabel('Título', { exact: true }).fill(title);
     await screen.getByLabel('Descripción').fill('Calculadora con funda, funciona bien.');
     await screen.getByLabel('Facultad').selectOption({ value: facultyId });
-    await screen.getByLabel('Categoría').selectOption({ label: 'Calculadoras' });
-    await screen.getByLabel('Estado', { exact: true }).fill('Usada en buen estado');
+    await screen.getByRole('group', 'Categoría').getByText('Calculadoras', { exact: true }).tap();
+    await screen.getByRole('group', 'Estado').getByText('Usado', { exact: true }).tap();
     await screen.getByLabel('Precio en pesos').fill('12000');
     await screen.getByLabel('Dato de contacto').fill(contact);
     await browser.evaluate(async () => {
@@ -67,9 +67,9 @@ test('publishes a sale, gates contact, saves privately and removes a paused avis
     }
     await browser.waitForURL(/\/clasificados\/[0-9a-f-]{36}$/);
     await expect(screen.getByRole('heading', title)).toBeVisible();
-    await expect(screen.getByRole('img', 'Foto 1 del aviso')).toBeVisible();
+    await expect(screen.getByRole('img', 'Foto 1 de 1 del aviso')).toBeVisible();
     expect(await browser.evaluate(async () => {
-      const image = document.querySelector<HTMLImageElement>('img[alt="Foto 1 del aviso"]')!;
+      const image = document.querySelector<HTMLImageElement>('img[alt="Foto 1 de 1 del aviso"]')!;
       await image.decode();
       return [image.naturalWidth, image.naturalHeight];
     })).toEqual([640, 420]);
