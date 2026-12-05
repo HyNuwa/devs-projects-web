@@ -66,7 +66,7 @@ const decimalFormatter = new Intl.NumberFormat('es-AR', {
 function CardLabel({ children, id }: { children: React.ReactNode; id: string }) {
   return (
     <h2
-      className="font-sans text-xs font-extrabold uppercase tracking-[0.14em] text-muted-foreground"
+      className="font-sans text-xs font-extrabold uppercase tracking-[0.14em] text-balance text-muted-foreground"
       id={id}
     >
       {children}
@@ -130,6 +130,8 @@ export function TypeTiles({
   );
 }
 
+const honorifics = new Set(['ing', 'lic', 'dr', 'dra', 'prof', 'mg', 'arq', 'cpn', 'abog']);
+
 /** «application/pdf» → «PDF»; long or unknown MIME types are left out. */
 function formatOf(fileType: string | null | undefined): string | null {
   if (!fileType) return null;
@@ -138,11 +140,17 @@ function formatOf(fileType: string | null | undefined): string | null {
   return /^[a-z0-9]{2,4}$/.test(ext) ? ext.toUpperCase() : null;
 }
 
+/** «Gómez» → «Prof. Gómez»; a name that already carries a title («Dr. Juan Pérez») stays as is. */
+function professorLabel(name: string): string {
+  const first = name.trim().split(/\s+/)[0]?.replace(/\./g, '').toLowerCase() ?? '';
+  return honorifics.has(first) ? name : `Prof. ${name}`;
+}
+
 /** «Ciclo 2025 · Prof. Gómez · PDF», from the fields the material declares. */
 function materialContext(material: Material): string {
   return [
     material.academicYear ? `Ciclo ${material.academicYear}` : null,
-    material.professor?.name ? `Prof. ${material.professor.name}` : null,
+    material.professor?.name ? professorLabel(material.professor.name) : null,
     formatOf(material.fileType),
   ]
     .filter(Boolean)
@@ -165,7 +173,7 @@ export function MaterialCard({ material }: { material: Material }) {
         {resourceTypeLabel(material.resourceType)}
       </span>
       <div className="min-w-0">
-        <h3 className="font-sans text-base leading-tight font-extrabold tracking-[-0.02em] break-words text-card-foreground">
+        <h3 className="font-sans text-base leading-tight font-extrabold tracking-[-0.02em] text-pretty break-words text-card-foreground">
           {material.title}
         </h3>
         {context ? (
@@ -219,13 +227,13 @@ export function TopMaterials({
       className="rounded-2xl border-[1.5px] border-foreground bg-secondary p-4 sm:p-5"
     >
       <h3
-        className="flex items-center gap-2 font-sans text-lg font-extrabold text-foreground"
+        className="flex items-center gap-2 font-sans text-lg font-extrabold text-balance text-foreground"
         id="subject-top-materials"
       >
         <Sparkles aria-hidden="true" className="size-5 text-link" strokeWidth={1.9} />
         Más útiles este cuatrimestre
       </h3>
-      <ol className="mt-2 grid grid-cols-[minmax(0,1fr)]">
+      <ol className="mt-2 grid grid-cols-[minmax(0,1fr)] md:grid-cols-2 md:gap-x-6">
         {entries.map(({ rank, material, helpful }) => (
           <li className="flex min-h-11 items-center gap-3" key={material.id}>
             <span className="w-8 shrink-0 font-sans text-sm font-extrabold tabular-nums">
@@ -379,8 +387,6 @@ export function SubjectNumbers({
   );
 }
 
-const honorifics = new Set(['ing', 'lic', 'dr', 'dra', 'prof', 'mg', 'arq', 'cpn', 'abog']);
-
 /** «Ing. Ana Gómez» → «AG». */
 export function initialsOf(name: string): string {
   const words = name
@@ -446,7 +452,7 @@ export function WriteCard({ className, code }: { className?: string; code: strin
       )}
     >
       <h2
-        className="max-w-[13rem] font-sans text-xl leading-[1.12] font-extrabold tracking-[-0.03em] text-foreground"
+        className="max-w-[13rem] font-sans text-xl leading-[1.12] font-extrabold tracking-[-0.03em] text-balance text-foreground"
         id="subject-write"
       >
         ¿Ya la cursaste? Contá cómo te fue.

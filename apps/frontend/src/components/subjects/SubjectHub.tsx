@@ -77,10 +77,7 @@ function placementEyebrow(plan: Placement | null): string | null {
   return [
     ...(plan.year === null
       ? ['Optativa']
-      : [
-          `${plan.year}.º año`,
-          plan.semester === 0 ? 'Anual' : `${plan.semester}.º cuatrimestre`,
-        ]),
+      : [`${plan.year}.º año`, plan.semester === 0 ? 'Anual' : `${plan.semester}.º cuatrimestre`]),
     ...(plan.credits ? [`${plan.credits} créditos`] : []),
   ].join(' · ');
 }
@@ -308,7 +305,7 @@ export function SubjectHub({ code }: { code: string }) {
           <PageTitle
             accent={title.accent}
             breakBeforeAccent
-            className="mt-4 text-[2.375rem] leading-[0.95] tracking-[-0.055em] break-words sm:text-6xl lg:text-[4.375rem] lg:leading-[0.92]"
+            className="mt-4 text-[2.375rem] text-balance leading-[0.95] tracking-[-0.055em] break-words sm:text-6xl lg:text-[4.375rem] lg:leading-[0.92]"
             lead={title.lead}
           />
           <p className="mt-4 max-w-[600px] font-sans text-base leading-relaxed font-medium text-[#3D4459] sm:text-[1.0625rem]">
@@ -329,13 +326,22 @@ export function SubjectHub({ code }: { code: string }) {
           ) : null}
         </div>
         <div className="grid shrink-0 grid-cols-2 gap-2.5 sm:flex sm:flex-wrap lg:pb-1">
-          <Button asChild className="order-last sm:order-none" size="lg" variant="outline">
+          <Button
+            asChild
+            className="order-last px-3 whitespace-nowrap sm:order-none sm:px-6"
+            size="lg"
+            variant="outline"
+          >
             <Link href={`/materias/${encodedCode}/resenar`}>
               <PencilLine aria-hidden="true" className="size-4" />
               Escribir reseña
             </Link>
           </Button>
-          <Button asChild className="order-first sm:order-none" size="lg">
+          <Button
+            asChild
+            className="order-first px-3 whitespace-nowrap sm:order-none sm:px-6"
+            size="lg"
+          >
             <Link href={uploadHref}>
               <ArrowUp aria-hidden="true" className="size-4" />
               Subir material
@@ -369,7 +375,7 @@ export function SubjectHub({ code }: { code: string }) {
                   {filtered ? 'Recursos · filtrado' : 'Recursos'}
                 </SectionEyebrow>
                 <h2
-                  className="font-sans text-[1.625rem] leading-tight font-extrabold tracking-[-0.035em] text-foreground sm:text-[1.875rem]"
+                  className="font-sans text-[1.625rem] leading-tight font-extrabold tracking-[-0.035em] text-balance text-foreground sm:text-[1.875rem]"
                   id="subject-materials"
                 >
                   {resourceType ? resourceTypeLabel(resourceType, 'plural') : 'Materiales'}
@@ -382,9 +388,7 @@ export function SubjectHub({ code }: { code: string }) {
               </div>
               {currentMaterials?.status === 'ready' &&
               currentMaterials.total > currentMaterials.items.length ? (
-                <MoreLink href={searchHref}>
-                  Ver los {currentMaterials.total} en Buscar
-                </MoreLink>
+                <MoreLink href={searchHref}>Ver los {currentMaterials.total} en Buscar</MoreLink>
               ) : null}
             </div>
 

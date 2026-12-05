@@ -182,7 +182,12 @@ function review(id: string, createdAt: string, excerpt: string): DiscoveryCourse
     professorName: null,
     recommendation: 4,
     shift: 'TARDE',
-    subject: { code: 'ED-01', href: '/materias/ED-01', id: 'subject-1', name: 'Estructuras de Datos' },
+    subject: {
+      code: 'ED-01',
+      href: '/materias/ED-01',
+      id: 'subject-1',
+      name: 'Estructuras de Datos',
+    },
     updatedAt: createdAt,
   };
 }
@@ -195,7 +200,12 @@ function exam(id: string, createdAt: string, excerpt: string): DiscoveryExamExpe
     format: 'ESCRITO',
     id,
     session: 'DICIEMBRE',
-    subject: { code: 'ED-01', href: '/materias/ED-01', id: 'subject-1', name: 'Estructuras de Datos' },
+    subject: {
+      code: 'ED-01',
+      href: '/materias/ED-01',
+      id: 'subject-1',
+      name: 'Estructuras de Datos',
+    },
     updatedAt: createdAt,
     year: 2025,
   };
@@ -416,9 +426,9 @@ describe('SubjectHub', () => {
       subjectId: subject.id,
     };
     expect(listRequests()).toEqual([request, request]);
-    expect(vi.mocked(api.get).mock.calls.filter(([path]) => path === '/subjects/ED-01')).toHaveLength(
-      1,
-    );
+    expect(
+      vi.mocked(api.get).mock.calls.filter(([path]) => path === '/subjects/ED-01'),
+    ).toHaveLength(1);
   });
 
   it('still shows no matches for a successful search with no results', async () => {
@@ -512,7 +522,12 @@ describe('SubjectHub', () => {
       query.limit === 1
         ? ({
             data: [],
-            meta: { limit: 1, page: 1, total: totals[query.resourceType ?? ''] ?? 3, totalPages: 1 },
+            meta: {
+              limit: 1,
+              page: 1,
+              total: totals[query.resourceType ?? ''] ?? 3,
+              totalPages: 1,
+            },
           } as never)
         : ({ data: [], meta: { limit: 20, page: 1, total: 0, totalPages: 0 } } as never),
     );
@@ -568,11 +583,21 @@ describe('SubjectHub', () => {
           resourceType: 'PARCIAL',
           title: 'Parcial 1 resuelto',
         },
+        {
+          academicYear: null,
+          fileType: 'application/pdf',
+          helpfulCount: 0,
+          id: 'material-2',
+          professor: { id: 'prof-2', name: 'Dr. Juan Pérez' },
+          resourceType: 'FINAL',
+          title: 'Final julio',
+        },
       ],
-      meta: { limit: 20, page: 1, total: 1, totalPages: 1 },
+      meta: { limit: 20, page: 1, total: 2, totalPages: 1 },
     } as never);
     render(<SubjectHub code="ED-01" />);
 
+    expect(await screen.findByText('Dr. Juan Pérez · PDF')).toBeInTheDocument();
     const card = within(
       (await screen.findByRole('heading', { level: 3, name: 'Parcial 1 resuelto' })).closest(
         'article',
