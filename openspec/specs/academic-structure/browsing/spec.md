@@ -103,6 +103,17 @@ The header SHALL show the viewer's ubicación as universidad and facultad short 
 - **WHEN** a visitor who never chose opens the site
 - **THEN** the header invites them to choose their facultad and nothing on the page is filtered
 
+### Requirement: Refresh ubicación after a career save
+The header SHALL reflect a successful save of the student's carreras without a page reload, still preferring the device choice.
+
+#### Scenario: First carrera saved
+- **WHEN** a signed-in student with no device choice saves their first carrera cursando at FI-UNJU in «Mi carrera»
+- **THEN** the header changes from the invitation to choose to «UNJU · FI» without a page reload
+
+#### Scenario: Device choice survives career changes
+- **WHEN** a student who chose a different facultad on the device saves their first carrera cursando
+- **THEN** the header still shows their device choice
+
 ### Requirement: Search and rankings start at the ubicación
 When the viewer has an ubicación, search SHALL start limited to materials of that facultad, saying so, and SHALL offer «en todas» to search everywhere; the choice SHALL be part of the shareable search URL. `/ranking` SHALL start at the ubicación as described in reputation/rankings. The Experiencias landing (`/experiencias`) SHALL start at the ubicación's facultad, name it, and let the viewer narrow within it by carrera, año and type or change the ubicación from the page (see academic-community/experiences); the facultad SHALL NOT be part of its URL. Without an ubicación, search SHALL cover every facultad and the Experiencias landing SHALL show every facultad and invite the viewer to choose one.
 
