@@ -249,11 +249,15 @@ A reseña detail SHALL show «La materia según N reseñas» with the recomendac
 - **THEN** the final form opens with the narrative they had typed
 
 ### Requirement: Materia hub summary
-The materia hub SHALL replace its reseñas and finales tabs with a summary card showing the number of reseñas and of finales, the recomendación promedio and «aprobaron X de Y», the link «Ver experiencias →» to `/experiencias/<código>` and the two write actions; its materials tab SHALL stay as it is.
+The materia hub SHALL show, in its side column, the number of reseñas and of finales, the recomendación promedio, «aprobaron X de Y», the link «Ver experiencias →» to `/experiencias/<código>` and the two write actions. Below the materials it SHALL show «Cómo les fue» with the three most recent public reseñas and finales of the materia as experiencia cards. It SHALL NOT have reseñas or finales tabs.
 
 #### Scenario: Hub of a materia with experiencias
 - **WHEN** a visitor opens `/materias/<código>`
-- **THEN** the hub shows the materials and the experiencias summary card with its link, and no reseñas or finales tab
+- **THEN** the hub shows the materials, the summary figures with their link and «Cómo les fue», and no reseñas or finales tab
+
+#### Scenario: Experiencias fail to load
+- **WHEN** the experiencias request of the hub fails
+- **THEN** «Cómo les fue» offers a retry and the materials still show
 
 ### Requirement: Narrow viewports
 Below the desktop breakpoint the landing SHALL stack its sections in one column, with the carrera, año and type chips in horizontally scrollable rows and «Materias más comentadas» as a two-column grid of compact cards; the materia page SHALL show its four figures as a 2×2 grid, the bars, the tabs «Reseñas · N» / «Finales · N», the filters as chips and an «Escribir» button. Both experiencia forms SHALL show every field in one column, without the preview, with the publish button fixed at the bottom of the screen. Nothing SHALL overflow horizontally at 390px wide.
