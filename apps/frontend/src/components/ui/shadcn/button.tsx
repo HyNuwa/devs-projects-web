@@ -8,7 +8,8 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: 'border-primary bg-primary text-primary-foreground hover:bg-primary/90',
+        // Hover darkens to the link blue: white text stays above 4.5:1 (primary/90 gives 4.44).
+        primary: 'border-primary bg-primary text-primary-foreground hover:bg-link',
         secondary:
           'border-secondary bg-secondary text-secondary-foreground hover:border-foreground/20',
         // Concept secondary action: white with a navy outline.
@@ -18,7 +19,7 @@ const buttonVariants = cva(
         destructive: 'border-danger bg-danger text-danger-foreground hover:bg-danger/90',
         // The canvas' emphasized action (Subir): navy outline with a hard offset shadow
         // that collapses on press.
-        pop: 'border-foreground bg-primary text-primary-foreground shadow-pop hover:bg-primary/90 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none',
+        pop: 'border-foreground bg-primary text-primary-foreground shadow-pop hover:bg-link active:translate-x-[3px] active:translate-y-[3px] active:shadow-none',
       },
       size: {
         sm: 'min-h-11 px-4 text-[0.8125rem]',

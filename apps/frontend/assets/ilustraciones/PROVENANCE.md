@@ -1,12 +1,12 @@
-# Portada illustrations
+# Concept illustrations
 
-The seven illustrations in `public/assets/ilustraciones/*.webp` come from the owner's UI concept and are used on the Portada (`/`). This record follows `openspec/specs/frontend/pixel-notebook-interface/spec.md` («Governed third-party and generated assets»).
+The illustrations in `public/assets/ilustraciones/*.webp` come from the owner's UI concept (concepto de UI del owner) and are used on the Portada (`/`) and Clasificados (`/clasificados`). This record follows `openspec/specs/frontend/pixel-notebook-interface/spec.md` («Governed third-party and generated assets»).
 
 - **Provider / creator**: concepto de UI del owner (artifact VwRuyScjfH3AjjpF2SPYaU), the «DevsProject · Home» canvas copied into `design/canvas/home/project/`.
-- **Rights**: pending the owner's confirmation of usage rights before the change merges. No third-party attribution is known to be required.
-- **Acquired**: 2026-12-04 (change `home-concept-parity`).
+- **Rights**: the owner confirmed the concept illustrations are theirs (2026-12-05). No third-party attribution is known to be required.
+- **Acquired**: 2026-12-04 (change `home-concept-parity`); `gato-birrete-laptop`, `gato-idea` and `hero-tutoria` on 2026-12-05 (change `classifieds-concept-parity`).
 - **Modifications**: palette PNG converted to lossless WebP (RGBA, method 6) at the source size; no resizing, cropping or retouching. Width and height are fixed in `components/home/home-ui.tsx` (`illustrations`).
-- **Consuming routes**: `/` only.
+- **Consuming routes**: `/` and `/clasificados`.
 - **Not adopted**: the concept's event flyers (`flyer-*.jpg`) and classifieds photos (`mini-*.png`) are mock data and are never shown as real content.
 
 | File | Size (px) | Source | Source SHA-256 | Bytes |
@@ -18,3 +18,6 @@ The seven illustrations in `public/assets/ilustraciones/*.webp` come from the ow
 | `gato-cargando.webp` | 420x408 | `design/canvas/home/project/gato-cargando.png` | `6fb8282685483d140a9e51bc7ff7628f16fa8f1f347b6ee1b63d95478c10762b` | 19810 |
 | `hero-tutorias.webp` | 760x354 | `design/canvas/home/project/hero-tutorias.png` | `f27417113ec7ddc2f08fadd752d3e9ae140d228c833381de7e6f0bce16b54c65` | 32452 |
 | `gato-checklist.webp` | 330x311 | `design/canvas/home/project/gato-checklist.png` | `f0f05f253dc570d612cb1d2d9081d8577081e565a91e3e8489324a4130447556` | 10136 |
+| `gato-birrete-laptop.webp` | 360x275 | `design/canvas/home/project/gato-birrete-laptop.png` | `2aedb1a41686242057373db55ae432e92a97b2e1f45d7a40a549606490760644` | 9810 |
+| `gato-idea.webp` | 300x298 | `design/canvas/home/project/gato-idea.png` | `023b89b9bb6236fadc04df3d2f35d174cd34a407e0d988d465e967ac50855abf` | 9452 |
+| `hero-tutoria.webp` | 760x385 | `design/canvas/home/project/hero-tutoria.png` | `1e5f39d44b51fd6fc69fd59fdda13f667a809ee1da752429b20224a5e7d13160` | 23004 |
