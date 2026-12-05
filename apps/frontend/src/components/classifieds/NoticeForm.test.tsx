@@ -1,4 +1,5 @@
 import { api } from '@/lib/api';
+import type { EditableNotice } from '@/lib/classifieds-client';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -131,6 +132,50 @@ it('fills at most five photo slots and frees a slot when a photo is removed', as
   await userEvent.click(within(slots).getByRole('button', { name: 'Quitar foto 2' }));
   expect(within(slots).getAllByRole('img', { name: /^Foto nueva/ })).toHaveLength(4);
   expect(within(slots).getByLabelText('Agregar más')).toBeInTheDocument();
+});
+
+it('lets an editor replace all five saved photos without marking them for removal', async () => {
+  const notice: EditableNotice = {
+    id: 'n1',
+    title: 'Calculadora científica',
+    description: 'Funciona bien.',
+    intent: 'SELL',
+    category: 'CALCULATORS',
+    condition: 'Usada',
+    delivery: null,
+    modality: null,
+    schedule: null,
+    price: 1000,
+    priceMode: 'FIXED',
+    facultyId: 'faculty',
+    faculty: { id: 'faculty', shortName: 'FI' },
+    authorId: 'author',
+    author: { username: 'ana', displayName: 'Ana' },
+    subjects: [],
+    photos: Array.from({ length: 5 }, (_, position) => ({ id: `photo-${position}`, position })),
+    saved: false,
+    expiresAt: '2027-01-01T00:00:00.000Z',
+    status: 'PUBLISHED',
+    availability: 'ACTIVE',
+    reviewReason: null,
+    contactMethod: 'EMAIL',
+    contactValue: 'ana@example.com',
+  };
+  vi.mocked(api.get).mockResolvedValue({ data: notice });
+  render(<NoticeForm id="n1" />);
+
+  const slots = within(await screen.findByRole('group', { name: 'Fotos' }));
+  expect(slots.getAllByRole('img', { name: /^Foto \d actual$/ })).toHaveLength(5);
+  const removeCurrent = screen.getByRole('checkbox', { name: 'Quitar fotos actuales' });
+  expect(removeCurrent).not.toBeChecked();
+  await userEvent.upload(
+    slots.getByLabelText('Cambiar fotos'),
+    new File(['x'], 'reemplazo.png', { type: 'image/png' }),
+  );
+
+  expect(slots.queryByRole('img', { name: /^Foto \d actual$/ })).not.toBeInTheDocument();
+  expect(slots.getByLabelText('Agregar más')).toBeInTheDocument();
+  expect(removeCurrent).not.toBeChecked();
 });
 
 async function fillTutoring() {
