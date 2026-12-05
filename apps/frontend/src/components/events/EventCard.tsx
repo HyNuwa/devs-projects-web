@@ -9,7 +9,7 @@ import { EventCover } from './EventCover';
 import { eventCategoryStyles } from './event-labels';
 
 const pill =
-  'inline-flex items-center gap-[5px] whitespace-nowrap rounded-full border-[1.5px] px-[9px] py-[3px] font-sans text-[0.6875rem] font-extrabold';
+  'inline-flex items-center gap-[5px] whitespace-nowrap rounded-full border-[1.5px] px-[9px] py-[3px] font-sans text-xs font-extrabold';
 
 /** The ficha of the entry's evento with the entry's fecha selected. */
 export function fichaHref(entry: EventEntry) {
@@ -75,15 +75,16 @@ export function EventBackingLabel({ backing }: Pick<EventEntry, 'backing'>) {
  * One entry of the eventos listing (openspec events/discovery «Eventos
  * listing»), from the canvas `tarjeta()`: the cover, the title linking to the
  * ficha with that fecha selected, tipo, facultad, fecha, place, the Me
- * interesa count and «Gratis».
+ * interesa count and «Gratis». The title link stretches over the whole card,
+ * so the card is one touch target.
  */
 export function EventCard({ className, entry }: { className?: string; entry: EventEntry }) {
   return (
-    <article className={cn('flex flex-col', className)}>
+    <article className={cn('relative flex flex-col', className)}>
       <EntryCover entry={entry} />
       <h3 className="mt-3 font-sans text-[1.03125rem] font-extrabold leading-[1.22] tracking-[-0.02em] text-foreground">
         <Link
-          className="outline-none transition-colors hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="outline-none transition-colors after:absolute after:inset-0 after:rounded-2xl after:content-[''] hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           href={fichaHref(entry)}
         >
           {entry.title}
@@ -104,7 +105,7 @@ export function EventCard({ className, entry }: { className?: string; entry: Eve
           </span>
         ) : null}
       </div>
-      <p className="mt-2 font-sans text-[0.71875rem] font-bold uppercase leading-normal tracking-[0.06em] text-muted-foreground">
+      <p className="mt-2 font-sans text-xs font-bold uppercase leading-normal tracking-[0.06em] text-muted-foreground">
         <time dateTime={entry.startsAt}>{jujuyEntryLabel(entry.startsAt)}</time>
         {' · '}
         <abbr className="no-underline" title={entry.faculty.name}>
