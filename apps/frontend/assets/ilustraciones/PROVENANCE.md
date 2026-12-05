@@ -1,12 +1,12 @@
 # Concept illustrations
 
-The illustrations in `public/assets/ilustraciones/*.webp` come from the owner's UI concept (concepto de UI del owner) and are used on the Portada (`/`) and Clasificados (`/clasificados`). This record follows `openspec/specs/frontend/pixel-notebook-interface/spec.md` («Governed third-party and generated assets»).
+The illustrations in `public/assets/ilustraciones/*.webp` come from the owner's UI concept (concepto de UI del owner) and are used on the Portada (`/`), Clasificados (`/clasificados`) and the browsing steps (`/universidades/**`). This record follows `openspec/specs/frontend/pixel-notebook-interface/spec.md` («Governed third-party and generated assets»).
 
 - **Provider / creator**: concepto de UI del owner (artifact VwRuyScjfH3AjjpF2SPYaU), the «DevsProject · Home» canvas copied into `design/canvas/home/project/`.
 - **Rights**: the owner confirmed the concept illustrations are theirs (2026-12-05). No third-party attribution is known to be required.
-- **Acquired**: 2026-12-04 (change `home-concept-parity`); `gato-birrete-laptop`, `gato-idea` and `hero-tutoria` on 2026-12-05 (change `classifieds-concept-parity`).
+- **Acquired**: 2026-12-04 (change `home-concept-parity`); `gato-birrete-laptop`, `gato-idea` and `hero-tutoria` on 2026-12-05 (change `classifieds-concept-parity`); `hero-universidades` and `hero-ingenieria` on 2026-12-05 (change `browse-concept-parity`).
 - **Modifications**: palette PNG converted to lossless WebP (RGBA, method 6) at the source size; no resizing, cropping or retouching. Width and height are fixed in `components/home/home-ui.tsx` (`illustrations`).
-- **Consuming routes**: `/` and `/clasificados`.
+- **Consuming routes**: `/`, `/clasificados` and `/universidades/**`.
 - **Not adopted**: the concept's event flyers (`flyer-*.jpg`) and classifieds photos (`mini-*.png`) are mock data and are never shown as real content.
 
 | File | Size (px) | Source | Source SHA-256 | Bytes |
@@ -21,3 +21,5 @@ The illustrations in `public/assets/ilustraciones/*.webp` come from the owner's 
 | `gato-birrete-laptop.webp` | 360x275 | `design/canvas/home/project/gato-birrete-laptop.png` | `2aedb1a41686242057373db55ae432e92a97b2e1f45d7a40a549606490760644` | 9810 |
 | `gato-idea.webp` | 300x298 | `design/canvas/home/project/gato-idea.png` | `023b89b9bb6236fadc04df3d2f35d174cd34a407e0d988d465e967ac50855abf` | 9452 |
 | `hero-tutoria.webp` | 760x385 | `design/canvas/home/project/hero-tutoria.png` | `1e5f39d44b51fd6fc69fd59fdda13f667a809ee1da752429b20224a5e7d13160` | 23004 |
+| `hero-universidades.webp` | 840x439 | `design/canvas/home/project/hero-universidades.png` | `457b06f6799eea8507efeb2496f9ba60696a70535b452409f0fafc79ed4ea78f` | 27002 |
+| `hero-ingenieria.webp` | 820x410 | `design/canvas/home/project/hero-ingenieria.png` | `87cd22ffbae28ee46c5ba142975b429ae22b5b7d8aa4b2629b9c77ad251c830b` | 36336 |
