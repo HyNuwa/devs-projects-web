@@ -73,7 +73,7 @@ export function SectionHeader({
       <div className="min-w-0">
         {eyebrow ? <SectionEyebrow className="mb-2.5">{eyebrow}</SectionEyebrow> : null}
         <h2
-          className="font-sans text-[1.625rem] font-extrabold leading-tight tracking-[-0.035em] text-foreground sm:text-[1.9375rem]"
+          className="font-sans text-[1.625rem] font-extrabold leading-tight tracking-[-0.035em] text-balance text-foreground sm:text-[1.9375rem]"
           id={id}
         >
           {title}
