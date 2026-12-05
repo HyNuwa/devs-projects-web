@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { DeclaredCareer } from '@/lib/study-plans-client';
+
 const mocks = vi.hoisted(() => ({ getMyCareers: vi.fn() }));
 
 vi.mock('@/lib/study-plans-client', async (importOriginal) => ({
@@ -21,7 +23,12 @@ const unsaFi: Ubicacion = {
   facultyShortName: 'FI',
 };
 
-const career = (careerId: string, status: string, declaredAt: string, faculty: string) => ({
+const career = (
+  careerId: string,
+  status: DeclaredCareer['status'],
+  declaredAt: string,
+  faculty: string,
+): DeclaredCareer => ({
   careerId,
   status,
   declaredAt,
@@ -65,6 +72,35 @@ describe('ubicación', () => {
     await useUbicacionStore.getState().load(true);
     expect(useUbicacionStore.getState().ubicacion).toEqual(unsaFi);
     expect(useUbicacionStore.getState().myCareers).toHaveLength(1);
+  });
+
+  it('keeps the explicit device choice when the saved carreras change', async () => {
+    await useUbicacionStore.getState().load(true);
+    useUbicacionStore.getState().choose(unsaFi);
+    const careers = [career('c-one', 'ACTIVE', '2026-03-01T00:00:00.000Z', 'fi')];
+    useUbicacionStore.getState().setMyCareers(careers);
+
+    expect(useUbicacionStore.getState()).toMatchObject({ ubicacion: unsaFi, myCareers: careers });
+  });
+
+  it('does not overwrite a saved carrera with a pending initial response', async () => {
+    let resolveCareers!: (careers: DeclaredCareer[]) => void;
+    mocks.getMyCareers.mockReturnValue(
+      new Promise<DeclaredCareer[]>((resolve) => {
+        resolveCareers = resolve;
+      }),
+    );
+    const loading = useUbicacionStore.getState().load(true);
+    const careers = [career('c-one', 'ACTIVE', '2026-03-01T00:00:00.000Z', 'fi')];
+    useUbicacionStore.getState().setMyCareers(careers);
+    resolveCareers([]);
+    await loading;
+
+    expect(useUbicacionStore.getState()).toMatchObject({
+      ubicacion: { universityShortName: 'UNJU', facultyShortName: 'FI' },
+      myCareers: careers,
+      ready: true,
+    });
   });
 
   it('gives a visitor their device choice, or nothing', async () => {

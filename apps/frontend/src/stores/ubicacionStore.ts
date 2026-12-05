@@ -23,6 +23,7 @@ type UbicacionState = {
   ready: boolean;
   /** Resolves the ubicación once per session: device choice, then first carrera cursando. */
   load: (signedIn: boolean) => Promise<void>;
+  setMyCareers: (careers: DeclaredCareer[]) => void;
   /** A choice made in the selector: remembered on this device only. */
   choose: (ubicacion: Ubicacion) => void;
 };
@@ -62,32 +63,43 @@ function fromCareer(career: DeclaredCareer | null): Ubicacion | null {
 }
 
 let loadedFor: boolean | null = null;
+let deviceChoice: Ubicacion | null = null;
+let pendingLoad: object | null = null;
 
-export const useUbicacionStore = create<UbicacionState>((set) => ({
+export const useUbicacionStore = create<UbicacionState>((set, get) => ({
   ubicacion: null,
   myCareers: [],
   ready: false,
   load: async (signedIn) => {
     if (loadedFor === signedIn) return;
     loadedFor = signedIn;
-    const device = readDevice();
+    deviceChoice ??= readDevice();
     if (!signedIn) {
-      set({ ubicacion: device, myCareers: [], ready: true });
+      pendingLoad = null;
+      set({ ubicacion: deviceChoice, myCareers: [], ready: true });
       return;
     }
+    const request = {};
+    pendingLoad = request;
     let myCareers: DeclaredCareer[] = [];
     try {
       myCareers = await getMyCareers({ skipAuthRedirect: true });
     } catch {
       // Without the list the device choice still applies.
     }
+    if (pendingLoad === request) get().setMyCareers(myCareers);
+  },
+  setMyCareers: (myCareers) => {
+    if (loadedFor !== true) return;
+    pendingLoad = null;
     set({
-      ubicacion: device ?? fromCareer(firstCareerCursando(myCareers)),
+      ubicacion: deviceChoice ?? fromCareer(firstCareerCursando(myCareers)),
       myCareers,
       ready: true,
     });
   },
   choose: (ubicacion) => {
+    deviceChoice = ubicacion;
     writeDevice(ubicacion);
     set({ ubicacion });
   },
@@ -96,5 +108,7 @@ export const useUbicacionStore = create<UbicacionState>((set) => ({
 /** Test-only: forget what was loaded so each test starts clean. */
 export function resetUbicacionStore() {
   loadedFor = null;
+  deviceChoice = null;
+  pendingLoad = null;
   useUbicacionStore.setState({ ubicacion: null, myCareers: [], ready: false });
 }
