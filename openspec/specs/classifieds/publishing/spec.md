@@ -50,3 +50,10 @@ The tutoring notice subject picker SHALL distinguish loading, failure and ready 
 #### Scenario: Retry subjects while drafting a tutor notice
 - **WHEN** the subject catalog fails while an author drafts a tutoring notice
 - **THEN** the form shows an error by the subject picker and the author can retry and select a subject without re-entering the draft
+
+### Requirement: Load subjects for tutoring intents only
+The notice form SHALL request the subject catalog only when the Materias picker is shown.
+
+#### Scenario: Choose a tutoring intent in a new notice
+- **WHEN** an author uses Vendo or Busco and then chooses Ofrezco tutoría or Busco tutor
+- **THEN** the form does not request the subject catalog for the item intents and loads it when the Materias picker appears
