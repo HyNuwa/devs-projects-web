@@ -11,6 +11,8 @@ describe('DiscoveryService', () => {
     subject: { findMany: jest.fn() },
     material: { findMany: jest.fn() },
   };
+  const eventListing = { search: jest.fn().mockResolvedValue([]) };
+  const classifieds = { search: jest.fn().mockResolvedValue([]) };
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -21,11 +23,11 @@ describe('DiscoveryService', () => {
         { provide: PrismaService, useValue: prisma },
         {
           provide: EventListingService,
-          useValue: { search: jest.fn().mockResolvedValue([]) },
+          useValue: eventListing,
         },
         {
           provide: ClassifiedDiscoveryService,
-          useValue: { search: jest.fn().mockResolvedValue([]) },
+          useValue: classifieds,
         },
       ],
     }).compile();
@@ -108,6 +110,50 @@ describe('DiscoveryService', () => {
         take: 4,
       }),
     );
+    expect(eventListing.search).toHaveBeenCalledWith(
+      '  ÁLGORITMOS ',
+      4,
+      undefined,
+    );
+    expect(classifieds.search).toHaveBeenCalledWith(
+      '  ÁLGORITMOS ',
+      4,
+      undefined,
+    );
+  });
+
+  it('solo consulta materias en el alcance subjects', async () => {
+    const facultyId = '30000000-0000-4000-8000-000000000001';
+    const subject = { id: 'subject-1', code: '06', name: 'Álgebra' };
+    const query = {
+      q: 'Álgebra',
+      limit: 8,
+      facultyId,
+      scope: 'subjects' as const,
+    };
+    prisma.subject.findMany.mockResolvedValue([
+      { ...subject, searchKey: 'algebra 06' },
+    ]);
+    prisma.material.findMany.mockResolvedValue([]);
+
+    const result = await service.getSuggestions(query);
+
+    expect(prisma.material.findMany).not.toHaveBeenCalled();
+    expect(eventListing.search).not.toHaveBeenCalled();
+    expect(classifieds.search).not.toHaveBeenCalled();
+    expect(prisma.subject.findMany).toHaveBeenCalledTimes(1);
+    expect(prisma.subject.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { searchKey: { contains: 'algebra' }, facultyId },
+        take: 8,
+      }),
+    );
+    expect(result).toEqual({
+      subjects: [{ kind: 'SUBJECT', ...subject }],
+      materials: [],
+      events: [],
+      classifieds: [],
+    });
   });
 
   it('no expone resultados que no coincidan con la consulta actual', async () => {

@@ -41,7 +41,7 @@ function DayDialog({ date, entries }: { date: string; entries: EventEntry[] }) {
     <Dialog.Root>
       <Dialog.Trigger asChild>
         <button
-          className="mt-auto self-start rounded-sm font-mono text-[0.625rem] font-extrabold uppercase leading-tight tracking-[0.06em] text-primary outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring sm:text-[0.6875rem]"
+          className="mt-auto self-start rounded-sm font-sans text-xs font-extrabold uppercase leading-tight tracking-[0.06em] text-primary outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring sm:text-xs"
           type="button"
         >
           Ver todo el día
@@ -49,13 +49,13 @@ function DayDialog({ date, entries }: { date: string; entries: EventEntry[] }) {
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-foreground/35 backdrop-blur-[1px]" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 grid w-[min(28rem,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] -translate-x-1/2 -translate-y-1/2 gap-3 overflow-y-auto rounded-2xl border-[1.5px] border-foreground bg-card p-5 text-card-foreground shadow-[6px_6px_0_var(--dp-ink)] outline-none sm:p-6">
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 grid w-[min(28rem,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] -translate-x-1/2 -translate-y-1/2 gap-3 overflow-y-auto rounded-2xl border-[1.5px] border-foreground bg-card p-5 text-card-foreground shadow-pop-lg outline-none sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
               <Dialog.Title className="font-sans text-3xl font-extrabold leading-[0.95] tracking-[-0.05em]">
                 {longDayLabel(date)}
               </Dialog.Title>
-              <Dialog.Description className="mt-2 font-mono text-xs font-extrabold uppercase tracking-[0.06em] text-muted-foreground">
+              <Dialog.Description className="mt-2 font-sans text-xs font-extrabold uppercase tracking-[0.06em] text-muted-foreground">
                 {entries.length} eventos
               </Dialog.Description>
             </div>
@@ -72,7 +72,7 @@ function DayDialog({ date, entries }: { date: string; entries: EventEntry[] }) {
                 key={entry.dateId}
               >
                 <time
-                  className="w-12 shrink-0 pt-0.5 font-mono text-xs font-extrabold text-secondary-foreground"
+                  className="w-12 shrink-0 pt-0.5 font-sans text-xs font-extrabold text-secondary-foreground"
                   dateTime={entry.startsAt}
                 >
                   {jujuyDateParts(entry.startsAt).time}
@@ -87,7 +87,7 @@ function DayDialog({ date, entries }: { date: string; entries: EventEntry[] }) {
                   <div className="mt-1.5">
                     <TipoPill category={entry.category} />
                   </div>
-                  <p className="mt-1.5 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.04em] text-muted-foreground">
+                  <p className="mt-1.5 font-sans text-xs font-bold uppercase tracking-[0.04em] text-muted-foreground">
                     {entry.modality === 'VIRTUAL' ? 'Virtual' : entry.place}
                   </p>
                 </div>
@@ -118,7 +118,7 @@ function DayCell({ date, entries, today }: { date: string; entries: EventEntry[]
         className={cn(
           'flex h-full min-h-24 flex-col gap-1 rounded-xl border-[1.5px] p-1 sm:min-h-[118px] sm:gap-1.5 sm:px-2.5 sm:py-2',
           entries.length > 0 ? 'border-foreground bg-card' : 'border-[#E4DCCB] bg-card/55',
-          isToday && 'border-2 border-primary bg-card shadow-[3px_3px_0_var(--dp-ink)]',
+          isToday && 'border-2 border-primary bg-card shadow-pop',
           past && 'opacity-60',
         )}
       >
@@ -179,7 +179,7 @@ function MonthGrid({
         <tr>
           {CALENDAR_WEEKDAYS.map((weekday) => (
             <th
-              className="pb-1 text-center font-mono text-[0.625rem] font-extrabold uppercase tracking-[0.08em] text-muted-foreground sm:text-[0.6875rem]"
+              className="pb-1 text-center font-sans text-xs font-extrabold uppercase tracking-[0.08em] text-muted-foreground sm:text-xs"
               key={weekday}
               scope="col"
             >
@@ -275,7 +275,7 @@ export function EventsCalendar() {
   const [monthName, year] = monthTitle(month).split(' ');
 
   return (
-    <div className="mx-auto w-full max-w-[1180px] px-4 py-8 sm:px-6 sm:py-10">
+    <div className="page-container py-8 sm:py-10">
       <EventsHeader />
 
       <EventFilterBar
@@ -293,7 +293,7 @@ export function EventsCalendar() {
             id={titleId}
           >
             <span className="uppercase">{monthName}</span>{' '}
-            <span className="font-mono text-xs font-extrabold tracking-[0.08em] text-muted-foreground">
+            <span className="font-sans text-xs font-extrabold tracking-[0.08em] text-muted-foreground">
               {year}
             </span>
           </h2>

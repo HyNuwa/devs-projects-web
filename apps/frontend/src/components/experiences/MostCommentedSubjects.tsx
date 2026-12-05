@@ -12,11 +12,11 @@ import type { ExperiencesOverview } from '@/lib/experiences-client';
 type MostCommentedItem = ExperiencesOverview['mostCommented']['items'][number];
 
 const difficultyTone = {
-  MUY_BAJA: 'bg-[#E1F5E4] text-[#1F7A37]',
-  BAJA: 'bg-[#E1F5E4] text-[#1F7A37]',
+  MUY_BAJA: 'bg-pastel-green text-success-ink',
+  BAJA: 'bg-pastel-green text-success-ink',
   MEDIA: 'bg-muted text-secondary-foreground',
-  ALTA: 'bg-[#FDE7D0] text-[#B14C06]',
-  MUY_ALTA: 'bg-[#FED3DF] text-[#B31450]',
+  ALTA: 'bg-pastel-orange text-orange-ink',
+  MUY_ALTA: 'bg-pastel-pink text-destructive-ink',
 } as const;
 
 function figure(item: MostCommentedItem, kind: 'reviews' | 'exams' | null) {
@@ -60,7 +60,7 @@ function SubjectCard({
     <>
       <div className="flex items-center gap-2">
         {item.subject.code ? (
-          <span className="rounded-md bg-secondary px-1.5 py-0.5 font-mono text-[0.68rem] font-extrabold tracking-[0.06em] text-primary">
+          <span className="rounded-md bg-secondary px-1.5 py-0.5 font-sans text-xs font-extrabold tracking-[0.06em] text-primary">
             {item.subject.code}
           </span>
         ) : null}

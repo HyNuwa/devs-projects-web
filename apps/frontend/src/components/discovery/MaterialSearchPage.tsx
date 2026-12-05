@@ -423,10 +423,10 @@ function SearchContent({
         />
       ) : null}
       <div className="border-b border-border bg-secondary/55">
-        <div className="mx-auto max-w-[1180px] px-5 py-11 sm:px-10 sm:py-14">
+        <div className="page-container py-11 sm:py-14">
           {strongSubject ? (
             <div className="max-w-4xl">
-              <p className="font-mono text-[0.68rem] font-extrabold uppercase tracking-[0.08em] text-primary">
+              <p className="font-sans text-xs font-extrabold uppercase tracking-[0.08em] text-primary">
                 Materia
               </p>
               <h1 className="mt-3 font-sans text-4xl font-bold leading-[0.94] tracking-[-0.035em] text-foreground sm:text-6xl">
@@ -447,7 +447,7 @@ function SearchContent({
             </div>
           ) : (
             <div className="max-w-4xl">
-              <p className="font-mono text-[0.68rem] font-extrabold uppercase tracking-[0.08em] text-primary">
+              <p className="font-sans text-xs font-extrabold uppercase tracking-[0.08em] text-primary">
                 Búsqueda de materiales
               </p>
               <h1 className="mt-3 font-sans text-4xl font-bold leading-[0.94] tracking-[-0.035em] text-foreground sm:text-6xl">
@@ -485,10 +485,10 @@ function SearchContent({
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1180px] px-5 py-9 sm:px-10 sm:py-12">
+      <div className="page-container py-9 sm:py-12">
         <div className="flex flex-col justify-between gap-5 border-y border-line py-4 sm:flex-row sm:items-center">
           <div>
-            <p className="font-mono text-[0.68rem] font-extrabold uppercase tracking-[0.08em] text-primary">
+            <p className="font-sans text-xs font-extrabold uppercase tracking-[0.08em] text-primary">
               Recursos
             </p>
             <h2 className="mt-2 font-sans text-3xl font-bold leading-tight text-foreground">
@@ -693,7 +693,7 @@ function SearchContent({
                   key={material.id}
                 >
                   <div className="min-w-0">
-                    <span className="font-mono text-[0.68rem] font-extrabold uppercase tracking-[0.08em] text-primary">
+                    <span className="font-sans text-xs font-extrabold uppercase tracking-[0.08em] text-primary">
                       {resourceTypeLabel(material.resourceType)}
                     </span>
                     <h3 className="mt-2 font-sans text-2xl font-bold leading-tight text-foreground">
@@ -704,7 +704,7 @@ function SearchContent({
                     </p>
                     <dl className="mt-5 grid border-l border-t border-line sm:grid-cols-3">
                       <div className="border-b border-r border-line px-3 py-3">
-                        <dt className="font-mono text-[0.62rem] font-extrabold uppercase tracking-[0.08em] text-primary">
+                        <dt className="font-sans text-xs font-extrabold uppercase tracking-[0.08em] text-primary">
                           Ciclo lectivo
                         </dt>
                         <dd className="mt-1 text-sm font-bold text-foreground">
@@ -712,7 +712,7 @@ function SearchContent({
                         </dd>
                       </div>
                       <div className="border-b border-r border-line px-3 py-3">
-                        <dt className="font-mono text-[0.62rem] font-extrabold uppercase tracking-[0.08em] text-primary">
+                        <dt className="font-sans text-xs font-extrabold uppercase tracking-[0.08em] text-primary">
                           Profesor
                         </dt>
                         <dd className="mt-1 text-sm font-bold text-foreground">
@@ -720,7 +720,7 @@ function SearchContent({
                         </dd>
                       </div>
                       <div className="border-b border-r border-line px-3 py-3">
-                        <dt className="font-mono text-[0.62rem] font-extrabold uppercase tracking-[0.08em] text-primary">
+                        <dt className="font-sans text-xs font-extrabold uppercase tracking-[0.08em] text-primary">
                           Turno
                         </dt>
                         <dd className="mt-1 text-sm font-bold text-foreground">
@@ -946,7 +946,7 @@ export function MaterialSearchPage() {
   if (needsFaculty) return null;
   return (
     <>
-      <div className="mx-auto w-full max-w-[1180px] px-3 pt-5 sm:px-6">
+      <div className="page-container pt-5">
         <FacultyScope state={state} />
       </div>
       <SearchContent key={rawSearch} state={state} selectedFileId={selectedFileId} />

@@ -44,7 +44,7 @@ type FichaState =
   | { status: 'unavailable' }
   | { status: 'error' };
 
-const eyebrow = 'font-mono text-xs font-extrabold uppercase tracking-[0.08em] text-primary';
+const eyebrow = 'font-sans text-xs font-extrabold uppercase tracking-[0.08em] text-primary';
 const sectionTitle = 'font-sans text-2xl font-extrabold uppercase tracking-[-0.04em]';
 const textLink =
   'inline-flex min-h-11 items-center gap-2 font-sans text-sm font-bold text-link underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
@@ -358,7 +358,7 @@ function FichaContent({ dateId, ficha }: { dateId?: string; ficha: Ficha }) {
   const fechaHeading = ficha.isPast ? 'Ya pasó' : 'Esta fecha';
 
   return (
-    <section className="mx-auto grid w-full max-w-[1180px] gap-6 px-3 py-7 sm:px-6 sm:py-10">
+    <section className="page-container grid gap-6 py-7 sm:py-10">
       <nav aria-label="Ruta de eventos">
         <Link className={textLink} href="/eventos">
           <ArrowLeft aria-hidden="true" className="size-4" />
@@ -479,7 +479,7 @@ function FichaContent({ dateId, ficha }: { dateId?: string; ficha: Ficha }) {
           </section>
         </article>
 
-        <aside className="grid content-start gap-4 rounded-2xl border-[1.5px] border-foreground bg-card p-5 shadow-[6px_6px_0_var(--dp-ink)] min-[900px]:sticky min-[900px]:top-24">
+        <aside className="grid content-start gap-4 rounded-2xl border-[1.5px] border-foreground bg-card p-5 shadow-pop-lg min-[900px]:sticky min-[900px]:top-24">
           <section aria-labelledby="ficha-fecha" className="grid gap-2">
             <h2 className={eyebrow} id="ficha-fecha">
               {fechaHeading}
@@ -624,7 +624,7 @@ export function EventFicha({ dateId, id }: { dateId?: string; id: string }) {
 
   if (state.status === 'loading') {
     return (
-      <section className="mx-auto w-full max-w-[1180px] px-3 py-12 sm:px-6">
+      <section className="page-container py-12">
         <LoadingState heading="Cargando evento" />
       </section>
     );

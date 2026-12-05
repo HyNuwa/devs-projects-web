@@ -33,6 +33,18 @@ describe('discovery client', () => {
     expect(params.toString()).toBe('q=%C3%81lgebra+lineal&limit=6');
   });
 
+  it('serializes the subject scope together with the facultad filter', () => {
+    const facultyId = '30000000-0000-4000-8000-000000000001';
+    const params = serializeGroupedSuggestionsQuery({
+      q: 'Álgebra',
+      limit: 8,
+      facultyId,
+      scope: 'subjects',
+    });
+
+    expect(params.toString()).toBe(`q=%C3%81lgebra&limit=8&facultyId=${facultyId}&scope=subjects`);
+  });
+
   it('serializes every supported material-discovery parameter without extras', () => {
     const params = serializeMaterialDiscoveryQuery({
       subjectId,

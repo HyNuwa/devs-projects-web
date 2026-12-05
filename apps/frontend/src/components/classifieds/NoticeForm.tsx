@@ -160,8 +160,9 @@ export function NoticeForm({ id }: { id?: string }) {
 function NoticeFields({ notice }: { notice?: EditableNotice }) {
   const router = useRouter();
   const { faculties, retryFaculties } = useFacultyOptions();
-  const { subjects, subjectStatus, retrySubjects } = useClassifiedSubjects();
   const [intent, setIntent] = useState<Intent>(notice?.intent ?? 'SELL');
+  const tutoring = tutoringIntent(intent);
+  const { subjects, subjectStatus, retrySubjects } = useClassifiedSubjects(tutoring);
   const [priceMode, setPriceMode] = useState(notice?.priceMode ?? 'FIXED');
   const [files, setFiles] = useState<File[]>([]);
   const [remove, setRemove] = useState(false);
@@ -169,7 +170,6 @@ function NoticeFields({ notice }: { notice?: EditableNotice }) {
   const [errors, setErrors] = useState<NoticeErrors>({});
   const [outcome, setOutcome] = useState('');
   const [busy, setBusy] = useState(false);
-  const tutoring = tutoringIntent(intent);
   const subjectOptions = [
     ...(notice?.subjects
       .map(({ subject }) => ({ ...subject, code: null }))

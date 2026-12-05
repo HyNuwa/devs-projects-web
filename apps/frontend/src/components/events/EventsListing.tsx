@@ -128,7 +128,7 @@ export function EventsListing() {
   const filtered = hasListingFilters(filters);
 
   return (
-    <div className="mx-auto w-full max-w-[1180px] px-4 py-8 sm:px-6 sm:py-10">
+    <div className="page-container py-8 sm:py-10">
       <EventsHeader />
 
       <EventFilterBar

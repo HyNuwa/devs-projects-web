@@ -60,6 +60,24 @@ it('switches between the four intents without exposing irrelevant controls', asy
   expect(screen.getByLabelText('Modalidad')).toBeInTheDocument();
 });
 
+it('loads subjects only after choosing a tutoring intent', async () => {
+  const get = vi.mocked(api.get);
+  render(<NoticeForm />);
+  const intent = screen.getByLabelText('¿Qué querés publicar?');
+  expect(intent).toHaveValue('SELL');
+  expect(get).not.toHaveBeenCalledWith('/subjects');
+
+  await userEvent.selectOptions(intent, 'SEEK_ITEM');
+  expect(screen.queryByLabelText('Materias')).not.toBeInTheDocument();
+  expect(get).not.toHaveBeenCalledWith('/subjects');
+
+  await userEvent.selectOptions(intent, 'SEEK_TUTORING');
+  expect(await screen.findByRole('option', { name: 'Álgebra' })).toBeInTheDocument();
+  await userEvent.selectOptions(screen.getByLabelText('Materias'), 'algebra');
+  expect(screen.getByLabelText('Materias')).toHaveValue(['algebra']);
+  expect(get.mock.calls.map(([path]) => path)).toEqual(['/subjects']);
+});
+
 it('retries the required tutoring subject catalog without losing the entered draft', async () => {
   const get = vi
     .spyOn(api, 'get')

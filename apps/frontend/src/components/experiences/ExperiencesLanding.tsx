@@ -9,7 +9,7 @@ import { MostCommentedSubjects } from '@/components/experiences/MostCommentedSub
 import { RecentExperiences } from '@/components/experiences/RecentExperiences';
 import { SubjectSearch } from '@/components/experiences/SubjectSearch';
 import { YourTurn } from '@/components/experiences/YourTurn';
-import { Button, ErrorState, LoadingState } from '@/components/ui/shadcn';
+import { Button, ErrorState, LoadingState, PageTitle } from '@/components/ui/shadcn';
 import { browsePath, getFacultyBrowse, type FacultyPage } from '@/lib/catalog-client';
 import { getExperiencesOverview, type ExperiencesOverview } from '@/lib/experiences-client';
 import {
@@ -196,19 +196,19 @@ function LandingContent({ state }: { state: ExperiencesLandingState }) {
 
   return (
     <div className="min-h-[calc(100dvh-4.5rem)] pb-16">
-      <section className="relative overflow-hidden">
-        <div className="relative mx-auto grid max-w-[1180px] gap-8 px-3 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-10">
+      <section className="relative">
+        <div className="page-container relative grid gap-8 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-10">
           <div className="min-w-0">
-            <p className="font-mono text-[0.68rem] font-extrabold uppercase tracking-[0.08em] text-primary">
+            <p className="font-sans text-xs font-extrabold uppercase tracking-[0.08em] text-primary">
               Experiencias · Comunidad
               {ubicacion ? ` ${ubicacion.facultyShortName}` : ''}
             </p>
-            <h1 className="mt-4 font-sans text-[clamp(2.9rem,6vw,4.5rem)] font-extrabold leading-[0.92] tracking-[-0.055em] text-foreground">
-              Cómo les fue
-              <br />
-              <span className="text-primary">a los que ya cursaron</span>
-              <span className="text-[#FA6304]">.</span>
-            </h1>
+            <PageTitle
+              accent="a los que ya cursaron"
+              breakBeforeAccent
+              className="mt-4 text-[clamp(2.9rem,6vw,4.5rem)] leading-[0.92] tracking-[-0.055em] sm:text-[clamp(2.9rem,6vw,4.5rem)]"
+              lead="Cómo les fue"
+            />
             <p className="mt-5 max-w-[35rem] font-sans text-[1.0625rem] leading-relaxed text-secondary-foreground">
               Reseñas de cursada y experiencias de final escritas por estudiantes. Buscá tu materia
               y mirá cómo les fue a otros en tu mismo contexto.
@@ -220,21 +220,24 @@ function LandingContent({ state }: { state: ExperiencesLandingState }) {
               />
             </div>
           </div>
-          <div className="relative hidden min-h-[15rem] lg:block" aria-hidden="true">
+          <div
+            className="relative hidden min-h-[15rem] overflow-y-clip lg:block"
+            aria-hidden="true"
+          >
             {/* eslint-disable-next-line @next/next/no-img-element -- canvas illustration */}
             <img
               alt=""
-              className="absolute right-0 top-0 w-[21rem]"
+              className="absolute right-0 top-0 w-[18rem]"
               src="/assets/hero-experiencias.png"
             />
-            <span className="absolute left-0 top-7 w-32 rotate-[-5deg] text-center font-hand text-xl leading-[1.05] text-foreground">
+            <span className="absolute left-0 top-7 w-28 rotate-[-5deg] text-center font-hand text-xl leading-[1.05] text-foreground">
               lo que nadie te cuenta, te lo cuentan acá ♥
             </span>
           </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1180px] px-3 sm:px-6">
+      <div className="page-container">
         <div className="mt-8">
           <LandingContext
             browseFailed={browse?.status === 'unavailable'}

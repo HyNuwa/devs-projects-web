@@ -166,16 +166,34 @@ export class DiscoveryService {
     const normalizedQuery = normalizeSearchKey(query.q);
     const limit = query.limit ?? DEFAULT_DISCOVERY_SUGGESTION_LIMIT;
 
+    const subjectResults = this.prisma.subject.findMany({
+      where: {
+        searchKey: { contains: normalizedQuery },
+        ...(query.facultyId ? { facultyId: query.facultyId } : {}),
+      },
+      orderBy: [{ searchKey: 'asc' }, { id: 'asc' }],
+      take: limit,
+      select: subjectSuggestionSelect,
+    });
+    const toSubjectSuggestions = (subjects: Awaited<typeof subjectResults>) =>
+      subjects
+        .filter((subject) => subject.searchKey.includes(normalizedQuery))
+        .map(({ searchKey: _searchKey, ...subject }) => ({
+          kind: 'SUBJECT' as const,
+          ...subject,
+        }));
+
+    if (query.scope === 'subjects') {
+      return {
+        subjects: toSubjectSuggestions(await subjectResults),
+        materials: [],
+        events: [],
+        classifieds: [],
+      };
+    }
+
     const [subjects, materials, events, classifieds] = await Promise.all([
-      this.prisma.subject.findMany({
-        where: {
-          searchKey: { contains: normalizedQuery },
-          ...(query.facultyId ? { facultyId: query.facultyId } : {}),
-        },
-        orderBy: [{ searchKey: 'asc' }, { id: 'asc' }],
-        take: limit,
-        select: subjectSuggestionSelect,
-      }),
+      subjectResults,
       this.prisma.material.findMany({
         where: {
           searchKey: { contains: normalizedQuery },
@@ -193,12 +211,7 @@ export class DiscoveryService {
     ]);
 
     return {
-      subjects: subjects
-        .filter((subject) => subject.searchKey.includes(normalizedQuery))
-        .map(({ searchKey: _searchKey, ...subject }) => ({
-          kind: 'SUBJECT' as const,
-          ...subject,
-        })),
+      subjects: toSubjectSuggestions(subjects),
       materials: materials
         .filter((material) => material.searchKey.includes(normalizedQuery))
         .map(({ searchKey: _searchKey, ...material }) => ({

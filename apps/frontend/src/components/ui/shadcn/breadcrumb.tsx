@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { useId } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Map as MapIcon } from 'lucide-react';
 
 import { cn } from './utils';
 
@@ -80,10 +80,10 @@ function BreadcrumbEntry({
         </span>
       ) : (
         <Link
-          className="inline-flex min-h-11 max-w-[12rem] items-center truncate px-1 font-sans text-sm font-bold text-link underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="inline-flex min-h-11 max-w-[12rem] items-center rounded-sm px-1 font-sans text-sm font-semibold text-muted-foreground underline-offset-4 outline-none hover:text-link hover:underline focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           href={item.href ?? '#'}
         >
-          {item.label}
+          <span className="truncate">{item.label}</span>
         </Link>
       )}
     </li>
@@ -115,7 +115,10 @@ export function Breadcrumb({
     <nav
       aria-describedby={describedBy || undefined}
       aria-label={ariaLabel}
-      className={cn('min-w-0', className)}
+      className={cn(
+        'flex min-w-0 items-center gap-2 rounded-xl border-[1.5px] border-foreground bg-card px-3 sm:px-4',
+        className,
+      )}
       data-slot="breadcrumb"
       {...props}
     >
@@ -125,7 +128,14 @@ export function Breadcrumb({
           {intermediateItems.map(({ label }) => label).join(', ')}.
         </span>
       ) : null}
-      <ol className="flex min-w-0 items-center gap-1 px-1">
+      {/* The concept's location bar: a decorative map icon leads the trail. */}
+      <MapIcon
+        aria-hidden="true"
+        className="size-4 shrink-0 text-link"
+        data-slot="breadcrumb-icon"
+        strokeWidth={2}
+      />
+      <ol className="flex min-w-0 items-center gap-1">
         <BreadcrumbEntry current={lastIndex === 0} item={firstItem} showSeparator={false} />
         {hasIntermediateItems ? (
           <li aria-hidden="true" className="flex items-center gap-1 lg:hidden">

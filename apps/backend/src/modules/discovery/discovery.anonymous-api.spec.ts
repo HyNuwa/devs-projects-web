@@ -108,8 +108,19 @@ describe('Discovery anonymous API contract', () => {
     '/discovery/suggestions',
     '/discovery/suggestions?q=%20%20%20',
     '/discovery/suggestions?q=algebra&limit=11',
+    '/discovery/suggestions?q=algebra&scope=materials',
   ])('rechaza la consulta inválida %s', async (path) => {
     await request(app.getHttpServer()).get(path).expect(400);
+  });
+
+  it('acepta el alcance subjects en las sugerencias anónimas', async () => {
+    await request(app.getHttpServer())
+      .get('/discovery/suggestions?q=algebra&scope=subjects')
+      .expect(200);
+
+    expect(discoveryService.getSuggestions).toHaveBeenCalledWith(
+      expect.objectContaining({ q: 'algebra', scope: 'subjects' }),
+    );
   });
 
   it.each([

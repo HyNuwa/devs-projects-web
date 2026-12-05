@@ -310,7 +310,7 @@ function FinalExperienceListContent({ state }: { state: ExamExperienceDiscoveryS
   return (
     <div className="min-h-[calc(100dvh-4.5rem)] pb-16">
       <section className="relative isolate overflow-hidden border-b border-foreground bg-foreground text-background">
-        <div className="relative mx-auto grid max-w-[1180px] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+        <div className="page-container relative grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
           <div className="px-3 py-12 sm:px-6 sm:py-16 lg:py-20">
             <Link
               className="inline-flex min-h-11 items-center gap-1.5 font-sans text-sm font-bold text-background/85 underline-offset-4 outline-none transition-colors hover:text-background hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
@@ -319,7 +319,7 @@ function FinalExperienceListContent({ state }: { state: ExamExperienceDiscoveryS
               <ArrowLeft aria-hidden="true" className="size-4" />
               Experiencias
             </Link>
-            <p className="font-mono text-[0.68rem] font-extrabold uppercase tracking-[0.08em] text-background/70">
+            <p className="font-sans text-xs font-extrabold uppercase tracking-[0.08em] text-background/70">
               Faro cobalto
             </p>
             <h1 className="mt-4 max-w-[10ch] font-sans text-[clamp(3.1rem,6vw,5.4rem)] font-bold leading-[0.9] tracking-[-0.045em]">
@@ -342,10 +342,10 @@ function FinalExperienceListContent({ state }: { state: ExamExperienceDiscoveryS
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1180px] px-3 py-9 sm:px-6 sm:py-12">
+      <div className="page-container py-9 sm:py-12">
         <div className="flex flex-col gap-5 border-y border-line py-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="font-mono text-[0.68rem] font-extrabold uppercase tracking-[0.08em] text-primary">
+            <p className="font-sans text-xs font-extrabold uppercase tracking-[0.08em] text-primary">
               Archivo de finales
             </p>
             <h2 className="mt-2 font-sans text-3xl font-bold leading-tight text-foreground sm:text-4xl">

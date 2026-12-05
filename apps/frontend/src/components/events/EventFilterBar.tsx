@@ -4,7 +4,7 @@ import { CalendarDays, ChevronDown, List, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useId, useState } from 'react';
 
-import { Button } from '@/components/ui/shadcn';
+import { Button, PageTitle } from '@/components/ui/shadcn';
 import { cn } from '@/components/ui/shadcn/utils';
 import { loginHrefForReturnPath } from '@/lib/auth-return-path';
 import {
@@ -46,15 +46,20 @@ type Menu = 'tipo' | 'horario';
 export function EventsHeader() {
   return (
     <header>
-      <p className="font-mono text-[0.68rem] font-extrabold uppercase tracking-[0.14em] text-primary">
+      <p className="font-sans text-xs font-extrabold uppercase tracking-[0.14em] text-primary">
         Eventos · UNJu
       </p>
-      <h1 className="mt-3 font-sans text-5xl font-extrabold leading-[0.92] tracking-[-0.058em] text-foreground sm:text-[4.25rem]">
-        Lo que pasa
-        <br />
-        en la <span className="text-primary">facu</span>
-        <span className="text-[#FA6304]">.</span>
-      </h1>
+      <PageTitle
+        accent="facu"
+        className="mt-3 text-5xl leading-[0.92] tracking-[-0.058em] sm:text-[4.25rem]"
+        lead={
+          <>
+            Lo que pasa
+            <br />
+            en la
+          </>
+        }
+      />
       <p className="mt-3.5 max-w-[540px] font-sans text-base font-medium leading-normal text-secondary-foreground sm:text-[1.03rem]">
         Charlas, talleres, competencias, fechas de la facultad y lo que organizan los centros de
         estudiantes.

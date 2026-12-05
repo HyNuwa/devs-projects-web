@@ -162,7 +162,7 @@ export function ExperienceCard({
         {entry.kind === 'review' ? (
           <div className="ml-auto shrink-0 text-right">
             <StarRecommendation value={entry.review.recommendation} />
-            <p className="mt-0.5 font-mono text-[0.62rem] font-bold text-muted-foreground">
+            <p className="mt-0.5 font-sans text-xs font-bold text-muted-foreground">
               la recomienda
             </p>
           </div>
@@ -179,7 +179,7 @@ export function ExperienceCard({
       </h3>
 
       <div>
-        <p className="font-mono text-[0.62rem] font-extrabold uppercase tracking-[0.14em] text-muted-foreground">
+        <p className="font-sans text-xs font-extrabold uppercase tracking-[0.14em] text-muted-foreground">
           {entry.kind === 'review' ? 'Contexto de la cursada' : 'La mesa'}
         </p>
         {context.length > 0 ? (
