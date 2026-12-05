@@ -8,6 +8,7 @@ import { Breadcrumb, Button, PageTitle } from '@/components/ui/shadcn';
 import { createEvent, eventPublicationRefusal, eventRefusalMessage } from '@/lib/events-client';
 import { organizers } from '@/lib/organizers-client';
 import type { PriorReviewReason } from '@/lib/publication-outcome';
+import { useFacultyOptions } from '@/lib/use-faculty-options';
 import { useAuthStore } from '@/stores/authStore';
 import type { EventBacking, EventInput } from '@/types/events';
 
@@ -23,7 +24,6 @@ import {
   RefusalAlert,
   SessionLoading,
   SignInPrompt,
-  useFacultyOptions,
 } from './event-page-parts';
 import { EventForm, type EventFormValues } from './EventForm';
 import type { StoredEventImage } from './EventImagesField';

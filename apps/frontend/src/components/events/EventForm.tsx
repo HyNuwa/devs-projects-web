@@ -14,6 +14,7 @@ import { Button, Input } from '@/components/ui/shadcn';
 import { cn } from '@/components/ui/shadcn/utils';
 import { useAccountRestriction } from '@/hooks/useAccountRestriction';
 import { EVENT_TIME_ZONE, jujuyDateParts, jujuyInstant } from '@/lib/events-client';
+import type { FacultyOption } from '@/lib/use-faculty-options';
 import {
   EVENT_AUDIENCES,
   EVENT_CATEGORIES,
@@ -278,8 +279,6 @@ const textareaClass =
 
 const describedBy = (id: string, hasError: boolean, ...others: string[]) =>
   cn(...others, hasError && `${id}-error`) || undefined;
-
-export type FacultyOption = { id: string; label: string };
 
 /**
  * The evento form (openspec events/publishing «What an evento holds» and
