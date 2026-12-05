@@ -57,7 +57,12 @@ export function SubjectSearch({
     let current = true;
     const timer = setTimeout(() => {
       setSuggestions({ query: q, scope, status: 'loading' });
-      void getGroupedSuggestions({ q, limit: 8, ...(scope ? { facultyId: scope } : {}) })
+      void getGroupedSuggestions({
+        q,
+        limit: 8,
+        scope: 'subjects',
+        ...(scope ? { facultyId: scope } : {}),
+      })
         .then((grouped) => {
           if (current) {
             setSuggestions({

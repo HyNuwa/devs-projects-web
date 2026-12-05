@@ -55,6 +55,7 @@ export const groupedSuggestionsQuerySchema = z
     q: nonEmptySearchText.max(120),
     limit: z.number().int().min(1).max(10).optional(),
     facultyId: z.string().uuid().optional(),
+    scope: z.literal('subjects').optional(),
   })
   .strict();
 
@@ -130,6 +131,7 @@ export function serializeGroupedSuggestionsQuery(input: GroupedSuggestionsQuery)
     ['q', query.q],
     ['limit', query.limit],
     ['facultyId', query.facultyId],
+    ['scope', query.scope],
   ]);
 }
 

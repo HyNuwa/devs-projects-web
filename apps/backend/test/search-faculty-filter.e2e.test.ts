@@ -112,4 +112,31 @@ describe('Search by facultad (e2e)', () => {
       .query({ facultyId: 'fi' })
       .expect(400);
   });
+
+  it('keeps matching subjects with or without a facultad in subject scope', async () => {
+    const only = await http()
+      .get('/api/v1/discovery/suggestions')
+      .query({ q: tag, facultyId: facultyB, scope: 'subjects' })
+      .expect(200);
+    const all = await http()
+      .get('/api/v1/discovery/suggestions')
+      .query({ q: tag, scope: 'subjects' })
+      .expect(200);
+
+    expect(only.body).toEqual({
+      subjects: [expect.objectContaining({ name: `Materia ${tag} FB` })],
+      materials: [],
+      events: [],
+      classifieds: [],
+    });
+    expect(all.body).toEqual({
+      subjects: [
+        expect.objectContaining({ name: `Materia ${tag} FA` }),
+        expect.objectContaining({ name: `Materia ${tag} FB` }),
+      ],
+      materials: [],
+      events: [],
+      classifieds: [],
+    });
+  });
 });
