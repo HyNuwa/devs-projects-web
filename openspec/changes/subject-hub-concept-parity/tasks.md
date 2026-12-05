@@ -8,4 +8,4 @@
 ## 2. Verify
 
 - [x] 2.1 Lint, typecheck, unit tests, build.
-- [ ] 2.2 Before/after screenshots at 1440px and 390px next to the concept, and the kero-audit summary, in the PR.
+- [x] 2.2 Before/after screenshots at 1440px and 390px next to the concept, and the kero-audit summary, in the PR.
