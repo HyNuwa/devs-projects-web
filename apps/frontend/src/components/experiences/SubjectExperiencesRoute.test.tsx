@@ -50,11 +50,7 @@ describe('experiencias/[codigo] route', () => {
     const inner = (jsx as { props: { children: { type: unknown; props: unknown } } }).props
       .children;
 
-    expect(redirectOldSubjectCode).toHaveBeenCalledWith(
-      '06',
-      'resenas.shift=TARDE',
-      '/experiencias',
-    );
+    expect(redirectOldSubjectCode).not.toHaveBeenCalled();
     expect(getSubjectPage).toHaveBeenCalledWith('06', 'resenas.shift=TARDE', '/experiencias');
     expect(inner.type).toBe(clientMocks.SubjectExperiencesPage);
     expect(inner.props).toEqual(expect.objectContaining({ code: '06', subject }));

@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { SubjectExperiencesPage } from '@/components/experiences/SubjectExperiencesPage';
-import { getSubjectPage, redirectOldSubjectCode } from '@/lib/catalog-client';
+import { getSubjectPage } from '@/lib/catalog-client';
 
 export const metadata: Metadata = {
   title: 'Experiencias de la materia - DevsProject',
@@ -22,7 +22,6 @@ export default async function ExperienciasMateriaPage({ params, searchParams }: 
       (Array.isArray(value) ? value : value === undefined ? [] : [value]).map((v) => [key, v]),
     ),
   ).toString();
-  await redirectOldSubjectCode(codigo, query, '/experiencias');
   const subject = await getSubjectPage(codigo, query, '/experiencias');
   if (!subject) notFound();
   return (
