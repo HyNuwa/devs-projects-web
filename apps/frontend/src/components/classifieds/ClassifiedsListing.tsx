@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
-import { Button, Input, LoadingState } from '@/components/ui/shadcn';
+import { Button, ErrorState, Input, LoadingState } from '@/components/ui/shadcn';
 import { loginHrefForReturnPath } from '@/lib/auth-return-path';
 import {
   categories,
@@ -91,13 +91,15 @@ export function ClassifiedsListing() {
   const tutoring = tab === 'tutoring';
   const { subjects, subjectStatus, retrySubjects } = useClassifiedSubjects(tutoring);
   const saved = params.get('saved') === 'true';
-  const key = `${viewer ?? ''}:${preferredFacultyId ?? ''}:${query}`;
-  const [result, setResult] = useState<{
-    key: string;
-    items: Notice[];
-    nextOffset: number | null;
-  } | null>(null);
-  const [failed, setFailed] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  const key = JSON.stringify([viewer, preferredFacultyId, query, attempt]);
+  const [result, setResult] = useState<
+    | { key: string; status: 'ready'; items: Notice[]; nextOffset: number | null }
+    | { key: string; status: 'failed' }
+    | null
+  >(null);
+  const currentResult = result?.key === key ? result : null;
+  const retryNotices = () => setAttempt((count) => count + 1);
 
   useEffect(() => {
     if (authLoading || !locationReady || (saved && !viewer)) return;
@@ -106,13 +108,10 @@ export function ClassifiedsListing() {
     if (preferredFacultyId) request.set('preferredFacultyId', preferredFacultyId);
     void listNotices(request)
       .then((page) => {
-        if (active) {
-          setFailed('');
-          setResult({ key, ...page });
-        }
+        if (active) setResult({ key, status: 'ready', ...page });
       })
       .catch(() => {
-        if (active) setFailed(key);
+        if (active) setResult({ key, status: 'failed' });
       });
     return () => {
       active = false;
@@ -126,6 +125,14 @@ export function ClassifiedsListing() {
     if (saved) next.set('saved', 'true');
     for (const [name, value] of new FormData(event.currentTarget)) {
       if (typeof value === 'string' && value.trim()) next.set(name, value.trim());
+    }
+    if (
+      currentResult?.status === 'failed' &&
+      next.size === params.size &&
+      Array.from(next).every(([name, value]) => params.get(name) === value)
+    ) {
+      retryNotices();
+      return;
     }
     router.push(href(next));
   }
@@ -291,15 +298,22 @@ export function ClassifiedsListing() {
         <Link href={loginHrefForReturnPath(href(new URLSearchParams(query)))}>
           Ingresá para ver tus guardados
         </Link>
-      ) : failed && failed === key ? (
-        <p role="alert">No pudimos cargar los avisos.</p>
-      ) : result?.key !== key ? (
+      ) : !currentResult ? (
         <LoadingState heading="Cargando avisos…" />
+      ) : currentResult.status === 'failed' ? (
+        <ErrorState
+          action={
+            <Button onClick={retryNotices} type="button" variant="outline">
+              Volver a cargar avisos
+            </Button>
+          }
+          heading="No pudimos cargar los avisos."
+        />
       ) : (
         <>
-          {result.items.length ? (
+          {currentResult.items.length ? (
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {result.items.map((notice) => {
+              {currentResult.items.map((notice) => {
                 const cover = notice.photos[0];
                 return (
                   <li
@@ -336,16 +350,16 @@ export function ClassifiedsListing() {
           ) : (
             <p role="status">No hay avisos con estos filtros.</p>
           )}
-          {offset > 0 || result.nextOffset !== null ? (
+          {offset > 0 || currentResult.nextOffset !== null ? (
             <nav aria-label="Páginas de avisos" className="flex gap-2">
               {offset > 0 ? (
                 <Button asChild variant="outline">
                   <Link href={pagination(Math.max(0, offset - 24))}>Anterior</Link>
                 </Button>
               ) : null}
-              {result.nextOffset !== null ? (
+              {currentResult.nextOffset !== null ? (
                 <Button asChild variant="outline">
-                  <Link href={pagination(result.nextOffset)}>Siguiente</Link>
+                  <Link href={pagination(currentResult.nextOffset)}>Siguiente</Link>
                 </Button>
               ) : null}
             </nav>
