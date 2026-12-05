@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Camera, Check, ImagePlus, Lock, MapPin, Package, Search, X } from 'lucide-react';
-import { useFacultyOptions } from '@/components/events/event-page-parts';
 import { FormField } from '@/components/experiences/forms/FormSection';
 import { Illustration, focusRing } from '@/components/home/home-ui';
 import { Breadcrumb, Button, Input, LoadingState } from '@/components/ui/shadcn';
@@ -33,9 +32,10 @@ import {
   type EditableNotice,
   type Intent,
 } from '@/lib/classifieds-client';
+import { useClassifiedSubjects } from '@/lib/use-classified-subjects';
+import { useFacultyOptions } from '@/lib/use-faculty-options';
 import { useAuthStore } from '@/stores/authStore';
 import { CatalogFeedback } from './CatalogFeedback';
-import { useClassifiedSubjects } from './ClassifiedsListing';
 import { IntentChip, primaryAction, secondaryAction } from './listing-parts';
 
 const MAX_PHOTOS = 5;

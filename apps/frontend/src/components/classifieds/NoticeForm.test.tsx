@@ -10,7 +10,7 @@ vi.mock('@/stores/authStore', () => ({
   useAuthStore: (select: (state: { user: { id: string }; isLoading: boolean }) => unknown) =>
     select({ user: { id: 'author' }, isLoading: false }),
 }));
-vi.mock('@/components/events/event-page-parts', () => ({
+vi.mock('@/lib/use-faculty-options', () => ({
   useFacultyOptions: () => ({ faculties: [{ id: 'faculty', label: 'FI' }] }),
 }));
 beforeEach(() => {

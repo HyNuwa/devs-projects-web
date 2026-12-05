@@ -22,6 +22,7 @@ import {
   getEditableEvent,
   updateEvent,
 } from '@/lib/events-client';
+import { useFacultyOptions } from '@/lib/use-faculty-options';
 import { useAuthStore } from '@/stores/authStore';
 import type { EditableEvent, EventInput, EventReviewReason } from '@/types/events';
 
@@ -33,7 +34,6 @@ import {
   RefusalAlert,
   SessionLoading,
   SignInPrompt,
-  useFacultyOptions,
 } from './event-page-parts';
 import { EventForm, type EventFormValues, toEventDateRow } from './EventForm';
 import type { StoredEventImage } from './EventImagesField';
