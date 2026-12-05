@@ -86,7 +86,10 @@ it('retries the failed notice list in place without applying draft filters or re
   const { list, recover } = mockFailedNoticeList();
   render(<ClassifiedsListing />);
 
-  expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos cargar los avisos.');
+  const alert = await screen.findByRole('alert');
+  expect(alert).toHaveTextContent('No pudimos cargar los avisos.');
+  expect(alert).toHaveAttribute('data-slot', 'state-panel');
+  expect(alert).toHaveAttribute('data-status', 'error');
   const search = screen.getByLabelText('Buscar avisos');
   await userEvent.type(search, 'borrador');
   await userEvent.click(screen.getByRole('button', { name: 'Volver a cargar avisos' }));

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useFacultyOptions } from '@/components/events/event-page-parts';
-import { Button, Input, LoadingState } from '@/components/ui/shadcn';
+import { Button, ErrorState, Input, LoadingState } from '@/components/ui/shadcn';
 import { api } from '@/lib/api';
 import { loginHrefForReturnPath } from '@/lib/auth-return-path';
 import {
@@ -21,7 +21,6 @@ import {
 import { useAuthStore } from '@/stores/authStore';
 import { useUbicacionStore } from '@/stores/ubicacionStore';
 import { CatalogFeedback } from './CatalogFeedback';
-import { RetryFeedback } from './RetryFeedback';
 
 const control = 'min-h-11 rounded-md border border-input bg-card px-3 text-sm';
 const tabs = [
@@ -335,10 +334,13 @@ export function ClassifiedsListing() {
       ) : !currentResult ? (
         <LoadingState heading="Cargando avisos…" />
       ) : currentResult.status === 'failed' ? (
-        <RetryFeedback
-          message="No pudimos cargar los avisos."
-          label="Volver a cargar avisos"
-          retry={retryNotices}
+        <ErrorState
+          action={
+            <Button onClick={retryNotices} type="button" variant="outline">
+              Volver a cargar avisos
+            </Button>
+          }
+          heading="No pudimos cargar los avisos."
         />
       ) : (
         <>
