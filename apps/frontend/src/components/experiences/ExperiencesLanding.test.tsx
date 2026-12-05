@@ -207,6 +207,34 @@ describe('ExperiencesLanding', () => {
 
   afterEach(cleanup);
 
+  it('renders the open subject suggestions outside any clipping ancestor', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getGroupedSuggestions).mockResolvedValue({
+      materials: [],
+      subjects: [
+        {
+          code: '06',
+          faculty: { ...facultyPage.faculty, university: facultyPage.university },
+          id: 's1',
+          kind: 'SUBJECT',
+          name: 'Análisis Matemático II',
+        },
+      ],
+    });
+    render(<ExperiencesLanding />);
+
+    await user.type(screen.getByRole('combobox', { name: 'Buscá una materia' }), 'anali');
+    const listbox = await screen.findByRole('listbox');
+    expect(
+      within(listbox).getByRole('option', { name: '06 · Análisis Matemático II' }),
+    ).toBeInTheDocument();
+    expect(
+      listbox.parentElement?.closest(
+        '.overflow-hidden, .overflow-y-hidden, .overflow-clip, .overflow-y-clip',
+      ),
+    ).toBeNull();
+  });
+
   it('names the facultad, scopes the overview and describes the window', async () => {
     render(<ExperiencesLanding />);
 
