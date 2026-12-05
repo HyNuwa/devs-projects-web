@@ -100,6 +100,15 @@ The section SHALL show the six most recently published experiencias of the conte
 - **WHEN** a visitor opens the page of a materia with no public reseña or final
 - **THEN** the page shows «Nadie contó todavía cómo le fue en <materia>» with «Escribir la primera», and no summary or tabs
 
+### Requirement: One subject lookup per Experiencias server render
+
+When rendering `/experiencias/<código>` on the server, the route SHALL resolve the subject code using a single subject API request and SHALL NOT make a separate alias request.
+
+#### Scenario: Current, renamed, and unknown codes
+
+- **WHEN** the server renders the route for a current, renamed, or unknown subject code
+- **THEN** it uses the single response to render the current subject, permanently redirect a renamed code while preserving the query, or show not found for an unknown code
+
 ### Requirement: Materia summary
 The summary SHALL be computed from every publicly visible experiencia of the materia, anonymous ones included. Under the headline «Resumen de N experiencias» it SHALL show:
 - the number of reseñas and of finales;
