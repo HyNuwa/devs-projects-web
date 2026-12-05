@@ -12,10 +12,12 @@ import type { SubjectHub as SubjectHubType } from '@/types/subject';
 
 import { SubjectHub } from './SubjectHub';
 
+const navigation = vi.hoisted(() => ({ query: '' }));
+
 vi.mock('next/navigation', () => ({
   usePathname: () => '/materias/ED-01',
   useRouter: () => ({ replace: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(navigation.query),
 }));
 vi.mock('@/lib/api', () => ({ api: { get: vi.fn() } }));
 
@@ -175,6 +177,7 @@ describe('SubjectHub', () => {
     expect(screen.queryByText(/recursos aprobados/i)).not.toBeInTheDocument();
   });
   beforeEach(() => {
+    navigation.query = '';
     vi.mocked(api.get).mockReset();
     vi.mocked(getMaterialDiscovery).mockReset();
     vi.mocked(getSubjectExperiencesSummary)
@@ -316,6 +319,49 @@ describe('SubjectHub', () => {
       sort: 'RECENT',
       subjectId: subject.id,
     });
+  });
+
+  it('shows an error instead of no matches when the subject materials search fails', async () => {
+    navigation.query = 'q=parcial';
+    vi.mocked(getMaterialDiscovery).mockRejectedValueOnce(new Error('down'));
+    render(<SubjectHub code="ED-01" />);
+
+    const panel = within(await screen.findByRole('tabpanel'));
+    expect(await panel.findByRole('alert')).toHaveTextContent('No pudimos cargar los materiales');
+    expect(panel.queryByText('No encontramos materiales para «parcial»')).not.toBeInTheDocument();
+  });
+
+  it('retries the same materials search without reloading the subject', async () => {
+    navigation.query = 'q=parcial';
+    vi.mocked(getMaterialDiscovery).mockRejectedValueOnce(new Error('down'));
+    render(<SubjectHub code="ED-01" />);
+
+    const panel = within(await screen.findByRole('tabpanel'));
+    await userEvent.setup().click(await panel.findByRole('button', { name: 'Reintentar' }));
+    expect(await panel.findByRole('link', { name: /parcial 1 resuelto/i })).toBeInTheDocument();
+    expect(panel.queryByRole('alert')).not.toBeInTheDocument();
+    const request = {
+      limit: 20,
+      page: 1,
+      search: 'parcial',
+      sort: 'RELEVANCE',
+      subjectId: subject.id,
+    };
+    expect(vi.mocked(getMaterialDiscovery).mock.calls).toEqual([[request], [request]]);
+    expect(api.get).toHaveBeenCalledTimes(1);
+  });
+
+  it('still shows no matches for a successful search with no results', async () => {
+    navigation.query = 'q=parcial';
+    vi.mocked(getMaterialDiscovery).mockResolvedValueOnce({
+      data: [],
+      meta: { total: 0, page: 1, limit: 20, totalPages: 0 },
+    });
+    render(<SubjectHub code="ED-01" />);
+
+    const panel = within(await screen.findByRole('tabpanel'));
+    expect(await panel.findByText('No encontramos materiales para «parcial»')).toBeInTheDocument();
+    expect(panel.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('keeps materials usable when the summary fails, and retry heals only it', async () => {

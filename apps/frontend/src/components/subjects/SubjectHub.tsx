@@ -36,6 +36,9 @@ type SubjectHubState =
   | { data: SubjectHubData; status: 'ready' }
   | { error: string; status: 'error' };
 
+type MaterialsResult =
+  { key: string; status: 'ready'; items: Material[] } | { key: string; status: 'error' };
+
 function HubTab({
   active,
   children,
@@ -200,10 +203,13 @@ export function SubjectHub({ code }: { code: string }) {
   const query = searchParams.get('q')?.trim() ?? '';
   const myCareers = useUbicacionStore((store) => store.myCareers);
   const [attempt, setAttempt] = useState(0);
+  const [materialsAttempt, setMaterialsAttempt] = useState(0);
   const [activeTab, setActiveTab] = useState<'materials'>('materials');
   const [state, setState] = useState<SubjectHubState>({ status: 'loading' });
-  const [materials, setMaterials] = useState<Material[]>([]);
+  const [materialsResult, setMaterialsResult] = useState<MaterialsResult | null>(null);
   const subjectId = state.status === 'ready' ? state.data.subject.id : null;
+  const materialsKey = JSON.stringify([subjectId, query, materialsAttempt]);
+  const currentMaterials = materialsResult?.key === materialsKey ? materialsResult : null;
 
   // Materials follow the materia search in the URL (openspec academic-resources/discovery).
   useEffect(() => {
@@ -217,15 +223,16 @@ export function SubjectHub({ code }: { code: string }) {
       ...(query ? { search: query } : {}),
     })
       .then((result) => {
-        if (isCurrent) setMaterials(result.data);
+        if (isCurrent)
+          setMaterialsResult({ key: materialsKey, status: 'ready', items: result.data });
       })
       .catch(() => {
-        if (isCurrent) setMaterials([]);
+        if (isCurrent) setMaterialsResult({ key: materialsKey, status: 'error' });
       });
     return () => {
       isCurrent = false;
     };
-  }, [subjectId, query]);
+  }, [materialsKey, subjectId, query]);
 
   const search = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -384,7 +391,8 @@ export function SubjectHub({ code }: { code: string }) {
       <section aria-label="Contenido de la materia" className="grid gap-6">
         <div aria-label="Secciones de la materia" className="border-b border-line" role="tablist">
           <HubTab active={activeTab === 'materials'} id="materials" onSelect={setActiveTab}>
-            Materiales ({materials.length})
+            Materiales
+            {currentMaterials?.status === 'ready' ? ` (${currentMaterials.items.length})` : ''}
           </HubTab>
         </div>
 
@@ -426,7 +434,28 @@ export function SubjectHub({ code }: { code: string }) {
             </form>
             <div className="mt-6 grid gap-6">
               {query ? null : <TopMaterials entries={top} subjectName={subject.name} />}
-              <MaterialList materials={materials} query={query} subjectId={subject.id} />
+              {!currentMaterials ? (
+                <LoadingState heading="Cargando materiales" />
+              ) : currentMaterials.status === 'error' ? (
+                <ErrorState
+                  action={
+                    <Button
+                      onClick={() => setMaterialsAttempt((value) => value + 1)}
+                      variant="outline"
+                    >
+                      Reintentar
+                    </Button>
+                  }
+                  description="Revisá tu conexión y probá de nuevo."
+                  heading="No pudimos cargar los materiales"
+                />
+              ) : (
+                <MaterialList
+                  materials={currentMaterials.items}
+                  query={query}
+                  subjectId={subject.id}
+                />
+              )}
             </div>
           </section>
         ) : null}
