@@ -311,7 +311,7 @@ describe('EventsCalendar (/eventos/calendario)', () => {
       );
       expect(within(busy).getByRole('link', { name: 'Taller de Git' })).toHaveStyle({
         backgroundColor: '#D6E5FB',
-        color: '#0261FE',
+        color: '#0050D0',
       });
       expect(within(busy).getByRole('link', { name: 'Charla de IA' })).toHaveStyle({
         backgroundColor: '#EDE6FB',

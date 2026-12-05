@@ -68,7 +68,7 @@ describe('EventCard', () => {
 
     expect(screen.getByText('Deportes y cultura')).toHaveStyle({
       backgroundColor: '#D8F1E8',
-      color: '#1F8F6B',
+      color: '#16704F',
     });
   });
 

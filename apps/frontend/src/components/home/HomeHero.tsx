@@ -205,7 +205,7 @@ export function HomeHero() {
               />
               <Button
                 aria-label="Buscar"
-                className="shrink-0 rounded-[11px] px-3 sm:px-6"
+                className="min-w-11 shrink-0 rounded-md px-3 sm:px-6"
                 type="submit"
               >
                 <span className="hidden sm:inline">Buscar</span>
@@ -368,7 +368,7 @@ export function HomeHero() {
             {shortcuts.map(({ Icon, href, label, tint }) => (
               <Link
                 className={cn(
-                  'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[13px] px-3.5 font-sans text-sm font-bold text-foreground transition-[filter] hover:brightness-95 lg:min-h-[52px]',
+                  'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[13px] px-3 font-sans text-[0.84375rem] font-bold text-foreground transition-[filter] hover:brightness-95 lg:min-h-[52px]',
                   tint,
                   focusRing,
                 )}

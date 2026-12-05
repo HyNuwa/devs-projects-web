@@ -12,8 +12,9 @@
 - [x] 2.6 «Tutorías entre estudiantes» without ratings (C2) and the help card.
 - [x] 2.7 Phone upload card and the community band with real counts only.
 - [x] 2.8 Compose `/` in the concept order; remove the old hero, rows and `StatsPanel`.
+- [x] 2.9 Fix what kero-audit flags on `/`: event tipo inks reach 4.5:1 on their tints, event card text is at least 12px, the event card is one touch target, and the search button is 44px wide.
 
 ## 3. Verify
 
 - [x] 3.1 Lint, typecheck, unit tests, design-token and asset checks, build.
-- [ ] 3.2 Before/after screenshots at 1440px and 390px next to the concept, and the kero-audit summary, in the PR.
+- [x] 3.2 Before/after screenshots at 1440px and 390px next to the concept, and the kero-audit summary, in the PR.
