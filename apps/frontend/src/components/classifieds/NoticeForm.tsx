@@ -338,13 +338,13 @@ function PhotoSlots({
   photos: DraftPhoto[];
 }) {
   const filled = photos.length || current.length;
-  const addAt = photos.length ? photos.length : current.length ? -1 : 0;
+  const slotCount = !photos.length && current.length === MAX_PHOTOS ? MAX_PHOTOS + 1 : MAX_PHOTOS;
   return (
     <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5" role="list">
-      {Array.from({ length: MAX_PHOTOS }, (_, index) => {
+      {Array.from({ length: slotCount }, (_, index) => {
         const draft = photos[index];
         const saved = photos.length ? undefined : current[index];
-        const add = index === (addAt === -1 ? filled : addAt) && photos.length < MAX_PHOTOS;
+        const add = index === filled && photos.length < MAX_PHOTOS;
         return (
           <li className="relative aspect-square" key={index}>
             {draft || saved ? (
