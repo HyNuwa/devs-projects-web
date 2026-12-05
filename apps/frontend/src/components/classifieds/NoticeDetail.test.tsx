@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import { NoticeDetail } from './NoticeDetail';
@@ -58,4 +58,89 @@ it('reveals only the selected channel after a separate signed-in request', async
     'href',
     'mailto:tutora@example.test',
   );
+});
+
+const item = {
+  ...notice,
+  id: 'calc',
+  title: 'Calculadora Casio fx-991',
+  description: 'Funciona perfecto.',
+  intent: 'SELL',
+  category: 'CALCULATORS',
+  condition: 'Como nuevo',
+  delivery: 'En la facultad',
+  price: 35000,
+  priceMode: 'FIXED',
+  modality: null,
+  schedule: null,
+  subjects: [],
+  photos: [
+    { id: 'p1', position: 0 },
+    { id: 'p2', position: 1 },
+  ],
+  author: { username: 'nico.b', displayName: 'Nico B.', avatarUrl: null },
+  faculty: { id: 'fi', shortName: 'FI' },
+  createdAt: new Date(Date.now() - 2 * 3_600_000).toISOString(),
+  expiresAt: new Date(Date.now() + 30 * 86_400_000 - 60_000).toISOString(),
+};
+
+function mockItem(similar: Record<string, unknown>[]) {
+  vi.mocked(api.get).mockImplementation(async (path: string) => {
+    if (path === '/classifieds/calc') return { data: item };
+    if (path === '/classifieds') return { data: { items: similar, nextOffset: null } };
+    throw new Error(`Unexpected request: ${path}`);
+  });
+}
+
+it('shows the item ficha with gallery, facts, seller and similar notices', async () => {
+  mockItem([
+    { ...item, id: 'calc', title: 'Calculadora Casio fx-991' },
+    { ...item, id: 'other', title: 'Casio fx-570 usada', photos: [] },
+  ]);
+  render(<NoticeDetail id="calc" />);
+
+  expect(
+    await screen.findByRole('heading', { level: 1, name: 'Calculadora Casio fx-991' }),
+  ).toBeInTheDocument();
+  const crumbs = screen.getByRole('navigation', { name: 'Ruta' });
+  expect(within(crumbs).getByRole('link', { name: 'Calculadoras' })).toHaveAttribute(
+    'href',
+    '/clasificados?tab=items&category=CALCULATORS',
+  );
+  const main = screen.getByRole('img', { name: 'Foto 1 de 2 del aviso' });
+  await userEvent.click(screen.getByRole('button', { name: 'Ver foto 2' }));
+  expect(main).toHaveAttribute('alt', 'Foto 2 de 2 del aviso');
+  expect(screen.getByText('Como nuevo')).toBeInTheDocument();
+  expect(screen.getByText('hace 2 horas · vence en 30 días')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Ver perfil de Nico B.' })).toHaveAttribute(
+    'href',
+    '/usuarios/nico.b',
+  );
+  const similar = await screen.findByRole('region', { name: 'Parecidos en Clasificados' });
+  expect(within(similar).getByText('Casio fx-570 usada')).toBeInTheDocument();
+  expect(within(similar).queryByText('Calculadora Casio fx-991')).not.toBeInTheDocument();
+  expect(api.get).toHaveBeenCalledWith('/classifieds', {
+    params: new URLSearchParams('tab=items&category=CALCULATORS'),
+  });
+  expect(document.body).not.toHaveTextContent(/WhatsApp|opini|estrella/i);
+});
+
+it('draws the availability grid from a composed tutoring schedule', async () => {
+  vi.mocked(api.get).mockResolvedValue({
+    data: { ...notice, schedule: 'Lun y Mié · Tarde · cerca del parcial' },
+  });
+  render(<NoticeDetail id="notice" />);
+
+  const grid = await screen.findByRole('table', { name: 'Disponibilidad' });
+  expect(within(grid).getByRole('cell', { name: 'Lun, Tarde: disponible' })).toBeInTheDocument();
+  expect(within(grid).getByRole('cell', { name: 'Mar, Tarde: no indicado' })).toBeInTheDocument();
+  expect(screen.getByText('cerca del parcial')).toBeInTheDocument();
+});
+
+it('shows a free-text tutoring schedule unchanged', async () => {
+  vi.mocked(api.get).mockResolvedValue({ data: notice });
+  render(<NoticeDetail id="notice" />);
+
+  expect(await screen.findByText('Martes')).toBeInTheDocument();
+  expect(screen.queryByRole('table', { name: 'Disponibilidad' })).not.toBeInTheDocument();
 });

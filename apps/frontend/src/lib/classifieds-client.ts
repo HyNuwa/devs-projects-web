@@ -34,10 +34,10 @@ export type Notice = {
   price: number | null;
   priceMode: keyof typeof priceModes | null;
   facultyId: string;
-  faculty: { id: string; shortName: string };
+  faculty: { id: string; name?: string; shortName: string };
   authorId: string;
   author: { username: string; displayName: string | null; avatarUrl?: string | null };
-  subjects: { subject: { id: string; name: string } }[];
+  subjects: { subject: { id: string; name: string; code?: string | null } }[];
   photos: { id: string; position: number }[];
   saved: boolean;
   expiresAt: string;
