@@ -43,6 +43,18 @@ The hero search SHALL suggest materias only, limited to the ubicación's faculta
 - **WHEN** the typed text matches no materia of the ubicación's facultad
 - **THEN** the search says «No encontramos esa materia en Facultad de Ingeniería» and «Buscar en todas» repeats the search without the facultad limit
 
+### Requirement: Scoped materia suggestion lookups
+
+Experiencias materia search SHALL query only materias. Requests for grouped discovery suggestions that do not opt into the subject scope SHALL still query every group.
+
+#### Scenario: Search for a materia
+- **WHEN** Experiencias requests suggestions for a typed search, with or without a facultad
+- **THEN** discovery looks up only matching materias and returns empty materials, events and classifieds groups
+
+#### Scenario: Unscoped discovery search
+- **WHEN** a caller requests discovery suggestions without a scope
+- **THEN** discovery looks up materias, materials, events and classifieds as before
+
 ### Requirement: Materias más comentadas
 The section SHALL list up to six materias of the context ordered by the number of experiencias published in the last 120 days, counting only materias with at least three in that window, with ties broken by the all-time total and then by name. Each card SHALL show:
 - the materia's code and name;
