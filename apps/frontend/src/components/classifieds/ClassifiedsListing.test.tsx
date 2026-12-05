@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
@@ -334,5 +334,158 @@ it('toggles between Guardados and Ver todos los avisos without login redirect wh
   expect(screen.getByRole('link', { name: 'Ver todos los avisos' })).toHaveAttribute(
     'href',
     '/clasificados',
+  );
+});
+
+const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
+const baseNotice = {
+  description: 'Muy buen estado.',
+  category: null,
+  condition: null,
+  delivery: null,
+  modality: null,
+  schedule: null,
+  price: null,
+  priceMode: null,
+  facultyId: 'engineering',
+  faculty: { id: 'engineering', shortName: 'FI' },
+  authorId: 'author-1',
+  author: { username: 'camila', displayName: 'Camila R.', avatarUrl: null },
+  subjects: [],
+  photos: [],
+  saved: false,
+  expiresAt: '2027-01-01T00:00:00.000Z',
+  status: 'PUBLISHED',
+  availability: 'ACTIVE',
+  reviewReason: null,
+};
+
+function mockNotices(items: Record<string, unknown>[]) {
+  vi.mocked(api.get).mockImplementation(async (path: string) => {
+    if (path === '/institutions') return { data: institutions };
+    if (path === '/subjects') return { data: subjects };
+    if (path === '/classifieds') return { data: { items, nextOffset: null } };
+    throw new Error(`Unexpected request: ${path}`);
+  });
+}
+
+it('links each category chip to the URL with only that filter changed and no offset', () => {
+  mockEmptyResponses();
+  nav.params = new URLSearchParams('tab=items&q=libro&category=BOOKS&offset=24');
+  render(<ClassifiedsListing />);
+
+  const chips = screen.getByRole('navigation', { name: 'Categorías' });
+  const calculators = within(chips).getByRole('link', { name: 'Calculadoras' });
+  expect(calculators).toHaveAttribute(
+    'href',
+    '/clasificados?tab=items&q=libro&category=CALCULATORS',
+  );
+  expect(within(chips).getByRole('link', { name: 'Libros' })).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
+  expect(within(chips).getByRole('link', { name: 'Todas' })).toHaveAttribute(
+    'href',
+    '/clasificados?tab=items&q=libro',
+  );
+});
+
+it('offers intent chips instead of categories in Tutorías', () => {
+  mockEmptyResponses();
+  nav.params = new URLSearchParams('tab=tutoring&intent=SEEK_TUTORING');
+  render(<ClassifiedsListing />);
+
+  expect(screen.queryByRole('navigation', { name: 'Categorías' })).not.toBeInTheDocument();
+  const chips = screen.getByRole('navigation', { name: 'Tipo de tutoría' });
+  expect(within(chips).getByRole('link', { name: 'Busco tutor' })).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
+  expect(within(chips).getByRole('link', { name: 'Ofrezco tutoría' })).toHaveAttribute(
+    'href',
+    '/clasificados?tab=tutoring&intent=OFFER_TUTORING',
+  );
+  expect(screen.getByRole('heading', { name: 'Cómo funcionan las tutorías' })).toBeInTheDocument();
+});
+
+it('searches from the hero together with the active filters', async () => {
+  mockEmptyResponses();
+  nav.params = new URLSearchParams('tab=items&category=BOOKS');
+  render(<ClassifiedsListing />);
+
+  await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar avisos' }), 'stewart');
+  await userEvent.click(screen.getByRole('button', { name: 'Buscar' }));
+
+  expect(nav.push).toHaveBeenCalledWith('/clasificados?tab=items&q=stewart&category=BOOKS');
+});
+
+it('shows compact item cards with the intent chip and real publication time', async () => {
+  mockNotices([
+    {
+      ...baseNotice,
+      id: 'calc',
+      title: 'Calculadora Casio fx-991',
+      intent: 'SELL',
+      category: 'CALCULATORS',
+      price: 35000,
+      priceMode: 'FIXED',
+      createdAt: hoursAgo(2),
+    },
+  ]);
+  nav.params = new URLSearchParams('');
+  render(<ClassifiedsListing />);
+
+  const card = (await screen.findByRole('heading', { name: 'Calculadora Casio fx-991' })).closest(
+    'article',
+  )!;
+  expect(within(card).getByText('Vendo')).toBeInTheDocument();
+  expect(within(card).getByText('Calculadoras')).toBeInTheDocument();
+  expect(within(card).getByText(/hace 2 horas/)).toBeInTheDocument();
+  expect(within(card).getByRole('link', { name: /Ver publicación/ })).toHaveAttribute(
+    'href',
+    '/clasificados/calc',
+  );
+  expect(screen.getByRole('heading', { name: 'Entre estudiantes, mejor.' })).toBeInTheDocument();
+});
+
+it('shows tutor cards with author, materias and modality but no ratings or contact', async () => {
+  mockNotices([
+    {
+      ...baseNotice,
+      id: 'tutor',
+      title: 'Análisis Matemático I',
+      intent: 'OFFER_TUTORING',
+      modality: 'HYBRID',
+      schedule: 'Tardes, lunes y miércoles',
+      price: 3000,
+      priceMode: 'FIXED',
+      subjects: [{ subject: { id: 'am1', name: 'Análisis Matemático I' } }],
+      createdAt: hoursAgo(5),
+    },
+  ]);
+  nav.params = new URLSearchParams('tab=tutoring');
+  render(<ClassifiedsListing />);
+
+  const card = (await screen.findByRole('heading', { name: 'Análisis Matemático I' })).closest(
+    'article',
+  )!;
+  expect(within(card).getByText('Camila R.')).toBeInTheDocument();
+  expect(within(card).getByText('Mixta')).toBeInTheDocument();
+  expect(within(card).getByText('Tardes, lunes y miércoles')).toBeInTheDocument();
+  expect(within(card).getByRole('link', { name: /Ver ficha/ })).toHaveAttribute(
+    'href',
+    '/clasificados/tutor',
+  );
+  expect(card).not.toHaveTextContent(/opini|estrella|valorad|WhatsApp|Telegram/i);
+});
+
+it('sends signed-out visitors to login for «Ver mis publicaciones»', () => {
+  mockEmptyResponses();
+  nav.params = new URLSearchParams('');
+  render(<ClassifiedsListing />);
+
+  expect(screen.getByRole('link', { name: 'Ver mis publicaciones' })).toHaveAttribute(
+    'href',
+    '/auth/login?redirect=%2Fprofile%2Fme',
   );
 });

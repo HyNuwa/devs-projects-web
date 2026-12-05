@@ -36,11 +36,12 @@ export type Notice = {
   facultyId: string;
   faculty: { id: string; shortName: string };
   authorId: string;
-  author: { username: string; displayName: string | null };
+  author: { username: string; displayName: string | null; avatarUrl?: string | null };
   subjects: { subject: { id: string; name: string } }[];
   photos: { id: string; position: number }[];
   saved: boolean;
   expiresAt: string;
+  createdAt?: string;
   status: PublicationStatus;
   availability: Availability;
   reviewReason: string | null;

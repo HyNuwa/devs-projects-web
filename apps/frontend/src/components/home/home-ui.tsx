@@ -105,6 +105,13 @@ export const illustrations = {
   gatoCargando: { src: '/assets/ilustraciones/gato-cargando.webp', width: 420, height: 408 },
   heroTutorias: { src: '/assets/ilustraciones/hero-tutorias.webp', width: 760, height: 354 },
   gatoChecklist: { src: '/assets/ilustraciones/gato-checklist.webp', width: 330, height: 311 },
+  gatoBirreteLaptop: {
+    src: '/assets/ilustraciones/gato-birrete-laptop.webp',
+    width: 360,
+    height: 275,
+  },
+  gatoIdea: { src: '/assets/ilustraciones/gato-idea.webp', width: 300, height: 298 },
+  heroTutoria: { src: '/assets/ilustraciones/hero-tutoria.webp', width: 760, height: 385 },
 } as const;
 
 export function Illustration({
