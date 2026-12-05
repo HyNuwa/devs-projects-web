@@ -2,67 +2,14 @@
 
 import { Clock } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/shadcn';
 import { loginHrefForReturnPath } from '@/lib/auth-return-path';
 import { eventReviewReasonText } from '@/lib/events-client';
-import { getInstitutions } from '@/lib/study-plans-client';
 import type { EventReviewReason } from '@/types/events';
-
-import type { FacultyOption } from './EventForm';
 
 /** A refusal from the server: its message, and the evento it points to, if any. */
 export type EventRefusal = { message: string; existingId?: string };
-
-/**
- * Every facultad, labelled with its university, for the Facultad select.
- * `retryFaculties` is set only when they could not be loaded, and loads them again.
- */
-export function useFacultyOptions() {
-  const [loaded, setLoaded] = useState<{
-    faculties: FacultyOption[];
-    status: 'loading' | 'failed' | 'ready';
-  }>({
-    faculties: [],
-    status: 'loading',
-  });
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    let current = true;
-    void getInstitutions()
-      .then((tree) => {
-        if (!current) return;
-        setLoaded({
-          faculties: tree.flatMap((university) =>
-            university.faculties.map((faculty) => ({
-              id: faculty.id,
-              label: `${faculty.name} · ${university.shortName}`,
-            })),
-          ),
-          status: 'ready',
-        });
-      })
-      .catch(() => {
-        if (current) setLoaded({ faculties: [], status: 'failed' });
-      });
-    return () => {
-      current = false;
-    };
-  }, [attempt]);
-
-  const retry = () => {
-    setLoaded({ faculties: [], status: 'loading' });
-    setAttempt((count) => count + 1);
-  };
-
-  return {
-    faculties: loaded.faculties,
-    facultyStatus: loaded.status,
-    retryFaculties: loaded.status === 'failed' ? retry : undefined,
-  };
-}
 
 export function CenteredMessage({ children }: { children: React.ReactNode }) {
   return (

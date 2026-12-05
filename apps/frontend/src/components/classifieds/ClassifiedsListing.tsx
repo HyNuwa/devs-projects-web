@@ -4,11 +4,9 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowUpDown, Bookmark, LayoutGrid, Plus, Search, SlidersHorizontal } from 'lucide-react';
-import { useFacultyOptions } from '@/components/events/event-page-parts';
 import { HandNote, Illustration, SectionEyebrow, focusRing } from '@/components/home/home-ui';
 import { Button, EmptyState, ErrorState, LoadingState, PageTitle } from '@/components/ui/shadcn';
 import { cn } from '@/components/ui/shadcn/utils';
-import { api } from '@/lib/api';
 import { loginHrefForReturnPath } from '@/lib/auth-return-path';
 import {
   intents,
@@ -17,6 +15,8 @@ import {
   tutoringIntent,
   type Notice,
 } from '@/lib/classifieds-client';
+import { useClassifiedSubjects } from '@/lib/use-classified-subjects';
+import { useFacultyOptions } from '@/lib/use-faculty-options';
 import { useAuthStore } from '@/stores/authStore';
 import { useUbicacionStore } from '@/stores/ubicacionStore';
 import { CatalogFeedback } from './CatalogFeedback';
@@ -49,39 +49,6 @@ const PUBLISH_PATH = '/clasificados/nuevo';
 const MY_NOTICES_PATH = '/profile/me#mis-envios';
 const href = (params: URLSearchParams) =>
   params.size ? `/clasificados?${params}` : '/clasificados';
-type SubjectOption = { id: string; name: string; code: string | null };
-
-export function useClassifiedSubjects(enabled: boolean) {
-  const [loaded, setLoaded] = useState<{
-    subjects: SubjectOption[];
-    status: 'loading' | 'failed' | 'ready';
-  }>({ subjects: [], status: 'loading' });
-
-  useEffect(() => {
-    if (!enabled || loaded.status !== 'loading') return;
-    let active = true;
-    void api
-      .get<SubjectOption[]>('/subjects')
-      .then(({ data }) => {
-        if (active) setLoaded({ subjects: data, status: 'ready' });
-      })
-      .catch(() => {
-        if (active) setLoaded({ subjects: [], status: 'failed' });
-      });
-    return () => {
-      active = false;
-    };
-  }, [enabled, loaded.status]);
-
-  const retry = () => {
-    setLoaded({ subjects: [], status: 'loading' });
-  };
-  return {
-    subjects: loaded.subjects,
-    subjectStatus: loaded.status,
-    retrySubjects: loaded.status === 'failed' ? retry : undefined,
-  };
-}
 
 function CatalogFilter({
   label,

@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
-import { useFacultyOptions } from '@/components/events/event-page-parts';
 import { FormField } from '@/components/experiences/forms/FormSection';
 import { Button, Input, LoadingState } from '@/components/ui/shadcn';
 import { loginHrefForReturnPath } from '@/lib/auth-return-path';
@@ -23,9 +22,10 @@ import {
   type EditableNotice,
   type Intent,
 } from '@/lib/classifieds-client';
+import { useClassifiedSubjects } from '@/lib/use-classified-subjects';
+import { useFacultyOptions } from '@/lib/use-faculty-options';
 import { useAuthStore } from '@/stores/authStore';
 import { CatalogFeedback } from './CatalogFeedback';
-import { useClassifiedSubjects } from './ClassifiedsListing';
 
 const control = 'min-h-11 rounded-md border border-input bg-background px-3 py-2';
 const label = 'grid gap-1 text-sm font-semibold';

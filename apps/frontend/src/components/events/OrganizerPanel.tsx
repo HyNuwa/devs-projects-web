@@ -8,9 +8,10 @@ import { useModerationFaculty } from '@/components/moderation/useModerationFacul
 import { Button } from '@/components/ui/shadcn';
 import { getApiError } from '@/lib/apiHelpers';
 import { type Organizer, type OrganizerDecision, organizers } from '@/lib/organizers-client';
+import { useFacultyOptions } from '@/lib/use-faculty-options';
 import { useAuthStore } from '@/stores/authStore';
 
-import { SessionLoading, SignInPrompt, useFacultyOptions } from './event-page-parts';
+import { SessionLoading, SignInPrompt } from './event-page-parts';
 
 const STATUS = {
   PENDING: 'Pendiente',
