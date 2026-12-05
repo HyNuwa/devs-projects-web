@@ -32,14 +32,14 @@ const href = (params: URLSearchParams) =>
   params.size ? `/clasificados?${params}` : '/clasificados';
 type SubjectOption = { id: string; name: string; code: string | null };
 
-export function useClassifiedSubjects() {
+export function useClassifiedSubjects(enabled: boolean) {
   const [loaded, setLoaded] = useState<{
     subjects: SubjectOption[];
     status: 'loading' | 'failed' | 'ready';
   }>({ subjects: [], status: 'loading' });
-  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    if (!enabled || loaded.status !== 'loading') return;
     let active = true;
     void api
       .get<SubjectOption[]>('/subjects')
@@ -52,11 +52,10 @@ export function useClassifiedSubjects() {
     return () => {
       active = false;
     };
-  }, [attempt]);
+  }, [enabled, loaded.status]);
 
   const retry = () => {
     setLoaded({ subjects: [], status: 'loading' });
-    setAttempt((count) => count + 1);
   };
   return {
     subjects: loaded.subjects,
@@ -120,9 +119,10 @@ export function ClassifiedsListing() {
   const locationReady = useUbicacionStore((state) => state.ready);
   const preferredFacultyId = useUbicacionStore((state) => state.ubicacion?.facultyId);
   const { faculties, facultyStatus, retryFaculties } = useFacultyOptions();
-  const { subjects, subjectStatus, retrySubjects } = useClassifiedSubjects();
   const query = params.toString();
   const tab = params.get('tab') ?? '';
+  const tutoring = tab === 'tutoring';
+  const { subjects, subjectStatus, retrySubjects } = useClassifiedSubjects(tutoring);
   const saved = params.get('saved') === 'true';
   const key = `${viewer ?? ''}:${preferredFacultyId ?? ''}:${query}`;
   const [result, setResult] = useState<{
@@ -267,7 +267,7 @@ export function ClassifiedsListing() {
             </select>
           </label>
         ) : null}
-        {tab === 'tutoring' ? (
+        {tutoring ? (
           <>
             <CatalogFilter
               label="Materia"
