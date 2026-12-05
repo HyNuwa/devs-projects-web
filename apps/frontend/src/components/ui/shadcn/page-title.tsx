@@ -35,7 +35,8 @@ export function PageTitle({
       {lead}
       {accent ? (
         <>
-          {breakBeforeAccent ? <br /> : ' '}
+          {/* The space keeps «lead accent» as two words for assistive technology. */}{' '}
+          {breakBeforeAccent ? <br /> : null}
           <span className="text-link">{accent}</span>
         </>
       ) : null}

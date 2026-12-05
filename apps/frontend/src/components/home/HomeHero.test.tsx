@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getGroupedSuggestions } from '@/lib/discovery-client';
-import { PixelNotebookHome } from './PixelNotebookHome';
+import { HomeHero } from './HomeHero';
 
 const push = vi.fn();
 
@@ -18,14 +18,14 @@ vi.mock('@/lib/discovery-client', () => ({
 
 afterEach(cleanup);
 
-describe('PixelNotebookHome', () => {
+describe('HomeHero', () => {
   beforeEach(() => {
     push.mockReset();
     vi.mocked(getGroupedSuggestions).mockReset();
   });
 
   it('keeps the search task and resource shortcuts ahead of supporting content', () => {
-    render(<PixelNotebookHome />);
+    render(<HomeHero />);
 
     expect(screen.getByRole('heading', { name: /tu mochila de estudio/i })).toBeInTheDocument();
     expect(screen.getByRole('search', { name: /buscar recursos académicos/i })).toBeInTheDocument();
@@ -36,6 +36,21 @@ describe('PixelNotebookHome', () => {
     expect(screen.getByRole('link', { name: /finales/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /apuntes/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /resúmenes/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /experiencias/i })).toHaveAttribute(
+      'href',
+      '/experiencias',
+    );
+  });
+
+  it('shows the concept hero: two-line title and the blue cat, not the old pixel art', () => {
+    render(<HomeHero />);
+
+    const title = screen.getByRole('heading', { level: 1 });
+    expect(title).toHaveTextContent('Tu mochila de estudio.');
+    expect(title.querySelector('br')).not.toBeNull();
+    const art = screen.getByRole('img', { name: /el gato de devsproject/i });
+    expect(art.getAttribute('src')).toContain('hero-mochila');
+    expect(screen.queryByRole('img', { name: /pixel art/i })).not.toBeInTheDocument();
   });
 
   it('renders real grouped suggestions with materias before recursos', async () => {
@@ -54,7 +69,7 @@ describe('PixelNotebookHome', () => {
         },
       ],
     });
-    render(<PixelNotebookHome />);
+    render(<HomeHero />);
 
     const input = screen.getByRole('searchbox', { name: /buscá materia/i });
     await user.click(input);
@@ -97,7 +112,7 @@ describe('PixelNotebookHome', () => {
         },
       ],
     });
-    render(<PixelNotebookHome />);
+    render(<HomeHero />);
 
     const input = screen.getByRole('searchbox', { name: /buscá materia/i });
     await user.click(input);
@@ -124,7 +139,7 @@ describe('PixelNotebookHome', () => {
       materials: [],
       events: [],
     });
-    render(<PixelNotebookHome />);
+    render(<HomeHero />);
 
     const input = screen.getByRole('searchbox', { name: /buscá materia/i });
     await user.click(input);
@@ -137,7 +152,7 @@ describe('PixelNotebookHome', () => {
   it('keeps a no-match query visible for revision', async () => {
     const user = userEvent.setup();
     vi.mocked(getGroupedSuggestions).mockResolvedValue({ subjects: [], materials: [] });
-    render(<PixelNotebookHome />);
+    render(<HomeHero />);
 
     const input = screen.getByRole('searchbox', { name: /buscá materia/i });
     await user.click(input);
@@ -149,7 +164,7 @@ describe('PixelNotebookHome', () => {
 
   it('navigates to the URL-backed search on submit', async () => {
     const user = userEvent.setup();
-    render(<PixelNotebookHome />);
+    render(<HomeHero />);
 
     await user.type(screen.getByRole('searchbox', { name: /buscá materia/i }), 'grafos');
     await user.click(screen.getByRole('button', { name: 'Buscar' }));
@@ -165,7 +180,7 @@ describe('PixelNotebookHome', () => {
       ],
       materials: [],
     });
-    render(<PixelNotebookHome />);
+    render(<HomeHero />);
     const input = screen.getByRole('searchbox', { name: /buscá materia/i });
     await user.type(input, 'álgebra');
     await screen.findByRole('link', { name: /álgebra i/i });

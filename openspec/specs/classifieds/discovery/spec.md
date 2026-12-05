@@ -59,3 +59,21 @@ The faculty filter and the Tutorías subject filter SHALL distinguish loading, f
 #### Scenario: Clear an active filter during a catalog outage
 - **WHEN** a visitor has an active filter and its catalog is unavailable
 - **THEN** they can clear that filter without waiting for recovery or changing other filters
+
+### Requirement: Load subjects for the tutoring filter only
+The Clasificados listing SHALL request the subject catalog only when the Materia filter is shown.
+
+#### Scenario: Enter Tutorías from another listing tab
+- **WHEN** a visitor browses Todo or Compra y venta and then opens Tutorías
+- **THEN** the listing does not request the subject catalog on the initial tab and loads it when the Materia filter appears
+
+### Requirement: Recover a failed notice list
+Clasificados SHALL offer a retry when the notice list request fails. Retrying SHALL keep the active URL and in-progress form edits, and SHALL refetch only the notice list. Reapplying unchanged filters after failure SHALL also refetch the list.
+
+#### Scenario: Retry the failed notice list
+- **WHEN** a notice list request fails and the visitor activates its retry action
+- **THEN** the listing shows loading and requests the same results without resetting the filter form
+
+#### Scenario: Reapply unchanged filters after failure
+- **WHEN** a notice list request fails and the visitor applies the same filters
+- **THEN** the listing makes a new request without requiring a URL change

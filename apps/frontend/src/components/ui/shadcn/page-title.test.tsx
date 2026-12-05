@@ -32,4 +32,10 @@ describe('PageTitle', () => {
 
     expect(screen.getByRole('heading').querySelector('br')).not.toBeNull();
   });
+
+  it('keeps a space between lead and accent in the accessible name when breaking', () => {
+    render(<PageTitle accent="de estudio" breakBeforeAccent lead="Tu mochila" />);
+
+    expect(screen.getByRole('heading', { name: 'Tu mochila de estudio' })).toBeInTheDocument();
+  });
 });

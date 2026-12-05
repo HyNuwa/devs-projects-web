@@ -3,16 +3,15 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
-import { Button, ErrorState, Input, LoadingState } from '@/components/ui/shadcn';
+import { ArrowUpDown, Bookmark, LayoutGrid, Plus, Search, SlidersHorizontal } from 'lucide-react';
+import { HandNote, Illustration, SectionEyebrow, focusRing } from '@/components/home/home-ui';
+import { Button, EmptyState, ErrorState, LoadingState, PageTitle } from '@/components/ui/shadcn';
+import { cn } from '@/components/ui/shadcn/utils';
 import { loginHrefForReturnPath } from '@/lib/auth-return-path';
 import {
-  categories,
   intents,
   listNotices,
   modalities,
-  noticePath,
-  noticePhoto,
-  noticePrice,
   tutoringIntent,
   type Notice,
 } from '@/lib/classifieds-client';
@@ -21,13 +20,33 @@ import { useFacultyOptions } from '@/lib/use-faculty-options';
 import { useAuthStore } from '@/stores/authStore';
 import { useUbicacionStore } from '@/stores/ubicacionStore';
 import { CatalogFeedback } from './CatalogFeedback';
+import {
+  CompactNoticeCard,
+  HelpBand,
+  JoinAsTutorCard,
+  SafetyPanel,
+  TutorCard,
+  TutoringGuide,
+  categoryChips,
+  primaryAction,
+  secondaryAction,
+  tutoringChips,
+} from './listing-parts';
 
-const control = 'min-h-11 rounded-md border border-input bg-card px-3 text-sm';
+const control = cn(
+  'min-h-11 w-full rounded-[10px] border-[1.5px] border-foreground bg-card px-3 font-sans text-sm font-semibold text-foreground',
+  focusRing,
+);
+const fieldLabel =
+  'font-sans text-xs font-extrabold uppercase tracking-[0.14em] text-secondary-foreground';
 const tabs = [
   ['', 'Todo'],
   ['items', 'Compra y venta'],
   ['tutoring', 'Tutorías'],
 ];
+const FORM_ID = 'classifieds-filters';
+const PUBLISH_PATH = '/clasificados/nuevo';
+const MY_NOTICES_PATH = '/profile/me#mis-envios';
 const href = (params: URLSearchParams) =>
   params.size ? `/clasificados?${params}` : '/clasificados';
 
@@ -54,8 +73,10 @@ function CatalogFilter({
   const [value, setValue] = useState(initialValue);
 
   return (
-    <div className="grid gap-1 text-sm font-medium">
-      <label htmlFor={id}>{label}</label>
+    <div className="grid content-start gap-1.5">
+      <label className={fieldLabel} htmlFor={id}>
+        {label}
+      </label>
       <select
         className={control}
         id={id}
@@ -78,6 +99,37 @@ function CatalogFilter({
   );
 }
 
+/** A bar chip or tab that sets one URL parameter. */
+function BarLink({
+  active,
+  children,
+  href: target,
+  tone = 'chip',
+}: {
+  active: boolean;
+  children: React.ReactNode;
+  href: string;
+  tone?: 'tab' | 'chip';
+}) {
+  return (
+    <Link
+      aria-current={active ? 'true' : undefined}
+      className={cn(
+        'inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-[10px] border-[1.5px] px-3.5 font-sans text-sm font-bold transition-colors',
+        active
+          ? 'border-foreground bg-primary text-primary-foreground'
+          : tone === 'tab'
+            ? 'border-line bg-card text-foreground hover:border-foreground'
+            : 'border-transparent bg-transparent text-foreground hover:bg-secondary',
+        focusRing,
+      )}
+      href={target}
+    >
+      {children}
+    </Link>
+  );
+}
+
 export function ClassifiedsListing() {
   const params = useSearchParams();
   const router = useRouter();
@@ -92,6 +144,7 @@ export function ClassifiedsListing() {
   const { subjects, subjectStatus, retrySubjects } = useClassifiedSubjects(tutoring);
   const saved = params.get('saved') === 'true';
   const [attempt, setAttempt] = useState(0);
+  const [filtersOpenFor, setFiltersOpenFor] = useState<string | null>(null);
   const key = JSON.stringify([viewer, preferredFacultyId, query, attempt]);
   const [result, setResult] = useState<
     | { key: string; status: 'ready'; items: Notice[]; nextOffset: number | null }
@@ -137,6 +190,14 @@ export function ClassifiedsListing() {
     router.push(href(next));
   }
 
+  /** The current URL with one filter changed and pagination restarted. */
+  const withFilter = (name: string, value: string) => {
+    const next = new URLSearchParams(query);
+    next.delete('offset');
+    if (value) next.set(name, value);
+    else next.delete(name);
+    return href(next);
+  };
   const switchSaved = new URLSearchParams(query);
   switchSaved.delete('offset');
   if (saved) switchSaved.delete('saved');
@@ -154,218 +215,431 @@ export function ClassifiedsListing() {
         {label}
       </option>
     ));
+  const category = params.get('category') ?? '';
+  const intent = params.get('intent') ?? '';
+  const rowFilters = [
+    'facultyId',
+    'maxPrice',
+    ...(tutoring ? ['subjectId', 'modality', 'availability'] : ['intent']),
+  ];
+  const rowActive = rowFilters.some((name) => params.get(name));
+  const filtersOpen = rowActive || filtersOpenFor === query;
+  const publishHref = viewer ? PUBLISH_PATH : loginHrefForReturnPath(PUBLISH_PATH);
+  const myNoticesHref = viewer ? MY_NOTICES_PATH : loginHrefForReturnPath('/profile/me');
+  const heading = saved
+    ? 'Tus guardados'
+    : tutoring
+      ? 'Tutorías entre estudiantes'
+      : 'Publicaciones recientes';
+  const items = currentResult?.status === 'ready' ? currentResult.items : [];
 
   return (
-    <main className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-8 sm:px-8">
-      <header className="flex flex-wrap items-end justify-between gap-4 rounded-3xl border border-line bg-card p-6 sm:p-9">
-        <div className="grid gap-2">
-          <p className="font-bold text-primary">Entre estudiantes</p>
-          <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl">Clasificados</h1>
-          <p className="text-muted-foreground">
-            Comprá, vendé y encontrá tutorías en tu comunidad universitaria.
+    <main className="pb-28 lg:pb-14">
+      <section aria-labelledby="classifieds-title" className="page-container relative pt-6 sm:pt-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-16 top-0 hidden w-[680px] xl:block"
+        >
+          <Illustration className="h-auto w-full" name="heroClasificados" preload sizes="680px" />
+        </div>
+        <HandNote className="absolute left-[640px] top-4 hidden w-28 -rotate-[4deg] text-[1.1875rem] xl:block">
+          entre estudiantes ♥
+        </HandNote>
+        <HandNote className="absolute right-4 top-10 hidden w-24 text-left text-lg leading-[1.25] xl:block">
+          {'> compartir'}
+          <br />
+          {'> reutilizar'}
+          <br />
+          {'> ahorrar'}
+        </HandNote>
+        <div className="relative xl:w-[600px]">
+          <SectionEyebrow className="hidden sm:inline-flex">
+            Cosas y ayuda entre estudiantes
+          </SectionEyebrow>
+          <PageTitle
+            accent={
+              <span className="hidden sm:inline">
+                más cerca <br />
+                de lo que pensás
+              </span>
+            }
+            className="mt-3.5 text-balance text-[2.5rem] sm:text-[3.25rem] xl:text-[3.625rem]"
+            id="classifieds-title"
+            lead={
+              <>
+                <span className="sm:hidden">Clasificados</span>
+                <span className="hidden sm:inline">
+                  Lo que necesitás <br />
+                  puede estar
+                </span>
+              </>
+            }
+          />
+          <p className="mt-3 font-sans text-base font-medium text-secondary-foreground sm:mt-[18px] sm:text-[1.0625rem]">
+            Comprá, vendé o conseguí tutorías entre estudiantes.
           </p>
         </div>
-        <Button asChild>
-          <Link
-            href={viewer ? '/clasificados/nuevo' : loginHrefForReturnPath('/clasificados/nuevo')}
-          >
-            Publicar aviso
-          </Link>
-        </Button>
-      </header>
-      <nav aria-label="Vistas de Clasificados" className="flex flex-wrap gap-2">
-        {tabs.map(([value, label]) => {
-          const next = new URLSearchParams();
-          if (value) next.set('tab', value);
-          if (saved) next.set('saved', 'true');
-          return (
-            <Button asChild key={label} variant={tab === value ? 'primary' : 'outline'}>
-              <Link href={href(next)} aria-current={tab === value ? 'page' : undefined}>
-                {label}
-              </Link>
-            </Button>
-          );
-        })}
-        <Button asChild variant={saved ? 'primary' : 'outline'}>
-          <Link
-            href={saved || viewer ? href(switchSaved) : loginHrefForReturnPath(href(switchSaved))}
-          >
-            {saved ? 'Ver todos los avisos' : 'Guardados'}
-          </Link>
-        </Button>
-      </nav>
-      <form
-        key={query}
-        onSubmit={filter}
-        className="grid items-start gap-3 rounded-2xl border border-line bg-card p-4 sm:grid-cols-3 lg:grid-cols-4"
-      >
-        <label className="grid gap-1 text-sm font-medium">
-          Buscar avisos
-          <Input
-            name="q"
-            defaultValue={params.get('q') ?? ''}
-            placeholder="¿Qué buscás?"
-            maxLength={120}
-          />
-        </label>
-        <CatalogFilter
-          label="Facultad"
-          name="facultyId"
-          initialValue={params.get('facultyId') ?? ''}
-          options={faculties}
-          selectedLabel="Facultad seleccionada"
-          catalog="facultades"
-          status={facultyStatus}
-          retry={retryFaculties}
-        />
-        <label className="grid gap-1 text-sm font-medium">
-          Intención
-          <select className={control} name="intent" defaultValue={params.get('intent') ?? ''}>
-            <option value="">Todas</option>
-            {options(
-              Object.fromEntries(
-                Object.entries(intents).filter(
-                  ([value]) =>
-                    !tab || (tab === 'tutoring') === tutoringIntent(value as keyof typeof intents),
-                ),
-              ),
-            )}
-          </select>
-        </label>
-        {tab !== 'tutoring' ? (
-          <label className="grid gap-1 text-sm font-medium">
-            Categoría
-            <select className={control} name="category" defaultValue={params.get('category') ?? ''}>
-              <option value="">Todas</option>
-              {options(categories)}
-            </select>
-          </label>
-        ) : null}
-        {tutoring ? (
-          <>
-            <CatalogFilter
-              label="Materia"
-              name="subjectId"
-              initialValue={params.get('subjectId') ?? ''}
-              options={subjects.map(({ id, name, code }) => ({
-                id,
-                label: code ? `${name} · ${code}` : name,
-              }))}
-              selectedLabel="Materia seleccionada"
-              catalog="materias"
-              status={subjectStatus}
-              retry={retrySubjects}
+        <div className="relative mt-5 flex flex-col gap-3.5 sm:mt-[26px] xl:flex-row xl:items-center">
+          <div className="hidden flex-wrap gap-3.5 sm:flex">
+            <Link className={primaryAction} href={publishHref}>
+              <Plus aria-hidden="true" className="size-4" strokeWidth={2.4} />
+              Publicar algo
+            </Link>
+            <Link className={secondaryAction} href={myNoticesHref}>
+              Ver mis publicaciones
+            </Link>
+          </div>
+          <div className="relative xl:ml-auto xl:w-[620px]" role="search">
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-secondary-foreground"
+              strokeWidth={2.1}
             />
-            <label className="grid gap-1 text-sm font-medium">
-              Modalidad
-              <select
-                className={control}
-                name="modality"
-                defaultValue={params.get('modality') ?? ''}
-              >
-                <option value="">Todas</option>
-                {options(modalities)}
-              </select>
-            </label>
-            <label className="grid gap-1 text-sm font-medium">
-              Disponibilidad
-              <select
-                className={control}
-                name="availability"
-                defaultValue={params.get('availability') ?? ''}
-              >
-                <option value="">Cualquiera</option>
-                <option value="specified">Con horarios indicados</option>
-              </select>
-            </label>
-          </>
-        ) : null}
-        <label className="grid gap-1 text-sm font-medium">
-          Precio máximo
-          <Input
-            type="number"
-            name="maxPrice"
-            min="0"
-            max="2147483647"
-            defaultValue={params.get('maxPrice') ?? ''}
-          />
-        </label>
-        <Button className="self-end" type="submit">
-          Aplicar filtros
-        </Button>
-      </form>
-      {!authLoading && saved && !viewer ? (
-        <Link href={loginHrefForReturnPath(href(new URLSearchParams(query)))}>
-          Ingresá para ver tus guardados
-        </Link>
-      ) : !currentResult ? (
-        <LoadingState heading="Cargando avisos…" />
-      ) : currentResult.status === 'failed' ? (
-        <ErrorState
-          action={
-            <Button onClick={retryNotices} type="button" variant="outline">
-              Volver a cargar avisos
-            </Button>
-          }
-          heading="No pudimos cargar los avisos."
-        />
-      ) : (
-        <>
-          {currentResult.items.length ? (
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {currentResult.items.map((notice) => {
-                const cover = notice.photos[0];
+            <input
+              aria-label="Buscar avisos"
+              className="min-h-[54px] w-full rounded-[13px] border-2 border-foreground bg-card pl-12 pr-[104px] font-sans text-[0.9375rem] font-medium text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring sm:pr-[112px]"
+              defaultValue={params.get('q') ?? ''}
+              form={FORM_ID}
+              key={query}
+              maxLength={120}
+              name="q"
+              placeholder="Buscá libros, calculadoras, tutorías…"
+              type="search"
+            />
+            <button
+              className={cn(
+                'absolute bottom-[5px] right-[5px] top-[5px] rounded-[9px] bg-primary px-5 font-sans text-sm font-bold text-primary-foreground hover:bg-link sm:px-6',
+                focusRing,
+              )}
+              form={FORM_ID}
+              type="submit"
+            >
+              Buscar
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section aria-label="Filtros de avisos" className="page-container mt-5 sm:mt-6">
+        <div className="rounded-[14px] border-[1.5px] border-foreground bg-card p-2.5 sm:px-3">
+          <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-2.5">
+            <nav aria-label="Vistas de Clasificados" className="grid grid-cols-3 gap-1.5 lg:flex">
+              {tabs.map(([value, label]) => {
+                const next = new URLSearchParams();
+                if (value) next.set('tab', value);
+                if (saved) next.set('saved', 'true');
                 return (
-                  <li
-                    key={notice.id}
-                    className="overflow-hidden rounded-2xl border border-line bg-card"
-                  >
-                    <Link href={noticePath(notice.id)} className="block h-full hover:bg-secondary">
-                      {cover ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          className="aspect-[2/1] w-full object-cover"
-                          loading="lazy"
-                          src={noticePhoto(notice.id, cover.id)}
-                          alt=""
-                        />
-                      ) : null}
-                      <div className="grid gap-2 p-5">
-                        <p className="text-sm font-bold text-primary">
-                          {intents[notice.intent]} · {notice.faculty.shortName}
-                        </p>
-                        <h2 className="break-words text-xl font-bold">{notice.title}</h2>
-                        <p className="line-clamp-2 break-words text-sm text-muted-foreground">
-                          {notice.description}
-                        </p>
-                        {noticePrice(notice) ? (
-                          <p className="font-bold">{noticePrice(notice)}</p>
-                        ) : null}
-                      </div>
-                    </Link>
-                  </li>
+                  <BarLink active={tab === value} href={href(next)} key={label} tone="tab">
+                    <span className="mx-auto whitespace-normal text-center leading-tight lg:mx-0 lg:whitespace-nowrap">
+                      {label}
+                    </span>
+                  </BarLink>
                 );
               })}
-            </ul>
-          ) : (
-            <p role="status">No hay avisos con estos filtros.</p>
-          )}
-          {offset > 0 || currentResult.nextOffset !== null ? (
-            <nav aria-label="Páginas de avisos" className="flex gap-2">
-              {offset > 0 ? (
-                <Button asChild variant="outline">
-                  <Link href={pagination(Math.max(0, offset - 24))}>Anterior</Link>
-                </Button>
-              ) : null}
-              {currentResult.nextOffset !== null ? (
-                <Button asChild variant="outline">
-                  <Link href={pagination(currentResult.nextOffset)}>Siguiente</Link>
-                </Button>
-              ) : null}
             </nav>
-          ) : null}
-        </>
-      )}
+            <span aria-hidden="true" className="hidden h-7 w-px bg-line lg:block" />
+            <nav
+              aria-label={tutoring ? 'Tipo de tutoría' : 'Categorías'}
+              className="-mx-2.5 flex gap-1 overflow-x-auto px-2.5 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0"
+            >
+              <BarLink
+                active={tutoring ? !intent : !category}
+                href={withFilter(tutoring ? 'intent' : 'category', '')}
+              >
+                <LayoutGrid aria-hidden="true" className="size-4" strokeWidth={2} />
+                Todas
+              </BarLink>
+              {(tutoring ? tutoringChips : categoryChips).map(({ value, label, Icon }) => (
+                <BarLink
+                  active={(tutoring ? intent : category) === value}
+                  href={withFilter(tutoring ? 'intent' : 'category', value)}
+                  key={value}
+                >
+                  <Icon aria-hidden="true" className="size-4 text-link" strokeWidth={2} />
+                  {label}
+                </BarLink>
+              ))}
+            </nav>
+            <button
+              aria-controls={FORM_ID}
+              aria-expanded={filtersOpen}
+              className={cn(
+                'inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-foreground bg-card px-3.5 font-sans text-sm font-bold text-foreground lg:hidden',
+                focusRing,
+              )}
+              onClick={() => setFiltersOpenFor(filtersOpen ? null : query)}
+              type="button"
+            >
+              <SlidersHorizontal aria-hidden="true" className="size-4" strokeWidth={2} />
+              Filtros
+            </button>
+          </div>
+          <form
+            className={cn(
+              'mt-2.5 items-end gap-3 border-t-[1.5px] border-dashed border-line px-1 pb-1 pt-3 sm:grid-cols-2 lg:grid',
+              tutoring
+                ? 'lg:grid-cols-3 xl:grid-cols-[repeat(5,minmax(0,1fr))_auto]'
+                : 'lg:grid-cols-[repeat(3,minmax(0,1fr))_auto]',
+              filtersOpen ? 'grid' : 'hidden',
+            )}
+            id={FORM_ID}
+            key={query}
+            onSubmit={filter}
+          >
+            <CatalogFilter
+              label="Facultad"
+              name="facultyId"
+              initialValue={params.get('facultyId') ?? ''}
+              options={faculties}
+              selectedLabel="Facultad seleccionada"
+              catalog="facultades"
+              status={facultyStatus}
+              retry={retryFaculties}
+            />
+            {tutoring ? (
+              <input name="intent" type="hidden" value={intent} />
+            ) : (
+              <div className="grid content-start gap-1.5">
+                <label className={fieldLabel} htmlFor="classifieds-intent">
+                  Intención
+                </label>
+                <select
+                  className={control}
+                  defaultValue={intent}
+                  id="classifieds-intent"
+                  name="intent"
+                >
+                  <option value="">Todas</option>
+                  {options(
+                    Object.fromEntries(
+                      Object.entries(intents).filter(
+                        ([value]) => !tab || !tutoringIntent(value as keyof typeof intents),
+                      ),
+                    ),
+                  )}
+                </select>
+              </div>
+            )}
+            {!tutoring ? <input name="category" type="hidden" value={category} /> : null}
+            {tutoring ? (
+              <>
+                <CatalogFilter
+                  label="Materia"
+                  name="subjectId"
+                  initialValue={params.get('subjectId') ?? ''}
+                  options={subjects.map(({ id, name, code }) => ({
+                    id,
+                    label: code ? `${name} · ${code}` : name,
+                  }))}
+                  selectedLabel="Materia seleccionada"
+                  catalog="materias"
+                  status={subjectStatus}
+                  retry={retrySubjects}
+                />
+                <div className="grid content-start gap-1.5">
+                  <label className={fieldLabel} htmlFor="classifieds-modality">
+                    Modalidad
+                  </label>
+                  <select
+                    className={control}
+                    defaultValue={params.get('modality') ?? ''}
+                    id="classifieds-modality"
+                    name="modality"
+                  >
+                    <option value="">Todas</option>
+                    {options(modalities)}
+                  </select>
+                </div>
+                <div className="grid content-start gap-1.5">
+                  <label className={fieldLabel} htmlFor="classifieds-availability">
+                    Disponibilidad
+                  </label>
+                  <select
+                    className={control}
+                    defaultValue={params.get('availability') ?? ''}
+                    id="classifieds-availability"
+                    name="availability"
+                  >
+                    <option value="">Cualquiera</option>
+                    <option value="specified">Con horarios indicados</option>
+                  </select>
+                </div>
+              </>
+            ) : null}
+            <div className="grid content-start gap-1.5">
+              <label className={fieldLabel} htmlFor="classifieds-max-price">
+                Precio máximo
+              </label>
+              <input
+                className={control}
+                defaultValue={params.get('maxPrice') ?? ''}
+                id="classifieds-max-price"
+                inputMode="numeric"
+                max="2147483647"
+                min="0"
+                name="maxPrice"
+                placeholder="Sin límite"
+                type="number"
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-1">
+              <Button className="min-h-11" type="submit">
+                Aplicar filtros
+              </Button>
+              {rowActive ? (
+                <Link
+                  className={cn(
+                    'inline-flex min-h-11 items-center justify-center rounded-sm px-2 font-sans text-sm font-bold text-link hover:underline',
+                    focusRing,
+                  )}
+                  href={href(
+                    new URLSearchParams(
+                      [...params].filter(
+                        ([name]) => !rowFilters.includes(name) && name !== 'offset',
+                      ),
+                    ),
+                  )}
+                >
+                  Limpiar filtros
+                </Link>
+              ) : null}
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="classifieds-results"
+        className="page-container relative mt-7 grid gap-x-7 gap-y-4 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_344px]"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 lg:col-span-2">
+          <div className="flex items-center gap-4">
+            <h2
+              className="text-balance font-sans text-[1.375rem] font-extrabold tracking-[-0.035em] text-foreground sm:text-[1.8125rem]"
+              id="classifieds-results"
+            >
+              {heading}
+            </h2>
+            <HandNote className="hidden -rotate-3 text-left text-xl sm:block">
+              {tutoring ? 'aprender también es compartir →' : 'recién publicado →'}
+            </HandNote>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border-[1.5px] border-line bg-card px-3 font-sans text-sm font-semibold text-secondary-foreground">
+              <ArrowUpDown aria-hidden="true" className="size-4" strokeWidth={2} />
+              Más recientes
+            </p>
+            <Link
+              aria-current={saved ? 'true' : undefined}
+              className={cn(
+                'inline-flex min-h-11 items-center gap-2 rounded-[10px] border-[1.5px] border-foreground px-3.5 font-sans text-sm font-bold',
+                saved
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-card text-foreground hover:bg-secondary',
+                focusRing,
+              )}
+              href={saved || viewer ? href(switchSaved) : loginHrefForReturnPath(href(switchSaved))}
+            >
+              <Bookmark aria-hidden="true" className="size-4" strokeWidth={2} />
+              {saved ? 'Ver todos los avisos' : 'Guardados'}
+            </Link>
+          </div>
+        </div>
+
+        <div className="grid content-start gap-4">
+          {!authLoading && saved && !viewer ? (
+            <EmptyState
+              action={
+                <Link
+                  className={primaryAction}
+                  href={loginHrefForReturnPath(href(new URLSearchParams(query)))}
+                >
+                  Ingresá para ver tus guardados
+                </Link>
+              }
+              description="Tus avisos guardados son privados: solo los ves con tu sesión."
+              heading="Guardados"
+            />
+          ) : !currentResult ? (
+            <LoadingState heading="Cargando avisos…" />
+          ) : currentResult.status === 'failed' ? (
+            <ErrorState
+              action={
+                <Button onClick={retryNotices} type="button" variant="outline">
+                  Volver a cargar avisos
+                </Button>
+              }
+              heading="No pudimos cargar los avisos."
+            />
+          ) : (
+            <>
+              {items.length ? (
+                <ul className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3" role="list">
+                  {items.map((notice) => (
+                    <li key={notice.id}>
+                      {tutoring ? (
+                        <TutorCard notice={notice} />
+                      ) : (
+                        <CompactNoticeCard notice={notice} />
+                      )}
+                    </li>
+                  ))}
+                  {tutoring && !saved ? (
+                    <li className="hidden sm:block">
+                      <JoinAsTutorCard publishHref={publishHref} />
+                    </li>
+                  ) : null}
+                </ul>
+              ) : (
+                <EmptyState
+                  action={
+                    <Link className={primaryAction} href={publishHref}>
+                      <Plus aria-hidden="true" className="size-4" strokeWidth={2.4} />
+                      Publicar algo
+                    </Link>
+                  }
+                  description="Probá con otra categoría o publicá lo que estás buscando."
+                  heading="No hay avisos con estos filtros."
+                />
+              )}
+              {offset > 0 || currentResult.nextOffset !== null ? (
+                <nav aria-label="Páginas de avisos" className="flex gap-2">
+                  {offset > 0 ? (
+                    <Link className={secondaryAction} href={pagination(Math.max(0, offset - 24))}>
+                      Anterior
+                    </Link>
+                  ) : null}
+                  {currentResult.nextOffset !== null ? (
+                    <Link className={secondaryAction} href={pagination(currentResult.nextOffset)}>
+                      Siguiente
+                    </Link>
+                  ) : null}
+                </nav>
+              ) : null}
+            </>
+          )}
+        </div>
+
+        <div className="relative">{tutoring ? <TutoringGuide /> : <SafetyPanel />}</div>
+      </section>
+
+      <div className="page-container mt-7">
+        <HelpBand publishHref={publishHref} tutoring={tutoring} />
+      </div>
+
+      {/* The phone shortcut only over a list: error, empty and sign-in states carry their own action. */}
+      {items.length ? (
+        <Link
+          className={cn(
+            'fixed bottom-[84px] right-4 z-30 inline-flex min-h-12 items-center gap-2 rounded-full border-[1.5px] border-foreground bg-primary px-5 font-sans text-[0.9375rem] font-bold text-primary-foreground shadow-[3px_3px_0_var(--foreground)] sm:hidden',
+            focusRing,
+          )}
+          href={publishHref}
+        >
+          <Plus aria-hidden="true" className="size-4" strokeWidth={2.6} />
+          Publicar
+        </Link>
+      ) : null}
     </main>
   );
 }

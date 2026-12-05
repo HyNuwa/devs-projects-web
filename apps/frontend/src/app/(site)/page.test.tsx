@@ -1,47 +1,58 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { getCourseReviewDiscovery, getMaterialDiscovery } from '@/lib/discovery-client';
-
 import Home from './page';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
-vi.mock('@/lib/discovery-client', () => ({
-  getCourseReviewDiscovery: vi.fn(),
-  getGroupedSuggestions: vi.fn(),
-  getMaterialDiscovery: vi.fn(),
-}));
-
-// The block itself is covered by UpcomingEventsBlock.test.tsx; here only its place counts.
-vi.mock('@/components/events/UpcomingEventsBlock', () => ({
-  UpcomingEventsBlock: () => (
-    <section aria-labelledby="stub-upcoming">
-      <h2 id="stub-upcoming">Próximamente en la FI</h2>
+// Each block is covered by its own test; here only the concept's order counts.
+const { stub } = vi.hoisted(() => ({
+  stub: (title: string) => () => (
+    <section aria-label={title}>
+      <h2>{title}</h2>
     </section>
   ),
+}));
+vi.mock('@/components/home/HomeHero', () => ({ HomeHero: stub('Tu mochila de estudio') }));
+vi.mock('@/components/home/RecentResources', () => ({
+  RecentResources: stub('Recursos recientes'),
+}));
+vi.mock('@/components/events/UpcomingEventsBlock', () => ({
+  UpcomingEventsBlock: stub('Próximamente en la FI'),
+}));
+vi.mock('@/components/home/HomeExperiences', () => ({
+  HomeExperiences: stub('Experiencias de estudiantes'),
+}));
+vi.mock('@/components/home/HomeClassifieds', () => ({
+  HomeClassifieds: stub('Entre estudiantes'),
+}));
+vi.mock('@/components/home/HomeTutoring', () => ({
+  HomeTutoring: stub('Tutorías entre estudiantes'),
+}));
+vi.mock('@/components/home/HomeUploadPrompt', () => ({
+  HomeUploadPrompt: stub('¿Tenés algo que te hubiera servido?'),
+}));
+vi.mock('@/components/home/HomeStatsBand', () => ({
+  HomeStatsBand: stub('La comunidad en números'),
 }));
 
 afterEach(cleanup);
 
-const emptyPage = { data: [], meta: { page: 1, limit: 1, total: 0, totalPages: 0 } };
-
 describe('Portada (/)', () => {
-  // openspec events/discovery «Portada block», placed as the canvas «Portada» does:
-  // after the recent resources and before the experiencias.
-  it('shows the Próximamente block after the resources and before the experiencias', async () => {
-    vi.mocked(getMaterialDiscovery).mockResolvedValue(emptyPage);
-    vi.mocked(getCourseReviewDiscovery).mockResolvedValue({
-      ...emptyPage,
-      aggregate: { averageRecommendation: null, reviewCount: 0 },
-    });
-
+  // The concept's «Main» order; the events block keeps its place after the resources
+  // (openspec events/discovery «Portada block»).
+  it('composes the sections in the concept order', () => {
     render(<Home />);
 
-    const finals = await screen.findByRole('heading', { name: 'Finales para preparar.' });
-    const upcoming = screen.getByRole('heading', { name: 'Próximamente en la FI' });
-    const experiences = screen.getByRole('heading', { name: 'Experiencias de estudiantes.' });
-    expect(finals.compareDocumentPosition(upcoming)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(upcoming.compareDocumentPosition(experiences)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'Tu mochila de estudio',
+      'Recursos recientes',
+      'Próximamente en la FI',
+      'Experiencias de estudiantes',
+      'Entre estudiantes',
+      'Tutorías entre estudiantes',
+      '¿Tenés algo que te hubiera servido?',
+      'La comunidad en números',
+    ]);
   });
 });

@@ -100,6 +100,15 @@ The section SHALL show the six most recently published experiencias of the conte
 - **WHEN** a visitor opens the page of a materia with no public reseña or final
 - **THEN** the page shows «Nadie contó todavía cómo le fue en <materia>» with «Escribir la primera», and no summary or tabs
 
+### Requirement: One subject lookup per Experiencias server render
+
+When rendering `/experiencias/<código>` on the server, the route SHALL resolve the subject code using a single subject API request and SHALL NOT make a separate alias request.
+
+#### Scenario: Current, renamed, and unknown codes
+
+- **WHEN** the server renders the route for a current, renamed, or unknown subject code
+- **THEN** it uses the single response to render the current subject, permanently redirect a renamed code while preserving the query, or show not found for an unknown code
+
 ### Requirement: Materia summary
 The summary SHALL be computed from every publicly visible experiencia of the materia, anonymous ones included. Under the headline «Resumen de N experiencias» it SHALL show:
 - the number of reseñas and of finales;
@@ -302,3 +311,15 @@ While a student types «Temas que tomaron», the form SHALL suggest, under «Los
 #### Scenario: Retired final stops counting
 - **WHEN** one of the two finales that mention a topic is retired by moderation
 - **THEN** the topic is no longer suggested
+
+### Requirement: Scoped materia suggestion lookups
+
+Experiencias materia search SHALL query only materias. Requests for grouped discovery suggestions that do not opt into the subject scope SHALL still query every group.
+
+#### Scenario: Search for a materia
+- **WHEN** Experiencias requests suggestions for a typed search, with or without a facultad
+- **THEN** discovery looks up only matching materias and returns empty materials, events and classifieds groups
+
+#### Scenario: Unscoped discovery search
+- **WHEN** a caller requests discovery suggestions without a scope
+- **THEN** discovery looks up materias, materials, events and classifieds as before

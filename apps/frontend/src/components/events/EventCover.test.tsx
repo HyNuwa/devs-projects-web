@@ -9,13 +9,13 @@ afterEach(cleanup);
 
 // The canvas `TIPOS_EV`: each tipo's tint (background) and ink (icon).
 const TIPOS: [EventCategory, string, string][] = [
-  ['COMPETITION', '#FED3DF', '#E01F63'],
-  ['WORKSHOP', '#D6E5FB', '#0261FE'],
+  ['COMPETITION', '#FED3DF', '#B8124D'],
+  ['WORKSHOP', '#D6E5FB', '#0050D0'],
   ['TALK', '#EDE6FB', '#5B4B8A'],
   ['INSTITUTIONAL', '#E5E8EF', '#4C5B8A'],
-  ['STUDENT_CENTER', '#FDE7D0', '#B14C06'],
-  ['SPORTS_CULTURE', '#D8F1E8', '#1F8F6B'],
-  ['GROUP_TUTORING', '#F0F7C9', '#6E9400'],
+  ['STUDENT_CENTER', '#FDE7D0', '#9A4205'],
+  ['SPORTS_CULTURE', '#D8F1E8', '#16704F'],
+  ['GROUP_TUTORING', '#F0F7C9', '#4E6A00'],
 ];
 
 describe('EventCover', () => {
