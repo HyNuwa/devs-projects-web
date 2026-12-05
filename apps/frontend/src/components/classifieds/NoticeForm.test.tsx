@@ -166,6 +166,9 @@ it('lets an editor replace all five saved photos without marking them for remova
 
   const slots = within(await screen.findByRole('group', { name: 'Fotos' }));
   expect(slots.getAllByRole('img', { name: /^Foto \d actual$/ })).toHaveLength(5);
+  // The replace action sits below the grid instead of adding a sixth photo slot.
+  expect(slots.getAllByRole('listitem')).toHaveLength(5);
+  expect(slots.getByLabelText('Cambiar fotos').closest('li')).toBeNull();
   const removeCurrent = screen.getByRole('checkbox', { name: 'Quitar fotos actuales' });
   expect(removeCurrent).not.toBeChecked();
   await userEvent.upload(

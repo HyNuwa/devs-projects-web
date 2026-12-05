@@ -338,87 +338,100 @@ function PhotoSlots({
   photos: DraftPhoto[];
 }) {
   const filled = photos.length || current.length;
-  const slotCount = !photos.length && current.length === MAX_PHOTOS ? MAX_PHOTOS + 1 : MAX_PHOTOS;
+  // Five saved photos leave no free slot, so replacing them is an action below the grid.
+  const replaceAll = !photos.length && current.length >= MAX_PHOTOS;
+  const fileInput = (
+    <input
+      accept="image/jpeg,image/png,image/webp"
+      className="absolute inset-0 size-full cursor-pointer opacity-0"
+      multiple
+      onChange={(event) => {
+        onAdd(Array.from(event.target.files ?? []));
+        event.target.value = '';
+      }}
+      type="file"
+    />
+  );
   return (
-    <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5" role="list">
-      {Array.from({ length: slotCount }, (_, index) => {
-        const draft = photos[index];
-        const saved = photos.length ? undefined : current[index];
-        const add = index === filled && photos.length < MAX_PHOTOS;
-        return (
-          <li className="relative aspect-square" key={index}>
-            {draft || saved ? (
-              <div className="relative size-full overflow-hidden rounded-xl border-[1.5px] border-foreground bg-muted">
-                {draft?.url || saved ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- a local preview or an API photo
-                  <img
-                    alt={draft ? `Foto nueva ${index + 1}` : `Foto ${index + 1} actual`}
-                    className="size-full object-cover"
-                    src={draft?.url || saved?.src}
-                  />
-                ) : (
-                  <span className="flex size-full items-center justify-center break-all p-2 text-center font-sans text-xs font-semibold text-secondary-foreground">
-                    {draft?.file.name}
-                  </span>
-                )}
-                {index === 0 ? (
-                  <span className="absolute bottom-1.5 left-1.5 rounded-full bg-foreground px-2 py-0.5 font-sans text-xs font-bold text-background">
-                    Portada
-                  </span>
-                ) : null}
-                {draft ? (
-                  <button
-                    aria-label={`Quitar foto ${index + 1}`}
-                    className={cn(
-                      'absolute right-0 top-0 flex size-11 items-center justify-center rounded-full',
-                      focusRing,
-                    )}
-                    onClick={() => onRemove(index)}
-                    type="button"
-                  >
-                    <span className="flex size-7 items-center justify-center rounded-full border-[1.5px] border-foreground bg-card">
-                      <X aria-hidden="true" className="size-4" strokeWidth={2.4} />
+    <>
+      <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5" role="list">
+        {Array.from({ length: MAX_PHOTOS }, (_, index) => {
+          const draft = photos[index];
+          const saved = photos.length ? undefined : current[index];
+          const add = index === filled && photos.length < MAX_PHOTOS;
+          return (
+            <li className="relative aspect-square" key={index}>
+              {draft || saved ? (
+                <div className="relative size-full overflow-hidden rounded-xl border-[1.5px] border-foreground bg-muted">
+                  {draft?.url || saved ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- a local preview or an API photo
+                    <img
+                      alt={draft ? `Foto nueva ${index + 1}` : `Foto ${index + 1} actual`}
+                      className="size-full object-cover"
+                      src={draft?.url || saved?.src}
+                    />
+                  ) : (
+                    <span className="flex size-full items-center justify-center break-all p-2 text-center font-sans text-xs font-semibold text-secondary-foreground">
+                      {draft?.file.name}
                     </span>
-                  </button>
-                ) : null}
-              </div>
-            ) : add ? (
-              <label className="relative flex size-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-[1.5px] border-dashed border-foreground bg-background text-center hover:bg-secondary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-link">
-                <input
-                  accept="image/jpeg,image/png,image/webp"
-                  className="absolute inset-0 size-full cursor-pointer opacity-0"
-                  multiple
-                  onChange={(event) => {
-                    onAdd(Array.from(event.target.files ?? []));
-                    event.target.value = '';
-                  }}
-                  type="file"
-                />
-                <ImagePlus
+                  )}
+                  {index === 0 ? (
+                    <span className="absolute bottom-1.5 left-1.5 rounded-full bg-foreground px-2 py-0.5 font-sans text-xs font-bold text-background">
+                      Portada
+                    </span>
+                  ) : null}
+                  {draft ? (
+                    <button
+                      aria-label={`Quitar foto ${index + 1}`}
+                      className={cn(
+                        'absolute right-0 top-0 flex size-11 items-center justify-center rounded-full',
+                        focusRing,
+                      )}
+                      onClick={() => onRemove(index)}
+                      type="button"
+                    >
+                      <span className="flex size-7 items-center justify-center rounded-full border-[1.5px] border-foreground bg-card">
+                        <X aria-hidden="true" className="size-4" strokeWidth={2.4} />
+                      </span>
+                    </button>
+                  ) : null}
+                </div>
+              ) : add ? (
+                <label className="relative flex size-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-[1.5px] border-dashed border-foreground bg-background text-center hover:bg-secondary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-link">
+                  {fileInput}
+                  <ImagePlus
+                    aria-hidden="true"
+                    className="size-6 text-foreground"
+                    strokeWidth={1.8}
+                  />
+                  <span className="px-1 font-sans text-sm font-bold text-foreground">
+                    {current.length && !photos.length
+                      ? 'Cambiar fotos'
+                      : index
+                        ? 'Agregar más'
+                        : 'Agregar fotos'}
+                  </span>
+                </label>
+              ) : (
+                <span
                   aria-hidden="true"
-                  className="size-6 text-foreground"
-                  strokeWidth={1.8}
-                />
-                <span className="px-1 font-sans text-sm font-bold text-foreground">
-                  {current.length && !photos.length
-                    ? 'Cambiar fotos'
-                    : index
-                      ? 'Agregar más'
-                      : 'Agregar fotos'}
+                  className="flex size-full items-center justify-center rounded-xl border-[1.5px] border-dashed border-line"
+                >
+                  <Camera className="size-5 text-muted-foreground" strokeWidth={1.6} />
                 </span>
-              </label>
-            ) : (
-              <span
-                aria-hidden="true"
-                className="flex size-full items-center justify-center rounded-xl border-[1.5px] border-dashed border-line"
-              >
-                <Camera className="size-5 text-muted-foreground" strokeWidth={1.6} />
-              </span>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {replaceAll ? (
+        <label className="relative mt-3 flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-[1.5px] border-foreground bg-background px-4 font-sans text-sm font-bold text-foreground hover:bg-secondary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-link sm:inline-flex sm:w-auto">
+          {fileInput}
+          <ImagePlus aria-hidden="true" className="size-5" strokeWidth={1.8} />
+          <span>Cambiar fotos</span>
+        </label>
+      ) : null}
+    </>
   );
 }
 
