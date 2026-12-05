@@ -80,7 +80,7 @@ function BreadcrumbEntry({
         </span>
       ) : (
         <Link
-          className="inline-flex min-h-11 max-w-[12rem] items-center rounded-sm px-1 font-sans text-sm font-semibold text-muted-foreground underline-offset-4 outline-none hover:text-link hover:underline focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="inline-flex min-h-11 min-w-11 max-w-[12rem] items-center justify-center rounded-sm px-1 font-sans text-sm font-semibold text-muted-foreground underline-offset-4 outline-none hover:text-link hover:underline focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           href={item.href ?? '#'}
         >
           <span className="truncate">{item.label}</span>
