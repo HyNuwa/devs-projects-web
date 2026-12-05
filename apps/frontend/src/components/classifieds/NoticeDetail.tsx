@@ -15,7 +15,7 @@ import {
 import { focusRing } from '@/components/home/home-ui';
 import { avatarSrc } from '@/components/layout/account';
 import { ReportDialog } from '@/components/moderation/ReportDialog';
-import { Breadcrumb, Button, LoadingState } from '@/components/ui/shadcn';
+import { Breadcrumb, Button, ErrorState, LoadingState } from '@/components/ui/shadcn';
 import { cn } from '@/components/ui/shadcn/utils';
 import { loginHrefForReturnPath } from '@/lib/auth-return-path';
 import { getApiError } from '@/lib/apiHelpers';
@@ -362,27 +362,52 @@ function SimilarNotices({ notice }: { notice: Notice }) {
 export function NoticeDetail({ id }: { id: string }) {
   const viewer = useAuthStore((state) => state.user?.id);
   const authLoading = useAuthStore((state) => state.isLoading);
-  const [notice, setNotice] = useState<Notice | null>(null);
-  const [failed, setFailed] = useState(false);
+  return (
+    <NoticeDetailContent
+      authLoading={authLoading}
+      id={id}
+      key={JSON.stringify([id, viewer])}
+      viewer={viewer}
+    />
+  );
+}
+
+type NoticeResult =
+  { status: 'loading' | 'unavailable' | 'error' } | { status: 'ready'; notice: Notice };
+
+function NoticeDetailContent({
+  id,
+  viewer,
+  authLoading,
+}: {
+  id: string;
+  viewer: string | undefined;
+  authLoading: boolean;
+}) {
+  const [result, setResult] = useState<NoticeResult>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
   const [contact, setContact] = useState<(Contact & { viewer: string }) | null>(null);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const notice = result.status === 'ready' ? result.notice : null;
   const returnPath = noticePath(id);
 
   useEffect(() => {
     if (authLoading) return;
     let active = true;
     void getNotice(id)
-      .then((value) => {
-        if (active) setNotice(value);
+      .then((notice) => {
+        if (active) setResult({ status: 'ready', notice });
       })
-      .catch(() => {
-        if (active) setFailed(true);
+      .catch((error: unknown) => {
+        if (!active) return;
+        const status = (error as { response?: { status?: number } } | undefined)?.response?.status;
+        setResult({ status: status === 400 || status === 404 ? 'unavailable' : 'error' });
       });
     return () => {
       active = false;
     };
-  }, [id, viewer, authLoading]);
+  }, [id, authLoading, attempt]);
 
   async function perform(action: () => Promise<void>) {
     setBusy(true);
@@ -443,7 +468,7 @@ export function NoticeDetail({ id }: { id: string }) {
             onClick={() =>
               void perform(async () => {
                 const { saved } = await saveNotice(id, !notice.saved);
-                setNotice({ ...notice, saved });
+                setResult({ status: 'ready', notice: { ...notice, saved } });
               })
             }
           >
@@ -500,13 +525,30 @@ export function NoticeDetail({ id }: { id: string }) {
   return (
     <main className="page-container grid grid-cols-1 gap-6 pb-16 pt-5 sm:pt-6">
       <Breadcrumb aria-label="Ruta" items={crumbs} />
-      {failed || (!notice && !authLoading && message) ? (
+      {result.status === 'unavailable' ? (
         <p className={cn(card, 'p-6 font-sans font-semibold')} role="alert">
           Aviso no disponible.
         </p>
       ) : null}
-      {!notice && !failed ? <LoadingState heading="Cargando aviso…" /> : null}
-      {notice && !failed && !tutoring ? (
+      {result.status === 'error' ? (
+        <ErrorState
+          action={
+            <Button
+              onClick={() => {
+                setResult({ status: 'loading' });
+                setAttempt((value) => value + 1);
+              }}
+              type="button"
+              variant="outline"
+            >
+              Reintentar
+            </Button>
+          }
+          heading="No pudimos cargar el aviso."
+        />
+      ) : null}
+      {result.status === 'loading' ? <LoadingState heading="Cargando aviso…" /> : null}
+      {notice && !tutoring ? (
         <>
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_390px] lg:gap-8">
             <div className="grid gap-7">
@@ -575,7 +617,7 @@ export function NoticeDetail({ id }: { id: string }) {
           <SimilarNotices notice={notice} />
         </>
       ) : null}
-      {notice && !failed && tutoring ? (
+      {notice && tutoring ? (
         <>
           <article
             className={cn(

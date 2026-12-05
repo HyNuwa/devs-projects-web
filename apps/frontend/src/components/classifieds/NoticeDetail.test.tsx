@@ -33,6 +33,53 @@ const notice = {
   saved: false,
 };
 
+it('retries a failed notice request in place and renders the recovered notice', async () => {
+  const user = userEvent.setup();
+  vi.mocked(api.get)
+    .mockRejectedValueOnce({ response: { status: 503 } })
+    .mockRejectedValueOnce(new Error('Network Error'))
+    .mockResolvedValueOnce({ data: notice });
+  render(<NoticeDetail id="notice" />);
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos cargar el aviso.');
+  await user.click(screen.getByRole('button', { name: 'Reintentar' }));
+  await user.click(await screen.findByRole('button', { name: 'Reintentar' }));
+
+  expect(await screen.findByRole('heading', { name: notice.title, level: 1 })).toBeInTheDocument();
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(vi.mocked(api.get).mock.calls).toEqual([
+    ['/classifieds/notice'],
+    ['/classifieds/notice'],
+    ['/classifieds/notice'],
+  ]);
+});
+
+it.each([400, 404])('shows an unavailable notice without retry on HTTP %s', async (status) => {
+  vi.mocked(api.get).mockRejectedValueOnce({ response: { status } });
+  render(<NoticeDetail id="notice" />);
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Aviso no disponible.');
+  expect(screen.queryByRole('button', { name: 'Reintentar' })).not.toBeInTheDocument();
+});
+
+it.each([
+  ['the notice id', 'another-notice', null],
+  ['the viewer', 'notice', { id: 'reader' }],
+] as const)('clears a previous failure when %s changes', async (_, nextId, nextViewer) => {
+  vi.mocked(api.get)
+    .mockRejectedValueOnce({ response: { status: 404 } })
+    .mockResolvedValueOnce({ data: { ...notice, id: nextId } });
+  const { rerender } = render(<NoticeDetail id="notice" />);
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Aviso no disponible.');
+  mock.user = nextViewer;
+  rerender(<NoticeDetail id={nextId} />);
+
+  expect(await screen.findByRole('heading', { name: notice.title, level: 1 })).toBeInTheDocument();
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(api.get).toHaveBeenLastCalledWith(`/classifieds/${nextId}`);
+});
+
 it('returns visitors to the aviso after login and never requests the contact automatically', async () => {
   vi.mocked(api.get).mockResolvedValue({ data: notice });
   render(<NoticeDetail id="notice" />);
