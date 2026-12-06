@@ -1,0 +1,948 @@
+[
+  {
+    "index": 1,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Saltar al contenido principal",
+      "visible": true
+    },
+    "page": "login"
+  },
+  {
+    "index": 2,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "DevsProject✦",
+      "visible": true
+    },
+    "page": "login"
+  },
+  {
+    "index": 3,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Crear cuenta",
+      "visible": true
+    },
+    "page": "login"
+  },
+  {
+    "index": 4,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "INPUT",
+      "text": "email",
+      "visible": true
+    },
+    "page": "login"
+  },
+  {
+    "index": 5,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "INPUT",
+      "text": "password",
+      "visible": true
+    },
+    "page": "login"
+  },
+  {
+    "index": 6,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "BUTTON",
+      "text": "Mostrar",
+      "visible": true
+    },
+    "page": "login"
+  },
+  {
+    "index": 7,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Recuperar",
+      "visible": true
+    },
+    "page": "login"
+  },
+  {
+    "index": 8,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "BUTTON",
+      "text": "Iniciar sesión",
+      "visible": true
+    },
+    "page": "login"
+  },
+  {
+    "index": 9,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Registrarse",
+      "visible": true
+    },
+    "page": "login"
+  },
+  {
+    "index": 1,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Saltar al contenido principal",
+      "visible": true
+    },
+    "page": "register"
+  },
+  {
+    "index": 2,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "DevsProject✦",
+      "visible": true
+    },
+    "page": "register"
+  },
+  {
+    "index": 3,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Ingresar",
+      "visible": true
+    },
+    "page": "register"
+  },
+  {
+    "index": 4,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "INPUT",
+      "text": "username",
+      "visible": true
+    },
+    "page": "register"
+  },
+  {
+    "index": 5,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "INPUT",
+      "text": "email",
+      "visible": true
+    },
+    "page": "register"
+  },
+  {
+    "index": 6,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "INPUT",
+      "text": "password",
+      "visible": true
+    },
+    "page": "register"
+  },
+  {
+    "index": 7,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "BUTTON",
+      "text": "Mostrar",
+      "visible": true
+    },
+    "page": "register"
+  },
+  {
+    "index": 8,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "INPUT",
+      "text": "confirmPassword",
+      "visible": true
+    },
+    "page": "register"
+  },
+  {
+    "index": 9,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "BUTTON",
+      "text": "Mostrar",
+      "visible": true
+    },
+    "page": "register"
+  },
+  {
+    "index": 10,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "normas de la comunidad",
+      "visible": true
+    },
+    "page": "register"
+  },
+  {
+    "index": 11,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "BUTTON",
+      "text": "Crear cuenta",
+      "visible": true
+    },
+    "page": "register"
+  },
+  {
+    "index": 12,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Iniciar sesión",
+      "visible": true
+    },
+    "page": "register"
+  },
+  {
+    "index": 1,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Saltar al contenido principal",
+      "visible": true
+    },
+    "page": "forgot"
+  },
+  {
+    "index": 2,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "DevsProject✦",
+      "visible": true
+    },
+    "page": "forgot"
+  },
+  {
+    "index": 3,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Crear cuenta",
+      "visible": true
+    },
+    "page": "forgot"
+  },
+  {
+    "index": 4,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "INPUT",
+      "text": "email",
+      "visible": true
+    },
+    "page": "forgot"
+  },
+  {
+    "index": 5,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "BUTTON",
+      "text": "Enviar instrucciones",
+      "visible": true
+    },
+    "page": "forgot"
+  },
+  {
+    "index": 6,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Iniciar sesión",
+      "visible": true
+    },
+    "page": "forgot"
+  },
+  {
+    "index": 1,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Saltar al contenido principal",
+      "visible": true
+    },
+    "page": "reset"
+  },
+  {
+    "index": 2,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "DevsProject✦",
+      "visible": true
+    },
+    "page": "reset"
+  },
+  {
+    "index": 3,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Crear cuenta",
+      "visible": true
+    },
+    "page": "reset"
+  },
+  {
+    "index": 4,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "INPUT",
+      "text": "password",
+      "visible": true
+    },
+    "page": "reset"
+  },
+  {
+    "index": 5,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "BUTTON",
+      "text": "Mostrar",
+      "visible": true
+    },
+    "page": "reset"
+  },
+  {
+    "index": 6,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "INPUT",
+      "text": "confirmPassword",
+      "visible": true
+    },
+    "page": "reset"
+  },
+  {
+    "index": 7,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "BUTTON",
+      "text": "Mostrar",
+      "visible": true
+    },
+    "page": "reset"
+  },
+  {
+    "index": 8,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "BUTTON",
+      "text": "Restablecer contraseña",
+      "visible": true
+    },
+    "page": "reset"
+  },
+  {
+    "index": 9,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Iniciar sesión",
+      "visible": true
+    },
+    "page": "reset"
+  },
+  {
+    "index": 1,
+    "result": {
+      "focusVisible": false,
+      "painted": false,
+      "tag": "NEXTJS-PORTAL",
+      "text": "",
+      "visible": false
+    },
+    "page": "404"
+  },
+  {
+    "index": 2,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Saltar al contenido principal",
+      "visible": true
+    },
+    "page": "404"
+  },
+  {
+    "index": 3,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "DevsProject✦",
+      "visible": true
+    },
+    "page": "404"
+  },
+  {
+    "index": 4,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Buscar",
+      "visible": true
+    },
+    "page": "404"
+  },
+  {
+    "index": 5,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Ingresar",
+      "visible": true
+    },
+    "page": "404"
+  },
+  {
+    "index": 6,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "INPUT",
+      "text": "not-found-search",
+      "visible": true
+    },
+    "page": "404"
+  },
+  {
+    "index": 7,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "BUTTON",
+      "text": "Buscar",
+      "visible": true
+    },
+    "page": "404"
+  },
+  {
+    "index": 8,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Materias",
+      "visible": true
+    },
+    "page": "404"
+  },
+  {
+    "index": 9,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Experiencias",
+      "visible": true
+    },
+    "page": "404"
+  },
+  {
+    "index": 10,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Clasificados",
+      "visible": true
+    },
+    "page": "404"
+  },
+  {
+    "index": 11,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Inicio",
+      "visible": true
+    },
+    "page": "404"
+  },
+  {
+    "index": 12,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "DevsProject",
+      "visible": true
+    },
+    "page": "404"
+  },
+  {
+    "index": 13,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Inicio",
+      "visible": true
+    },
+    "page": "404"
+  },
+  {
+    "index": 14,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Materias",
+      "visible": true
+    },
+    "page": "404"
+  },
+  {
+    "index": 15,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Experiencias",
+      "visible": true
+    },
+    "page": "404"
+  },
+  {
+    "index": 16,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Eventos",
+      "visible": true
+    },
+    "page": "404"
+  },
+  {
+    "index": 17,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Clasificados",
+      "visible": true
+    },
+    "page": "404"
+  },
+  {
+    "index": 18,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Subir material",
+      "visible": true
+    },
+    "page": "404"
+  },
+  {
+    "index": 19,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Normas",
+      "visible": true
+    },
+    "page": "404"
+  },
+  {
+    "index": 20,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Inicio",
+      "visible": true
+    },
+    "page": "404"
+  },
+  {
+    "index": 21,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Materias",
+      "visible": true
+    },
+    "page": "404"
+  },
+  {
+    "index": 22,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Subir",
+      "visible": true
+    },
+    "page": "404"
+  },
+  {
+    "index": 23,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Experiencias",
+      "visible": true
+    },
+    "page": "404"
+  },
+  {
+    "index": 24,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Clasificados",
+      "visible": true
+    },
+    "page": "404"
+  },
+  {
+    "index": 1,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Saltar al contenido principal",
+      "visible": true
+    },
+    "page": "states"
+  },
+  {
+    "index": 2,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "DevsProject✦",
+      "visible": true
+    },
+    "page": "states"
+  },
+  {
+    "index": 3,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Buscar",
+      "visible": true
+    },
+    "page": "states"
+  },
+  {
+    "index": 4,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Ingresar",
+      "visible": true
+    },
+    "page": "states"
+  },
+  {
+    "index": 5,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Explorar materias",
+      "visible": true
+    },
+    "page": "states"
+  },
+  {
+    "index": 6,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Explorar materias",
+      "visible": true
+    },
+    "page": "states"
+  },
+  {
+    "index": 7,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Explorar materias",
+      "visible": true
+    },
+    "page": "states"
+  },
+  {
+    "index": 8,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Explorar materias",
+      "visible": true
+    },
+    "page": "states"
+  },
+  {
+    "index": 9,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Explorar materias",
+      "visible": true
+    },
+    "page": "states"
+  },
+  {
+    "index": 10,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Explorar materias",
+      "visible": true
+    },
+    "page": "states"
+  },
+  {
+    "index": 11,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "BUTTON",
+      "text": "Reintentar",
+      "visible": true
+    },
+    "page": "states"
+  },
+  {
+    "index": 12,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "BUTTON",
+      "text": "Reintentar",
+      "visible": true
+    },
+    "page": "states"
+  },
+  {
+    "index": 13,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "DevsProject",
+      "visible": true
+    },
+    "page": "states"
+  },
+  {
+    "index": 14,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Inicio",
+      "visible": true
+    },
+    "page": "states"
+  },
+  {
+    "index": 15,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Materias",
+      "visible": true
+    },
+    "page": "states"
+  },
+  {
+    "index": 16,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Experiencias",
+      "visible": true
+    },
+    "page": "states"
+  },
+  {
+    "index": 17,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Eventos",
+      "visible": true
+    },
+    "page": "states"
+  },
+  {
+    "index": 18,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Clasificados",
+      "visible": true
+    },
+    "page": "states"
+  },
+  {
+    "index": 19,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Subir material",
+      "visible": true
+    },
+    "page": "states"
+  },
+  {
+    "index": 20,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Normas",
+      "visible": true
+    },
+    "page": "states"
+  },
+  {
+    "index": 21,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Inicio",
+      "visible": true
+    },
+    "page": "states"
+  },
+  {
+    "index": 22,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Materias",
+      "visible": true
+    },
+    "page": "states"
+  },
+  {
+    "index": 23,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Subir",
+      "visible": true
+    },
+    "page": "states"
+  },
+  {
+    "index": 24,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Experiencias",
+      "visible": true
+    },
+    "page": "states"
+  },
+  {
+    "index": 25,
+    "result": {
+      "focusVisible": true,
+      "painted": true,
+      "tag": "A",
+      "text": "Clasificados",
+      "visible": true
+    },
+    "page": "states"
+  },
+  {
+    "index": 26,
+    "result": {
+      "focusVisible": false,
+      "painted": false,
+      "tag": "NEXTJS-PORTAL",
+      "text": "",
+      "visible": false
+    },
+    "page": "states"
+  }
+]

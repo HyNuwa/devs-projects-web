@@ -1,0 +1,1740 @@
+[
+  {
+    "target": 0,
+    "page": "/auth/login",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 21
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 1,
+    "page": "/auth/login",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 21
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 2,
+    "page": "/auth/login",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 21
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 3,
+    "page": "/auth/login",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 21
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 4,
+    "page": "/auth/login",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 21
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 5,
+    "page": "/auth/login",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 21
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 6,
+    "page": "/auth/login",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 21
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 7,
+    "page": "/auth/login",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 21
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 0,
+    "page": "/auth/register",
+    "result": {
+      "controlLow": [],
+      "controls": 4,
+      "low": [],
+      "texts": 40
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 1,
+    "page": "/auth/register",
+    "result": {
+      "controlLow": [],
+      "controls": 4,
+      "low": [],
+      "texts": 40
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 2,
+    "page": "/auth/register",
+    "result": {
+      "controlLow": [],
+      "controls": 4,
+      "low": [],
+      "texts": 40
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 3,
+    "page": "/auth/register",
+    "result": {
+      "controlLow": [],
+      "controls": 4,
+      "low": [],
+      "texts": 40
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 4,
+    "page": "/auth/register",
+    "result": {
+      "controlLow": [],
+      "controls": 4,
+      "low": [],
+      "texts": 40
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 5,
+    "page": "/auth/register",
+    "result": {
+      "controlLow": [],
+      "controls": 4,
+      "low": [],
+      "texts": 40
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 6,
+    "page": "/auth/register",
+    "result": {
+      "controlLow": [],
+      "controls": 4,
+      "low": [],
+      "texts": 40
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 7,
+    "page": "/auth/register",
+    "result": {
+      "controlLow": [],
+      "controls": 4,
+      "low": [],
+      "texts": 40
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 8,
+    "page": "/auth/register",
+    "result": {
+      "controlLow": [],
+      "controls": 4,
+      "low": [],
+      "texts": 40
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 9,
+    "page": "/auth/register",
+    "result": {
+      "controlLow": [],
+      "controls": 4,
+      "low": [],
+      "texts": 40
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 10,
+    "page": "/auth/register",
+    "result": {
+      "controlLow": [],
+      "controls": 4,
+      "low": [],
+      "texts": 40
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 0,
+    "page": "/auth/forgot-password",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 10
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 1,
+    "page": "/auth/forgot-password",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 10
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 2,
+    "page": "/auth/forgot-password",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 10
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 3,
+    "page": "/auth/forgot-password",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 10
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 4,
+    "page": "/auth/forgot-password",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 10
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 0,
+    "page": "/auth/reset-password?token=local-visual-token",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 23
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 1,
+    "page": "/auth/reset-password?token=local-visual-token",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 23
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 2,
+    "page": "/auth/reset-password?token=local-visual-token",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 23
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 3,
+    "page": "/auth/reset-password?token=local-visual-token",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 23
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 4,
+    "page": "/auth/reset-password?token=local-visual-token",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 23
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 5,
+    "page": "/auth/reset-password?token=local-visual-token",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 23
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 6,
+    "page": "/auth/reset-password?token=local-visual-token",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 23
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 7,
+    "page": "/auth/reset-password?token=local-visual-token",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 23
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 0,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 31
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 1,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 31
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 2,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 31
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 3,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 31
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 4,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 31
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 5,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 31
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 6,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 31
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 7,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 31
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 8,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 31
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 9,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 31
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 10,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 31
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 11,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 31
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 12,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 31
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 13,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 31
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 14,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 31
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 15,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 32
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 16,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 32
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 17,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 32
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 18,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 32
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 19,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 32
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 20,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 32
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 21,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 32
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 22,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 32
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 0,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 42
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 1,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 42
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 2,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 42
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 3,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 42
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 4,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 42
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 5,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 42
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 6,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 42
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 7,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 42
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 8,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 42
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 9,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 42
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 10,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 42
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 11,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 42
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 12,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 42
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 13,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 42
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 14,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 42
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 15,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 42
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 16,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 42
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 17,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 42
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 18,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 42
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 19,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 42
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 20,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 42
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 21,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 42
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 22,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 42
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 23,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 43
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 24,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 43
+    },
+    "viewport": 1440
+  },
+  {
+    "target": 0,
+    "page": "/auth/login",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 20
+    },
+    "viewport": 390
+  },
+  {
+    "target": 1,
+    "page": "/auth/login",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 20
+    },
+    "viewport": 390
+  },
+  {
+    "target": 2,
+    "page": "/auth/login",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 20
+    },
+    "viewport": 390
+  },
+  {
+    "target": 3,
+    "page": "/auth/login",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 20
+    },
+    "viewport": 390
+  },
+  {
+    "target": 4,
+    "page": "/auth/login",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 20
+    },
+    "viewport": 390
+  },
+  {
+    "target": 5,
+    "page": "/auth/login",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 20
+    },
+    "viewport": 390
+  },
+  {
+    "target": 6,
+    "page": "/auth/login",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 20
+    },
+    "viewport": 390
+  },
+  {
+    "target": 7,
+    "page": "/auth/login",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 20
+    },
+    "viewport": 390
+  },
+  {
+    "target": 0,
+    "page": "/auth/register",
+    "result": {
+      "controlLow": [],
+      "controls": 4,
+      "low": [],
+      "texts": 39
+    },
+    "viewport": 390
+  },
+  {
+    "target": 1,
+    "page": "/auth/register",
+    "result": {
+      "controlLow": [],
+      "controls": 4,
+      "low": [],
+      "texts": 39
+    },
+    "viewport": 390
+  },
+  {
+    "target": 2,
+    "page": "/auth/register",
+    "result": {
+      "controlLow": [],
+      "controls": 4,
+      "low": [],
+      "texts": 39
+    },
+    "viewport": 390
+  },
+  {
+    "target": 3,
+    "page": "/auth/register",
+    "result": {
+      "controlLow": [],
+      "controls": 4,
+      "low": [],
+      "texts": 39
+    },
+    "viewport": 390
+  },
+  {
+    "target": 4,
+    "page": "/auth/register",
+    "result": {
+      "controlLow": [],
+      "controls": 4,
+      "low": [],
+      "texts": 39
+    },
+    "viewport": 390
+  },
+  {
+    "target": 5,
+    "page": "/auth/register",
+    "result": {
+      "controlLow": [],
+      "controls": 4,
+      "low": [],
+      "texts": 39
+    },
+    "viewport": 390
+  },
+  {
+    "target": 6,
+    "page": "/auth/register",
+    "result": {
+      "controlLow": [],
+      "controls": 4,
+      "low": [],
+      "texts": 39
+    },
+    "viewport": 390
+  },
+  {
+    "target": 7,
+    "page": "/auth/register",
+    "result": {
+      "controlLow": [],
+      "controls": 4,
+      "low": [],
+      "texts": 39
+    },
+    "viewport": 390
+  },
+  {
+    "target": 8,
+    "page": "/auth/register",
+    "result": {
+      "controlLow": [],
+      "controls": 4,
+      "low": [],
+      "texts": 39
+    },
+    "viewport": 390
+  },
+  {
+    "target": 9,
+    "page": "/auth/register",
+    "result": {
+      "controlLow": [],
+      "controls": 4,
+      "low": [],
+      "texts": 39
+    },
+    "viewport": 390
+  },
+  {
+    "target": 10,
+    "page": "/auth/register",
+    "result": {
+      "controlLow": [],
+      "controls": 4,
+      "low": [],
+      "texts": 39
+    },
+    "viewport": 390
+  },
+  {
+    "target": 0,
+    "page": "/auth/forgot-password",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 9
+    },
+    "viewport": 390
+  },
+  {
+    "target": 1,
+    "page": "/auth/forgot-password",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 9
+    },
+    "viewport": 390
+  },
+  {
+    "target": 2,
+    "page": "/auth/forgot-password",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 9
+    },
+    "viewport": 390
+  },
+  {
+    "target": 3,
+    "page": "/auth/forgot-password",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 9
+    },
+    "viewport": 390
+  },
+  {
+    "target": 4,
+    "page": "/auth/forgot-password",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 9
+    },
+    "viewport": 390
+  },
+  {
+    "target": 0,
+    "page": "/auth/reset-password?token=local-visual-token",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 22
+    },
+    "viewport": 390
+  },
+  {
+    "target": 1,
+    "page": "/auth/reset-password?token=local-visual-token",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 22
+    },
+    "viewport": 390
+  },
+  {
+    "target": 2,
+    "page": "/auth/reset-password?token=local-visual-token",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 22
+    },
+    "viewport": 390
+  },
+  {
+    "target": 3,
+    "page": "/auth/reset-password?token=local-visual-token",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 22
+    },
+    "viewport": 390
+  },
+  {
+    "target": 4,
+    "page": "/auth/reset-password?token=local-visual-token",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 22
+    },
+    "viewport": 390
+  },
+  {
+    "target": 5,
+    "page": "/auth/reset-password?token=local-visual-token",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 22
+    },
+    "viewport": 390
+  },
+  {
+    "target": 6,
+    "page": "/auth/reset-password?token=local-visual-token",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 22
+    },
+    "viewport": 390
+  },
+  {
+    "target": 7,
+    "page": "/auth/reset-password?token=local-visual-token",
+    "result": {
+      "controlLow": [],
+      "controls": 2,
+      "low": [],
+      "texts": 22
+    },
+    "viewport": 390
+  },
+  {
+    "target": 0,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 30
+    },
+    "viewport": 390
+  },
+  {
+    "target": 1,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 30
+    },
+    "viewport": 390
+  },
+  {
+    "target": 2,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 30
+    },
+    "viewport": 390
+  },
+  {
+    "target": 3,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 30
+    },
+    "viewport": 390
+  },
+  {
+    "target": 4,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 30
+    },
+    "viewport": 390
+  },
+  {
+    "target": 5,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 30
+    },
+    "viewport": 390
+  },
+  {
+    "target": 6,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 30
+    },
+    "viewport": 390
+  },
+  {
+    "target": 7,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 30
+    },
+    "viewport": 390
+  },
+  {
+    "target": 8,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 30
+    },
+    "viewport": 390
+  },
+  {
+    "target": 9,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 30
+    },
+    "viewport": 390
+  },
+  {
+    "target": 10,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 30
+    },
+    "viewport": 390
+  },
+  {
+    "target": 11,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 30
+    },
+    "viewport": 390
+  },
+  {
+    "target": 12,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 30
+    },
+    "viewport": 390
+  },
+  {
+    "target": 13,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 30
+    },
+    "viewport": 390
+  },
+  {
+    "target": 14,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 30
+    },
+    "viewport": 390
+  },
+  {
+    "target": 15,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 30
+    },
+    "viewport": 390
+  },
+  {
+    "target": 16,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 30
+    },
+    "viewport": 390
+  },
+  {
+    "target": 17,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 30
+    },
+    "viewport": 390
+  },
+  {
+    "target": 18,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 31
+    },
+    "viewport": 390
+  },
+  {
+    "target": 19,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 31
+    },
+    "viewport": 390
+  },
+  {
+    "target": 20,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 31
+    },
+    "viewport": 390
+  },
+  {
+    "target": 21,
+    "page": "/pagina-inexistente",
+    "result": {
+      "controlLow": [],
+      "controls": 1,
+      "low": [],
+      "texts": 31
+    },
+    "viewport": 390
+  },
+  {
+    "target": 0,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 41
+    },
+    "viewport": 390
+  },
+  {
+    "target": 1,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 41
+    },
+    "viewport": 390
+  },
+  {
+    "target": 2,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 41
+    },
+    "viewport": 390
+  },
+  {
+    "target": 3,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 41
+    },
+    "viewport": 390
+  },
+  {
+    "target": 4,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 41
+    },
+    "viewport": 390
+  },
+  {
+    "target": 5,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 41
+    },
+    "viewport": 390
+  },
+  {
+    "target": 6,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 41
+    },
+    "viewport": 390
+  },
+  {
+    "target": 7,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 41
+    },
+    "viewport": 390
+  },
+  {
+    "target": 8,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 41
+    },
+    "viewport": 390
+  },
+  {
+    "target": 9,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 41
+    },
+    "viewport": 390
+  },
+  {
+    "target": 10,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 41
+    },
+    "viewport": 390
+  },
+  {
+    "target": 11,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 41
+    },
+    "viewport": 390
+  },
+  {
+    "target": 12,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 41
+    },
+    "viewport": 390
+  },
+  {
+    "target": 13,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 41
+    },
+    "viewport": 390
+  },
+  {
+    "target": 14,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 41
+    },
+    "viewport": 390
+  },
+  {
+    "target": 15,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 41
+    },
+    "viewport": 390
+  },
+  {
+    "target": 16,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 41
+    },
+    "viewport": 390
+  },
+  {
+    "target": 17,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 41
+    },
+    "viewport": 390
+  },
+  {
+    "target": 18,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 41
+    },
+    "viewport": 390
+  },
+  {
+    "target": 19,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 41
+    },
+    "viewport": 390
+  },
+  {
+    "target": 20,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 42
+    },
+    "viewport": 390
+  },
+  {
+    "target": 21,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 42
+    },
+    "viewport": 390
+  },
+  {
+    "target": 22,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 42
+    },
+    "viewport": 390
+  },
+  {
+    "target": 23,
+    "page": "/parity-states",
+    "result": {
+      "controlLow": [],
+      "controls": 0,
+      "low": [],
+      "texts": 42
+    },
+    "viewport": 390
+  }
+]

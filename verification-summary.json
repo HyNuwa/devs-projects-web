@@ -1,0 +1,41 @@
+{
+  "screens": 20,
+  "viewports": [
+    "1440x900",
+    "390x844"
+  ],
+  "hardFaults": 0,
+  "textContrast": {
+    "low": 0,
+    "measured": 438
+  },
+  "controlContrast": {
+    "low": 0,
+    "measured": 30
+  },
+  "targets": {
+    "small": 0,
+    "measured": 254
+  },
+  "smallText": 0,
+  "overflow": 0,
+  "runningAnimationsReduced": 0,
+  "keyboard": {
+    "paintedFocus": 84,
+    "appStops": 84,
+    "developmentOverlayStopsExcluded": 2
+  },
+  "hover": {
+    "attempts": 158,
+    "successful": 152,
+    "blockedByFixedBarsOrDevOverlay": 6,
+    "lowContrastInMeasuredStates": 0
+  },
+  "limitations": [
+    "Empty/error cats measured in a temporary component-only harness without fabricated records; route removed before build.",
+    "API intentionally disconnected on an unused port: actual failed reads, no real credentials or database.",
+    "Verification without token and network failure shown; success/API messages also covered by unit tests.",
+    "Full forced-focus contrast on every control not measured; real Tab focus and computed outlines/rings inspected.",
+    "Remaining advisory warnings: inherited search heading wrapping/nested filter radii, conceptual spacing, touch-action:auto."
+  ]
+}
