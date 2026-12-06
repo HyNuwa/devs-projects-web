@@ -55,3 +55,18 @@ Review constraints: same branch, no rebase, no force-push, no merge. Backend ins
 - Upload/preview before images come from an isolated source snapshot of `16aa7ff`, using the same temporary diagnostic routes and disconnected API, without real credentials, a database or invented public records. All temporary workspace routes were removed before build.
 - Updated evidence is a normal child commit on the same orphan assets branch: `a01e13a0f14d28c1bce572bbe996756ae8cff0e8`. No screenshot enters the product branch. No rebase, force-push, merge or approval.
 - Rollback boundary: this review commit can be reverted independently, restoring the already delivered `16aa7ff` candidate; tests/docs stay with their behavior. Risk: session-arrival presentation and shared UI only; authorization, cookie policy, validation, persisted data and draft storage are unchanged.
+
+## 5. Preview file identity follow-up
+
+- [x] 5.1 Replace the raw MIME/repeated material-title chip with a human format and real file size when known; omit it when neither is known. Preserve retry/download behavior.
+- [x] 5.2 Cover known PDF/size and unknown metadata with regression tests; refresh desktop/mobile after/comparison images on the existing assets branch and remeasure the changed state.
+- [x] 5.3 Run local lint, typecheck, tests, production build and strict validation; observe CI/mergeability as the final external delivery checkpoint, without merging.
+
+### File identity evidence
+
+- Request: "Show a human label instead (e.g. 'PDF' and the file name or size if known, like the concept's file chip), or drop the chip when there is no real file info."
+- Root cause: the fallback rendered the raw MIME string uppercased and repeated the material title, which is not an original filename. It now uses recognizable format labels and a finite positive byte size from the actual material metadata; unavailable metadata never fabricates a filename or size.
+- RED: three failures observed before implementation. GREEN: focused preview tests 25/25; full frontend suite 147 files, 1,292 tests, 265.58s. Lint passes without warnings. Production build passes in 29.48s after removing a stale generated dev validator referencing the deleted diagnostic route; no source workaround or temporary route ships.
+- Two fresh Kero samples at 1440x900 and 390x844: 0/44 text-contrast failures, 0/2 control-contrast failures, 0/22 small targets, zero hard faults or horizontal overflow. Each reports one inherited 13px comments-retry label outside the file chip. Forced hover/focus states were not repeated for this narrow presentation fix.
+- Updated after/comparison images and `preview-chip-audit.json` are published only on the same orphan assets branch, normal child commit `6c6f7288cc54de5f82e0ea895295b5f20287b244`. Screenshots use the actual preview component with an intentionally disconnected API: only the real PDF format is known, so the chip shows PDF alone.
+- Risk: none for this follow-up: private file-chip presentation only, with existing retry/download tests retained. No backend, dependency, auth policy, stored data, route or public contract change.

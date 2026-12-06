@@ -106,8 +106,25 @@ export function resolveAllowedPreviewUrl(previewUrl: string | null): string | nu
 type PreviewIdentity = {
   downloadHref: string;
   fileType: string;
-  title: string;
+  fileSize?: string;
 };
+
+const previewFormatLabels: Readonly<Record<string, string>> = {
+  'application/pdf': 'PDF',
+  'image/jpeg': 'JPG',
+  'image/png': 'PNG',
+  'image/webp': 'WebP',
+  'application/msword': 'DOC',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'DOCX',
+  'application/zip': 'ZIP',
+};
+
+function previewFileSize(value: string | undefined): string | null {
+  const bytes = Number(value);
+  if (!Number.isFinite(bytes) || bytes <= 0) return null;
+  const unit = Math.min(3, Math.max(0, Math.floor(Math.log(bytes) / Math.log(1024))));
+  return `${(bytes / 1024 ** unit).toLocaleString('es-AR', { maximumFractionDigits: 1 })} ${['B', 'KB', 'MB', 'GB'][unit]}`;
+}
 
 /** Centred, self-contained failure state: file identity plus download stay in reach. */
 function PreviewFallback({
@@ -121,6 +138,8 @@ function PreviewFallback({
   onRetry?: () => void;
   title: string;
 }) {
+  const format = previewFormatLabels[identity.fileType.trim().toLowerCase()];
+  const size = previewFileSize(identity.fileSize);
   return (
     <div
       className="mx-auto flex w-full max-w-md flex-col items-center rounded-2xl border-[1.5px] border-foreground bg-card p-6 text-center"
@@ -136,15 +155,17 @@ function PreviewFallback({
       <p className="mt-3 text-pretty text-sm leading-relaxed text-secondary-foreground">
         {description}
       </p>
-      <p className="mt-5 flex max-w-full items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground">
-        <FileText aria-hidden="true" className="size-4 shrink-0 text-primary" strokeWidth={1.8} />
-        <span className="min-w-0 truncate font-bold">{identity.title}</span>
-        {identity.fileType ? (
-          <span className="shrink-0 font-sans text-sm font-extrabold uppercase tracking-[0.08em] text-primary">
-            {identity.fileType}
-          </span>
-        ) : null}
-      </p>
+      {format || size ? (
+        <p
+          data-slot="preview-file-chip"
+          className="mt-5 flex max-w-full items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground"
+        >
+          <FileText aria-hidden="true" className="size-4 shrink-0 text-primary" strokeWidth={1.8} />
+          {format ? <span className="font-extrabold text-primary">{format}</span> : null}
+          {format && size ? <span aria-hidden="true">·</span> : null}
+          {size ? <span>{size}</span> : null}
+        </p>
+      ) : null}
       <div className="mt-5 flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:justify-center">
         {onRetry ? (
           <Button onClick={onRetry} aria-label="Reintentar vista previa">
@@ -714,8 +735,8 @@ export function MaterialPreviewDialog({
                 file={file}
                 identity={{
                   downloadHref,
-                  fileType: (material?.fileType ?? file.fileType).toUpperCase(),
-                  title: material?.title ?? file.title,
+                  fileType: material?.fileType ?? file.fileType,
+                  fileSize: material?.fileSize,
                 }}
                 materialState={currentMaterialState}
                 onPreviewError={() => setFailedPreviewId(file.id)}
