@@ -20,3 +20,8 @@
 - [x] 4.2 Correct the successful-PDF failure assertion, with healthy/failure regression coverage.
 - [x] 4.3 Remove application-tree screenshots/README; publish concept/main/after evidence on the orphan assets branch and all validation notes in the Spanish PR body.
 - [x] 4.4 Repeat local lint/typecheck/tests/build and kero at both sizes; stop servers and clean temporary files. Track final CI/mergeability in the PR body; do not merge.
+
+## 5. Owner preview layout follow-up
+
+- [x] 5.1 Make the preview canvas edge-to-edge and constrain iframe/grid width at desktop and mobile; keep the failure action in a separate reachable footer and add layout regression coverage.
+- [x] 5.2 Verify both viewports, update resource assets/PR evidence, and run local checks; track final CI in the PR without merging.

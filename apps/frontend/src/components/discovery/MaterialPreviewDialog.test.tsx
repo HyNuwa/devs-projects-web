@@ -1,3 +1,4 @@
+import { Blob as NodeBlob } from 'node:buffer';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
@@ -266,6 +267,15 @@ describe('MaterialPreviewDialog', () => {
       'lg:grid-rows-[minmax(0,1fr)_auto]',
     );
     expect(frame).not.toHaveClass('size-full');
+    // Replaced iframe elements must not impose their intrinsic 300px minimum on the grid.
+    expect(frame).toHaveClass('min-w-0', 'max-w-full');
+    expect(preview).toHaveClass('block', 'w-full', 'min-w-0', 'max-w-full');
+    const canvas = screen.getByRole('region', { name: 'Vista previa de Parcial 1' });
+    expect(canvas).toHaveClass('p-0', 'min-w-0');
+    expect(canvas).not.toHaveClass('p-4', 'sm:p-6');
+    expect(
+      screen.getByRole('button', { name: '¿Problemas para ver el archivo?' }).parentElement,
+    ).toHaveClass('border-t', 'px-3');
 
     fireEvent.error(preview);
     // Cross-origin frames can fail silently; the viewer can explicitly report that failure.
@@ -283,6 +293,51 @@ describe('MaterialPreviewDialog', () => {
     );
     expect(screen.getByText(/Estructuras de Datos · PDF · 2026/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Comunidad' })).toBeInTheDocument();
+  });
+
+  it('opens a verified local PDF fitted to the viewer width, without changing its download URL', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        blob: async () => new NodeBlob(['%PDF-1.7'], { type: 'application/pdf' }),
+      }),
+    );
+    vi.stubGlobal(
+      'URL',
+      class extends URL {
+        static createObjectURL = vi.fn(() => 'blob:http://localhost/verified-pdf');
+        static revokeObjectURL = vi.fn();
+      },
+    );
+    vi.mocked(getPublicMaterial).mockResolvedValueOnce(
+      material({
+        preview: {
+          capability: 'PDF',
+          url: '/uploads/materials/parcial-1.pdf',
+          canPreview: true,
+          downloadUrl: 'http://localhost:3001/api/v1/materials/material-2/download',
+          fallback: {
+            reason: 'PREVIEW_FAILED',
+            downloadUrl: 'http://localhost:3001/api/v1/materials/material-2/download',
+          },
+        },
+      }),
+    );
+    try {
+      render(<DialogFixture />);
+      expect(await screen.findByTitle('Vista previa del archivo Parcial 1')).toHaveAttribute(
+        'src',
+        'blob:http://localhost/verified-pdf#view=FitH',
+      );
+      expect(screen.getByRole('link', { name: 'Descargar' })).toHaveAttribute(
+        'href',
+        'http://localhost:3001/api/v1/materials/material-2/download',
+      );
+    } finally {
+      cleanup();
+      vi.unstubAllGlobals();
+    }
   });
 
   it('lifts a failed first-party PDF load into one centred fallback without the stray label', async () => {

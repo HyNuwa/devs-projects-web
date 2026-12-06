@@ -184,13 +184,15 @@ function PreviewFrame({
     // `minmax(0,1fr)` row would report 0, let the frame overflow its section, and the
     // community aside would paint over the escape-hatch button.
     <div
-      className="grid w-full grid-rows-[auto_auto] gap-3 lg:h-full lg:grid-rows-[minmax(0,1fr)_auto]"
+      className="grid min-w-0 w-full max-w-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto] lg:h-full lg:grid-rows-[minmax(0,1fr)_auto]"
       data-slot="material-preview-frame"
     >
       {children}
-      <Button className="justify-self-end" onClick={onReportFailure} size="sm" variant="ghost">
-        ¿Problemas para ver el archivo?
-      </Button>
+      <div className="flex min-w-0 justify-end border-t border-line bg-card px-3 py-1">
+        <Button onClick={onReportFailure} size="sm" variant="ghost">
+          ¿Problemas para ver el archivo?
+        </Button>
+      </div>
     </div>
   );
 }
@@ -275,8 +277,9 @@ function LocalPdfPreview({
   return (
     <PreviewFrame onReportFailure={onError}>
       <iframe
-        className="size-full min-h-[20rem] border-0 bg-background sm:min-h-[28rem]"
-        src={source.objectUrl}
+        className="block h-[clamp(20rem,52dvh,32rem)] min-w-0 w-full max-w-full border-0 bg-[#3B3B3B] sm:min-h-[28rem] lg:h-full lg:min-h-0"
+        // A fresh viewer opens fitted to its own width, including after mobile viewport changes.
+        src={`${source.objectUrl}#view=FitH`}
         title={title}
         onError={onError}
       />
@@ -364,7 +367,7 @@ function PreviewRegion({
     ) : (
       <PreviewFrame onReportFailure={onPreviewError}>
         <iframe
-          className="size-full min-h-[20rem] border-0 bg-background sm:min-h-[28rem]"
+          className="block h-[clamp(20rem,52dvh,32rem)] min-w-0 w-full max-w-full border-0 bg-[#3B3B3B] sm:min-h-[28rem] lg:h-full lg:min-h-0"
           key={`${file.id}-${attempt}`}
           onError={onPreviewError}
           referrerPolicy="no-referrer"
@@ -691,12 +694,12 @@ export function MaterialPreviewDialog({
           {/* Block flow below `lg`: as auto grid rows in a scroller without free space, the
               preview section would be clamped to its min-height and overlapped by the aside. */}
           <div
-            className="min-h-0 overflow-y-auto lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:overflow-hidden"
+            className="min-h-0 min-w-0 overflow-y-auto lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:overflow-hidden"
             data-slot="material-preview-body"
           >
             <section
               aria-label={`Vista previa de ${file.title}`}
-              className="relative grid min-h-[22rem] place-items-center bg-[#EFE9DD] p-4 sm:min-h-[28rem] sm:p-6 lg:min-h-0 lg:border-r lg:border-line"
+              className="relative grid min-h-[22rem] min-w-0 grid-cols-[minmax(0,1fr)] place-items-center bg-[#EFE9DD] p-0 sm:min-h-[28rem] lg:min-h-0 lg:border-r lg:border-line"
             >
               <PreviewRegion
                 attempt={attempt}
