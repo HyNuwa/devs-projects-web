@@ -1,12 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useController, useForm } from 'react-hook-form';
+import { useController, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowUp, Check, CheckCircle2, Clock, FileUp, Search, Upload, X } from 'lucide-react';
+import { ArrowUp, Check, CheckCircle2, Clock, Search, Upload, X } from 'lucide-react';
 import { api } from '@/lib/api';
 import { getApiError, getData } from '@/lib/apiHelpers';
 import { resourceTypeLabel } from '@/lib/presentation-labels';
@@ -22,6 +22,12 @@ import { materialTypeStyle } from '@/components/subjects/material-type-style';
 import { useAccountRestriction } from '@/hooks/useAccountRestriction';
 import { RestrictionNotice } from '@/components/moderation/RestrictionNotice';
 import styles from './MaterialCreateForm.module.css';
+import {
+  groupUploadSubjects,
+  loadUploadPlacements,
+  uploadPlacementFor,
+  type UploadPlacement,
+} from './material-subject-catalog';
 
 const ALLOWED_EXTENSIONS = ['pdf', 'doc', 'docx', 'pptx', 'xls', 'txt', 'md', 'jpg', 'png', 'webp'];
 const MAX_FILE_SIZE = 25 * 1024 * 1024;
@@ -54,11 +60,6 @@ const materialSchema = z.object({
 });
 type SubmissionResult = PublicationOutcome & { material: { id: string } };
 type MaterialFormData = z.infer<typeof materialSchema>;
-const searchKey = (value: string) =>
-  value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLocaleLowerCase();
 
 function formatFileSize(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -74,6 +75,7 @@ export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: st
   const [query, setQuery] = useState('');
   const [changingSubject, setChangingSubject] = useState(false);
   const [context, setContext] = useState<SubjectHub | null>(null);
+  const [placements, setPlacements] = useState<UploadPlacement[]>([]);
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -90,10 +92,38 @@ export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: st
   } = useForm<MaterialFormData>({ resolver: zodResolver(materialSchema) });
   const { field: subjectField } = useController({ control, name: 'subjectId', defaultValue: '' });
   const selectedSubject = subjects.find((subject) => subject.id === subjectField.value);
-  const visibleSubjects = subjects.filter((subject) =>
-    searchKey(`${subject.name} ${subject.code ?? ''}`).includes(searchKey(query)),
-  );
+  const subjectGroups = groupUploadSubjects(subjects, placements, query);
+  const visibleSubjects = subjectGroups.flatMap((group) => group.subjects);
   const subjectContext = context?.id === selectedSubject?.id ? context : null;
+  const placement = selectedSubject
+    ? uploadPlacementFor(selectedSubject.id, placements)
+    : undefined;
+  const hubPlacement = subjectContext?.studyPlans?.[0];
+  const careerName = placement?.careerName ?? hubPlacement?.studyPlan.career.name;
+  const year = placement ? placement.year : hubPlacement?.year;
+  const subjectSubtitle = careerName
+    ? `${careerName}${year != null ? ` · ${year}° año` : ''}`
+    : 'Materia seleccionada';
+  const resourceType = useWatch({ control, name: 'resourceType' });
+  const {
+    icon: FileIcon,
+    tone: fileTone,
+    iconTone: fileIconTone,
+  } = materialTypeStyle(resourceType ?? 'OTRO');
+
+  useEffect(() => {
+    let active = true;
+    loadUploadPlacements()
+      .then((loaded) => {
+        if (active) setPlacements(loaded);
+      })
+      .catch(() => {
+        /* Unknown years stay explicitly unclassified. */
+      });
+    return () => {
+      active = false;
+    };
+  }, [subjectsAttempt]);
 
   useEffect(() => {
     let active = true;
@@ -269,7 +299,7 @@ export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: st
                 )}
                 <div>
                   <strong>{selectedSubject.name}</strong>
-                  <span>Materia seleccionada</span>
+                  <span>{subjectSubtitle}</span>
                 </div>
                 <button
                   type="button"
@@ -326,30 +356,39 @@ export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: st
                   </p>
                 )}
                 {subjectsState === 'ready' &&
-                  visibleSubjects.map((subject) => (
-                    <label key={subject.id} className={styles.subjectOption}>
-                      <input
-                        type="radio"
-                        name="subjectId"
-                        aria-label={subject.name}
-                        value={subject.id}
-                        checked={subjectField.value === subject.id}
-                        onBlur={subjectField.onBlur}
-                        onChange={() => {
-                          subjectField.onChange(subject.id);
-                          setValue('professorId', '');
-                          setChangingSubject(true);
-                        }}
-                        ref={
-                          subjectField.value === subject.id ||
-                          (!subjectField.value && subject.id === visibleSubjects[0]?.id)
-                            ? subjectField.ref
-                            : undefined
-                        }
-                      />
-                      {subject.code && <span className={styles.code}>{subject.code}</span>}
-                      <span>{subject.name}</span>
-                    </label>
+                  subjectGroups.map((group, groupIndex) => (
+                    <div key={group.key} className={styles.subjectGroup}>
+                      {group.careerName &&
+                        group.careerName !== subjectGroups[groupIndex - 1]?.careerName && (
+                          <h3 className={styles.careerName}>{group.careerName}</h3>
+                        )}
+                      <h4 className={styles.yearHeading}>{group.label}</h4>
+                      {group.subjects.map((subject) => (
+                        <label key={subject.id} className={styles.subjectOption}>
+                          <input
+                            type="radio"
+                            name="subjectId"
+                            aria-label={subject.name}
+                            value={subject.id}
+                            checked={subjectField.value === subject.id}
+                            onBlur={subjectField.onBlur}
+                            onChange={() => {
+                              subjectField.onChange(subject.id);
+                              setValue('professorId', '');
+                              setChangingSubject(true);
+                            }}
+                            ref={
+                              subjectField.value === subject.id ||
+                              (!subjectField.value && subject.id === visibleSubjects[0]?.id)
+                                ? subjectField.ref
+                                : undefined
+                            }
+                          />
+                          {subject.code && <span className={styles.code}>{subject.code}</span>}
+                          <span>{subject.name}</span>
+                        </label>
+                      ))}
+                    </div>
                   ))}
               </div>
             </div>
@@ -412,7 +451,12 @@ export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: st
             <div className={styles.details}>
               {file && (
                 <div className={styles.fileSelected}>
-                  <FileUp size={24} aria-hidden="true" />
+                  <span
+                    data-slot="upload-file-icon"
+                    className={`${styles.fileTypeIcon} ${fileTone}`}
+                  >
+                    <FileIcon size={24} className={fileIconTone} aria-hidden="true" />
+                  </span>
                   <div>
                     <strong>{file.name}</strong>
                     <span>
@@ -441,11 +485,11 @@ export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: st
                 </legend>
                 <div className={styles.typeChoices}>
                   {RESOURCE_TYPES.map((type) => {
-                    const { icon: Icon, tone } = materialTypeStyle(type);
+                    const { icon: Icon, tone, iconTone } = materialTypeStyle(type);
                     return (
                       <label key={type} className={`${styles.typeChoice} ${tone}`}>
                         <input type="radio" value={type} {...register('resourceType')} />
-                        <Icon size={16} aria-hidden="true" />
+                        <Icon size={16} className={iconTone} aria-hidden="true" />
                         <span>{resourceTypeLabel(type)}</span>
                         <Check size={16} aria-hidden="true" className={styles.selectedCheck} />
                       </label>
@@ -460,13 +504,14 @@ export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: st
               </fieldset>
               <div className={styles.field}>
                 <label htmlFor="material-title">
-                  Título * <span>Obligatorio</span>
+                  Título <span>Obligatorio</span>
                 </label>
                 <input
                   id="material-title"
                   placeholder="Ej.: Parcial 1 resuelto"
                   {...register('title')}
-                  aria-label="Título *"
+                  aria-label="Título"
+                  aria-required="true"
                   aria-invalid={Boolean(errors.title)}
                   aria-describedby={errors.title ? 'title-error' : undefined}
                 />
@@ -577,6 +622,7 @@ export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: st
               <Check size={18} aria-hidden="true" />
               {isSubmitting ? 'Publicando…' : 'Publicar material'}
             </Button>
+            <span className={styles.mobilePublishHint}>Publicación inmediata</span>
           </div>
         </footer>
       </form>

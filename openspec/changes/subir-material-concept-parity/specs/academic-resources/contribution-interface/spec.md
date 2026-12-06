@@ -26,3 +26,13 @@ The authenticated contribution interface SHALL show subject, file, resource type
 #### Scenario: Mobile selected subject
 - **WHEN** a known subject is selected on a narrow viewport
 - **THEN** a compact subject summary offers a keyboard-operable change action and the file and metadata remain usable without horizontal overflow
+
+#### Scenario: Real catalog year grouping
+- **WHEN** published catalog placements are available, including while filtering the subject list
+- **THEN** the picker groups subjects by their real career and year, ordered by numeric subject code within each year, without inferring years from codes
+- **AND** subjects without placement data remain selectable in an explicitly unknown-year group
+
+#### Scenario: Mobile upload composition
+- **WHEN** the contribution form is viewed at 390px
+- **THEN** the selected subject shows its real career and year when known, the selected file uses the resource type's colored icon, and the publish action stays fixed to the viewport bottom without being covered by navigation
+- **AND** the title has one required marker rather than an asterisk and a second required label

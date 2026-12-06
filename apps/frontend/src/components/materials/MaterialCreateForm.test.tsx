@@ -31,7 +31,7 @@ async function fillAndSubmit() {
     screen.getByLabelText(/Arrastrá tu archivo/),
     new File(['%PDF'], 'parcial.pdf', { type: 'application/pdf' }),
   );
-  await user.type(screen.getByLabelText('Título *'), 'Parcial 1 resuelto');
+  await user.type(screen.getByLabelText('Título'), 'Parcial 1 resuelto');
   await screen.findByRole('radio', { name: 'Álgebra Lineal' });
   await user.click(screen.getByRole('radio', { name: 'Álgebra Lineal' }));
   await user.click(screen.getByRole('radio', { name: 'Parcial' }));
@@ -39,6 +39,25 @@ async function fillAndSubmit() {
 }
 
 describe('MaterialCreateForm', () => {
+  it('uses a single title requirement label and a typed file icon', async () => {
+    const user = userEvent.setup();
+    render(
+      <ToastProvider>
+        <MaterialCreateForm />
+      </ToastProvider>,
+    );
+    expect(screen.getByLabelText('Título')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Título *')).not.toBeInTheDocument();
+    await user.upload(
+      screen.getByLabelText(/Arrastrá tu archivo/),
+      new File(['pdf'], 'notes.pdf', { type: 'application/pdf' }),
+    );
+    await user.click(screen.getByRole('radio', { name: 'Parcial' }));
+    expect(document.querySelector('[data-slot="upload-file-icon"]')).toHaveClass('bg-pastel-pink');
+    expect(document.querySelector('[data-slot="upload-file-icon"] svg')).toHaveClass(
+      'text-destructive-ink',
+    );
+  });
   it('keeps the subject chooser open until explicitly closed so keyboard selection retains focus', async () => {
     const user = userEvent.setup();
     render(
@@ -61,7 +80,7 @@ describe('MaterialCreateForm', () => {
       </ToastProvider>,
     );
     expect(screen.getByRole('heading', { name: /Subir material/ })).toBeInTheDocument();
-    expect(screen.getByLabelText('Título *')).toBeInTheDocument();
+    expect(screen.getByLabelText('Título')).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Parcial' })).toBeInTheDocument();
     expect(screen.getByRole('searchbox', { name: 'Buscá la materia' })).toBeInTheDocument();
     expect(screen.queryByText('AÑADE AL BAÚL')).not.toBeInTheDocument();
@@ -95,7 +114,7 @@ describe('MaterialCreateForm', () => {
     });
     await screen.findByRole('radio', { name: 'Análisis Matemático' });
     expect(screen.getByRole('radio', { name: 'Análisis Matemático' })).toBeChecked();
-    await user.type(screen.getByLabelText('Título *'), 'Parcial de análisis');
+    await user.type(screen.getByLabelText('Título'), 'Parcial de análisis');
     await user.click(screen.getByRole('radio', { name: 'Parcial' }));
     await user.click(screen.getByRole('button', { name: 'Publicar material' }));
     await waitFor(() => expect(mocks.post).toHaveBeenCalled());
@@ -115,7 +134,7 @@ describe('MaterialCreateForm', () => {
       screen.getByLabelText(/Arrastrá tu archivo/),
       new File(['%PDF'], 'parcial.pdf', { type: 'application/pdf' }),
     );
-    await user.type(screen.getByLabelText('Título *'), 'Parcial de álgebra');
+    await user.type(screen.getByLabelText('Título'), 'Parcial de álgebra');
     await waitFor(() =>
       expect(screen.getByRole('radio', { name: 'Álgebra Lineal' })).toBeChecked(),
     );
@@ -214,7 +233,12 @@ describe('MaterialCreateForm', () => {
   });
 
   it('retries failed subject loading and distinguishes an empty catalog', async () => {
-    mocks.get.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({ data: [] });
+    let attempts = 0;
+    mocks.get.mockImplementation((url: string) =>
+      url !== '/subjects' || ++attempts > 1
+        ? Promise.resolve({ data: [] })
+        : Promise.reject(new Error('offline')),
+    );
     const user = userEvent.setup();
     render(
       <ToastProvider>
@@ -241,7 +265,7 @@ describe('MaterialCreateForm', () => {
     const input = screen.getByLabelText(/Arrastrá tu archivo/);
     await user.upload(input, new File(['bad'], 'image.heic'));
     expect(screen.getByRole('alert')).toHaveTextContent('Tipo de archivo no permitido');
-    expect(screen.getByLabelText('Título *')).toBeInTheDocument();
+    expect(screen.getByLabelText('Título')).toBeInTheDocument();
     const file = new File(['pdf'], 'notes.pdf', { type: 'application/pdf' });
     await user.upload(input, file);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
@@ -317,7 +341,7 @@ describe('MaterialCreateForm', () => {
     await user.type(screen.getByLabelText(/Ciclo lectivo/), '2025');
     await user.selectOptions(screen.getByLabelText(/Turno/), 'TARDE');
     await user.type(screen.getByLabelText(/Descripción/), 'Exercises and solutions');
-    await user.type(screen.getByLabelText('Título *'), 'Parcial 1');
+    await user.type(screen.getByLabelText('Título'), 'Parcial 1');
     await user.click(screen.getByRole('radio', { name: 'Parcial' }));
     await user.upload(
       screen.getByLabelText(/Arrastrá tu archivo/),

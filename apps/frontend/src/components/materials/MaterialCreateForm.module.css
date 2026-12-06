@@ -156,6 +156,36 @@
   color: var(--muted-foreground);
   padding: 8px;
 }
+.subjectList > .subjectGroup {
+  padding: 0;
+  color: var(--foreground);
+}
+.careerName {
+  padding: 8px;
+  font-size: 14px;
+  font-weight: 800;
+  text-wrap: balance;
+}
+.yearHeading {
+  padding: 12px 8px 8px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-wrap: balance;
+}
+.fileTypeIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 44px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+.mobilePublishHint {
+  display: none;
+}
 .subjectOption {
   display: flex;
   align-items: center;
@@ -294,7 +324,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  color: var(--success);
+  color: var(--success-ink);
   font-size: 14px;
   font-weight: 700;
 }
@@ -499,8 +529,11 @@
   }
 }
 @media (max-width: 767px) {
+  :global(html):has(.page) {
+    scroll-padding-bottom: calc(112px + env(safe-area-inset-bottom));
+  }
   .page {
-    padding-block: 16px 32px;
+    padding-block: 16px calc(128px + env(safe-area-inset-bottom));
   }
   .breadcrumb {
     display: none;
@@ -545,7 +578,9 @@
     padding-inline: 4px;
   }
   .selectedSubject div > span {
-    display: none;
+    display: block;
+    margin-top: 4px;
+    font-size: 14px;
   }
   .changeButton {
     display: inline-flex;
@@ -585,16 +620,18 @@
     width: 100%;
   }
   .details {
-    border: 0;
-    padding: 0;
-    gap: 20px;
+    display: contents;
   }
   .fileSelected {
+    order: -1;
     margin: 0;
     border: 1.5px solid var(--foreground);
     border-radius: 12px;
     padding: 8px;
     gap: 8px;
+  }
+  .fileTypeIcon {
+    border-radius: 4px;
   }
   .ready {
     font-size: 14px;
@@ -613,27 +650,36 @@
     grid-column: 1 / -1;
   }
   .formActions {
-    position: sticky;
-    z-index: 10;
-    bottom: 0;
-    display: flex;
-    flex-direction: column-reverse;
-    gap: 12px;
-    padding: 16px 16px max(16px, env(safe-area-inset-bottom));
-    background: var(--card);
-    border-radius: 0 0 12px 12px;
+    display: contents;
   }
   .formActions > div {
-    width: 100%;
+    position: fixed;
+    z-index: 40;
+    inset-inline: 0;
+    bottom: 0;
+    display: grid;
+    gap: 8px;
+    padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+    border-top: 1.5px solid var(--foreground);
+    background: var(--card);
   }
   .formActions > div > button {
-    flex: 1;
+    width: 100%;
   }
   .formActions > p {
+    padding: 16px;
+    border-top: 1px solid var(--line);
     font-size: 14px;
   }
   .cancelButton {
-    padding-inline: 12px;
+    display: none;
+  }
+  .mobilePublishHint {
+    display: block;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted-foreground);
   }
   .successCard {
     margin-block: 24px;

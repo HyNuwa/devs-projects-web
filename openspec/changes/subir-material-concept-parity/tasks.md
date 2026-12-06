@@ -8,6 +8,12 @@
 - [x] 2.2 Capture before/after desktop and mobile evidence alongside concepts; measure normal, empty, error and signed-out states with kero-audit.
 - [x] 2.3 Open one Spanish-body PR, wait for green CI and mergeability, and do not merge or archive.
 
+## Review refinement
+- [x] 3.1 Move evidence to orphan pr-assets/ui-subir and remove docs/ui-parity/subir-material from the PR.
+- [x] 3.2 Group and sort real subject placements, retain filtered grouping, and display real mobile career/year context.
+- [x] 3.3 Add colored type/file icons, a viewport-fixed mobile publish action and a single title requirement label; add counters only for existing maximum limits (none exist).
+- [ ] 3.4 Re-measure both viewports, update Spanish PR comparisons, and wait for green CI and mergeability without merge or history rewriting.
+
 ## Log
 
 - Scope: slice 5b, owner goal "la app deberia asemejarse lo mas posible al concepto que tenia de la UI". Backend confirmed singular FileInterceptor. Work is performed by the dispatched worker without helper agents as explicitly instructed.
@@ -18,3 +24,7 @@
 - Keyboard: 16 real Tab stops remained visible; all 10 changed-form stops showed a 3px outline. Reduced-motion reload: 0 running form animations. Clean production console after reload and actual upload: 0 errors. Forced hover/focus contrast across every control was not measured.
 - Evidence: docs/ui-parity/subir-material contains the untouched concept captures and local before/after captures as lossless WebP. The shared focus shell is retained instead of copying the concept's inert modal backdrop; mobile retains accessible sizing rather than the concept's tiny controls.
 - Delivery: PR https://github.com/HyNuwa/devs-projects-web/pull/216, implementation commit 29e06fb. All six checks passed in run 47596964853 (lint-typecheck, unit, backend-e2e, migrations, build, ui-e2e); GitHub reports MERGEABLE. No merge or approval performed. Local frontend/backend/PostgreSQL and the named browser session were stopped; the generated upload file was removed and the pre-existing untracked .atl directory was preserved. This documentation-only evidence update is checked again before handoff.
+
+
+- Review update: screenshots and README removed from the application tree; image-only orphan branch pr-assets/ui-subir is published (8ad2b99), with no shared history with main. Validation notes and current comparisons are in PR 216. Numeric codes are ordered inside real career/year groups; title/description have no existing maximum, so counters are omitted.
+- Review checks: 22 focused tests and 140 files / 1254 full frontend tests passed; lint, TypeScript, production build and strict OpenSpec validation passed. Mobile fixed-bar keyboard clearance was reproduced and corrected, with 0/10 form focus stops covered afterwards. CI for the review commit remains a delivery condition.
