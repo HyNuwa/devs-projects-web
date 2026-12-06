@@ -36,3 +36,22 @@ The authenticated contribution interface SHALL show subject, file, resource type
 - **WHEN** the contribution form is viewed at 390px
 - **THEN** the selected subject shows its real career and year when known, the selected file uses the resource type's colored icon, and the publish action stays fixed to the viewport bottom without being covered by navigation
 - **AND** the title has one required marker rather than an asterisk and a second required label
+
+#### Scenario: Open and dismiss over the initiating page
+- **WHEN** an authenticated user follows any upload link inside the app
+- **THEN** an accessible modal opens over that page, traps focus and preserves the contribution URL
+- **AND** X, Cancelar and Escape return to the same page and restore focus to the initiating control
+
+#### Scenario: Direct contribution URL and reload
+- **WHEN** a contribution URL is loaded directly or reloaded
+- **THEN** the dialog remains usable over a real catalog fallback and retains a valid subjectId
+- **AND** dismissal returns to the remembered initiating page when available, otherwise the university catalog
+
+#### Scenario: Change contribution destination
+- **WHEN** the contributor changes the university/faculty selector above the subject list
+- **THEN** subjects reload for that faculty, including subjects without published career placement, and the old subject and professor are cleared
+- **AND** real university and faculty names and the selected subject's career when known appear without a plan or plan selector
+
+#### Scenario: Mobile modal sheet
+- **WHEN** the dialog opens at 390px
+- **THEN** it fills the screen with a scrollable form body and a persistent publish bar that background navigation cannot cover

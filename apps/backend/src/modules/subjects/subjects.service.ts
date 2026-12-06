@@ -244,8 +244,9 @@ export class SubjectsService {
     }
   }
 
-  async findAll() {
+  async findAll(facultyId?: string) {
     return this.prisma.subject.findMany({
+      ...(facultyId ? { where: { facultyId } } : {}),
       select: { id: true, code: true, name: true, description: true },
       orderBy: { name: 'asc' },
     });

@@ -4,16 +4,27 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 
+vi.mock('@/lib/use-faculty-options', () => ({
+  useFacultyOptions: () => ({
+    faculties: [
+      { id: 'fac-1', label: 'Ingeniería · UNJu' },
+      { id: 'fac-2', label: 'Ciencias · Otra' },
+    ],
+    facultyStatus: 'ready',
+  }),
+}));
 vi.mock('@/lib/api', () => ({ api: { get: mocks.get, post: mocks.post } }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 import { ToastProvider } from '@/components/ui';
 
+import { useUbicacionStore } from '@/stores/ubicacionStore';
 import { MaterialCreateForm } from './MaterialCreateForm';
 
 afterEach(cleanup);
 
 beforeEach(() => {
+  useUbicacionStore.setState({ ubicacion: null });
   mocks.get.mockReset();
   mocks.post.mockReset();
   mocks.get.mockResolvedValue({ data: [{ id: 'sub-1', name: 'Álgebra Lineal', code: 'AL-01' }] });
@@ -429,5 +440,53 @@ describe('MaterialCreateForm', () => {
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('10 materiales por día');
     expect(alert).toHaveTextContent(`Podés volver a subir desde el ${retry}`);
+  });
+});
+
+describe('upload destination', () => {
+  it('reloads real subjects on faculty change and clears the previous selection', async () => {
+    const user = userEvent.setup();
+    useUbicacionStore.setState({
+      ubicacion: {
+        facultyId: 'fac-2',
+        universityId: 'uni-2',
+        universityShortName: 'Otra',
+        facultyShortName: 'Ciencias',
+      },
+    });
+    mocks.get.mockImplementation(async (url, config) => {
+      if (url === '/subjects')
+        return {
+          data:
+            config?.params?.facultyId === 'fac-2'
+              ? [{ id: 'sub-2', code: '02', name: 'Física', description: null }]
+              : [{ id: 'sub-1', code: '01', name: 'Álgebra', description: null }],
+        };
+      if (url === '/subjects/01')
+        return {
+          data: {
+            id: 'sub-1',
+            faculty: { id: 'fac-1', name: 'Ingeniería', university: { shortName: 'UNJu' } },
+            studyPlans: [],
+            professors: [],
+          },
+        };
+      return { data: [] };
+    });
+    render(
+      <ToastProvider>
+        <MaterialCreateForm initialSubjectId="sub-1" />
+      </ToastProvider>,
+    );
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'Álgebra' })).toBeChecked());
+    expect(await screen.findByText('UNJu · Ingeniería')).toBeInTheDocument();
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Universidad y facultad' }),
+      'fac-2',
+    );
+    expect(await screen.findByRole('radio', { name: 'Física' })).not.toBeChecked();
+    expect(screen.queryByRole('radio', { name: 'Álgebra' })).not.toBeInTheDocument();
+    expect(mocks.get).toHaveBeenCalledWith('/subjects', { params: { facultyId: 'fac-2' } });
+    expect(screen.queryByText('UNJu · Ingeniería')).not.toBeInTheDocument();
   });
 });

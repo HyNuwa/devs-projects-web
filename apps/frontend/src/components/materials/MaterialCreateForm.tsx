@@ -1,12 +1,24 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useController, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowUp, Check, CheckCircle2, Clock, Search, Upload, X } from 'lucide-react';
+import {
+  ArrowUp,
+  Check,
+  CheckCircle2,
+  Clock,
+  ChevronDown,
+  GraduationCap,
+  Search,
+  Upload,
+  X,
+} from 'lucide-react';
+import { useFacultyOptions } from '@/lib/use-faculty-options';
+import { useUbicacionStore } from '@/stores/ubicacionStore';
 import { api } from '@/lib/api';
 import { getApiError, getData } from '@/lib/apiHelpers';
 import { resourceTypeLabel } from '@/lib/presentation-labels';
@@ -67,7 +79,16 @@ function formatFileSize(bytes: number) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: string } = {}) {
+export function MaterialCreateForm({
+  initialSubjectId,
+  embedded = false,
+  onRequestClose,
+}: { initialSubjectId?: string; embedded?: boolean; onRequestClose?: () => void } = {}) {
+  const { faculties, facultyStatus, retryFaculties } = useFacultyOptions();
+  const ubicacion = useUbicacionStore((state) => state.ubicacion);
+  const [facultyChoice, setFacultyChoice] = useState<string | null>(null);
+  const [loadedScope, setLoadedScope] = useState<string | null>(null);
+  const initialApplied = useRef(false);
   const { addToast } = useToast();
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [subjectsState, setSubjectsState] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -98,6 +119,22 @@ export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: st
   const placement = selectedSubject
     ? uploadPlacementFor(selectedSubject.id, placements)
     : undefined;
+  const activeFacultyId =
+    facultyChoice ??
+    subjectContext?.faculty?.id ??
+    placement?.facultyId ??
+    (initialSubjectId ? '' : ubicacion?.facultyId) ??
+    '';
+  const destinationFaculty =
+    subjectContext?.faculty?.id === activeFacultyId ? subjectContext.faculty : null;
+  const destinationLabel = destinationFaculty
+    ? `${destinationFaculty.university.shortName} · ${destinationFaculty.name}`
+    : placement?.facultyId === activeFacultyId &&
+        placement.universityShortName &&
+        placement.facultyName
+      ? `${placement.universityShortName} · ${placement.facultyName}`
+      : faculties.find((faculty) => faculty.id === activeFacultyId)?.label;
+  const currentSubjectsState = loadedScope === activeFacultyId ? subjectsState : 'loading';
   const hubPlacement = subjectContext?.studyPlans?.[0];
   const careerName = placement?.careerName ?? hubPlacement?.studyPlan.career.name;
   const year = placement ? placement.year : hubPlacement?.year;
@@ -113,7 +150,7 @@ export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: st
 
   useEffect(() => {
     let active = true;
-    loadUploadPlacements()
+    loadUploadPlacements(activeFacultyId || undefined)
       .then((loaded) => {
         if (active) setPlacements(loaded);
       })
@@ -123,27 +160,38 @@ export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: st
     return () => {
       active = false;
     };
-  }, [subjectsAttempt]);
+  }, [subjectsAttempt, activeFacultyId]);
 
   useEffect(() => {
     let active = true;
     api
-      .get('/subjects')
+      .get('/subjects', activeFacultyId ? { params: { facultyId: activeFacultyId } } : undefined)
       .then((res) => {
         if (!active) return;
         const loaded = getData<Subject[]>(res);
         setSubjects(loaded);
+        setLoadedScope(activeFacultyId);
         setSubjectsState('ready');
-        if (initialSubjectId && loaded.some((subject) => subject.id === initialSubjectId))
+        if (
+          facultyChoice === null &&
+          !initialApplied.current &&
+          initialSubjectId &&
+          loaded.some((subject) => subject.id === initialSubjectId)
+        ) {
+          initialApplied.current = true;
           setValue('subjectId', initialSubjectId);
+        }
       })
       .catch(() => {
-        if (active) setSubjectsState('error');
+        if (active) {
+          setLoadedScope(activeFacultyId);
+          setSubjectsState('error');
+        }
       });
     return () => {
       active = false;
     };
-  }, [initialSubjectId, setValue, subjectsAttempt]);
+  }, [initialSubjectId, setValue, subjectsAttempt, activeFacultyId, facultyChoice]);
 
   useEffect(() => {
     if (!selectedSubject?.code) return;
@@ -223,7 +271,7 @@ export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: st
   if (result) {
     const published = result.outcome === 'PUBLISHED';
     return (
-      <div className={`page-container ${styles.page}`}>
+      <div className={embedded ? styles.embedded : `page-container ${styles.page}`}>
         <section className={styles.successCard}>
           <div className={styles.successIcon}>
             {published ? (
@@ -256,15 +304,17 @@ export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: st
   }
 
   return (
-    <div className={`page-container ${styles.page}`}>
-      <Breadcrumb
-        className={styles.breadcrumb}
-        items={[
-          { href: '/universidades', label: 'Materias' },
-          ...(selectedSubject?.code ? [{ href: cancelHref, label: selectedSubject.name }] : []),
-          { label: 'Subir material' },
-        ]}
-      />
+    <div className={embedded ? styles.embedded : `page-container ${styles.page}`}>
+      {!embedded && (
+        <Breadcrumb
+          className={styles.breadcrumb}
+          items={[
+            { href: '/universidades', label: 'Materias' },
+            ...(selectedSubject?.code ? [{ href: cancelHref, label: selectedSubject.name }] : []),
+            { label: 'Subir material' },
+          ]}
+        />
+      )}
       <form
         className={styles.form}
         noValidate
@@ -280,9 +330,11 @@ export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: st
             <PageTitle lead="Subir" accent="material" className={styles.title} />
             <p>Compartí lo que te ayudó a estudiar.</p>
           </div>
-          <Link href={cancelHref} className={styles.closeButton} aria-label="Cancelar y volver">
-            <X size={20} aria-hidden="true" />
-          </Link>
+          {!embedded && (
+            <Link href={cancelHref} className={styles.closeButton} aria-label="Cancelar y volver">
+              <X size={20} aria-hidden="true" />
+            </Link>
+          )}
         </header>
         <RestrictionNotice className="m-4" />
         <fieldset
@@ -292,6 +344,57 @@ export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: st
         >
           <section className={styles.subjects} aria-labelledby="subject-heading">
             <h2 id="subject-heading">1 · ¿De qué materia?</h2>
+            <label className={styles.destination}>
+              <GraduationCap size={22} aria-hidden="true" />
+              <span>
+                <strong>
+                  {careerName ?? destinationFaculty?.name ?? 'Elegí universidad y facultad'}
+                </strong>
+                <span>{destinationLabel ?? 'Dónde vas a compartir el material'}</span>
+              </span>
+              <ChevronDown size={18} aria-hidden="true" />
+              <select
+                aria-label="Universidad y facultad"
+                value={activeFacultyId}
+                disabled={facultyStatus !== 'ready'}
+                onChange={(event) => {
+                  setFacultyChoice(event.target.value);
+                  setSubjects([]);
+                  setContext(null);
+                  setValue('subjectId', '');
+                  setValue('professorId', '');
+                  setQuery('');
+                  setChangingSubject(true);
+                }}
+              >
+                <option value="" disabled>
+                  Elegí universidad y facultad
+                </option>
+                {activeFacultyId &&
+                  !faculties.some((faculty) => faculty.id === activeFacultyId) && (
+                    <option value={activeFacultyId}>
+                      {destinationLabel ?? 'Ubicación seleccionada'}
+                    </option>
+                  )}
+                {faculties.map((faculty) => (
+                  <option key={faculty.id} value={faculty.id}>
+                    {faculty.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {facultyStatus === 'failed' && (
+              <p className={styles.fieldError} role="alert">
+                No se pudieron cargar las facultades.{' '}
+                <button
+                  type="button"
+                  className={styles.changeDestinationRetry}
+                  onClick={retryFaculties}
+                >
+                  Reintentar facultades
+                </button>
+              </p>
+            )}
             {selectedSubject && (
               <div className={styles.selectedSubject}>
                 {selectedSubject.code && (
@@ -332,8 +435,8 @@ export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: st
                 aria-invalid={Boolean(errors.subjectId)}
                 aria-describedby={errors.subjectId ? 'subject-error' : undefined}
               >
-                {subjectsState === 'loading' && <p role="status">Cargando materias…</p>}
-                {subjectsState === 'error' && (
+                {currentSubjectsState === 'loading' && <p role="status">Cargando materias…</p>}
+                {currentSubjectsState === 'error' && (
                   <div role="alert">
                     <p>No se pudieron cargar las materias.</p>
                     <Button
@@ -348,14 +451,14 @@ export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: st
                     </Button>
                   </div>
                 )}
-                {subjectsState === 'ready' && visibleSubjects.length === 0 && (
+                {currentSubjectsState === 'ready' && visibleSubjects.length === 0 && (
                   <p role="status">
                     {subjects.length
                       ? 'No encontramos esa materia. Probá con otro nombre o código.'
                       : 'Todavía no hay materias disponibles.'}
                   </p>
                 )}
-                {subjectsState === 'ready' &&
+                {currentSubjectsState === 'ready' &&
                   subjectGroups.map((group, groupIndex) => (
                     <div key={group.key} className={styles.subjectGroup}>
                       {group.careerName &&
@@ -584,6 +687,15 @@ export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: st
                 />
               </div>
             </div>
+            {embedded && (
+              <p className={styles.mobileGuidance}>
+                Se publica al instante; no garantiza corrección académica. Ver las{' '}
+                <Link href="/normas" className={styles.textLink}>
+                  Normas de la comunidad
+                </Link>
+                .
+              </p>
+            )}
             {refusal && (
               <div className={styles.fieldError} role="alert">
                 {refusal.message}{' '}
@@ -610,9 +722,15 @@ export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: st
             .
           </p>
           <div>
-            <Link href={cancelHref} className={styles.cancelButton}>
-              Cancelar
-            </Link>
+            {onRequestClose ? (
+              <button type="button" className={styles.cancelButton} onClick={onRequestClose}>
+                Cancelar
+              </button>
+            ) : (
+              <Link href={cancelHref} className={styles.cancelButton}>
+                Cancelar
+              </Link>
+            )}
             <Button
               type="submit"
               variant="primary"

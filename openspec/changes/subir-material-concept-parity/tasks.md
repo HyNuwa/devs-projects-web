@@ -29,3 +29,11 @@
 - Review update: screenshots and README removed from the application tree; image-only orphan branch pr-assets/ui-subir is published (8ad2b99), with no shared history with main. Validation notes and current comparisons are in PR 216. Numeric codes are ordered inside real career/year groups; title/description have no existing maximum, so counters are omitted.
 - Review checks: 22 focused tests and 140 files / 1254 full frontend tests passed; lint, TypeScript, production build and strict OpenSpec validation passed. Mobile fixed-bar keyboard clearance was reproduced and corrected, with 0/10 form focus stops covered afterwards. CI for the review commit remains a delivery condition.
 - Review delivery: commit 9ff1b7a passed all six CI jobs in run 47601071436 and PR 216 is CLEAN/MERGEABLE with no outstanding reviews. No merge, approval, rebase or force-push was performed. The final documentation-only completion record is checked again before handoff.
+
+## 4. Owner review: dialog and destination
+- [x] 4.1 Implement accessible intercepted dialog, direct-load catalog fallback and origin dismissal.
+- [x] 4.2 Add real faculty destination scoping with linked-subject precedence and reset on change.
+- [x] 4.3 Verify dialog navigation, focus, scoping, login retention and responsive audit; update external assets and PR body.
+
+- Owner-review verification: accessible intercepted dialog and real faculty scoping are covered by 28 focused frontend tests and 5 HTTP/service tests. The complete local frontend suite passed 141 files / 1260 tests; backend Jest passed 39 suites / 335 tests and Vitest passed 58 files / 512 tests. Six deterministic browser tests cover header, subject, home/BottomBar, focus, dismissal, direct load/reload, faculty changes and login subject retention.
+- Owner-review visual evidence: production audited at 1440x900 and 390x844 across eight dialog states, plus the unchanged signed-out login; all modified-dialog hard checks pass. A real 24-stop keyboard walk never escaped the dialog or went under its publish bar, and restored focus to the initiating subject link. Reduced-motion and clean-console probes pass at both sizes. Comparisons and denominators are in PR 216; screenshots are image-only orphan commit 4a2c7c6 on pr-assets/ui-subir. CI readiness is recorded in the PR body, with no merge or approval.

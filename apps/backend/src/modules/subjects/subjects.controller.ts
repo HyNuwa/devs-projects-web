@@ -5,6 +5,7 @@ import {
   Put,
   Delete,
   Param,
+  Query,
   Body,
   Request,
   ParseUUIDPipe,
@@ -13,6 +14,7 @@ import {
 } from '@nestjs/common';
 import {
   ApiTags,
+  ApiQuery,
   ApiOperation,
   ApiResponse,
   ApiBearerAuth,
@@ -34,8 +36,17 @@ export class SubjectsController {
   @Get()
   @ApiOperation({ summary: 'Listar materias' })
   @ApiResponse({ status: 200, description: 'Lista de materias' })
-  findAll() {
-    return this.subjectsService.findAll();
+  @ApiQuery({
+    name: 'facultyId',
+    required: false,
+    type: String,
+    format: 'uuid',
+  })
+  findAll(
+    @Query('facultyId', new ParseUUIDPipe({ optional: true }))
+    facultyId?: string,
+  ) {
+    return this.subjectsService.findAll(facultyId);
   }
 
   @Public()

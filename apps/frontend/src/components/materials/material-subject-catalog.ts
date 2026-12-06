@@ -9,19 +9,24 @@ export type UploadPlacement = {
   careerId: string;
   careerName: string;
   year: number | null;
+  facultyId?: string;
+  facultyName?: string;
+  universityShortName?: string;
 };
 
 /** The existing public catalog supplies real placements, never code-derived years. */
-export async function loadUploadPlacements(): Promise<UploadPlacement[]> {
+export async function loadUploadPlacements(facultyId?: string): Promise<UploadPlacement[]> {
   const tree = getData<InstitutionTree>(await api.get('/institutions'));
   const paths = (Array.isArray(tree) ? tree : []).flatMap((university) =>
-    (university.faculties ?? []).flatMap((faculty) =>
-      faculty.careers.map((career) =>
-        [university.shortName, faculty.shortName, career.code]
-          .map((value) => encodeURIComponent(value.toLowerCase()))
-          .join('/'),
+    (university.faculties ?? [])
+      .filter((faculty) => !facultyId || faculty.id === facultyId)
+      .flatMap((faculty) =>
+        faculty.careers.map((career) =>
+          [university.shortName, faculty.shortName, career.code]
+            .map((value) => encodeURIComponent(value.toLowerCase()))
+            .join('/'),
+        ),
       ),
-    ),
   );
   const placements: UploadPlacement[] = [];
   // Bound catalog fan-out; one failed carrera does not discard the others.
@@ -38,6 +43,9 @@ export async function loadUploadPlacements(): Promise<UploadPlacement[]> {
       for (const subject of [...body.subjects, ...(body.optativas ?? [])]) {
         placements.push({
           subjectId: subject.id,
+          facultyId: body.faculty.id,
+          facultyName: body.faculty.name,
+          universityShortName: body.university.shortName,
           careerId: body.career.id,
           careerName: body.career.name,
           year: 'year' in subject && typeof subject.year === 'number' ? subject.year : null,
