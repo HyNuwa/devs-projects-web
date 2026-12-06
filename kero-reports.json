@@ -20,7 +20,7 @@
     "minText": 14,
     "nestedRadii": {
       "off": [],
-      "pairs": 2
+      "pairs": 0
     },
     "noTouchAction": [],
     "notMeasured": [
@@ -43,7 +43,7 @@
     "smallTargets": [],
     "smallText": [],
     "spacingScale": {
-      "distinct": 12,
+      "distinct": 14,
       "off": [
         {
           "uses": 5,
@@ -55,7 +55,7 @@
         }
       ],
       "scale": "multiples of 4",
-      "total": 102
+      "total": 96
     },
     "targetCount": 24,
     "texts": 31,
@@ -86,7 +86,7 @@
     "minText": 14,
     "nestedRadii": {
       "off": [],
-      "pairs": 2
+      "pairs": 0
     },
     "noTouchAction": [
       "Saltar al contenido principal",
@@ -122,7 +122,7 @@
     "smallTargets": [],
     "smallText": [],
     "spacingScale": {
-      "distinct": 12,
+      "distinct": 13,
       "off": [
         {
           "uses": 2,
@@ -138,7 +138,7 @@
         }
       ],
       "scale": "multiples of 4",
-      "total": 105
+      "total": 99
     },
     "targetCount": 23,
     "texts": 30,
@@ -152,18 +152,370 @@
     "borderline": [],
     "controlContrast": {
       "low": [],
-      "measured": 1,
+      "measured": 4,
       "native": 0,
       "overImage": 0,
-      "textOnly": 1
+      "textOnly": 3
     },
     "hard": [],
     "lineLength": {
-      "blocks": 0,
+      "blocks": 2,
       "long": [],
       "max": 80,
       "min": 45,
-      "short": []
+      "short": [
+        {
+          "chars": 17,
+          "lines": 3,
+          "text": "Pedí el contacto y hablá directo"
+        },
+        {
+          "chars": 24,
+          "lines": 3,
+          "text": "DevsProject conecta estudiantes."
+        }
+      ]
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [
+        {
+          "expected": 3,
+          "inner": 10,
+          "inset": 11,
+          "outer": 14,
+          "text": "Todo"
+        },
+        {
+          "expected": 3,
+          "inner": 10,
+          "inset": 11,
+          "outer": 14,
+          "text": "Compra y venta"
+        },
+        {
+          "expected": 3,
+          "inner": 10,
+          "inset": 11,
+          "outer": 14,
+          "text": "Tutorías"
+        }
+      ],
+      "pairs": 3
+    },
+    "noTouchAction": [],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [
+      "Subir material",
+      "Publicar algo",
+      "Buscar",
+      "Todo",
+      "Aplicar filtros"
+    ],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [
+      {
+        "px": 12,
+        "text": "Elegí"
+      },
+      {
+        "px": 12,
+        "text": "Cosas y ayuda entre estudiantes"
+      },
+      {
+        "px": 12,
+        "text": "Facultad"
+      },
+      {
+        "px": 12,
+        "text": "Intención"
+      },
+      {
+        "px": 12,
+        "text": "Precio máximo"
+      },
+      {
+        "px": 13,
+        "text": "Pedí el contacto y hablá directo"
+      },
+      {
+        "px": 13,
+        "text": "Revisá el aviso antes de pedir e"
+      },
+      {
+        "px": 13,
+        "text": "Reportá publicaciones sospechosa"
+      },
+      {
+        "px": 12,
+        "text": "DevsProject conecta estudiantes."
+      }
+    ],
+    "spacingScale": {
+      "distinct": 20,
+      "off": [
+        {
+          "uses": 29,
+          "value": 14
+        },
+        {
+          "uses": 21,
+          "value": 10
+        },
+        {
+          "uses": 11,
+          "value": 6
+        },
+        {
+          "uses": 6,
+          "value": 18
+        },
+        {
+          "uses": 5,
+          "value": 3
+        },
+        {
+          "uses": 1,
+          "value": 26
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 234
+    },
+    "targetCount": 40,
+    "texts": 55,
+    "touch": false,
+    "unbalanced": [],
+    "url": "http://localhost:45160/clasificados?category=LIBRO",
+    "viewport": "1440x900",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [],
+    "controlContrast": {
+      "low": [],
+      "measured": 1,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 2
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 2,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": [
+        {
+          "chars": 17,
+          "lines": 3,
+          "text": "Pedí el contacto y hablá directo"
+        },
+        {
+          "chars": 24,
+          "lines": 3,
+          "text": "DevsProject conecta estudiantes."
+        }
+      ]
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [
+        {
+          "expected": 3,
+          "inner": 10,
+          "inset": 11,
+          "outer": 14,
+          "text": "Todo"
+        },
+        {
+          "expected": 3,
+          "inner": 10,
+          "inset": 11,
+          "outer": 14,
+          "text": "Compra y venta"
+        },
+        {
+          "expected": 3,
+          "inner": 10,
+          "inset": 11,
+          "outer": 14,
+          "text": "Tutorías"
+        },
+        {
+          "expected": 3,
+          "inner": 10,
+          "inset": 11,
+          "outer": 14,
+          "text": "Filtros"
+        }
+      ],
+      "pairs": 4
+    },
+    "noTouchAction": [
+      "Saltar al contenido principal",
+      "DevsProject✦",
+      "Buscar",
+      "Ingresar",
+      "Buscar avisos",
+      "Todo",
+      "Compra y venta",
+      "Tutorías",
+      "Todas",
+      "Libros",
+      "Calculadoras",
+      "Tecnología",
+      "Electrónica",
+      "Para la facultad",
+      "Otros",
+      "Filtros",
+      "Guardados",
+      "Buscar tutor",
+      "Publicar tutoría",
+      "DevsProject",
+      "Inicio",
+      "Materias",
+      "Experiencias",
+      "Eventos",
+      "Clasificados",
+      "Subir material",
+      "Normas",
+      "Subir"
+    ],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [
+      "Buscar",
+      "Todo"
+    ],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [
+      {
+        "px": 13,
+        "text": "Pedí el contacto y hablá directo"
+      },
+      {
+        "px": 13,
+        "text": "Revisá el aviso antes de pedir e"
+      },
+      {
+        "px": 13,
+        "text": "Reportá publicaciones sospechosa"
+      },
+      {
+        "px": 12,
+        "text": "DevsProject conecta estudiantes."
+      }
+    ],
+    "spacingScale": {
+      "distinct": 18,
+      "off": [
+        {
+          "uses": 29,
+          "value": 14
+        },
+        {
+          "uses": 20,
+          "value": 10
+        },
+        {
+          "uses": 3,
+          "value": 6
+        },
+        {
+          "uses": 3,
+          "value": 18
+        },
+        {
+          "uses": 1,
+          "value": 62
+        },
+        {
+          "uses": 1,
+          "value": 22
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 200
+    },
+    "targetCount": 33,
+    "texts": 45,
+    "touch": true,
+    "unbalanced": [],
+    "url": "http://localhost:45160/clasificados?category=LIBRO",
+    "viewport": "390x844",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [
+      {
+        "min": 4.5,
+        "px": 12,
+        "ratio": 4.62,
+        "text": "Experiencias · Comunidad"
+      },
+      {
+        "min": 4.5,
+        "px": 14,
+        "ratio": 4.63,
+        "text": "Tu turno"
+      }
+    ],
+    "controlContrast": {
+      "low": [],
+      "measured": 1,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 7
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 3,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": [
+        {
+          "chars": 32,
+          "lines": 3,
+          "text": "Cada una cuenta una cursada o un"
+        },
+        {
+          "chars": 25,
+          "lines": 3,
+          "text": "La dificultad es cómo la vivió q"
+        },
+        {
+          "chars": 25,
+          "lines": 3,
+          "text": "No hay puntajes de profesores. F"
+        }
+      ]
     },
     "lowContrast": [],
     "minText": 14,
@@ -182,51 +534,150 @@
     "offScale": [],
     "overImage": 0,
     "overflowing": [],
-    "primaryActions": [],
+    "primaryActions": [
+      "Subir material",
+      "Buscar",
+      "Reseñas y finales",
+      "Reintentar",
+      "Escribir experiencia"
+    ],
     "reducedMotion": true,
     "runningAnimations": 0,
     "scrollX": false,
     "smallTargets": [],
-    "smallText": [],
+    "smallText": [
+      {
+        "px": 12,
+        "text": "Elegí"
+      },
+      {
+        "px": 12,
+        "text": "Experiencias · Comunidad"
+      },
+      {
+        "px": 12,
+        "text": "Elegí"
+      },
+      {
+        "px": 13,
+        "text": "Reseñas y finales"
+      },
+      {
+        "px": 13,
+        "text": "Solo reseñas"
+      },
+      {
+        "px": 13,
+        "text": "Solo finales"
+      },
+      {
+        "px": 13,
+        "text": "Contá cómo te fue. Podés publica"
+      },
+      {
+        "px": 13,
+        "text": "Escribir experiencia"
+      },
+      {
+        "px": 13,
+        "text": "Cada una cuenta una cursada o un"
+      },
+      {
+        "px": 13,
+        "text": "una cursada o un final concretos"
+      },
+      {
+        "px": 13,
+        "text": "La dificultad es cómo la vivió q"
+      },
+      {
+        "px": 13,
+        "text": "cómo la vivió"
+      },
+      {
+        "px": 13,
+        "text": "No hay puntajes de profesores."
+      },
+      {
+        "px": 13,
+        "text": "No hay puntajes de profesores. F"
+      }
+    ],
     "spacingScale": {
-      "distinct": 9,
+      "distinct": 19,
       "off": [
         {
-          "uses": 2,
+          "uses": 18,
           "value": 10
         },
         {
-          "uses": 2,
+          "uses": 10,
+          "value": 6
+        },
+        {
+          "uses": 6,
           "value": 14
+        },
+        {
+          "uses": 5,
+          "value": 3
         }
       ],
       "scale": "multiples of 4",
-      "total": 42
+      "total": 147
     },
-    "targetCount": 6,
-    "texts": 10,
+    "targetCount": 27,
+    "texts": 46,
     "touch": false,
-    "unbalanced": [],
-    "url": "http://localhost:45160/auth/forgot-password",
+    "unbalanced": [
+      "Cómo les fue a los que ya cursar",
+      "¿Ya la cursaste o la rendiste?",
+      "Cómo leer una experiencia"
+    ],
+    "url": "http://localhost:45160/experiencias",
     "viewport": "1440x900",
     "zoomLocked": false
   },
   {
-    "borderline": [],
+    "borderline": [
+      {
+        "min": 4.5,
+        "px": 12,
+        "ratio": 4.62,
+        "text": "Experiencias · Comunidad"
+      },
+      {
+        "min": 4.5,
+        "px": 14,
+        "ratio": 4.63,
+        "text": "Tu turno"
+      }
+    ],
     "controlContrast": {
       "low": [],
       "measured": 1,
       "native": 0,
       "overImage": 0,
-      "textOnly": 1
+      "textOnly": 7
     },
     "hard": [],
     "lineLength": {
-      "blocks": 0,
+      "blocks": 2,
       "long": [],
       "max": 80,
       "min": 45,
-      "short": []
+      "short": [
+        {
+          "chars": 34,
+          "lines": 4,
+          "text": "Reseñas de cursada y experiencia"
+        },
+        {
+          "chars": 24,
+          "lines": 4,
+          "text": "Cada una cuenta una cursada o un"
+        }
+      ]
     },
     "lowContrast": [],
     "minText": 14,
@@ -237,8 +688,24 @@
     "noTouchAction": [
       "Saltar al contenido principal",
       "DevsProject✦",
-      "Email",
-      "ana@ejemplo.com"
+      "Elegí",
+      "Buscar",
+      "Ingresar",
+      "Buscá una materia",
+      "Reseñas y finales",
+      "Solo reseñas",
+      "Solo finales",
+      "Reintentar",
+      "Escribir experiencia",
+      "DevsProject",
+      "Inicio",
+      "Materias",
+      "Experiencias",
+      "Eventos",
+      "Clasificados",
+      "Subir material",
+      "Normas",
+      "Subir"
     ],
     "notMeasured": [
       "focus: needs real Tab presses to compare focused and idle",
@@ -250,28 +717,108 @@
     "offScale": [],
     "overImage": 0,
     "overflowing": [],
-    "primaryActions": [],
+    "primaryActions": [
+      "Buscar",
+      "Reseñas y finales"
+    ],
     "reducedMotion": true,
     "runningAnimations": 0,
     "scrollX": false,
     "smallTargets": [],
-    "smallText": [],
+    "smallText": [
+      {
+        "px": 12,
+        "text": "Elegí"
+      },
+      {
+        "px": 12,
+        "text": "Experiencias · Comunidad"
+      },
+      {
+        "px": 12,
+        "text": "Elegí"
+      },
+      {
+        "px": 13,
+        "text": "Reseñas y finales"
+      },
+      {
+        "px": 13,
+        "text": "Solo reseñas"
+      },
+      {
+        "px": 13,
+        "text": "Solo finales"
+      },
+      {
+        "px": 13,
+        "text": "Contá cómo te fue. Podés publica"
+      },
+      {
+        "px": 13,
+        "text": "Escribir experiencia"
+      },
+      {
+        "px": 13,
+        "text": "Cada una cuenta una cursada o un"
+      },
+      {
+        "px": 13,
+        "text": "una cursada o un final concretos"
+      },
+      {
+        "px": 13,
+        "text": "La dificultad es cómo la vivió q"
+      },
+      {
+        "px": 13,
+        "text": "cómo la vivió"
+      },
+      {
+        "px": 13,
+        "text": "No hay puntajes de profesores."
+      },
+      {
+        "px": 13,
+        "text": "No hay puntajes de profesores. F"
+      }
+    ],
     "spacingScale": {
-      "distinct": 7,
+      "distinct": 19,
       "off": [
         {
-          "uses": 2,
+          "uses": 16,
+          "value": 10
+        },
+        {
+          "uses": 10,
+          "value": 6
+        },
+        {
+          "uses": 6,
           "value": 14
+        },
+        {
+          "uses": 1,
+          "value": 62
+        },
+        {
+          "uses": 1,
+          "value": 22
         }
       ],
       "scale": "multiples of 4",
-      "total": 42
+      "total": 150
     },
-    "targetCount": 6,
-    "texts": 9,
+    "targetCount": 26,
+    "texts": 45,
     "touch": true,
-    "unbalanced": [],
-    "url": "http://localhost:45160/auth/forgot-password",
+    "unbalanced": [
+      "Cómo les fue a los que ya cursar",
+      "¿Ya la cursaste o la rendiste?",
+      "Cómo leer una experiencia"
+    ],
+    "url": "http://localhost:45160/experiencias",
     "viewport": "390x844",
     "zoomLocked": false
   },
@@ -328,7 +875,7 @@
         }
       ],
       "scale": "multiples of 4",
-      "total": 66
+      "total": 72
     },
     "targetCount": 9,
     "texts": 21,
@@ -405,13 +952,328 @@
         }
       ],
       "scale": "multiples of 4",
-      "total": 67
+      "total": 73
     },
     "targetCount": 9,
     "texts": 20,
     "touch": true,
     "unbalanced": [],
     "url": "http://localhost:45160/auth/login",
+    "viewport": "390x844",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [],
+    "controlContrast": {
+      "low": [],
+      "measured": 2,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 2
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 0,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": []
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [],
+      "pairs": 0
+    },
+    "noTouchAction": [],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [],
+    "spacingScale": {
+      "distinct": 12,
+      "off": [
+        {
+          "uses": 2,
+          "value": 10
+        },
+        {
+          "uses": 2,
+          "value": 14
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 82
+    },
+    "targetCount": 9,
+    "texts": 22,
+    "touch": false,
+    "unbalanced": [],
+    "url": "http://localhost:45160/auth/login",
+    "viewport": "1440x900",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [],
+    "controlContrast": {
+      "low": [],
+      "measured": 2,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 2
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 3,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": [
+        {
+          "chars": 23,
+          "lines": 3,
+          "text": "Los materiales y las experiencia"
+        },
+        {
+          "chars": 16,
+          "lines": 3,
+          "text": "Contá cómo te fue en una cursada"
+        },
+        {
+          "chars": 33,
+          "lines": 3,
+          "text": "Sin conexión. Lo que escribiste "
+        }
+      ]
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [],
+      "pairs": 0
+    },
+    "noTouchAction": [
+      "Saltar al contenido principal",
+      "DevsProject✦",
+      "Email",
+      "ana@ejemplo.com",
+      "Contraseña",
+      "••••••••"
+    ],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [],
+    "spacingScale": {
+      "distinct": 9,
+      "off": [
+        {
+          "uses": 2,
+          "value": 14
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 83
+    },
+    "targetCount": 9,
+    "texts": 21,
+    "touch": true,
+    "unbalanced": [],
+    "url": "http://localhost:45160/auth/login",
+    "viewport": "390x844",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [
+      {
+        "min": 4.5,
+        "px": 14,
+        "ratio": 4.62,
+        "text": "APPLICATION/PDF"
+      }
+    ],
+    "controlContrast": {
+      "low": [],
+      "measured": 1,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 1
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 0,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": []
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [],
+      "pairs": 0
+    },
+    "noTouchAction": [],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [
+      "Descargar",
+      "Reintentar"
+    ],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [],
+    "spacingScale": {
+      "distinct": 6,
+      "off": [],
+      "scale": "multiples of 4",
+      "total": 92
+    },
+    "targetCount": 10,
+    "texts": 19,
+    "touch": false,
+    "unbalanced": [
+      "Vista previa: Archivo no disponi",
+      "Comunidad",
+      "Valoraciones",
+      "Comentarios"
+    ],
+    "url": "http://localhost:45160/auth/parity-preview",
+    "viewport": "1440x900",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [
+      {
+        "min": 4.5,
+        "px": 14,
+        "ratio": 4.62,
+        "text": "APPLICATION/PDF"
+      }
+    ],
+    "controlContrast": {
+      "low": [],
+      "measured": 1,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 1
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 0,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": []
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [
+        {
+          "expected": 2,
+          "inner": 11,
+          "inset": 18,
+          "outer": 20,
+          "text": "Me sirvió 0"
+        },
+        {
+          "expected": 6,
+          "inner": 14,
+          "inset": 14,
+          "outer": 20,
+          "text": "Cerrar vista previa"
+        },
+        {
+          "expected": 8,
+          "inner": 11,
+          "inset": 16,
+          "outer": 24,
+          "text": "Cargando cuenta"
+        }
+      ],
+      "pairs": 4
+    },
+    "noTouchAction": [
+      "Saltar al contenido principal",
+      "DevsProject✦",
+      "Me sirvió 0",
+      "Guardar",
+      "Descargar",
+      "Cerrar vista previa",
+      "Reintentar",
+      "Descargar archivo",
+      "Cargando cuenta"
+    ],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [
+      "Descargar",
+      "Reintentar"
+    ],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [],
+    "spacingScale": {
+      "distinct": 7,
+      "off": [],
+      "scale": "multiples of 4",
+      "total": 88
+    },
+    "targetCount": 10,
+    "texts": 19,
+    "touch": true,
+    "unbalanced": [
+      "Vista previa: Archivo no disponi",
+      "Comunidad",
+      "Valoraciones",
+      "Comentarios"
+    ],
+    "url": "http://localhost:45160/auth/parity-preview",
     "viewport": "390x844",
     "zoomLocked": false
   },
@@ -426,11 +1288,22 @@
     },
     "hard": [],
     "lineLength": {
-      "blocks": 0,
+      "blocks": 2,
       "long": [],
       "max": 80,
       "min": 45,
-      "short": []
+      "short": [
+        {
+          "chars": 15,
+          "lines": 3,
+          "text": "Guardá materiales para volver a "
+        },
+        {
+          "chars": 14,
+          "lines": 3,
+          "text": "No mostramos tu email en tu perf"
+        }
+      ]
     },
     "lowContrast": [],
     "minText": 14,
@@ -468,10 +1341,10 @@
         }
       ],
       "scale": "multiples of 4",
-      "total": 101
+      "total": 104
     },
     "targetCount": 12,
-    "texts": 40,
+    "texts": 41,
     "touch": false,
     "unbalanced": [],
     "url": "http://localhost:45160/auth/register",
@@ -543,10 +1416,10 @@
         }
       ],
       "scale": "multiples of 4",
-      "total": 101
+      "total": 104
     },
     "targetCount": 12,
-    "texts": 39,
+    "texts": 40,
     "touch": true,
     "unbalanced": [],
     "url": "http://localhost:45160/auth/register",
@@ -557,18 +1430,29 @@
     "borderline": [],
     "controlContrast": {
       "low": [],
-      "measured": 2,
+      "measured": 4,
       "native": 0,
       "overImage": 0,
       "textOnly": 3
     },
     "hard": [],
     "lineLength": {
-      "blocks": 0,
+      "blocks": 2,
       "long": [],
       "max": 80,
       "min": 45,
-      "short": []
+      "short": [
+        {
+          "chars": 15,
+          "lines": 3,
+          "text": "Guardá materiales para volver a "
+        },
+        {
+          "chars": 14,
+          "lines": 3,
+          "text": "No mostramos tu email en tu perf"
+        }
+      ]
     },
     "lowContrast": [],
     "minText": 14,
@@ -594,7 +1478,7 @@
     "smallTargets": [],
     "smallText": [],
     "spacingScale": {
-      "distinct": 11,
+      "distinct": 13,
       "off": [
         {
           "uses": 2,
@@ -606,13 +1490,13 @@
         }
       ],
       "scale": "multiples of 4",
-      "total": 65
+      "total": 104
     },
-    "targetCount": 9,
-    "texts": 23,
+    "targetCount": 12,
+    "texts": 41,
     "touch": false,
     "unbalanced": [],
-    "url": "http://localhost:45160/auth/reset-password?token=local-visual-token",
+    "url": "http://localhost:45160/auth/register",
     "viewport": "1440x900",
     "zoomLocked": false
   },
@@ -620,18 +1504,24 @@
     "borderline": [],
     "controlContrast": {
       "low": [],
-      "measured": 2,
+      "measured": 4,
       "native": 0,
       "overImage": 0,
       "textOnly": 3
     },
     "hard": [],
     "lineLength": {
-      "blocks": 0,
+      "blocks": 1,
       "long": [],
       "max": 80,
       "min": 45,
-      "short": []
+      "short": [
+        {
+          "chars": 25,
+          "lines": 3,
+          "text": "Un lugar para compartir apuntes,"
+        }
+      ]
     },
     "lowContrast": [],
     "minText": 14,
@@ -642,7 +1532,11 @@
     "noTouchAction": [
       "Saltar al contenido principal",
       "DevsProject✦",
-      "Nueva contraseña",
+      "Nombre de usuario",
+      "ana.rojas",
+      "Email",
+      "ana@ejemplo.com",
+      "Contraseña",
       "••••••••",
       "Confirmar contraseña"
     ],
@@ -663,7 +1557,7 @@
     "smallTargets": [],
     "smallText": [],
     "spacingScale": {
-      "distinct": 9,
+      "distinct": 10,
       "off": [
         {
           "uses": 2,
@@ -671,13 +1565,13 @@
         }
       ],
       "scale": "multiples of 4",
-      "total": 65
+      "total": 104
     },
-    "targetCount": 9,
-    "texts": 22,
+    "targetCount": 12,
+    "texts": 40,
     "touch": true,
     "unbalanced": [],
-    "url": "http://localhost:45160/auth/reset-password?token=local-visual-token",
+    "url": "http://localhost:45160/auth/register",
     "viewport": "390x844",
     "zoomLocked": false
   },
@@ -882,7 +1776,7 @@
       "Subir material"
     ],
     "reducedMotion": true,
-    "runningAnimations": 0,
+    "runningAnimations": 1,
     "scrollX": false,
     "smallTargets": [],
     "smallText": [],
@@ -917,10 +1811,10 @@
     "borderline": [],
     "controlContrast": {
       "low": [],
-      "measured": 4,
+      "measured": 0,
       "native": 0,
       "overImage": 0,
-      "textOnly": 5
+      "textOnly": 0
     },
     "hard": [],
     "lineLength": {
@@ -941,10 +1835,299 @@
       "DevsProject✦",
       "Buscar",
       "Ingresar",
-      "Buscar por materia o recurso",
-      "Buscá materia, parcial o apunte",
-      "Filtros",
+      "DevsProject",
+      "Inicio",
+      "Materias",
+      "Experiencias",
+      "Eventos",
+      "Clasificados",
       "Subir material",
+      "Normas",
+      "Subir"
+    ],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [],
+    "spacingScale": {
+      "distinct": 11,
+      "off": [
+        {
+          "uses": 2,
+          "value": 10
+        },
+        {
+          "uses": 1,
+          "value": 62
+        },
+        {
+          "uses": 1,
+          "value": 22
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 53
+    },
+    "targetCount": 17,
+    "texts": 19,
+    "touch": true,
+    "unbalanced": [],
+    "url": "http://localhost:45160/buscar?q=parcial",
+    "viewport": "390x844",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [],
+    "controlContrast": {
+      "low": [],
+      "measured": 2,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 2
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 0,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": []
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [],
+      "pairs": 0
+    },
+    "noTouchAction": [],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [],
+    "spacingScale": {
+      "distinct": 12,
+      "off": [
+        {
+          "uses": 2,
+          "value": 10
+        },
+        {
+          "uses": 2,
+          "value": 14
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 78
+    },
+    "targetCount": 9,
+    "texts": 22,
+    "touch": false,
+    "unbalanced": [],
+    "url": "http://localhost:45160/auth/login?expired=1&redirect=%2Fmaterias%2F06%2Fresenar",
+    "viewport": "1440x900",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [],
+    "controlContrast": {
+      "low": [],
+      "measured": 2,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 2
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 1,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": [
+        {
+          "chars": 23,
+          "lines": 3,
+          "text": "Los materiales y las experiencia"
+        }
+      ]
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [],
+      "pairs": 0
+    },
+    "noTouchAction": [
+      "Saltar al contenido principal",
+      "DevsProject✦",
+      "Email",
+      "ana@ejemplo.com",
+      "Contraseña",
+      "••••••••"
+    ],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [],
+    "spacingScale": {
+      "distinct": 9,
+      "off": [
+        {
+          "uses": 2,
+          "value": 14
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 79
+    },
+    "targetCount": 9,
+    "texts": 21,
+    "touch": true,
+    "unbalanced": [],
+    "url": "http://localhost:45160/auth/login?expired=1&redirect=%2Fmaterias%2F06%2Fresenar",
+    "viewport": "390x844",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [],
+    "controlContrast": {
+      "low": [],
+      "measured": 0,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 1
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 0,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": []
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [],
+      "pairs": 0
+    },
+    "noTouchAction": [],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [
+      "Subir material",
+      "Explorar materias",
+      "¿Lo tenés? Subilo",
+      "Escribir la primera",
+      "Subir material"
+    ],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [],
+    "spacingScale": {
+      "distinct": 11,
+      "off": [
+        {
+          "uses": 5,
+          "value": 3
+        },
+        {
+          "uses": 4,
+          "value": 10
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 196
+    },
+    "targetCount": 27,
+    "texts": 52,
+    "touch": false,
+    "unbalanced": [],
+    "url": "http://localhost:45160/parity-states",
+    "viewport": "1440x900",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [],
+    "controlContrast": {
+      "low": [],
+      "measured": 0,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 1
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 0,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": []
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [],
+      "pairs": 0
+    },
+    "noTouchAction": [
+      "Saltar al contenido principal",
+      "DevsProject✦",
+      "Buscar",
+      "Ingresar",
+      "Explorar materias",
+      "¿Lo tenés? Subilo",
+      "Escribir la primera",
+      "Subir material",
+      "Quitar filtros",
+      "Publicar algo",
+      "Reintentar",
+      "Volver al inicio",
       "DevsProject",
       "Inicio",
       "Materias",
@@ -965,8 +2148,8 @@
     "overImage": 0,
     "overflowing": [],
     "primaryActions": [
-      "Buscar",
-      "Subir material"
+      "Explorar materias",
+      "¿Lo tenés? Subilo"
     ],
     "reducedMotion": true,
     "runningAnimations": 0,
@@ -974,10 +2157,10 @@
     "smallTargets": [],
     "smallText": [],
     "spacingScale": {
-      "distinct": 15,
+      "distinct": 11,
       "off": [
         {
-          "uses": 8,
+          "uses": 2,
           "value": 10
         },
         {
@@ -990,17 +2173,13 @@
         }
       ],
       "scale": "multiples of 4",
-      "total": 136
+      "total": 199
     },
-    "targetCount": 27,
-    "texts": 32,
+    "targetCount": 26,
+    "texts": 51,
     "touch": true,
-    "unbalanced": [
-      "Resultados para “parcial”",
-      "Materiales",
-      "¿Buscabas un parcial que no está"
-    ],
-    "url": "http://localhost:45160/buscar?q=parcial",
+    "unbalanced": [],
+    "url": "http://localhost:45160/parity-states",
     "viewport": "390x844",
     "zoomLocked": false
   },
@@ -1011,7 +2190,7 @@
       "measured": 0,
       "native": 0,
       "overImage": 0,
-      "textOnly": 2
+      "textOnly": 0
     },
     "hard": [],
     "lineLength": {
@@ -1057,13 +2236,13 @@
         }
       ],
       "scale": "multiples of 4",
-      "total": 179
+      "total": 58
     },
-    "targetCount": 26,
-    "texts": 42,
+    "targetCount": 18,
+    "texts": 21,
     "touch": false,
     "unbalanced": [],
-    "url": "http://localhost:45160/parity-states",
+    "url": "http://localhost:45160/materias/06",
     "viewport": "1440x900",
     "zoomLocked": false
   },
@@ -1074,7 +2253,7 @@
       "measured": 0,
       "native": 0,
       "overImage": 0,
-      "textOnly": 2
+      "textOnly": 0
     },
     "hard": [],
     "lineLength": {
@@ -1095,8 +2274,6 @@
       "DevsProject✦",
       "Buscar",
       "Ingresar",
-      "Explorar materias",
-      "Reintentar",
       "DevsProject",
       "Inicio",
       "Materias",
@@ -1124,7 +2301,7 @@
     "smallTargets": [],
     "smallText": [],
     "spacingScale": {
-      "distinct": 11,
+      "distinct": 12,
       "off": [
         {
           "uses": 2,
@@ -1140,13 +2317,13 @@
         }
       ],
       "scale": "multiples of 4",
-      "total": 182
+      "total": 61
     },
-    "targetCount": 25,
-    "texts": 41,
+    "targetCount": 17,
+    "texts": 20,
     "touch": true,
     "unbalanced": [],
-    "url": "http://localhost:45160/parity-states",
+    "url": "http://localhost:45160/materias/06",
     "viewport": "390x844",
     "zoomLocked": false
   },
@@ -1154,10 +2331,10 @@
     "borderline": [],
     "controlContrast": {
       "low": [],
-      "measured": 0,
+      "measured": 5,
       "native": 0,
       "overImage": 0,
-      "textOnly": 0
+      "textOnly": 2
     },
     "hard": [],
     "lineLength": {
@@ -1191,10 +2368,10 @@
     "smallTargets": [],
     "smallText": [],
     "spacingScale": {
-      "distinct": 9,
+      "distinct": 12,
       "off": [
         {
-          "uses": 2,
+          "uses": 4,
           "value": 10
         },
         {
@@ -1203,13 +2380,13 @@
         }
       ],
       "scale": "multiples of 4",
-      "total": 36
+      "total": 213
     },
-    "targetCount": 5,
-    "texts": 8,
+    "targetCount": 24,
+    "texts": 44,
     "touch": false,
     "unbalanced": [],
-    "url": "http://localhost:45160/auth/verify-email",
+    "url": "http://localhost:45160/auth/parity-upload",
     "viewport": "1440x900",
     "zoomLocked": false
   },
@@ -1217,30 +2394,24 @@
     "borderline": [],
     "controlContrast": {
       "low": [],
-      "measured": 0,
+      "measured": 5,
       "native": 0,
       "overImage": 0,
-      "textOnly": 0
+      "textOnly": 2
     },
     "hard": [],
     "lineLength": {
-      "blocks": 1,
+      "blocks": 0,
       "long": [],
       "max": 80,
       "min": 45,
-      "short": [
-        {
-          "chars": 35,
-          "lines": 3,
-          "text": "El enlace de verificación no con"
-        }
-      ]
+      "short": []
     },
     "lowContrast": [],
     "minText": 14,
     "nestedRadii": {
       "off": [],
-      "pairs": 0
+      "pairs": 1
     },
     "noTouchAction": [
       "Saltar al contenido principal",
@@ -1263,21 +2434,25 @@
     "smallTargets": [],
     "smallText": [],
     "spacingScale": {
-      "distinct": 7,
+      "distinct": 9,
       "off": [
         {
           "uses": 2,
           "value": 14
+        },
+        {
+          "uses": 2,
+          "value": 10
         }
       ],
       "scale": "multiples of 4",
-      "total": 36
+      "total": 189
     },
-    "targetCount": 5,
-    "texts": 7,
+    "targetCount": 22,
+    "texts": 38,
     "touch": true,
     "unbalanced": [],
-    "url": "http://localhost:45160/auth/verify-email",
+    "url": "http://localhost:45160/auth/parity-upload",
     "viewport": "390x844",
     "zoomLocked": false
   },

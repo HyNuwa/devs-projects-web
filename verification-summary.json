@@ -1,41 +1,126 @@
 {
-  "screens": 20,
+  "samples": 30,
   "viewports": [
     "1440x900",
     "390x844"
   ],
-  "hardFaults": 0,
+  "hard": 0,
   "textContrast": {
-    "low": 0,
-    "measured": 438
+    "failures": 0,
+    "measured": 887
   },
   "controlContrast": {
-    "low": 0,
-    "measured": 30
+    "failures": 0,
+    "measured": 55
   },
   "targets": {
     "small": 0,
-    "measured": 254
+    "measured": 493
   },
-  "smallText": 0,
+  "smallText": 41,
   "overflow": 0,
-  "runningAnimationsReduced": 0,
-  "keyboard": {
-    "paintedFocus": 84,
-    "appStops": 84,
-    "developmentOverlayStopsExcluded": 2
+  "passwordChecks": {
+    "met": 5,
+    "green": "rgb(19, 98, 73)",
+    "icons": 5
   },
-  "hover": {
-    "attempts": 158,
-    "successful": 152,
-    "blockedByFixedBarsOrDevOverlay": 6,
-    "lowContrastInMeasuredStates": 0
+  "viewportProof": {
+    "404": {
+      "bar": {
+        "bottom": 844,
+        "height": 61,
+        "top": 783
+      },
+      "documentHeight": 1338,
+      "footer": {
+        "bottom": 781.765625,
+        "height": 459.296875,
+        "top": 322.46875
+      },
+      "scrollY": 494,
+      "viewport": 844,
+      "wave": {
+        "bottom": 354.46875,
+        "height": 32,
+        "top": 322.46875
+      }
+    },
+    "states": {
+      "bar": {
+        "bottom": 844,
+        "height": 61,
+        "top": 783
+      },
+      "documentHeight": 3722,
+      "footer": {
+        "bottom": 782.296875,
+        "height": 459.296875,
+        "top": 323
+      },
+      "scrollY": 2878,
+      "viewport": 844,
+      "wave": {
+        "bottom": 355,
+        "height": 32,
+        "top": 323
+      }
+    }
   },
-  "limitations": [
-    "Empty/error cats measured in a temporary component-only harness without fabricated records; route removed before build.",
-    "API intentionally disconnected on an unused port: actual failed reads, no real credentials or database.",
-    "Verification without token and network failure shown; success/API messages also covered by unit tests.",
-    "Full forced-focus contrast on every control not measured; real Tab focus and computed outlines/rings inspected.",
-    "Remaining advisory warnings: inherited search heading wrapping/nested filter radii, conceptual spacing, touch-action:auto."
+  "offline": {
+    "1440": {
+      "notice": {
+        "bottom": 900,
+        "top": 829.25
+      },
+      "position": "static",
+      "submit": {
+        "bottom": 479.4375,
+        "top": 429.4375
+      },
+      "value": "ana@ejemplo.test",
+      "viewport": 900
+    },
+    "390": {
+      "notice": {
+        "bottom": 843.90625,
+        "top": 727.65625
+      },
+      "position": "static",
+      "submit": {
+        "bottom": 532.65625,
+        "top": 482.65625
+      },
+      "value": "ana@ejemplo.test",
+      "viewport": 844
+    }
+  },
+  "limits": [
+    "Shared states are component-only diagnostic cases, not a new product page or fabricated public records.",
+    "Upload and preview before cases run from an isolated snapshot of 16aa7ff; API disconnected deliberately.",
+    "No resend-verification backend, optional remember flag, norms acceptance requirement or mandatory step-two route exists.",
+    "Full forced-focus/hover contrast was not repeated in this review; original keyboard/hover reports remain attached.",
+    "Remaining sub-14px advisory text belongs to unchanged copy/filters on the surrounding classifieds/experiences pages; new access/state/error content is at least 14px. Two inherited hard contrast/boundary failures in experiences were fixed narrowly."
+  ],
+  "inheritedSmallTextWarnings": [
+    {
+      "url": "http://localhost:45160/clasificados?category=LIBRO",
+      "viewport": "1440x900",
+      "count": 9
+    },
+    {
+      "url": "http://localhost:45160/clasificados?category=LIBRO",
+      "viewport": "390x844",
+      "count": 4
+    },
+    {
+      "url": "http://localhost:45160/experiencias",
+      "viewport": "1440x900",
+      "count": 14
+    },
+    {
+      "url": "http://localhost:45160/experiencias",
+      "viewport": "390x844",
+      "count": 14
+    }
   ]
 }

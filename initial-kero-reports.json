@@ -1,0 +1,1409 @@
+[
+  {
+    "borderline": [],
+    "controlContrast": {
+      "low": [],
+      "measured": 1,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 1
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 0,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": []
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [],
+      "pairs": 2
+    },
+    "noTouchAction": [],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [
+      "Subir material",
+      "Buscar"
+    ],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [],
+    "spacingScale": {
+      "distinct": 12,
+      "off": [
+        {
+          "uses": 5,
+          "value": 3
+        },
+        {
+          "uses": 4,
+          "value": 10
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 102
+    },
+    "targetCount": 24,
+    "texts": 31,
+    "touch": false,
+    "unbalanced": [],
+    "url": "http://localhost:45160/pagina-inexistente",
+    "viewport": "1440x900",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [],
+    "controlContrast": {
+      "low": [],
+      "measured": 1,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 1
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 0,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": []
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [],
+      "pairs": 2
+    },
+    "noTouchAction": [
+      "Saltar al contenido principal",
+      "DevsProject✦",
+      "Buscar",
+      "Ingresar",
+      "Buscar una materia, un parcial o",
+      "Buscá una materia o un tema",
+      "Materias",
+      "Experiencias",
+      "Clasificados",
+      "Inicio",
+      "DevsProject",
+      "Eventos",
+      "Subir material",
+      "Normas",
+      "Subir"
+    ],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [],
+    "spacingScale": {
+      "distinct": 12,
+      "off": [
+        {
+          "uses": 2,
+          "value": 10
+        },
+        {
+          "uses": 1,
+          "value": 62
+        },
+        {
+          "uses": 1,
+          "value": 22
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 105
+    },
+    "targetCount": 23,
+    "texts": 30,
+    "touch": true,
+    "unbalanced": [],
+    "url": "http://localhost:45160/pagina-inexistente",
+    "viewport": "390x844",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [],
+    "controlContrast": {
+      "low": [],
+      "measured": 1,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 1
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 0,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": []
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [],
+      "pairs": 0
+    },
+    "noTouchAction": [],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [],
+    "spacingScale": {
+      "distinct": 9,
+      "off": [
+        {
+          "uses": 2,
+          "value": 10
+        },
+        {
+          "uses": 2,
+          "value": 14
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 42
+    },
+    "targetCount": 6,
+    "texts": 10,
+    "touch": false,
+    "unbalanced": [],
+    "url": "http://localhost:45160/auth/forgot-password",
+    "viewport": "1440x900",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [],
+    "controlContrast": {
+      "low": [],
+      "measured": 1,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 1
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 0,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": []
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [],
+      "pairs": 0
+    },
+    "noTouchAction": [
+      "Saltar al contenido principal",
+      "DevsProject✦",
+      "Email",
+      "ana@ejemplo.com"
+    ],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [],
+    "spacingScale": {
+      "distinct": 7,
+      "off": [
+        {
+          "uses": 2,
+          "value": 14
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 42
+    },
+    "targetCount": 6,
+    "texts": 9,
+    "touch": true,
+    "unbalanced": [],
+    "url": "http://localhost:45160/auth/forgot-password",
+    "viewport": "390x844",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [],
+    "controlContrast": {
+      "low": [],
+      "measured": 2,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 2
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 0,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": []
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [],
+      "pairs": 0
+    },
+    "noTouchAction": [],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [],
+    "spacingScale": {
+      "distinct": 12,
+      "off": [
+        {
+          "uses": 2,
+          "value": 10
+        },
+        {
+          "uses": 2,
+          "value": 14
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 66
+    },
+    "targetCount": 9,
+    "texts": 21,
+    "touch": false,
+    "unbalanced": [],
+    "url": "http://localhost:45160/auth/login",
+    "viewport": "1440x900",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [],
+    "controlContrast": {
+      "low": [],
+      "measured": 2,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 2
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 2,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": [
+        {
+          "chars": 23,
+          "lines": 3,
+          "text": "Los materiales y las experiencia"
+        },
+        {
+          "chars": 29,
+          "lines": 3,
+          "text": "Mirar materiales es libre. La cu"
+        }
+      ]
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [],
+      "pairs": 0
+    },
+    "noTouchAction": [
+      "Saltar al contenido principal",
+      "DevsProject✦",
+      "Email",
+      "ana@ejemplo.com",
+      "Contraseña",
+      "••••••••"
+    ],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [],
+    "spacingScale": {
+      "distinct": 9,
+      "off": [
+        {
+          "uses": 2,
+          "value": 14
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 67
+    },
+    "targetCount": 9,
+    "texts": 20,
+    "touch": true,
+    "unbalanced": [],
+    "url": "http://localhost:45160/auth/login",
+    "viewport": "390x844",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [],
+    "controlContrast": {
+      "low": [],
+      "measured": 4,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 3
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 0,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": []
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [],
+      "pairs": 0
+    },
+    "noTouchAction": [],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [],
+    "spacingScale": {
+      "distinct": 13,
+      "off": [
+        {
+          "uses": 2,
+          "value": 10
+        },
+        {
+          "uses": 2,
+          "value": 14
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 101
+    },
+    "targetCount": 12,
+    "texts": 40,
+    "touch": false,
+    "unbalanced": [],
+    "url": "http://localhost:45160/auth/register",
+    "viewport": "1440x900",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [],
+    "controlContrast": {
+      "low": [],
+      "measured": 4,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 3
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 1,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": [
+        {
+          "chars": 25,
+          "lines": 3,
+          "text": "Un lugar para compartir apuntes,"
+        }
+      ]
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [],
+      "pairs": 0
+    },
+    "noTouchAction": [
+      "Saltar al contenido principal",
+      "DevsProject✦",
+      "Nombre de usuario",
+      "ana.rojas",
+      "Email",
+      "ana@ejemplo.com",
+      "Contraseña",
+      "••••••••",
+      "Confirmar contraseña"
+    ],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [],
+    "spacingScale": {
+      "distinct": 10,
+      "off": [
+        {
+          "uses": 2,
+          "value": 14
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 101
+    },
+    "targetCount": 12,
+    "texts": 39,
+    "touch": true,
+    "unbalanced": [],
+    "url": "http://localhost:45160/auth/register",
+    "viewport": "390x844",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [],
+    "controlContrast": {
+      "low": [],
+      "measured": 2,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 3
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 0,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": []
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [],
+      "pairs": 0
+    },
+    "noTouchAction": [],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [],
+    "spacingScale": {
+      "distinct": 11,
+      "off": [
+        {
+          "uses": 2,
+          "value": 10
+        },
+        {
+          "uses": 2,
+          "value": 14
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 65
+    },
+    "targetCount": 9,
+    "texts": 23,
+    "touch": false,
+    "unbalanced": [],
+    "url": "http://localhost:45160/auth/reset-password?token=local-visual-token",
+    "viewport": "1440x900",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [],
+    "controlContrast": {
+      "low": [],
+      "measured": 2,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 3
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 0,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": []
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [],
+      "pairs": 0
+    },
+    "noTouchAction": [
+      "Saltar al contenido principal",
+      "DevsProject✦",
+      "Nueva contraseña",
+      "••••••••",
+      "Confirmar contraseña"
+    ],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [],
+    "spacingScale": {
+      "distinct": 9,
+      "off": [
+        {
+          "uses": 2,
+          "value": 14
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 65
+    },
+    "targetCount": 9,
+    "texts": 22,
+    "touch": true,
+    "unbalanced": [],
+    "url": "http://localhost:45160/auth/reset-password?token=local-visual-token",
+    "viewport": "390x844",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [],
+    "controlContrast": {
+      "low": [],
+      "measured": 0,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 0
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 0,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": []
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [],
+      "pairs": 0
+    },
+    "noTouchAction": [],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [],
+    "spacingScale": {
+      "distinct": 9,
+      "off": [
+        {
+          "uses": 2,
+          "value": 10
+        },
+        {
+          "uses": 2,
+          "value": 14
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 39
+    },
+    "targetCount": 5,
+    "texts": 9,
+    "touch": false,
+    "unbalanced": [],
+    "url": "http://localhost:45160/auth/reset-password",
+    "viewport": "1440x900",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [],
+    "controlContrast": {
+      "low": [],
+      "measured": 0,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 0
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 0,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": []
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [],
+      "pairs": 0
+    },
+    "noTouchAction": [
+      "Saltar al contenido principal",
+      "DevsProject✦"
+    ],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [],
+    "spacingScale": {
+      "distinct": 7,
+      "off": [
+        {
+          "uses": 2,
+          "value": 14
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 39
+    },
+    "targetCount": 5,
+    "texts": 8,
+    "touch": true,
+    "unbalanced": [],
+    "url": "http://localhost:45160/auth/reset-password",
+    "viewport": "390x844",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [],
+    "controlContrast": {
+      "low": [],
+      "measured": 6,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 4
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 0,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": []
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [
+        {
+          "expected": 3,
+          "inner": 10,
+          "inset": 13,
+          "outer": 16,
+          "text": "Materia: todas"
+        },
+        {
+          "expected": 3,
+          "inner": 10,
+          "inset": 13,
+          "outer": 16,
+          "text": "Tipo: todosTipo: ParcialTipo: Fi"
+        },
+        {
+          "expected": 3,
+          "inner": 10,
+          "inset": 13,
+          "outer": 16,
+          "text": "Profesor/a: todos"
+        },
+        {
+          "expected": 3,
+          "inner": 10,
+          "inset": 13,
+          "outer": 16,
+          "text": "Ciclo: todosCiclo: 2027Ciclo: 20"
+        },
+        {
+          "expected": 3,
+          "inner": 10,
+          "inset": 13,
+          "outer": 16,
+          "text": "Más relevantesMás recientes"
+        }
+      ],
+      "pairs": 5
+    },
+    "noTouchAction": [],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [
+      "Subir material",
+      "Buscar",
+      "Subir material"
+    ],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [],
+    "spacingScale": {
+      "distinct": 14,
+      "off": [
+        {
+          "uses": 14,
+          "value": 10
+        },
+        {
+          "uses": 5,
+          "value": 3
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 133
+    },
+    "targetCount": 29,
+    "texts": 33,
+    "touch": false,
+    "unbalanced": [
+      "Resultados para “parcial”",
+      "Materiales",
+      "¿Buscabas un parcial que no está"
+    ],
+    "url": "http://localhost:45160/buscar?q=parcial",
+    "viewport": "1440x900",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [],
+    "controlContrast": {
+      "low": [],
+      "measured": 4,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 5
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 0,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": []
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [],
+      "pairs": 0
+    },
+    "noTouchAction": [
+      "Saltar al contenido principal",
+      "DevsProject✦",
+      "Buscar",
+      "Ingresar",
+      "Buscar por materia o recurso",
+      "Buscá materia, parcial o apunte",
+      "Filtros",
+      "Subir material",
+      "DevsProject",
+      "Inicio",
+      "Materias",
+      "Experiencias",
+      "Eventos",
+      "Clasificados",
+      "Normas",
+      "Subir"
+    ],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [
+      "Buscar",
+      "Subir material"
+    ],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [],
+    "spacingScale": {
+      "distinct": 15,
+      "off": [
+        {
+          "uses": 8,
+          "value": 10
+        },
+        {
+          "uses": 1,
+          "value": 62
+        },
+        {
+          "uses": 1,
+          "value": 22
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 136
+    },
+    "targetCount": 27,
+    "texts": 32,
+    "touch": true,
+    "unbalanced": [
+      "Resultados para “parcial”",
+      "Materiales",
+      "¿Buscabas un parcial que no está"
+    ],
+    "url": "http://localhost:45160/buscar?q=parcial",
+    "viewport": "390x844",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [],
+    "controlContrast": {
+      "low": [],
+      "measured": 0,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 2
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 0,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": []
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [],
+      "pairs": 0
+    },
+    "noTouchAction": [],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [],
+    "spacingScale": {
+      "distinct": 11,
+      "off": [
+        {
+          "uses": 5,
+          "value": 3
+        },
+        {
+          "uses": 4,
+          "value": 10
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 179
+    },
+    "targetCount": 26,
+    "texts": 42,
+    "touch": false,
+    "unbalanced": [],
+    "url": "http://localhost:45160/parity-states",
+    "viewport": "1440x900",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [],
+    "controlContrast": {
+      "low": [],
+      "measured": 0,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 2
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 0,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": []
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [],
+      "pairs": 0
+    },
+    "noTouchAction": [
+      "Saltar al contenido principal",
+      "DevsProject✦",
+      "Buscar",
+      "Ingresar",
+      "Explorar materias",
+      "Reintentar",
+      "DevsProject",
+      "Inicio",
+      "Materias",
+      "Experiencias",
+      "Eventos",
+      "Clasificados",
+      "Subir material",
+      "Normas",
+      "Subir"
+    ],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [],
+    "spacingScale": {
+      "distinct": 11,
+      "off": [
+        {
+          "uses": 2,
+          "value": 10
+        },
+        {
+          "uses": 1,
+          "value": 62
+        },
+        {
+          "uses": 1,
+          "value": 22
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 182
+    },
+    "targetCount": 25,
+    "texts": 41,
+    "touch": true,
+    "unbalanced": [],
+    "url": "http://localhost:45160/parity-states",
+    "viewport": "390x844",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [],
+    "controlContrast": {
+      "low": [],
+      "measured": 0,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 0
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 0,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": []
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [],
+      "pairs": 0
+    },
+    "noTouchAction": [],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [],
+    "spacingScale": {
+      "distinct": 9,
+      "off": [
+        {
+          "uses": 2,
+          "value": 10
+        },
+        {
+          "uses": 2,
+          "value": 14
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 36
+    },
+    "targetCount": 5,
+    "texts": 8,
+    "touch": false,
+    "unbalanced": [],
+    "url": "http://localhost:45160/auth/verify-email",
+    "viewport": "1440x900",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [],
+    "controlContrast": {
+      "low": [],
+      "measured": 0,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 0
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 1,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": [
+        {
+          "chars": 35,
+          "lines": 3,
+          "text": "El enlace de verificación no con"
+        }
+      ]
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [],
+      "pairs": 0
+    },
+    "noTouchAction": [
+      "Saltar al contenido principal",
+      "DevsProject✦"
+    ],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [],
+    "spacingScale": {
+      "distinct": 7,
+      "off": [
+        {
+          "uses": 2,
+          "value": 14
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 36
+    },
+    "targetCount": 5,
+    "texts": 7,
+    "touch": true,
+    "unbalanced": [],
+    "url": "http://localhost:45160/auth/verify-email",
+    "viewport": "390x844",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [],
+    "controlContrast": {
+      "low": [],
+      "measured": 0,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 0
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 0,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": []
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [],
+      "pairs": 0
+    },
+    "noTouchAction": [],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [],
+    "spacingScale": {
+      "distinct": 9,
+      "off": [
+        {
+          "uses": 2,
+          "value": 10
+        },
+        {
+          "uses": 2,
+          "value": 14
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 30
+    },
+    "targetCount": 4,
+    "texts": 7,
+    "touch": false,
+    "unbalanced": [],
+    "url": "http://localhost:45160/auth/verify-email?token=local-visual-token",
+    "viewport": "1440x900",
+    "zoomLocked": false
+  },
+  {
+    "borderline": [],
+    "controlContrast": {
+      "low": [],
+      "measured": 0,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 0
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 0,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": []
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [],
+      "pairs": 0
+    },
+    "noTouchAction": [
+      "Saltar al contenido principal",
+      "DevsProject✦"
+    ],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [],
+    "reducedMotion": true,
+    "runningAnimations": 0,
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [],
+    "spacingScale": {
+      "distinct": 6,
+      "off": [
+        {
+          "uses": 2,
+          "value": 14
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 30
+    },
+    "targetCount": 4,
+    "texts": 6,
+    "touch": true,
+    "unbalanced": [],
+    "url": "http://localhost:45160/auth/verify-email?token=local-visual-token",
+    "viewport": "390x844",
+    "zoomLocked": false
+  }
+]
