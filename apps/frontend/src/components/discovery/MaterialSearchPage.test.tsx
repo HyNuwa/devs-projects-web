@@ -44,6 +44,15 @@ vi.mock('@/lib/discovery-client', async (importOriginal) => {
 
 const subjectId = '20000000-0000-4000-8000-000000000001';
 
+// Optional catalog/context reads must never reach a developer's local API during unit tests.
+vi.mock('@/lib/api', () => ({
+  api: {
+    get: vi.fn((path: string) =>
+      Promise.resolve({ data: path === '/professors' ? { data: [] } : [] }),
+    ),
+  },
+}));
+
 afterEach(cleanup);
 
 function material(overrides: Partial<Material> = {}): Material {
@@ -164,15 +173,54 @@ describe('MaterialSearchPage', () => {
     expect(screen.getAllByText('Profesor').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Turno').length).toBeGreaterThan(0);
     expect(screen.getAllByText('No informado')).toHaveLength(2);
-    expect(screen.getByText('12 dijeron “Me sirvió”')).toBeInTheDocument();
+    expect(screen.getAllByLabelText('12 dijeron “Me sirvió”').length).toBeGreaterThan(0);
     expect(
       screen.getByLabelText('4,5 de 5 estrellas a partir de 2 valoraciones'),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Vista previa' })).toHaveAttribute(
-      'href',
-      '/buscar?q=estructuras&archivo=material-1',
-    );
+    expect(
+      screen.getByRole('link', { name: 'Vista previa de Parcial resuelto de complejidad' }),
+    ).toHaveAttribute('href', '/buscar?q=estructuras&archivo=material-1');
     expect(screen.queryByText(/revisado/i)).not.toBeInTheDocument();
+  });
+
+  it('applies compact filters immediately while preserving the query, sort and faculty', async () => {
+    navigation.searchParams = new URLSearchParams(
+      `q=grafos&facultad=${subjectId}&sort=RECENT&page=2`,
+    );
+    vi.mocked(getGroupedSuggestions).mockResolvedValue(suggestions());
+    vi.mocked(getMaterialDiscovery).mockResolvedValue(materialPage([material()]));
+    render(<MaterialSearchPage />);
+    await screen.findByRole('heading', { name: 'Parcial resuelto de complejidad' });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Tipo de recurso' }), {
+      target: { value: 'FINAL' },
+    });
+    expect(navigation.push).toHaveBeenLastCalledWith(
+      `/buscar?q=grafos&resourceType=FINAL&sort=RECENT&facultad=${subjectId}`,
+    );
+    expect(screen.queryByRole('button', { name: 'Aplicar filtros' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Recientes' })).not.toBeInTheDocument();
+  });
+
+  it('switches result groups without dropping filters or refetching resources', async () => {
+    navigation.searchParams = new URLSearchParams('q=algebra&resourceType=PARCIAL&sort=RECENT');
+    vi.mocked(getGroupedSuggestions).mockResolvedValue(
+      suggestions([
+        { kind: 'SUBJECT', id: subjectId, name: 'Álgebra I', code: 'ALG-01', faculty: fiUnju },
+      ]),
+    );
+    vi.mocked(getMaterialDiscovery).mockResolvedValue(materialPage([material()]));
+    render(<MaterialSearchPage />);
+
+    const groups = await screen.findByRole('navigation', { name: 'Grupos de resultados' });
+    fireEvent.click(within(groups).getByRole('button', { name: /Materias/ }));
+    expect(screen.getByRole('region', { name: 'Materias coincidentes' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Recursos encontrados' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Quitar filtro Tipo: Parcial' })).toBeInTheDocument();
+    fireEvent.click(within(groups).getByRole('button', { name: /Materiales/ }));
+    expect(screen.getByRole('region', { name: 'Recursos encontrados' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Materias coincidentes' })).not.toBeInTheDocument();
+    expect(getMaterialDiscovery).toHaveBeenCalledTimes(1);
+    expect(navigation.push).not.toHaveBeenCalled();
   });
 
   it('opens a URL-backed preview without replacing or refetching the search results', async () => {
@@ -201,9 +249,11 @@ describe('MaterialSearchPage', () => {
     );
 
     const view = render(<MaterialSearchPage />);
-    await screen.findByText('Guía de grafos');
+    await screen.findByRole('heading', { name: 'Guía de grafos' });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Recientes' }));
+    fireEvent.change(screen.getByRole('combobox', { name: 'Ordenar por' }), {
+      target: { value: 'RECENT' },
+    });
     expect(navigation.push).toHaveBeenCalledWith('/buscar?q=grafos&resourceType=FINAL&sort=RECENT');
 
     navigation.searchParams = new URLSearchParams('q=álgebra');
@@ -221,7 +271,7 @@ describe('MaterialSearchPage', () => {
         limit: 10,
       });
     });
-    expect(await screen.findByText('Apunte de álgebra')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Apunte de álgebra' })).toBeInTheDocument();
   });
 
   it('keeps resource results available when the optional subject suggestions fail', async () => {
@@ -279,13 +329,17 @@ describe('MaterialSearchPage', () => {
 
     expect(await screen.findByRole('alert')).toBeInTheDocument();
     expect(screen.getByRole('searchbox')).toHaveValue('grafos');
+    expect(screen.queryByText('Buscando recursos…')).not.toBeInTheDocument();
+    const groups = screen.getByRole('navigation', { name: 'Grupos de resultados' });
+    expect(within(groups).getByRole('button', { name: 'Materias' })).toBeInTheDocument();
+    expect(within(groups).queryByRole('button', { name: 'Materias 0' })).not.toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Quitar filtro Ciclo lectivo: 2026' }),
     ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
 
-    expect(await screen.findByText('Apunte de grafos')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Apunte de grafos' })).toBeInTheDocument();
     expect(getMaterialDiscovery).toHaveBeenCalledTimes(2);
     expect(navigation.push).not.toHaveBeenCalled();
   });

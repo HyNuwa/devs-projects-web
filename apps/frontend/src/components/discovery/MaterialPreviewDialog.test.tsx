@@ -1,3 +1,4 @@
+import { Blob as NodeBlob } from 'node:buffer';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
@@ -154,6 +155,27 @@ describe('MaterialPreviewDialog', () => {
     );
   });
 
+  it('shows the actual author and navigates adjacent results without changing filters', async () => {
+    const onNavigate = vi.fn();
+    render(
+      <MaterialPreviewDialog
+        file={file}
+        focusTargetId="result"
+        onRequestClose={vi.fn()}
+        open
+        subjectName="Materia"
+        navigation={{ previous: { title: 'Parcial anterior', onSelect: onNavigate }, next: null }}
+      />,
+    );
+    expect(await screen.findByText('Subido por estudiante')).toBeInTheDocument();
+    expect(screen.getByText('0 descargas')).toBeInTheDocument();
+    fireEvent.click(
+      screen.getAllByRole('button', { name: 'Recurso anterior: Parcial anterior' })[0],
+    );
+    expect(onNavigate).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('button', { name: /Recurso siguiente/ })).not.toBeInTheDocument();
+  });
+
   it('offers visitors a sign-in link to report the material', async () => {
     render(<DialogFixture />);
 
@@ -228,6 +250,10 @@ describe('MaterialPreviewDialog', () => {
 
     const preview = await screen.findByTitle('Vista previa del archivo Parcial 1');
     expect(preview).toHaveAttribute('src', 'https://drive.google.com/file/d/material-2/preview');
+    expect(screen.queryByText('La vista previa no cargó')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'No pudimos cargar la vista previa' }),
+    ).not.toBeInTheDocument();
     expect(preview).toHaveAttribute(
       'sandbox',
       'allow-forms allow-popups allow-same-origin allow-scripts',
@@ -241,9 +267,21 @@ describe('MaterialPreviewDialog', () => {
       'lg:grid-rows-[minmax(0,1fr)_auto]',
     );
     expect(frame).not.toHaveClass('size-full');
+    // Replaced iframe elements must not impose their intrinsic 300px minimum on the grid.
+    expect(frame).toHaveClass('min-w-0', 'max-w-full');
+    expect(preview).toHaveClass('block', 'w-full', 'min-w-0', 'max-w-full');
+    const canvas = screen.getByRole('region', { name: 'Vista previa de Parcial 1' });
+    expect(canvas).toHaveClass('p-0', 'min-w-0');
+    expect(canvas).not.toHaveClass('p-4', 'sm:p-6');
+    expect(
+      screen.getByRole('button', { name: '¿Problemas para ver el archivo?' }).parentElement,
+    ).toHaveClass('border-t', 'px-3');
 
     fireEvent.error(preview);
-    await userEvent.setup().click(screen.getByRole('button', { name: 'La vista previa no cargó' }));
+    // Cross-origin frames can fail silently; the viewer can explicitly report that failure.
+    await userEvent
+      .setup()
+      .click(screen.getByRole('button', { name: '¿Problemas para ver el archivo?' }));
 
     expect(
       await screen.findByRole('heading', { name: 'No pudimos cargar la vista previa' }),
@@ -253,8 +291,53 @@ describe('MaterialPreviewDialog', () => {
       'href',
       'http://localhost:3001/api/v1/materials/material-2/download',
     );
-    expect(screen.getByText(/Estructuras de Datos · APPLICATION\/PDF · 2026/)).toBeInTheDocument();
+    expect(screen.getByText(/Estructuras de Datos · PDF · 2026/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Comunidad' })).toBeInTheDocument();
+  });
+
+  it('opens a verified local PDF fitted to the viewer width, without changing its download URL', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        blob: async () => new NodeBlob(['%PDF-1.7'], { type: 'application/pdf' }),
+      }),
+    );
+    vi.stubGlobal(
+      'URL',
+      class extends URL {
+        static createObjectURL = vi.fn(() => 'blob:http://localhost/verified-pdf');
+        static revokeObjectURL = vi.fn();
+      },
+    );
+    vi.mocked(getPublicMaterial).mockResolvedValueOnce(
+      material({
+        preview: {
+          capability: 'PDF',
+          url: '/uploads/materials/parcial-1.pdf',
+          canPreview: true,
+          downloadUrl: 'http://localhost:3001/api/v1/materials/material-2/download',
+          fallback: {
+            reason: 'PREVIEW_FAILED',
+            downloadUrl: 'http://localhost:3001/api/v1/materials/material-2/download',
+          },
+        },
+      }),
+    );
+    try {
+      render(<DialogFixture />);
+      expect(await screen.findByTitle('Vista previa del archivo Parcial 1')).toHaveAttribute(
+        'src',
+        'blob:http://localhost/verified-pdf#view=FitH',
+      );
+      expect(screen.getByRole('link', { name: 'Descargar' })).toHaveAttribute(
+        'href',
+        'http://localhost:3001/api/v1/materials/material-2/download',
+      );
+    } finally {
+      cleanup();
+      vi.unstubAllGlobals();
+    }
   });
 
   it('lifts a failed first-party PDF load into one centred fallback without the stray label', async () => {

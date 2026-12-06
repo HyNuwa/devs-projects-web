@@ -80,11 +80,13 @@ export function MaterialCommunityEvidence({
 /** The single open-preview action of a comparison row; it keeps list context via `archivo`. */
 export function MaterialPreviewAction({
   className,
+  compact = false,
   href,
   id,
   title,
 }: {
   className?: string;
+  compact?: boolean;
   href: string;
   id: string;
   title?: string;
@@ -98,7 +100,7 @@ export function MaterialPreviewAction({
         scroll={false}
       >
         <Eye aria-hidden="true" className="size-4" strokeWidth={1.8} />
-        Vista previa
+        <span className={compact ? 'sr-only sm:not-sr-only' : undefined}>Vista previa</span>
       </Link>
     </Button>
   );
