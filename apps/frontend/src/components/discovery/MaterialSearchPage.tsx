@@ -28,7 +28,12 @@ import {
 
 import { Button } from '@/components/ui/shadcn/button';
 import { FilterSheet, FilterSheetFieldSet } from '@/components/ui/shadcn/filter-sheet';
-import { EmptyState, ErrorState, LoadingState } from '@/components/ui/shadcn/state';
+import {
+  ConnectionNotice,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+} from '@/components/ui/shadcn/state';
 import { Input } from '@/components/ui/shadcn/input';
 import { CompactMaterialFilters } from './CompactMaterialFilters';
 import { MaterialPreviewDialog } from './MaterialPreviewDialog';
@@ -705,6 +710,7 @@ function SearchContent({
           ) : null}
           {group === 'subjects' && ready && !subjects.length && !strongSubject ? (
             <EmptyState
+              illustration="search"
               heading="No encontramos materias coincidentes"
               description="Probá con el nombre o código de una materia."
             />
@@ -757,15 +763,20 @@ function SearchContent({
               />
             ) : null}
             {requestState.status === 'error' ? (
-              <ErrorState
-                className="mt-6"
-                description="Conservamos tu búsqueda y filtros para que puedas intentarlo de nuevo."
-                action={
-                  <Button onClick={retrySearch} variant="outline">
-                    Reintentar
-                  </Button>
-                }
-              />
+              <div className="mt-6 grid gap-4">
+                <ErrorState
+                  description="Conservamos tu búsqueda y filtros para que puedas intentarlo de nuevo."
+                  action={
+                    <Button onClick={retrySearch} variant="outline">
+                      Reintentar
+                    </Button>
+                  }
+                />
+                <ConnectionNotice>
+                  Si no tenés conexión, esperá a que vuelva internet. Tu búsqueda y filtros siguen
+                  acá.
+                </ConnectionNotice>
+              </div>
             ) : null}
             {ready && ready.results.data.length > 0 && show('materials') ? (
               <section aria-labelledby="resource-results" className="mt-3 sm:mt-0">
@@ -816,6 +827,7 @@ function SearchContent({
             ) : null}
             {requestState.status === 'ready' && requestState.results.data.length === 0 ? (
               <EmptyState
+                illustration="search"
                 className="mt-8"
                 heading={
                   filtersAreActive
@@ -848,7 +860,18 @@ function SearchContent({
                     >
                       Quitar todos los filtros
                     </Button>
-                  ) : undefined
+                  ) : state.q ? (
+                    <Button
+                      onClick={() => updateSearch({ ...state, q: '', page: 1 })}
+                      variant="outline"
+                    >
+                      Borrar búsqueda
+                    </Button>
+                  ) : (
+                    <Button asChild>
+                      <Link href="/materiales/nuevo">Subir material</Link>
+                    </Button>
+                  )
                 }
               />
             ) : null}

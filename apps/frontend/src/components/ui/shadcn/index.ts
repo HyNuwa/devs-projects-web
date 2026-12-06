@@ -26,5 +26,5 @@ export {
 export { Field, FieldDescription, FieldError, FieldLabel } from './field';
 export { Input, type InputProps } from './input';
 export { Kaomoji, type KaomojiProps } from './kaomoji';
-export { EmptyState, ErrorState, LoadingState } from './state';
+export { ConnectionNotice, EmptyState, ErrorState, LoadingState } from './state';
 export { PageTitle, type PageTitleProps } from './page-title';

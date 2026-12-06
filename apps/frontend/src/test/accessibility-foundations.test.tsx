@@ -52,7 +52,7 @@ describe('global accessibility foundations', () => {
 
     const errorState = screen.getByRole('alert');
     expect(errorState).toHaveAttribute('data-status', 'error');
-    expect(errorState.querySelector('[data-status-icon] svg')).toBeInTheDocument();
+    expect(errorState.querySelector('[data-status-icon] img')).toHaveAttribute('alt', '');
     expect(errorState).toHaveTextContent('No pudimos cargar esto');
 
     const results = await axe.run(container, {

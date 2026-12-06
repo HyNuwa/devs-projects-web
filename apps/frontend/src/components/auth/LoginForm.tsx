@@ -5,11 +5,13 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { LockKeyhole } from 'lucide-react';
 import { type SuspensionNotice, suspensionNoticeOf } from '@/lib/account-restriction';
 import { authHrefForReturnPath, safeReturnPath } from '@/lib/auth-return-path';
 import { SuspendedAccount } from './SuspendedAccount';
 import { useAuthStore } from '@/stores/authStore';
-import styles from './LoginForm.module.css';
+import { AuthHero, PasswordInput } from './AuthPresentation';
+import styles from './AuthPresentation.module.css';
 
 const loginSchema = z.object({
   email: z.string().email('Email inválido'),
@@ -57,7 +59,7 @@ export function LoginForm() {
 
   if (suspension) {
     return (
-      <div className={styles.pageContainer}>
+      <div className={styles.accountPage}>
         <SuspendedAccount credentials={suspension.credentials} notice={suspension.notice} />
       </div>
     );
@@ -65,69 +67,96 @@ export function LoginForm() {
 
   return (
     <div className={styles.pageContainer}>
-      <form onSubmit={handleSubmit(onSubmit)} className={styles.form}>
-        <h1 className={styles.title}>Iniciar Sesión</h1>
+      <AuthHero />
+      <div>
+        <form onSubmit={handleSubmit(onSubmit)} className={styles.form}>
+          <div>
+            <h2 className={styles.title}>Iniciar sesión</h2>
+            <p className={styles.subtitle}>Con el email y la contraseña de tu cuenta.</p>
+          </div>
 
-        {searchParams.get('suspendida') === '1' ? (
-          <p className={styles.error} role="status">
-            Tu cuenta fue suspendida. Ingresá para ver el motivo y apelar.
+          {searchParams.get('suspendida') === '1' ? (
+            <p className={styles.error} role="status">
+              Tu cuenta fue suspendida. Ingresá para ver el motivo y apelar.
+            </p>
+          ) : null}
+
+          {serverError && (
+            <div className={styles.error} role="alert">
+              {serverError}
+            </div>
+          )}
+
+          <div className={styles.field}>
+            <label htmlFor="email" className={styles.label}>
+              Email
+            </label>
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              className={styles.input}
+              placeholder="ana@ejemplo.com"
+              aria-invalid={!!errors.email}
+              aria-describedby={errors.email ? 'email-error' : undefined}
+              {...register('email')}
+            />
+            {errors.email && (
+              <span id="email-error" className={styles.fieldError} role="alert">
+                {errors.email.message}
+              </span>
+            )}
+          </div>
+
+          <div className={styles.field}>
+            <label htmlFor="password" className={styles.label}>
+              Contraseña
+            </label>
+            <PasswordInput
+              id="password"
+              autoComplete="current-password"
+              className={styles.input}
+              placeholder="••••••••"
+              aria-invalid={!!errors.password}
+              aria-describedby={errors.password ? 'password-error' : undefined}
+              {...register('password')}
+            />
+            {errors.password && (
+              <span id="password-error" className={styles.fieldError} role="alert">
+                {errors.password.message}
+              </span>
+            )}
+          </div>
+
+          <p className={styles.switch}>
+            ¿Olvidaste tu contraseña?{' '}
+            <a
+              href={authHrefForReturnPath('/auth/forgot-password', searchParams.get('redirect'))}
+              className={styles.link}
+            >
+              Recuperar
+            </a>
           </p>
-        ) : null}
 
-        {serverError && <div className={styles.error}>{serverError}</div>}
+          <button type="submit" className={styles.submit} disabled={isSubmitting}>
+            {isSubmitting ? 'Iniciando sesión...' : 'Iniciar sesión'}
+          </button>
 
-        <div className={styles.field}>
-          <label htmlFor="email" className={styles.label}>
-            Email
-          </label>
-          <input
-            id="email"
-            type="email"
-            className={styles.input}
-            placeholder="tu@email.com"
-            {...register('email')}
-          />
-          {errors.email && <span className={styles.fieldError}>{errors.email.message}</span>}
-        </div>
-
-        <div className={styles.field}>
-          <label htmlFor="password" className={styles.label}>
-            Contraseña
-          </label>
-          <input
-            id="password"
-            type="password"
-            className={styles.input}
-            placeholder="••••••••"
-            {...register('password')}
-          />
-          {errors.password && <span className={styles.fieldError}>{errors.password.message}</span>}
-        </div>
-
-        <p className={styles.switch}>
-          ¿Olvidaste tu contraseña?{' '}
-          <a
-            href={authHrefForReturnPath('/auth/forgot-password', searchParams.get('redirect'))}
-            className={styles.link}
-          >
-            Recuperar
-          </a>
+          <p className={styles.switch}>
+            ¿Primera vez?{' '}
+            <a
+              href={authHrefForReturnPath('/auth/register', searchParams.get('redirect'))}
+              className={styles.link}
+            >
+              Registrarse
+            </a>
+          </p>
+        </form>
+        <p className={styles.footnote}>
+          <LockKeyhole aria-hidden="true" size={16} />
+          Mirar materiales es libre. La cuenta sirve para subir, guardar y compartir experiencias.
         </p>
-
-        <button type="submit" className={styles.submit} disabled={isSubmitting}>
-          {isSubmitting ? 'Iniciando sesión...' : 'Iniciar Sesión'}
-        </button>
-
-        <p className={styles.switch}>
-          ¿No tienes cuenta?{' '}
-          <a
-            href={authHrefForReturnPath('/auth/register', searchParams.get('redirect'))}
-            className={styles.link}
-          >
-            Registrarse
-          </a>
-        </p>
-      </form>
+      </div>
     </div>
   );
 }

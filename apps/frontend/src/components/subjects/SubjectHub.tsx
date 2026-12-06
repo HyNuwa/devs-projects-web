@@ -440,11 +440,13 @@ export function SubjectHub({ code }: { code: string }) {
               ) : currentMaterials.items.length === 0 ? (
                 query ? (
                   <EmptyState
+                    illustration="materials"
                     description="Probá con otras palabras o borrá la búsqueda para ver todos."
                     heading={`No encontramos materiales para «${query}»`}
                   />
                 ) : (
                   <EmptyState
+                    illustration="materials"
                     action={
                       <Button asChild variant="outline">
                         <Link href={uploadHref}>Subir material</Link>

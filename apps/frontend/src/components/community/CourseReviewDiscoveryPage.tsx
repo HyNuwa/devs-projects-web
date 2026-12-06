@@ -547,6 +547,7 @@ function ReviewListContent({ state }: { state: CourseReviewDiscoveryState }) {
 
           {results && results.data.length === 0 ? (
             <EmptyState
+              illustration="experiences"
               className="mt-7"
               heading={
                 filtersAreActive

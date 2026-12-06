@@ -14,7 +14,12 @@ function AccessAction({ onRegister }: { onRegister: boolean }) {
   const destination = onRegister ? '/auth/login' : '/auth/register';
 
   return (
-    <Button asChild className="border-foreground" size="sm" variant="outline">
+    <Button
+      asChild
+      className="border-foreground text-sm touch-manipulation"
+      size="sm"
+      variant="outline"
+    >
       <Link href={authHrefForReturnPath(destination, searchParams.get('redirect'))}>
         {onRegister ? 'Ingresar' : 'Crear cuenta'}
       </Link>

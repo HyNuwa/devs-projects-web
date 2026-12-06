@@ -34,7 +34,7 @@ describe('password recovery return', () => {
       email: 'estudiante@example.com',
       redirect: '/materiales/nuevo?subjectId=sub-1#archivo',
     });
-    expect(screen.getByRole('link', { name: 'Volver a Iniciar Sesión' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Volver a iniciar sesión' })).toHaveAttribute(
       'href',
       '/auth/login?redirect=%2Fmateriales%2Fnuevo%3FsubjectId%3Dsub-1%23archivo',
     );
@@ -50,7 +50,7 @@ describe('password recovery return', () => {
     );
     await user.type(screen.getByLabelText('Nueva contraseña'), 'Ejemplo-seguro9!');
     await user.type(screen.getByLabelText('Confirmar contraseña'), 'Ejemplo-seguro9!');
-    await user.click(screen.getByRole('button', { name: 'Restablecer Contraseña' }));
+    await user.click(screen.getByRole('button', { name: 'Restablecer contraseña' }));
     await waitFor(() =>
       expect(mocks.push).toHaveBeenCalledWith(
         '/auth/login?redirect=%2Fmateriales%2Fnuevo%3FsubjectId%3Dsub-1%23archivo',

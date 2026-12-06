@@ -1,13 +1,20 @@
 'use client';
 
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import Link from 'next/link';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { authHrefForReturnPath, safeReturnPath } from '@/lib/auth-return-path';
 import { useAuthStore } from '@/stores/authStore';
-import styles from './RegisterForm.module.css';
+import {
+  AuthHero,
+  PasswordInput,
+  PasswordRequirements,
+  RegistrationSteps,
+} from './AuthPresentation';
+import styles from './AuthPresentation.module.css';
 
 const registerSchema = z
   .object({
@@ -38,10 +45,13 @@ export function RegisterForm() {
   const {
     register: registerField,
     handleSubmit,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
   });
+
+  const password = useWatch({ control, name: 'password', defaultValue: '' });
 
   const onSubmit = async (data: RegisterFormData) => {
     setServerError(null);
@@ -62,84 +72,135 @@ export function RegisterForm() {
   };
 
   return (
-    <div className={styles.pageContainer}>
-      <form onSubmit={handleSubmit(onSubmit)} className={styles.form}>
-        <h1 className={styles.title}>Crear Cuenta</h1>
+    <div className={`${styles.pageContainer} ${styles.registration}`}>
+      <AuthHero registration />
+      <div>
+        <RegistrationSteps />
+        <form onSubmit={handleSubmit(onSubmit)} className={styles.form}>
+          <div>
+            <h2 className={styles.title}>Creá tu cuenta</h2>
+            <p className={styles.subtitle}>Es gratis. Empezá con tus datos de acceso.</p>
+          </div>
 
-        {serverError && <div className={styles.error}>{serverError}</div>}
-
-        <div className={styles.field}>
-          <label htmlFor="username" className={styles.label}>
-            Nombre de usuario
-          </label>
-          <input
-            id="username"
-            type="text"
-            className={styles.input}
-            placeholder="ana.rojas"
-            {...registerField('username')}
-          />
-          {errors.username && <span className={styles.fieldError}>{errors.username.message}</span>}
-        </div>
-
-        <div className={styles.field}>
-          <label htmlFor="email" className={styles.label}>
-            Email
-          </label>
-          <input
-            id="email"
-            type="email"
-            className={styles.input}
-            placeholder="tu@email.com"
-            {...registerField('email')}
-          />
-          {errors.email && <span className={styles.fieldError}>{errors.email.message}</span>}
-        </div>
-
-        <div className={styles.field}>
-          <label htmlFor="password" className={styles.label}>
-            Contraseña
-          </label>
-          <input
-            id="password"
-            type="password"
-            className={styles.input}
-            placeholder="••••••••"
-            {...registerField('password')}
-          />
-          {errors.password && <span className={styles.fieldError}>{errors.password.message}</span>}
-        </div>
-
-        <div className={styles.field}>
-          <label htmlFor="confirmPassword" className={styles.label}>
-            Confirmar contraseña
-          </label>
-          <input
-            id="confirmPassword"
-            type="password"
-            className={styles.input}
-            placeholder="••••••••"
-            {...registerField('confirmPassword')}
-          />
-          {errors.confirmPassword && (
-            <span className={styles.fieldError}>{errors.confirmPassword.message}</span>
+          {serverError && (
+            <div className={styles.error} role="alert">
+              {serverError}
+            </div>
           )}
-        </div>
 
-        <button type="submit" className={styles.submit} disabled={isSubmitting}>
-          {isSubmitting ? 'Creando cuenta...' : 'Crear Cuenta'}
-        </button>
+          <div className={styles.field}>
+            <label htmlFor="username" className={styles.label}>
+              Nombre de usuario
+            </label>
+            <input
+              id="username"
+              type="text"
+              autoComplete="username"
+              className={styles.input}
+              placeholder="ana.rojas"
+              aria-invalid={!!errors.username}
+              aria-describedby="username-help username-error"
+              {...registerField('username')}
+            />
+            <p id="username-help" className={styles.subtitle}>
+              De 3 a 30 caracteres. Es el nombre de tu perfil público.
+            </p>
+            <span
+              id="username-error"
+              className={styles.fieldError}
+              role={errors.username ? 'alert' : undefined}
+            >
+              {errors.username?.message}
+            </span>
+          </div>
 
-        <p className={styles.switch}>
-          ¿Ya tienes cuenta?{' '}
-          <a
-            href={authHrefForReturnPath('/auth/login', searchParams.get('redirect'))}
-            className={styles.link}
-          >
-            Iniciar sesión
-          </a>
-        </p>
-      </form>
+          <div className={styles.field}>
+            <label htmlFor="email" className={styles.label}>
+              Email
+            </label>
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              className={styles.input}
+              placeholder="ana@ejemplo.com"
+              aria-invalid={!!errors.email}
+              aria-describedby={errors.email ? 'email-error' : undefined}
+              {...registerField('email')}
+            />
+            {errors.email && (
+              <span id="email-error" className={styles.fieldError} role="alert">
+                {errors.email.message}
+              </span>
+            )}
+          </div>
+
+          <div className={styles.field}>
+            <label htmlFor="password" className={styles.label}>
+              Contraseña
+            </label>
+            <PasswordInput
+              id="password"
+              autoComplete="new-password"
+              className={styles.input}
+              placeholder="••••••••"
+              aria-invalid={!!errors.password}
+              aria-describedby="password-requirements password-error"
+              {...registerField('password')}
+            />
+            <PasswordRequirements password={password} />
+            <span
+              id="password-error"
+              className={styles.fieldError}
+              role={errors.password ? 'alert' : undefined}
+            >
+              {errors.password?.message}
+            </span>
+          </div>
+
+          <div className={styles.field}>
+            <label htmlFor="confirmPassword" className={styles.label}>
+              Confirmar contraseña
+            </label>
+            <PasswordInput
+              id="confirmPassword"
+              confirmation
+              autoComplete="new-password"
+              className={styles.input}
+              placeholder="••••••••"
+              aria-invalid={!!errors.confirmPassword}
+              aria-describedby={errors.confirmPassword ? 'confirm-error' : undefined}
+              {...registerField('confirmPassword')}
+            />
+            {errors.confirmPassword && (
+              <span id="confirm-error" className={styles.fieldError} role="alert">
+                {errors.confirmPassword.message}
+              </span>
+            )}
+          </div>
+
+          <p className={styles.switch}>
+            Conocé las{' '}
+            <Link href="/normas" className={styles.link}>
+              normas de la comunidad
+            </Link>
+            .
+          </p>
+          <button type="submit" className={styles.submit} disabled={isSubmitting}>
+            {isSubmitting ? 'Creando cuenta...' : 'Crear cuenta'}
+          </button>
+
+          <p className={styles.switch}>
+            ¿Ya tenés cuenta?{' '}
+            <a
+              href={authHrefForReturnPath('/auth/login', searchParams.get('redirect'))}
+              className={styles.link}
+            >
+              Iniciar sesión
+            </a>
+          </p>
+        </form>
+      </div>
     </div>
   );
 }

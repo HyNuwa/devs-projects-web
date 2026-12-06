@@ -1,20 +1,17 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { ResetPasswordForm } from '@/components/auth/ResetPasswordForm';
-import styles from '@/components/auth/ResetPasswordForm.module.css';
+import { LoadingState } from '@/components/ui/shadcn/state';
 
 export const metadata: Metadata = {
-  title: 'Restablecer Contraseña - DevsProject',
+  title: 'Restablecer contraseña - DevsProject',
   description: 'Restablece tu contraseña en DevsProject',
 };
 
 function ResetPasswordFallback() {
   return (
-    <div className={styles.pageContainer}>
-      <div className={styles.form}>
-        <h1 className={styles.title}>Restablecer Contraseña</h1>
-        <p className={styles.switch}>Cargando...</p>
-      </div>
+    <div className="mx-auto w-full max-w-lg px-4 py-8">
+      <LoadingState heading="Preparando el enlace" />
     </div>
   );
 }

@@ -118,6 +118,17 @@ function pushedState() {
 }
 
 describe('ExperienceTabs', () => {
+  it('illustrates an empty materia and offers a subject-scoped first contribution', async () => {
+    vi.mocked(getCourseReviewDiscovery).mockResolvedValue(reviewPage([], 0));
+    const { container } = render(<ExperienceTabs code="06" state={stateOf()} subject={subject} />);
+    await screen.findByText('Todavía no hay experiencias de este tipo.');
+    expect(container.querySelector('img')?.getAttribute('src')).toContain('gato-escribe');
+    expect(screen.getByRole('link', { name: 'Escribir la primera experiencia' })).toHaveAttribute(
+      'href',
+      '/materias/06/resenar',
+    );
+  });
+
   beforeEach(() => {
     navigation.push.mockReset();
     vi.mocked(getCourseReviewDiscovery).mockReset();

@@ -460,12 +460,14 @@ export function MySubmissions() {
         ) : null}
         {state.status === 'ready' && state.submissions.length === 0 ? (
           <EmptyState
+            illustration="submissions"
             action={
               <Button asChild size="sm">
                 <Link href="/materiales/nuevo">Subir material</Link>
               </Button>
             }
             heading="Todavía no compartiste nada."
+            description="Lo que subas aparece acá con su estado: publicado, en revisión previa u oculto mientras se revisa."
           />
         ) : null}
         {state.status === 'ready' && state.submissions.length > 0 ? (

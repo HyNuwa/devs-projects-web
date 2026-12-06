@@ -95,6 +95,7 @@ export function SubjectExperiencesPage({ code, subject }: { code: string; subjec
           />
         ) : empty ? (
           <EmptyState
+            illustration="experiences"
             action={<WriteExperienceMenu code={code} label="Escribir la primera" />}
             description="Sé quien cuente primero cómo le fue en esta materia. Podés publicar como anónimo."
             heading={`Nadie contó todavía cómo le fue en ${subject.name}`}

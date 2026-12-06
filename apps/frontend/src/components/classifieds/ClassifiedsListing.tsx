@@ -549,6 +549,7 @@ export function ClassifiedsListing() {
         <div className="grid content-start gap-4">
           {!authLoading && saved && !viewer ? (
             <EmptyState
+              illustration="empty"
               action={
                 <Link
                   className={primaryAction}
@@ -592,6 +593,7 @@ export function ClassifiedsListing() {
                 </ul>
               ) : (
                 <EmptyState
+                  illustration="classifieds"
                   action={
                     <Link className={primaryAction} href={publishHref}>
                       <Plus aria-hidden="true" className="size-4" strokeWidth={2.4} />

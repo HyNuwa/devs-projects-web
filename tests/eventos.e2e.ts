@@ -41,7 +41,7 @@ for (const account of [AUTHOR, STUDENT]) {
       await app.open('/auth/login');
       await screen.getByLabel('Email').fill(user.username);
       await screen.getByLabel('Contraseña').fill(user.password);
-      await screen.getByRole('button', 'Iniciar Sesión').tap();
+      await screen.getByRole('button', 'Iniciar sesión').tap();
       await expect(browser).toHaveURL('/');
       await session.save(account);
     },
@@ -75,7 +75,7 @@ describe('eventos', () => {
         await app.open('/auth/login');
         await screen.getByLabel('Email').fill(user.username);
         await screen.getByLabel('Contraseña').fill(user.password);
-        await screen.getByRole('button', 'Iniciar Sesión').tap();
+        await screen.getByRole('button', 'Iniciar sesión').tap();
         await expect(browser).toHaveURL('/');
       };
 

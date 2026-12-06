@@ -2,13 +2,16 @@
 
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { Info, KeyRound, Mail } from 'lucide-react';
 import { useToast } from '@/components/ui';
 import { api } from '@/lib/api';
 import { authHrefForReturnPath, safeReturnPath } from '@/lib/auth-return-path';
-import styles from './ForgotPasswordForm.module.css';
+import { AccountIllustration } from './AuthPresentation';
+import styles from './AuthPresentation.module.css';
 
 const forgotPasswordSchema = z.object({
   email: z.string().email('Email inválido'),
@@ -49,30 +52,37 @@ export function ForgotPasswordForm() {
 
   if (submitted) {
     return (
-      <div className={styles.pageContainer}>
+      <div className={styles.accountPage}>
         <div className={styles.form}>
+          <AccountIllustration>
+            <Mail aria-hidden="true" />
+          </AccountIllustration>
           <h1 className={styles.title}>Revisá tu email</h1>
-          <div className={styles.success}>
+          <div className={styles.success} role="status">
             Si el email existe, recibirás instrucciones para restablecer tu contraseña.
           </div>
           <a href={loginHref} className={styles.submitLink}>
-            Volver a Iniciar Sesión
+            Volver a iniciar sesión
           </a>
-          <p className={styles.switch}>
-            ¿Ya tienes cuenta?{' '}
-            <a href={loginHref} className={styles.link}>
-              Iniciar sesión
-            </a>
+          <p className={styles.info}>
+            <Info aria-hidden="true" size={20} />
+            ¿No llega? Revisá spam o promociones. Mientras tanto podés seguir mirando materiales.
           </p>
+          <Link href="/universidades" className={styles.link}>
+            Explorar materias
+          </Link>
         </div>
       </div>
     );
   }
 
   return (
-    <div className={styles.pageContainer}>
+    <div className={styles.accountPage}>
       <form onSubmit={handleSubmit(onSubmit)} className={styles.form}>
-        <h1 className={styles.title}>Recuperar Contraseña</h1>
+        <AccountIllustration>
+          <KeyRound aria-hidden="true" />
+        </AccountIllustration>
+        <h1 className={styles.title}>¿Olvidaste tu contraseña?</h1>
         <p className={styles.subtitle}>
           Ingresá tu email y te enviaremos instrucciones para restablecer tu contraseña.
         </p>
@@ -84,11 +94,18 @@ export function ForgotPasswordForm() {
           <input
             id="email"
             type="email"
+            autoComplete="email"
             className={styles.input}
-            placeholder="tu@email.com"
+            placeholder="ana@ejemplo.com"
+            aria-invalid={!!errors.email}
+            aria-describedby={errors.email ? 'email-error' : undefined}
             {...register('email')}
           />
-          {errors.email && <span className={styles.fieldError}>{errors.email.message}</span>}
+          {errors.email && (
+            <span id="email-error" className={styles.fieldError} role="alert">
+              {errors.email.message}
+            </span>
+          )}
         </div>
 
         <button type="submit" className={styles.submit} disabled={isSubmitting}>
@@ -96,7 +113,7 @@ export function ForgotPasswordForm() {
         </button>
 
         <p className={styles.switch}>
-          ¿Ya tienes cuenta?{' '}
+          ¿Ya tenés cuenta?{' '}
           <a href={loginHref} className={styles.link}>
             Iniciar sesión
           </a>

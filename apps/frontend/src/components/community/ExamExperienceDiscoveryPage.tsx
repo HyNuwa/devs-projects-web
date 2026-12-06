@@ -532,6 +532,7 @@ function FinalExperienceListContent({ state }: { state: ExamExperienceDiscoveryS
 
           {results && results.data.length === 0 ? (
             <EmptyState
+              illustration="experiences"
               className="mt-7"
               heading={
                 filtersAreActive

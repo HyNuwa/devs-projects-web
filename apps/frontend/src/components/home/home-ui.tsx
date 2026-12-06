@@ -118,6 +118,19 @@ export const illustrations = {
     height: 439,
   },
   heroIngenieria: { src: '/assets/ilustraciones/hero-ingenieria.webp', width: 820, height: 410 },
+  gatoMapa: { src: '/assets/ilustraciones/gato-mapa.webp', width: 453, height: 460 },
+  gatoMochilaVacia: {
+    src: '/assets/ilustraciones/gato-mochila-vacia.webp',
+    width: 460,
+    height: 457,
+  },
+  gatoDesenchufado: {
+    src: '/assets/ilustraciones/gato-desenchufado.webp',
+    width: 449,
+    height: 460,
+  },
+  gatoEtiqueta: { src: '/assets/ilustraciones/gato-etiqueta.webp', width: 460, height: 454 },
+  gatoEscribe: { src: '/assets/ilustraciones/gato-escribe.webp', width: 300, height: 295 },
 } as const;
 
 export function Illustration({

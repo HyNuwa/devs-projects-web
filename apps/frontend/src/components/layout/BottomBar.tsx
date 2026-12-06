@@ -30,7 +30,7 @@ export function BottomBar() {
                 <Link
                   aria-current={isCurrent ? 'page' : undefined}
                   aria-label="Subir material"
-                  className="-mt-[22px] flex flex-col items-center gap-[3px] rounded-2xl text-[0.6875rem] font-bold text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+                  className="-mt-[22px] flex min-w-11 flex-col items-center gap-1 rounded-2xl text-sm font-bold text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
                   href={href}
                 >
                   <span className="grid size-[52px] place-items-center rounded-2xl border-[1.5px] border-foreground bg-primary text-primary-foreground shadow-pop">
@@ -43,11 +43,11 @@ export function BottomBar() {
           }
 
           return (
-            <li className="flex flex-1" key={id}>
+            <li className="flex min-w-0 flex-1" key={id}>
               <Link
                 aria-current={isCurrent ? 'page' : undefined}
                 className={cn(
-                  'relative flex min-h-11 flex-1 flex-col items-center gap-1 pt-2.5 text-[0.6875rem] outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring',
+                  'relative flex min-h-11 min-w-0 flex-1 flex-col items-center gap-1 pt-2 text-sm tracking-[-0.025em] outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring',
                   isCurrent ? 'font-extrabold text-primary' : 'font-semibold text-muted-foreground',
                 )}
                 href={href}
