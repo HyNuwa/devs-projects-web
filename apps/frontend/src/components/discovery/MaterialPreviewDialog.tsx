@@ -189,7 +189,7 @@ function PreviewFrame({
     >
       {children}
       <Button className="justify-self-end" onClick={onReportFailure} size="sm" variant="ghost">
-        La vista previa no cargó
+        ¿Problemas para ver el archivo?
       </Button>
     </div>
   );

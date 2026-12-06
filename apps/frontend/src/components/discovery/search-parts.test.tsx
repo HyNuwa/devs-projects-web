@@ -1,7 +1,11 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getCourseReviewDiscovery, getExamExperienceDiscovery } from '@/lib/discovery-client';
-import { QueryHighlight, RelatedExperiences } from './search-parts';
+import { MatchingSubjectCard, QueryHighlight, RelatedExperiences } from './search-parts';
+import { api } from '@/lib/api';
+import { fiUnju } from '@/test/institutions';
+
+vi.mock('@/lib/api', () => ({ api: { get: vi.fn() } }));
 
 vi.mock('@/lib/discovery-client', () => ({
   getCourseReviewDiscovery: vi.fn(),
@@ -23,6 +27,33 @@ beforeEach(() => {
 });
 
 describe('concept search parts', () => {
+  it('uses real placement/count context and links directly to the materia', async () => {
+    vi.mocked(api.get).mockResolvedValue({
+      data: {
+        studyPlans: [{ year: 1, semester: 2, studyPlan: { career: { name: 'Informática' } } }],
+        stats: { materialCount: 93 },
+      },
+    });
+    render(
+      <MatchingSubjectCard
+        subject={{
+          kind: 'SUBJECT',
+          id: 'subject-1',
+          name: 'Álgebra I',
+          code: 'ALG-01',
+          faculty: fiUnju,
+        }}
+        query="algebra"
+        fallbackHref="/buscar?subjectId=subject-1"
+      />,
+    );
+    expect(await screen.findByText('1.º año · 2.º cuatrimestre · 93 recursos')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Ir a la materia/ })).toHaveAttribute(
+      'href',
+      '/materias/ALG-01',
+    );
+    expect(screen.queryByText(/Plan /)).not.toBeInTheDocument();
+  });
   it('highlights query terms accent-insensitively without interpreting markup', () => {
     const { container } = render(<QueryHighlight query="algebra <img>" text="Álgebra I <img>" />);
     expect(container.querySelector('mark')).toHaveTextContent('Álgebra');

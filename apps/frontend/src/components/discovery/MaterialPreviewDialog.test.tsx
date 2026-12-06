@@ -249,6 +249,10 @@ describe('MaterialPreviewDialog', () => {
 
     const preview = await screen.findByTitle('Vista previa del archivo Parcial 1');
     expect(preview).toHaveAttribute('src', 'https://drive.google.com/file/d/material-2/preview');
+    expect(screen.queryByText('La vista previa no cargó')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'No pudimos cargar la vista previa' }),
+    ).not.toBeInTheDocument();
     expect(preview).toHaveAttribute(
       'sandbox',
       'allow-forms allow-popups allow-same-origin allow-scripts',
@@ -264,7 +268,10 @@ describe('MaterialPreviewDialog', () => {
     expect(frame).not.toHaveClass('size-full');
 
     fireEvent.error(preview);
-    await userEvent.setup().click(screen.getByRole('button', { name: 'La vista previa no cargó' }));
+    // Cross-origin frames can fail silently; the viewer can explicitly report that failure.
+    await userEvent
+      .setup()
+      .click(screen.getByRole('button', { name: '¿Problemas para ver el archivo?' }));
 
     expect(
       await screen.findByRole('heading', { name: 'No pudimos cargar la vista previa' }),

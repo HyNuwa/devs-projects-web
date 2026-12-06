@@ -19,12 +19,18 @@ import { type FormEvent, useEffect, useMemo, useState } from 'react';
 import { PageTitle } from '@/components/ui/shadcn/page-title';
 import { Illustration, focusRing } from '@/components/home/home-ui';
 import { cn } from '@/components/ui/shadcn/utils';
-import { QueryHighlight, RelatedExperiences, SearchResourceRow } from './search-parts';
+import {
+  MatchingSubjectCard,
+  QueryHighlight,
+  RelatedExperiences,
+  SearchResourceRow,
+} from './search-parts';
 
 import { Button } from '@/components/ui/shadcn/button';
 import { FilterSheet, FilterSheetFieldSet } from '@/components/ui/shadcn/filter-sheet';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/shadcn/state';
 import { Input } from '@/components/ui/shadcn/input';
+import { CompactMaterialFilters } from './CompactMaterialFilters';
 import { MaterialPreviewDialog } from './MaterialPreviewDialog';
 import { eventSuggestionDetail, eventSuggestionHref } from '@/components/events/event-search';
 import { api } from '@/lib/api';
@@ -665,43 +671,23 @@ function SearchContent({
                 ) : null}
               </h2>
               <div className="mt-3 grid gap-3">
-                {subjects.map((subject, index) => (
-                  <Link
+                {(group === 'all' ? subjects.slice(0, 2) : subjects).map((subject, index) => (
+                  <MatchingSubjectCard
+                    subject={subject}
+                    query={state.q}
+                    key={subject.id}
                     className={cn(
-                      'group flex min-w-0 items-center gap-3 rounded-2xl border-[1.5px] border-foreground bg-card p-4 sm:gap-4',
                       index === 0 && 'border-2 shadow-pop',
                       group === 'all' && index === 1 && 'hidden sm:flex',
-                      group === 'all' && index > 1 && 'hidden',
-                      focusRing,
                     )}
-                    href={toMaterialSearchHref({
+                    fallbackHref={toMaterialSearchHref({
                       ...state,
                       q: subject.name,
                       subjectId: subject.id,
                       scope: undefined,
                       page: 1,
                     })}
-                    key={subject.id}
-                  >
-                    {subject.code ? (
-                      <span className="grid min-h-11 min-w-11 shrink-0 place-items-center rounded-lg border border-foreground bg-blue-tint px-2 text-sm font-extrabold text-link">
-                        {subject.code}
-                      </span>
-                    ) : null}
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-base leading-tight font-extrabold tracking-[-0.02em] break-words sm:text-lg">
-                        <QueryHighlight query={state.q} text={subject.name} />
-                      </h3>
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        {subject.faculty.shortName} · {subject.faculty.university.shortName}
-                      </p>
-                    </div>
-                    <span className="hidden min-h-11 items-center gap-2 rounded-[10px] border-[1.5px] border-foreground bg-primary px-3 text-sm font-bold text-white sm:inline-flex">
-                      Ver recursos
-                      <ArrowRight aria-hidden="true" className="size-4" />
-                    </span>
-                    <ArrowRight aria-hidden="true" className="size-5 shrink-0 sm:hidden" />
-                  </Link>
+                  />
                 ))}
               </div>
             </section>
@@ -731,36 +717,27 @@ function SearchContent({
                   <span className="text-base text-muted-foreground">{resultTotal}</span>
                 ) : null}
               </h2>
-              <div className="flex items-center gap-2" aria-label="Orden de resultados">
-                <span className="sr-only">Ordenar por</span>
-                <Button
-                  aria-pressed={state.sort === 'RELEVANCE'}
-                  onClick={() => updateSearch({ ...state, sort: 'RELEVANCE', page: 1 })}
-                  size="sm"
-                  variant={state.sort === 'RELEVANCE' ? 'secondary' : 'outline'}
-                >
-                  Relevancia
-                </Button>
-                <Button
-                  aria-pressed={state.sort === 'RECENT'}
-                  onClick={() => updateSearch({ ...state, sort: 'RECENT', page: 1 })}
-                  size="sm"
-                  variant={state.sort === 'RECENT' ? 'secondary' : 'outline'}
-                >
-                  Recientes
-                </Button>
-              </div>
             </div>
             <section
               aria-label="Filtros de materiales"
-              className="lg:rounded-t-2xl lg:border-[1.5px] lg:border-foreground lg:bg-card lg:p-4"
+              className="flex min-w-0 items-center gap-2 py-1 sm:rounded-t-2xl sm:border-[1.5px] sm:border-foreground sm:bg-background sm:px-3 sm:py-2"
             >
-              <div className="mb-3 flex items-center justify-between gap-4 lg:hidden">
+              <CompactMaterialFilters
+                state={state}
+                subjects={filterOptions.status === 'ready' ? filterOptions.subjects : []}
+                professors={filterOptions.status === 'ready' ? filterOptions.professors : []}
+                onChange={(patch) => updateSearch({ ...state, ...patch, page: 1 })}
+              />
+              <div className="shrink-0 lg:hidden">
                 <FilterSheet
                   onApply={applyFilters}
                   onClear={clearDraftFilters}
                   title="Filtrar materiales"
-                  trigger={<Button variant="outline">Filtros</Button>}
+                  trigger={
+                    <Button variant="outline" className="px-3">
+                      Filtros
+                    </Button>
+                  }
                 >
                   <FilterSheetFieldSet legend="Refiná los resultados">
                     <FilterFields
@@ -771,25 +748,6 @@ function SearchContent({
                     />
                   </FilterSheetFieldSet>
                 </FilterSheet>
-              </div>
-              <div className="hidden lg:block">
-                <div className="mb-4 flex items-center justify-between gap-4">
-                  <h2 className="font-sans text-base font-extrabold text-foreground">Filtros</h2>
-                  <div className="flex gap-2">
-                    <Button onClick={clearDraftFilters} size="sm" variant="outline">
-                      Limpiar
-                    </Button>
-                    <Button onClick={applyFilters} size="sm">
-                      Aplicar filtros
-                    </Button>
-                  </div>
-                </div>
-                <FilterFields
-                  draft={draftFilters}
-                  idPrefix="desktop-filter"
-                  onChange={setDraftFilters}
-                  options={filterOptions}
-                />
               </div>
             </section>
             {requestState.status === 'loading' ? (

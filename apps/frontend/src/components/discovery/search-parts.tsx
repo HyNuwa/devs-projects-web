@@ -1,21 +1,24 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Heart } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight, Heart } from 'lucide-react';
 import type { ExperienceCardEntry } from '@/components/experiences/ExperienceCard';
 import { AuthorLink } from '@/components/public-profile/AuthorLink';
 import { StarRecommendation } from '@/components/experiences/facts';
+import { api } from '@/lib/api';
+import { getData } from '@/lib/apiHelpers';
+import { byCareerName } from '@/lib/subject-context';
+import { cardActionClassName, focusRing } from '@/components/home/home-ui';
+import type { DiscoverySubjectSuggestion } from '@/types/discovery';
+import type { SubjectHub } from '@/types/subject';
 import { materialTypeStyle } from '@/components/subjects/material-type-style';
 import { Button } from '@/components/ui/shadcn/button';
 import { cn } from '@/components/ui/shadcn/utils';
 import { getCourseReviewDiscovery, getExamExperienceDiscovery } from '@/lib/discovery-client';
 import { resourceTypeLabel, shiftLabel } from '@/lib/presentation-labels';
 import type { Material } from '@/types/material';
-import {
-  academicContextValue,
-  MaterialPreviewAction,
-  ratingEvidence,
-} from './MaterialComparisonEvidence';
+import { academicContextValue, ratingEvidence } from './MaterialComparisonEvidence';
 
 const comparable = (text: string) =>
   text
@@ -53,11 +56,11 @@ export function SearchResourceRow({
   const { icon: Icon, tone } = materialTypeStyle(material.resourceType);
   const rating = ratingEvidence(material.starSummary);
   return (
-    <article className="grid min-w-0 grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-3 rounded-2xl border-[1.5px] border-foreground bg-card p-3 sm:grid-cols-[44px_minmax(0,1fr)_auto] sm:rounded-none sm:border-x-0 sm:border-t-0 sm:border-b-line sm:p-4 sm:last:border-b-0">
+    <article className="grid min-w-0 grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border-[1.5px] border-foreground bg-card p-3 sm:rounded-none sm:border-x-0 sm:border-t-0 sm:border-b-line sm:px-4 sm:py-3 sm:last:border-b-0">
       <span
         aria-hidden="true"
         className={cn(
-          'grid size-11 shrink-0 place-items-center rounded-xl border-[1.5px] border-foreground text-foreground',
+          'grid size-11 shrink-0 place-items-center rounded-xl border-[1.5px] border-foreground',
           tone,
         )}
       >
@@ -68,7 +71,6 @@ export function SearchResourceRow({
           <h3 className="text-base leading-snug font-extrabold tracking-[-0.02em] text-pretty break-words">
             <QueryHighlight query={query} text={material.title} />
           </h3>
-          <span className="sr-only sm:hidden">{resourceTypeLabel(material.resourceType)}</span>
           <span
             className={cn(
               'hidden rounded-full border border-foreground px-2 py-0.5 text-sm font-bold sm:inline-flex',
@@ -77,40 +79,70 @@ export function SearchResourceRow({
           >
             {resourceTypeLabel(material.resourceType)}
           </span>
+          <span className="sr-only sm:hidden">{resourceTypeLabel(material.resourceType)}</span>
         </div>
-        <p className="mt-1 text-sm font-semibold text-muted-foreground">
-          <QueryHighlight query={query} text={material.subject.name} />
-        </p>
-        <dl className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
-          <div className="inline-flex gap-1">
-            <dt className="sr-only">Ciclo lectivo</dt>
-            <dd>{academicContextValue(material.academicYear)}</dd>
-          </div>
-          <div className="inline-flex gap-1">
-            <dt className="sr-only">Profesor</dt>
-            <dd>{academicContextValue(material.professor?.name)}</dd>
-          </div>
-          <div className="inline-flex gap-1">
-            <dt className="sr-only">Turno</dt>
-            <dd>{shiftLabel(material.shift)}</dd>
-          </div>
-        </dl>
-        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-semibold">
-          <span className="inline-flex items-center gap-1.5">
+        <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-sm text-muted-foreground">
+          <p className="font-semibold">
+            <QueryHighlight query={query} text={material.subject.name} />
+          </p>
+          <span aria-hidden="true">·</span>
+          <dl className="contents">
+            <div className="inline-flex gap-1">
+              <dt className="sr-only">Ciclo lectivo</dt>
+              <dd>{academicContextValue(material.academicYear)}</dd>
+            </div>
+            <div className="inline-flex gap-1">
+              <dt className="sr-only">Profesor</dt>
+              <dd>
+                <span aria-hidden="true" className="mr-1.5">
+                  ·
+                </span>
+                {academicContextValue(material.professor?.name)}
+              </dd>
+            </div>
+            <div className="inline-flex gap-1">
+              <dt className="sr-only">Turno</dt>
+              <dd>
+                <span aria-hidden="true" className="mr-1.5">
+                  ·
+                </span>
+                {shiftLabel(material.shift)}
+              </dd>
+            </div>
+          </dl>
+        </div>
+        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <span
+            aria-label={`${material.helpfulCount} dijeron “Me sirvió”`}
+            className="inline-flex items-center gap-1 font-bold sm:hidden"
+          >
             <Heart aria-hidden="true" className="size-4 text-destructive" />
-            <span>{material.helpfulCount} dijeron “Me sirvió”</span>
+            {material.helpfulCount}
           </span>
           <span aria-label={rating.accessibleName} className="text-muted-foreground">
             {rating.visibleText}
           </span>
         </div>
       </div>
-      <MaterialPreviewAction
-        className="col-start-3 w-11 gap-0 px-2 sm:w-auto sm:gap-2 sm:px-4 sm:text-sm"
-        compact
-        href={href}
-        id={`search-preview-${material.id}`}
-      />
+      <div className="flex items-center gap-3">
+        <span
+          aria-label={`${material.helpfulCount} dijeron “Me sirvió”`}
+          className="hidden items-center gap-1 text-sm font-bold sm:inline-flex"
+        >
+          <Heart aria-hidden="true" className="size-4 text-destructive" />
+          {material.helpfulCount}
+        </span>
+        <Link
+          aria-label={`Vista previa de ${material.title}`}
+          href={href}
+          id={`search-preview-${material.id}`}
+          scroll={false}
+          className={cn(cardActionClassName, 'min-w-11 px-2.5')}
+        >
+          <span className="hidden sm:inline">Ver</span>
+          <ArrowRight aria-hidden="true" className="size-4" />
+        </Link>
+      </div>
     </article>
   );
 }
@@ -235,5 +267,84 @@ function ExperienceSnippet({ entry }: { entry: ExperienceCardEntry }) {
         <span className="mt-1 block font-bold text-link">Leer completa →</span>
       </a>
     </article>
+  );
+}
+
+/** A materia's public hub supplies placement and count; absent data is never inferred. */
+export function MatchingSubjectCard({
+  subject,
+  query,
+  fallbackHref,
+  className,
+}: {
+  subject: DiscoverySubjectSuggestion;
+  query: string;
+  fallbackHref: string;
+  className?: string;
+}) {
+  const [context, setContext] = useState<SubjectHub | null>(null);
+  useEffect(() => {
+    if (!subject.code) return;
+    let current = true;
+    api
+      .get<SubjectHub>(`/subjects/${encodeURIComponent(subject.code)}`)
+      .then((response) => {
+        const hub = getData(response);
+        if (
+          current &&
+          Array.isArray(hub?.studyPlans) &&
+          typeof hub?.stats?.materialCount === 'number'
+        )
+          setContext(hub);
+      })
+      .catch(() => undefined);
+    return () => {
+      current = false;
+    };
+  }, [subject.code]);
+  const placement = context ? [...context.studyPlans].sort(byCareerName)[0] : null;
+  const detail = [
+    ...(placement
+      ? placement.year === null
+        ? ['Optativa']
+        : [
+            `${placement.year}.º año`,
+            ...(placement.semester === 0
+              ? ['Anual']
+              : placement.semester
+                ? [`${placement.semester}.º cuatrimestre`]
+                : []),
+          ]
+      : []),
+    ...(context ? [`${context.stats.materialCount} recursos`] : []),
+  ].join(' · ');
+  return (
+    <Link
+      className={cn(
+        'flex min-w-0 items-center gap-3 rounded-2xl border-[1.5px] border-foreground bg-card px-4 py-3 sm:gap-4',
+        focusRing,
+        className,
+      )}
+      href={subject.code ? `/materias/${encodeURIComponent(subject.code)}` : fallbackHref}
+    >
+      {subject.code ? (
+        <span className="grid min-h-11 min-w-11 shrink-0 place-items-center rounded-lg border border-foreground bg-blue-tint px-2 text-sm font-extrabold text-link">
+          {subject.code}
+        </span>
+      ) : null}
+      <div className="min-w-0 flex-1">
+        <h3 className="text-base leading-tight font-extrabold tracking-[-0.02em] break-words sm:text-lg">
+          <QueryHighlight query={query} text={subject.name} />
+        </h3>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {detail || `${subject.faculty.shortName} · ${subject.faculty.university.shortName}`}
+        </p>
+      </div>
+      <span className="hidden min-h-11 shrink-0 items-center gap-2 rounded-[10px] border-[1.5px] border-foreground bg-primary px-3 text-sm font-bold text-white sm:inline-flex">
+        {subject.code ? 'Ir a la materia' : 'Ver recursos'}
+        <ArrowRight aria-hidden="true" className="size-4" />
+      </span>
+      <ArrowRight aria-hidden="true" className="size-5 shrink-0 sm:hidden" />
+    </Link>
   );
 }
