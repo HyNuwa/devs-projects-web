@@ -11,6 +11,7 @@ Non-goals: upload backend changes, multi-file publishing, plan selection, invent
 ## Decisions
 
 - Owner review supersedes the standalone page: use a root parallel/intercepted route with a Radix modal over the actual initiating page. Direct loads and reloads render the same dialog over the real university catalog. Preserve the URL and subject query through login; an intercepted login return without a live originating page uses a real catalog backdrop rather than displaying the login form behind the sheet. Closing uses route history or the remembered origin, with the catalog as direct-load fallback; focus returns to the initiating link.
+- Both canonical and intercepted pages enter request time with connection() before loading the catalog; production builds must not require a running backend.
 - Desktop uses a subject column beside file and metadata; mobile collapses a selected subject with a Change action. Selection always uses loaded subjects and accepts initialSubjectId only when present in the response.
 - Reuse materialTypeStyle for seven native radio choices. Keep all fields visible before file selection, replacing the wizard.
 - Keep a single accessible native file input with working drag/drop, replacement and removal. Show actual filename and size only, not invented page counts or upload progress.

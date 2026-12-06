@@ -1,3 +1,4 @@
+import { connection } from 'next/server';
 import { UniversitiesView } from '@/components/browse/UniversitiesView';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { getUniversities } from '@/lib/catalog-client';
@@ -8,6 +9,8 @@ export default async function InterceptedMaterialUpload({
 }: {
   searchParams: Promise<{ subjectId?: string | string[] }>;
 }) {
+  // The catalog needs a live API; never fetch it while prerendering the slot.
+  await connection();
   const universities = (await getUniversities()) ?? [];
   const { subjectId } = await searchParams;
   return (
