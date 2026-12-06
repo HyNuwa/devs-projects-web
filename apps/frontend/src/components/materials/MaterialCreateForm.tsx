@@ -4,8 +4,9 @@ import { useEffect, useState } from 'react';
 import { useController, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import Image from 'next/image';
 import Link from 'next/link';
-import { CheckCircle2, Clock, FileUp, Sparkles, Upload, X } from 'lucide-react';
+import { ArrowUp, Check, CheckCircle2, Clock, FileUp, Search, Upload, X } from 'lucide-react';
 import { api } from '@/lib/api';
 import { getApiError, getData } from '@/lib/apiHelpers';
 import { resourceTypeLabel } from '@/lib/presentation-labels';
@@ -14,15 +15,17 @@ import {
   priorReviewReasonText,
   uploadRefusal,
 } from '@/lib/publication-outcome';
-import { Subject } from '@/types/subject';
-import { Button, Input, useToast } from '@/components/ui';
-import styles from './MaterialCreateForm.module.css';
+import type { Subject, SubjectHub } from '@/types/subject';
+import { useToast } from '@/components/ui';
+import { Breadcrumb, PageTitle, Button } from '@/components/ui/shadcn';
+import { materialTypeStyle } from '@/components/subjects/material-type-style';
 import { useAccountRestriction } from '@/hooks/useAccountRestriction';
 import { RestrictionNotice } from '@/components/moderation/RestrictionNotice';
+import styles from './MaterialCreateForm.module.css';
 
 const ALLOWED_EXTENSIONS = ['pdf', 'doc', 'docx', 'pptx', 'xls', 'txt', 'md', 'jpg', 'png', 'webp'];
-const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25MB
-
+const MAX_FILE_SIZE = 25 * 1024 * 1024;
+const MAX_ACADEMIC_YEAR = new Date().getUTCFullYear() + 1;
 const RESOURCE_TYPES = [
   'PARCIAL',
   'FINAL',
@@ -32,17 +35,30 @@ const RESOURCE_TYPES = [
   'GUIA_EJERCICIOS',
   'OTRO',
 ] as const;
-
 const materialSchema = z.object({
   title: z.string().min(3, 'El título debe tener al menos 3 caracteres'),
   description: z.string().optional(),
   subjectId: z.string().min(1, 'Selecciona una materia'),
   resourceType: z.enum(RESOURCE_TYPES, { message: 'Elegí el tipo de recurso' }),
+  academicYear: z
+    .string()
+    .optional()
+    .refine(
+      (year) =>
+        !year ||
+        (/^\d{4}$/.test(year) && Number(year) >= 1900 && Number(year) <= MAX_ACADEMIC_YEAR),
+      `Ingresá un año entre 1900 y ${MAX_ACADEMIC_YEAR}`,
+    ),
+  professorId: z.string().optional(),
+  shift: z.enum(['', 'MANANA', 'TARDE', 'NOCHE', 'NO_INDICO']).optional(),
 });
-
 type SubmissionResult = PublicationOutcome & { material: { id: string } };
-
 type MaterialFormData = z.infer<typeof materialSchema>;
+const searchKey = (value: string) =>
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase();
 
 function formatFileSize(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -52,52 +68,77 @@ function formatFileSize(bytes: number) {
 
 export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: string } = {}) {
   const { addToast } = useToast();
-
   const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [subjectsState, setSubjectsState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [subjectsAttempt, setSubjectsAttempt] = useState(0);
+  const [query, setQuery] = useState('');
+  const [changingSubject, setChangingSubject] = useState(false);
+  const [context, setContext] = useState<SubjectHub | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
-  const [step, setStep] = useState(1);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
   const [result, setResult] = useState<SubmissionResult | null>(null);
   const [refusal, setRefusal] = useState<{ message: string; existingId?: string } | null>(null);
   const { blocked: restricted } = useAccountRestriction();
-
   const {
     register,
     handleSubmit,
     setValue,
     control,
     formState: { errors, isSubmitting },
-  } = useForm<MaterialFormData>({
-    resolver: zodResolver(materialSchema),
-  });
-  const { field: subjectField } = useController({
-    control,
-    name: 'subjectId',
-    defaultValue: '',
-  });
+  } = useForm<MaterialFormData>({ resolver: zodResolver(materialSchema) });
+  const { field: subjectField } = useController({ control, name: 'subjectId', defaultValue: '' });
+  const selectedSubject = subjects.find((subject) => subject.id === subjectField.value);
+  const visibleSubjects = subjects.filter((subject) =>
+    searchKey(`${subject.name} ${subject.code ?? ''}`).includes(searchKey(query)),
+  );
+  const subjectContext = context?.id === selectedSubject?.id ? context : null;
 
   useEffect(() => {
+    let active = true;
     api
       .get('/subjects')
       .then((res) => {
+        if (!active) return;
         const loaded = getData<Subject[]>(res);
         setSubjects(loaded);
-        if (initialSubjectId && loaded.some((subject) => subject.id === initialSubjectId)) {
+        setSubjectsState('ready');
+        if (initialSubjectId && loaded.some((subject) => subject.id === initialSubjectId))
           setValue('subjectId', initialSubjectId);
-        }
       })
-      .catch(() => addToast('No se pudieron cargar las materias', 'error'));
-  }, [addToast, initialSubjectId, setValue]);
+      .catch(() => {
+        if (active) setSubjectsState('error');
+      });
+    return () => {
+      active = false;
+    };
+  }, [initialSubjectId, setValue, subjectsAttempt]);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selected = e.target.files?.[0] ?? null;
+  useEffect(() => {
+    if (!selectedSubject?.code) return;
+    let active = true;
+    api
+      .get(`/subjects/${encodeURIComponent(selectedSubject.code)}`)
+      .then((res) => {
+        if (active) setContext(getData<SubjectHub>(res));
+      })
+      .catch(() => {
+        /* Optional context must not block a contribution. */
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedSubject?.code]);
+
+  const selectFile = (selected: File | null) => {
     setFileError(null);
-
+    setRefusal(null);
+    setSubmitError(null);
     if (!selected) {
       setFile(null);
       return;
     }
-
     const ext = selected.name.split('.').pop()?.toLowerCase() ?? '';
     if (!ALLOWED_EXTENSIONS.includes(ext)) {
       setFileError(
@@ -106,20 +147,12 @@ export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: st
       setFile(null);
       return;
     }
-
     if (selected.size > MAX_FILE_SIZE) {
       setFileError('El archivo supera el tamaño máximo de 25MB');
       setFile(null);
       return;
     }
-
     setFile(selected);
-    setStep(2);
-  };
-
-  const clearFile = () => {
-    setFile(null);
-    setFileError(null);
   };
 
   const onSubmit = async (data: MaterialFormData) => {
@@ -127,18 +160,17 @@ export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: st
       setFileError('Selecciona un archivo para subir');
       return;
     }
-
     try {
       const formData = new FormData();
       formData.append('file', file);
       formData.append('title', data.title);
-      if (data.description) {
-        formData.append('description', data.description);
-      }
       formData.append('subjectId', data.subjectId);
       formData.append('resourceType', data.resourceType);
-
+      for (const key of ['description', 'academicYear', 'professorId', 'shift'] as const) {
+        if (data[key]) formData.append(key, data[key]);
+      }
       setRefusal(null);
+      setSubmitError(null);
       const res = await api.post('/materials', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
@@ -149,234 +181,405 @@ export function MaterialCreateForm({ initialSubjectId }: { initialSubjectId?: st
         setRefusal(known);
         return;
       }
-      addToast(getApiError(err), 'error');
+      const message = getApiError(err);
+      setSubmitError(message);
+      addToast(message, 'error');
     }
   };
 
+  const cancelHref = selectedSubject?.code
+    ? `/materias/${encodeURIComponent(selectedSubject.code)}`
+    : '/universidades';
   if (result) {
     const published = result.outcome === 'PUBLISHED';
     return (
-      <div className={styles.page}>
-        <div className={styles.container}>
-          <div className={styles.successCard}>
-            <div className={styles.successIcon}>
-              {published ? <CheckCircle2 size={48} /> : <Clock size={48} />}
-            </div>
-            <h1 className={styles.successTitle}>
-              {published ? '¡Ya está publicado!' : 'En revisión previa'}
-            </h1>
-            <p className={styles.successText}>
-              {published
-                ? 'Tu material ya se puede ver y descargar en su materia. Gracias por compartirlo.'
-                : priorReviewReasonText[result.reason]}
-            </p>
-            <div className={styles.successActions}>
-              {published ? (
-                <Link href={`/materiales/${result.material.id}`} className={styles.successBtn}>
-                  Ver el material
-                </Link>
-              ) : (
-                <Link href="/profile/me#mis-envios" className={styles.successBtn}>
-                  Ver mis envíos
-                </Link>
-              )}
-              <Link href="/materiales" className={styles.successLink}>
-                Volver a materiales
-              </Link>
-            </div>
+      <div className={`page-container ${styles.page}`}>
+        <section className={styles.successCard}>
+          <div className={styles.successIcon}>
+            {published ? (
+              <CheckCircle2 size={48} aria-hidden="true" />
+            ) : (
+              <Clock size={48} aria-hidden="true" />
+            )}
           </div>
-        </div>
+          <PageTitle lead={published ? '¡Ya está publicado!' : 'En revisión previa'} />
+          <p>
+            {published
+              ? 'Tu material ya se puede ver y descargar en su materia. Gracias por compartirlo.'
+              : priorReviewReasonText[result.reason]}
+          </p>
+          <div className={styles.successActions}>
+            <Button asChild>
+              <Link
+                href={published ? `/materiales/${result.material.id}` : '/profile/me#mis-envios'}
+              >
+                {published ? 'Ver el material' : 'Ver mis envíos'}
+              </Link>
+            </Button>
+            <Link href={cancelHref} className={styles.textLink}>
+              Volver a la materia
+            </Link>
+          </div>
+        </section>
       </div>
     );
   }
 
   return (
-    <div className={styles.page}>
-      <div className={styles.container}>
+    <div className={`page-container ${styles.page}`}>
+      <Breadcrumb
+        className={styles.breadcrumb}
+        items={[
+          { href: '/universidades', label: 'Materias' },
+          ...(selectedSubject?.code ? [{ href: cancelHref, label: selectedSubject.name }] : []),
+          { label: 'Subir material' },
+        ]}
+      />
+      <form
+        className={styles.form}
+        noValidate
+        onSubmit={handleSubmit(onSubmit, () => {
+          if (!file) setFileError('Selecciona un archivo para subir');
+        })}
+      >
         <header className={styles.header}>
-          <div className={styles.headerBadge}>
-            <Sparkles size={16} />
-            <span className={`${styles.headerLabel} font-sans`}>NUEVO RECURSO</span>
-            <Sparkles size={16} />
+          <span className={styles.headerIcon}>
+            <ArrowUp size={24} aria-hidden="true" />
+          </span>
+          <div>
+            <PageTitle lead="Subir" accent="material" className={styles.title} />
+            <p>Compartí lo que te ayudó a estudiar.</p>
           </div>
-          <h1 className={`${styles.title} font-sans`}>AÑADE AL BAÚL</h1>
-          <p className={styles.subtitle}>
-            Compartí apuntes, libros o presentaciones con la comunidad
-          </p>
-          <p className={styles.subtitle}>
-            Se publica al instante. Que esté publicado no significa que esté bien resuelto: si algo
-            no cumple las{' '}
-            <Link className="font-semibold text-link underline underline-offset-4" href="/normas">
-              Normas de la comunidad
-            </Link>
-            , la comunidad lo puede reportar.
-          </p>
+          <Link href={cancelHref} className={styles.closeButton} aria-label="Cancelar y volver">
+            <X size={20} aria-hidden="true" />
+          </Link>
         </header>
-
-        {/* Stepper */}
-        <div className={styles.stepper}>
-          <div className={`${styles.step} ${step >= 1 ? styles.stepActive : ''}`}>
-            <span className={styles.stepNum}>1</span>
-            <span className={styles.stepLabel}>Archivo</span>
-          </div>
-          <div className={`${styles.stepLine} ${step >= 2 ? styles.stepLineActive : ''}`} />
-          <div className={`${styles.step} ${step >= 2 ? styles.stepActive : ''}`}>
-            <span className={styles.stepNum}>2</span>
-            <span className={styles.stepLabel}>Datos</span>
-          </div>
-          <div className={`${styles.stepLine} ${step >= 3 ? styles.stepLineActive : ''}`} />
-          <div className={`${styles.step} ${step >= 3 ? styles.stepActive : ''}`}>
-            <span className={styles.stepNum}>3</span>
-            <span className={styles.stepLabel}>Publicar</span>
-          </div>
-        </div>
-
-        <form onSubmit={handleSubmit(onSubmit)} className={styles.form} noValidate>
-          <RestrictionNotice />
-          <fieldset aria-label="Datos del material" className="contents" disabled={restricted}>
-            {/* Step 1: File */}
-            {step === 1 && (
-              <div className={styles.field}>
-                <label className={styles.fieldLabel}>Archivo *</label>
-                <label className={styles.dropzone}>
-                  <input
-                    type="file"
-                    accept=".pdf,.doc,.docx,.pptx,.xls,.txt,.md,.jpg,.png,.webp"
-                    className={styles.fileInput}
-                    onChange={handleFileChange}
-                  />
-                  <Upload size={28} className={styles.dropzoneIcon} />
-                  <span className={styles.dropzoneTitle}>Arrastrá tu archivo o hacé clic</span>
-                  <span className={styles.dropzoneHint}>
-                    PDF, DOC, DOCX, PPTX, XLS, TXT, MD, JPG, PNG, WEBP · máx. 25MB
-                  </span>
-                </label>
-                {fileError && <span className={styles.fieldError}>{fileError}</span>}
+        <RestrictionNotice className="m-4" />
+        <fieldset
+          className={styles.content}
+          disabled={restricted || isSubmitting}
+          aria-label="Datos del material"
+        >
+          <section className={styles.subjects} aria-labelledby="subject-heading">
+            <h2 id="subject-heading">1 · ¿De qué materia?</h2>
+            {selectedSubject && (
+              <div className={styles.selectedSubject}>
+                {selectedSubject.code && (
+                  <span className={styles.code}>{selectedSubject.code}</span>
+                )}
+                <div>
+                  <strong>{selectedSubject.name}</strong>
+                  <span>Materia seleccionada</span>
+                </div>
+                <button
+                  type="button"
+                  className={styles.changeButton}
+                  aria-expanded={changingSubject}
+                  onClick={() => setChangingSubject(!changingSubject)}
+                >
+                  {changingSubject ? 'Listo' : 'Cambiar'}
+                </button>
               </div>
             )}
-
-            {/* Step 2: Data */}
-            {step === 2 && (
-              <>
-                {file && (
-                  <div className={styles.fileSelected}>
-                    <div className={styles.fileSelectedIcon}>
-                      <FileUp size={22} />
-                    </div>
-                    <div className={styles.fileSelectedInfo}>
-                      <span className={styles.fileSelectedName}>{file.name}</span>
-                      <span className={styles.fileSelectedSize}>{formatFileSize(file.size)}</span>
-                    </div>
-                    <button
+            <div
+              className={`${styles.subjectPicker} ${selectedSubject && !changingSubject ? styles.collapsed : ''}`}
+            >
+              <label className={styles.search}>
+                <Search size={20} aria-hidden="true" />
+                <input
+                  type="search"
+                  aria-label="Buscá la materia"
+                  placeholder="Buscá la materia"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                />
+              </label>
+              <div
+                className={styles.subjectList}
+                role="radiogroup"
+                aria-label="Materia *"
+                aria-required="true"
+                aria-invalid={Boolean(errors.subjectId)}
+                aria-describedby={errors.subjectId ? 'subject-error' : undefined}
+              >
+                {subjectsState === 'loading' && <p role="status">Cargando materias…</p>}
+                {subjectsState === 'error' && (
+                  <div role="alert">
+                    <p>No se pudieron cargar las materias.</p>
+                    <Button
                       type="button"
-                      className={styles.fileRemoveBtn}
-                      onClick={clearFile}
-                      aria-label="Quitar archivo"
+                      variant="outline"
+                      onClick={() => {
+                        setSubjectsState('loading');
+                        setSubjectsAttempt((attempt) => attempt + 1);
+                      }}
                     >
-                      <X size={18} />
-                    </button>
+                      Reintentar
+                    </Button>
                   </div>
                 )}
-
-                <Input
-                  label="Título *"
-                  placeholder="Ej: Apuntes de Cálculo I - Primer parcial"
-                  error={errors.title?.message}
-                  {...register('title')}
+                {subjectsState === 'ready' && visibleSubjects.length === 0 && (
+                  <p role="status">
+                    {subjects.length
+                      ? 'No encontramos esa materia. Probá con otro nombre o código.'
+                      : 'Todavía no hay materias disponibles.'}
+                  </p>
+                )}
+                {subjectsState === 'ready' &&
+                  visibleSubjects.map((subject) => (
+                    <label key={subject.id} className={styles.subjectOption}>
+                      <input
+                        type="radio"
+                        name="subjectId"
+                        aria-label={subject.name}
+                        value={subject.id}
+                        checked={subjectField.value === subject.id}
+                        onBlur={subjectField.onBlur}
+                        onChange={() => {
+                          subjectField.onChange(subject.id);
+                          setValue('professorId', '');
+                          setChangingSubject(true);
+                        }}
+                        ref={
+                          subjectField.value === subject.id ||
+                          (!subjectField.value && subject.id === visibleSubjects[0]?.id)
+                            ? subjectField.ref
+                            : undefined
+                        }
+                      />
+                      {subject.code && <span className={styles.code}>{subject.code}</span>}
+                      <span>{subject.name}</span>
+                    </label>
+                  ))}
+              </div>
+            </div>
+            {errors.subjectId && (
+              <p className={styles.fieldError} id="subject-error">
+                {errors.subjectId.message}
+              </p>
+            )}
+          </section>
+          <section className={styles.material} aria-labelledby="file-heading">
+            <div className={styles.sectionHeading}>
+              <h2 id="file-heading">2 · Tu archivo</h2>
+              <span>Un archivo por material · hasta 25 MB</span>
+            </div>
+            <div
+              className={`${styles.dropzone} ${file ? styles.hasFile : ''} ${dragging ? styles.dragging : ''}`}
+              onDragOver={(event) => {
+                event.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(event) => {
+                event.preventDefault();
+                setDragging(false);
+                if (!restricted && !isSubmitting) selectFile(event.dataTransfer.files[0] ?? null);
+              }}
+            >
+              <Image
+                src="/assets/ilustraciones/gato-cargando.webp"
+                width={330}
+                height={311}
+                alt=""
+                className={styles.cat}
+              />
+              <div>
+                <strong>{file ? '¿Querés cambiar el archivo?' : 'Arrastrá tu archivo acá'}</strong>
+                <p>PDF, Word, PowerPoint, Excel, texto o imágenes.</p>
+              </div>
+              <label className={styles.fileButton}>
+                <Upload size={16} aria-hidden="true" />
+                {file ? 'Cambiar archivo' : 'Elegir archivo'}
+                <input
+                  type="file"
+                  aria-label="Arrastrá tu archivo o hacé clic"
+                  accept={ALLOWED_EXTENSIONS.map((ext) => `.${ext}`).join(',')}
+                  onChange={(event) => {
+                    selectFile(event.target.files?.[0] ?? null);
+                    event.target.value = '';
+                  }}
+                  aria-invalid={Boolean(fileError)}
+                  aria-describedby={fileError ? 'file-error' : undefined}
                 />
-
+              </label>
+            </div>
+            {fileError && (
+              <p id="file-error" className={styles.fieldError} role="alert">
+                {fileError}
+              </p>
+            )}
+            <div className={styles.details}>
+              {file && (
+                <div className={styles.fileSelected}>
+                  <FileUp size={24} aria-hidden="true" />
+                  <div>
+                    <strong>{file.name}</strong>
+                    <span>
+                      {file.name.split('.').pop()?.toUpperCase()} · {formatFileSize(file.size)}
+                    </span>
+                  </div>
+                  <span className={styles.ready}>
+                    <Check size={16} aria-hidden="true" /> Listo
+                  </span>
+                  <button
+                    type="button"
+                    className={styles.removeButton}
+                    onClick={() => selectFile(null)}
+                    aria-label="Quitar archivo"
+                  >
+                    <X size={20} aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+              <fieldset
+                className={styles.typeField}
+                aria-describedby={errors.resourceType ? 'type-error' : undefined}
+              >
+                <legend>
+                  Tipo de material <span>Obligatorio</span>
+                </legend>
+                <div className={styles.typeChoices}>
+                  {RESOURCE_TYPES.map((type) => {
+                    const { icon: Icon, tone } = materialTypeStyle(type);
+                    return (
+                      <label key={type} className={`${styles.typeChoice} ${tone}`}>
+                        <input type="radio" value={type} {...register('resourceType')} />
+                        <Icon size={16} aria-hidden="true" />
+                        <span>{resourceTypeLabel(type)}</span>
+                        <Check size={16} aria-hidden="true" className={styles.selectedCheck} />
+                      </label>
+                    );
+                  })}
+                </div>
+                {errors.resourceType && (
+                  <p className={styles.fieldError} id="type-error">
+                    {errors.resourceType.message}
+                  </p>
+                )}
+              </fieldset>
+              <div className={styles.field}>
+                <label htmlFor="material-title">
+                  Título * <span>Obligatorio</span>
+                </label>
+                <input
+                  id="material-title"
+                  placeholder="Ej.: Parcial 1 resuelto"
+                  {...register('title')}
+                  aria-label="Título *"
+                  aria-invalid={Boolean(errors.title)}
+                  aria-describedby={errors.title ? 'title-error' : undefined}
+                />
+                {errors.title && (
+                  <p className={styles.fieldError} id="title-error">
+                    {errors.title.message}
+                  </p>
+                )}
+              </div>
+              <div className={styles.academicContext}>
                 <div className={styles.field}>
-                  <label htmlFor="material-description" className={styles.fieldLabel}>
-                    Descripción
+                  <label htmlFor="material-year">
+                    Ciclo lectivo <span>Opcional</span>
                   </label>
-                  <textarea
-                    id="material-description"
-                    className={styles.textarea}
-                    placeholder="Describe el contenido del material, temas que cubre, etc."
-                    {...register('description')}
+                  <input
+                    type="number"
+                    id="material-year"
+                    placeholder="Sin indicar"
+                    min={1900}
+                    max={MAX_ACADEMIC_YEAR}
+                    {...register('academicYear')}
+                    aria-invalid={Boolean(errors.academicYear)}
+                    aria-describedby={errors.academicYear ? 'year-error' : undefined}
                   />
-                  {errors.description && (
-                    <span className={styles.fieldError}>{errors.description.message}</span>
+                  {errors.academicYear && (
+                    <p id="year-error" className={styles.fieldError}>
+                      {errors.academicYear.message}
+                    </p>
                   )}
                 </div>
-
                 <div className={styles.field}>
-                  <label htmlFor="material-subject" className={styles.fieldLabel}>
-                    Materia *
-                  </label>
-                  <select id="material-subject" className={styles.select} {...subjectField}>
-                    <option value="" disabled>
-                      Selecciona una materia
-                    </option>
-                    {subjects.map((subject) => (
-                      <option key={subject.id} value={subject.id}>
-                        {subject.name}
-                      </option>
-                    ))}
-                  </select>
-                  {errors.subjectId && (
-                    <span className={styles.fieldError}>{errors.subjectId.message}</span>
-                  )}
-                </div>
-
-                <div className={styles.field}>
-                  <label htmlFor="material-resource-type" className={styles.fieldLabel}>
-                    Tipo de recurso *
+                  <label htmlFor="material-professor">
+                    Profesor/a <span>Opcional</span>
                   </label>
                   <select
-                    id="material-resource-type"
-                    className={styles.select}
-                    defaultValue=""
-                    {...register('resourceType')}
+                    id="material-professor"
+                    {...register('professorId')}
+                    disabled={!subjectContext?.professors?.length}
                   >
-                    <option value="" disabled>
-                      Elegí el tipo de recurso
-                    </option>
-                    {RESOURCE_TYPES.map((type) => (
-                      <option key={type} value={type}>
-                        {resourceTypeLabel(type)}
+                    <option value="">Sin indicar</option>
+                    {subjectContext?.professors?.map(({ professor }) => (
+                      <option key={professor.id} value={professor.id}>
+                        {professor.name}
                       </option>
                     ))}
                   </select>
-                  {errors.resourceType && (
-                    <span className={styles.fieldError}>{errors.resourceType.message}</span>
-                  )}
                 </div>
-
-                {refusal ? (
-                  <div className={styles.fieldError} role="alert">
-                    {refusal.message}{' '}
-                    {refusal.existingId ? (
-                      <Link href={`/materiales/${refusal.existingId}`}>Ver el que ya está</Link>
-                    ) : null}
-                  </div>
-                ) : null}
-
-                <div className={styles.formActions}>
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    size="lg"
-                    isLoading={isSubmitting}
-                    leftIcon={<Upload size={18} />}
-                  >
-                    Publicar material
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="lg"
-                    onClick={() => setStep(1)}
-                    disabled={isSubmitting}
-                  >
-                    Volver
-                  </Button>
+                <div className={styles.field}>
+                  <label htmlFor="material-shift">
+                    Turno <span>Opcional</span>
+                  </label>
+                  <select id="material-shift" {...register('shift')}>
+                    <option value="">Sin indicar</option>
+                    <option value="MANANA">Mañana</option>
+                    <option value="TARDE">Tarde</option>
+                    <option value="NOCHE">Noche</option>
+                    <option value="NO_INDICO">Prefiero no indicar</option>
+                  </select>
                 </div>
-              </>
+              </div>
+              <div className={styles.field}>
+                <label htmlFor="material-description">
+                  Descripción <span>Opcional</span>
+                </label>
+                <textarea
+                  id="material-description"
+                  placeholder="Contá qué temas incluye o qué conviene tener en cuenta."
+                  rows={3}
+                  {...register('description')}
+                />
+              </div>
+            </div>
+            {refusal && (
+              <div className={styles.fieldError} role="alert">
+                {refusal.message}{' '}
+                {refusal.existingId && (
+                  <Link className={styles.textLink} href={`/materiales/${refusal.existingId}`}>
+                    Ver el que ya está
+                  </Link>
+                )}
+              </div>
             )}
-          </fieldset>
-        </form>
-      </div>
+            {submitError && (
+              <p className={styles.fieldError} role="alert">
+                {submitError}
+              </p>
+            )}
+          </section>
+        </fieldset>
+        <footer className={styles.formActions}>
+          <p>
+            Se publica al instante; no garantiza corrección académica. Ver las{' '}
+            <Link href="/normas" className={styles.textLink}>
+              Normas de la comunidad
+            </Link>
+            .
+          </p>
+          <div>
+            <Link href={cancelHref} className={styles.cancelButton}>
+              Cancelar
+            </Link>
+            <Button
+              type="submit"
+              variant="primary"
+              aria-busy={isSubmitting}
+              disabled={restricted || isSubmitting}
+            >
+              <Check size={18} aria-hidden="true" />
+              {isSubmitting ? 'Publicando…' : 'Publicar material'}
+            </Button>
+          </div>
+        </footer>
+      </form>
     </div>
   );
 }

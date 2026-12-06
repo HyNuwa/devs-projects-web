@@ -1,0 +1,19 @@
+## 1. Implementation
+- [x] 1.1 Observe failing presentation tests and preserve existing publication regression coverage.
+- [x] 1.2 Recompose the subject, single-file and metadata flow using the shared visual system.
+- [x] 1.3 Verify validation, contextual subject, optional metadata and all publication outcomes.
+
+## 2. Verification and delivery
+- [x] 2.1 Run strict OpenSpec validation, lint, typecheck, unit tests and production build.
+- [x] 2.2 Capture before/after desktop and mobile evidence alongside concepts; measure normal, empty, error and signed-out states with kero-audit.
+- [ ] 2.3 Open one Spanish-body PR, wait for green CI and mergeability, and do not merge or archive.
+
+## Log
+
+- Scope: slice 5b, owner goal "la app deberia asemejarse lo mas posible al concepto que tenia de la UI". Backend confirmed singular FileInterceptor. Work is performed by the dispatched worker without helper agents as explicitly instructed.
+- RED: short-flow presentation failed against the wizard (10 existing tests passed); keyboard chooser persistence failed before its fix. GREEN: 18 focused tests passed. The full frontend suite passed 139 files / 1249 tests with two workers; the last added keyboard regression passed in the focused run. An initial unrestricted run during a concurrent build timed out in three unrelated tests; the bounded full run passed without changing those tests.
+- Lint, TypeScript and production build passed; OpenSpec strict validation and git diff whitespace checks passed. Graphify updated successfully. Impeccable detector reported only size/radius advisories against its stale design sidecar, no blocking findings.
+- Production browser: real isolated PostgreSQL 18 on port 4640, backend 4642, frontend 4641. Actual single-file publication succeeded and a readback preserved subjectId, PARCIAL, academicYear 2025 and TARDE. Login redirect retained subjectId. No production credentials or external paid APIs used.
+- Kero: upload normal, empty form, no search matches, subject-load failure and file rejection at both widths: 0 low text contrast / 896 text samples and 0 low control contrast / 55 measured controls; no overflow or locked zoom. Existing mobile shell warnings remain (skip link and footer Inicio target; one 12px location label). Signed-out redirects to unchanged login: 0 low text contrast / 23 text samples, but 4 low-contrast field boundaries / 4 measured controls across both viewports and 4 undersized mobile targets. Those pre-existing access/shell findings are explicitly reported, not represented as a clean whole-app audit.
+- Keyboard: 16 real Tab stops remained visible; all 10 changed-form stops showed a 3px outline. Reduced-motion reload: 0 running form animations. Clean production console after reload and actual upload: 0 errors. Forced hover/focus contrast across every control was not measured.
+- Evidence: docs/ui-parity/subir-material contains the untouched concept captures and local before/after captures as lossless WebP. The shared focus shell is retained instead of copying the concept's inert modal backdrop; mobile retains accessible sizing rather than the concept's tiny controls.
