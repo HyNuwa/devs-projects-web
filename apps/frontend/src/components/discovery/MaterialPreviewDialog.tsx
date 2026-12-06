@@ -2,13 +2,15 @@
 
 import * as Dialog from '@radix-ui/react-dialog';
 import {
+  ArrowLeft,
+  ArrowRight,
+  Heart,
   Bookmark,
   Download,
   FileText,
   MessageSquare,
   Pencil,
   Star,
-  ThumbsUp,
   TriangleAlert,
   X,
 } from 'lucide-react';
@@ -16,6 +18,9 @@ import { useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useEffectEvent, useState } from 'react';
 
 import { Button } from '@/components/ui/shadcn/button';
+import { materialTypeStyle } from '@/components/subjects/material-type-style';
+import { cn } from '@/components/ui/shadcn/utils';
+import { resourceTypeLabel, shiftLabel } from '@/lib/presentation-labels';
 import { api } from '@/lib/api';
 import { loginHrefForCurrentLocation } from '@/lib/auth-return-path';
 import { getMaterialRatings } from '@/lib/material-community-client';
@@ -46,6 +51,10 @@ type MaterialPreviewDialogProps = {
   onRequestClose: () => void;
   open: boolean;
   subjectName: string;
+  navigation?: {
+    previous: { title: string; onSelect: () => void } | null;
+    next: { title: string; onSelect: () => void } | null;
+  };
 };
 
 type MaterialState =
@@ -128,7 +137,7 @@ function PreviewFallback({
         <FileText aria-hidden="true" className="size-4 shrink-0 text-primary" strokeWidth={1.8} />
         <span className="min-w-0 truncate font-bold">{identity.title}</span>
         {identity.fileType ? (
-          <span className="shrink-0 font-sans text-xs font-extrabold uppercase tracking-[0.08em] text-primary">
+          <span className="shrink-0 font-sans text-sm font-extrabold uppercase tracking-[0.08em] text-primary">
             {identity.fileType}
           </span>
         ) : null}
@@ -154,7 +163,7 @@ function PreviewLoading() {
   return (
     <div aria-live="polite" className="mx-auto max-w-md text-center">
       <FileText aria-hidden="true" className="mx-auto size-10 text-primary" strokeWidth={1.6} />
-      <p className="mt-4 font-sans text-2xl font-bold text-foreground sm:text-3xl">
+      <p className="mt-4 font-sans text-xl font-extrabold text-foreground sm:text-3xl">
         Preparando vista previa…
       </p>
     </div>
@@ -390,6 +399,7 @@ export function MaterialPreviewDialog({
   onRequestClose,
   open,
   subjectName,
+  navigation,
 }: MaterialPreviewDialogProps) {
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
@@ -566,6 +576,8 @@ export function MaterialPreviewDialog({
     user,
   );
 
+  const { icon: TypeIcon, tone } = materialTypeStyle(material?.resourceType ?? 'OTRO');
+
   return (
     <Dialog.Root
       modal
@@ -581,7 +593,7 @@ export function MaterialPreviewDialog({
         />
         <Dialog.Content
           aria-describedby="material-preview-description"
-          className="fixed inset-0 z-50 grid max-h-dvh grid-rows-[auto_minmax(0,1fr)] bg-card sm:grid-rows-[auto_minmax(0,1fr)_auto] text-card-foreground outline-none sm:inset-x-5 sm:inset-y-5 sm:border sm:border-border lg:inset-x-10 lg:inset-y-8"
+          className="fixed inset-x-0 bottom-0 top-2 z-50 grid max-h-dvh grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-t-[20px] border-2 border-foreground bg-card text-card-foreground shadow-pop-lg outline-none sm:inset-x-5 sm:inset-y-5 sm:rounded-2xl sm:grid-rows-[auto_minmax(0,1fr)_auto] lg:inset-x-[5%] lg:inset-y-10"
           data-slot="material-preview-dialog"
           onCloseAutoFocus={(event) => {
             event.preventDefault();
@@ -591,45 +603,87 @@ export function MaterialPreviewDialog({
             });
           }}
         >
-          <header className="flex min-w-0 items-start gap-3 border-b border-border bg-background px-4 py-3 sm:px-5">
+          <header className="flex min-w-0 flex-wrap items-center gap-3 border-b border-line bg-card px-4 py-3 sm:px-5">
             <span
               aria-hidden="true"
-              className="grid size-10 shrink-0 place-items-center border border-border bg-secondary text-primary"
+              className={cn(
+                'grid size-11 shrink-0 place-items-center rounded-xl border-[1.5px] border-foreground',
+                tone,
+              )}
             >
-              <FileText className="size-5" strokeWidth={1.8} />
+              <TypeIcon className="size-5" strokeWidth={2} />
             </span>
-            <div className="min-w-0 flex-1">
-              <Dialog.Title className="truncate font-sans text-xl font-bold text-foreground sm:text-2xl">
-                Vista previa: {material?.title ?? file.title}
+            <div className="min-w-0 flex-1 basis-[calc(100%-8rem)] lg:basis-0">
+              <Dialog.Title
+                aria-label={`Vista previa: ${material?.title ?? file.title}`}
+                className="text-base leading-tight font-extrabold tracking-[-0.02em] break-words sm:text-xl"
+              >
+                <span className="sr-only">Vista previa: </span>
+                {material?.title ?? file.title}
               </Dialog.Title>
               <Dialog.Description
-                className="mt-1 text-sm text-secondary-foreground"
+                className="mt-1 text-sm text-muted-foreground"
                 id="material-preview-description"
               >
                 {material?.subject.name ?? subjectName} ·{' '}
-                {(material?.fileType ?? file.fileType).toUpperCase()} ·{' '}
+                {(material?.fileType ?? file.fileType).toUpperCase().replace('APPLICATION/', '')} ·{' '}
                 {material?.academicYear ?? file.academicYear ?? 'Ciclo no informado'}
+                {material?.professor?.name ? ` · ${material.professor.name}` : ''}
               </Dialog.Description>
             </div>
-            {/* One download control, always in the fixed header: mobile never needs a bottom bar. */}
-            <Button
-              asChild
-              className="min-w-11 shrink-0 px-2 sm:min-h-9 sm:px-3 sm:text-xs"
-              variant="outline"
+            <div
+              aria-label="Acciones del material"
+              className="order-3 grid w-full grid-cols-3 gap-2 lg:order-none lg:flex lg:w-auto"
             >
-              <a href={downloadHref} rel="noreferrer">
-                <Download aria-hidden="true" className="size-4" strokeWidth={1.8} />
-                <span className="sr-only sm:not-sr-only">Descargar</span>
-              </a>
-            </Button>
+              <Button
+                aria-label="Me sirvió"
+                aria-pressed={viewer?.isHelpful ?? false}
+                className="px-2 text-sm"
+                disabled={actionIsDisabled || restricted}
+                onClick={updateHelpfulness}
+                variant={viewer?.isHelpful ? 'secondary' : 'outline'}
+              >
+                <Heart aria-hidden="true" className="size-4 shrink-0 text-destructive" />
+                <span>
+                  {pendingAction === 'helpfulness' ? (
+                    'Actualizando…'
+                  ) : (
+                    <>
+                      <span className="sr-only sm:not-sr-only">Me sirvió </span>
+                      <span aria-hidden="true">{helpfulCount}</span>
+                    </>
+                  )}
+                </span>
+              </Button>
+              <Button
+                aria-pressed={viewer?.isSaved ?? false}
+                className="px-2 text-sm"
+                disabled={actionIsDisabled}
+                onClick={updateSaved}
+                variant={viewer?.isSaved ? 'secondary' : 'outline'}
+              >
+                <Bookmark aria-hidden="true" className="size-4 shrink-0" />
+                {pendingAction === 'saved'
+                  ? 'Guardando…'
+                  : viewer?.isSaved
+                    ? 'Guardado'
+                    : 'Guardar'}
+              </Button>
+              <Button asChild className="px-2 text-sm">
+                <a href={downloadHref} rel="noreferrer">
+                  <Download aria-hidden="true" className="size-4 shrink-0" />
+                  Descargar
+                </a>
+              </Button>
+            </div>
             <Dialog.Close asChild>
               <Button
                 aria-label="Cerrar vista previa"
-                className="shrink-0"
+                className="shrink-0 lg:order-last"
                 size="icon"
-                variant="ghost"
+                variant="outline"
               >
-                <X aria-hidden="true" className="size-5" strokeWidth={1.8} />
+                <X aria-hidden="true" className="size-5" />
               </Button>
             </Dialog.Close>
           </header>
@@ -637,12 +691,12 @@ export function MaterialPreviewDialog({
           {/* Block flow below `lg`: as auto grid rows in a scroller without free space, the
               preview section would be clamped to its min-height and overlapped by the aside. */}
           <div
-            className="min-h-0 overflow-y-auto lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:overflow-hidden"
+            className="min-h-0 overflow-y-auto lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:overflow-hidden"
             data-slot="material-preview-body"
           >
             <section
               aria-label={`Vista previa de ${file.title}`}
-              className="grid min-h-[20rem] place-items-center border-b border-border bg-secondary p-5 sm:min-h-[28rem] sm:p-8 lg:min-h-0 lg:border-b-0 lg:border-r"
+              className="relative grid min-h-[22rem] place-items-center bg-[#EFE9DD] p-4 sm:min-h-[28rem] sm:p-6 lg:min-h-0 lg:border-r lg:border-line"
             >
               <PreviewRegion
                 attempt={attempt}
@@ -664,19 +718,56 @@ export function MaterialPreviewDialog({
 
             <aside
               aria-labelledby="material-preview-community"
-              className="bg-background px-5 pt-5 pb-[max(4rem,env(safe-area-inset-bottom))] sm:p-6 lg:overflow-y-auto"
+              className="relative flex flex-col rounded-t-[24px] border-t-[1.5px] border-foreground bg-card px-4 pt-5 pb-[max(4rem,env(safe-area-inset-bottom))] sm:px-5 lg:rounded-none lg:border-0 lg:py-5 lg:overflow-y-auto"
               data-slot="material-preview-community"
             >
+              {material ? (
+                <div className="order-4 mt-5 border-t border-line pt-4 lg:order-none lg:mt-0 lg:mb-5 lg:border-t-0 lg:border-b lg:pt-0 lg:pb-4">
+                  <div className="flex items-center gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="grid size-10 shrink-0 place-items-center rounded-full border border-foreground bg-pastel-lime text-sm font-bold"
+                    >
+                      {(material.author.displayName || material.author.username)
+                        .slice(0, 2)
+                        .toUpperCase()}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-extrabold break-words">
+                        Subido por {material.author.displayName || material.author.username}
+                      </p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {material.downloadCount.toLocaleString('es-AR')} descargas
+                      </p>
+                    </div>
+                  </div>
+                  {material.description ? (
+                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                      {material.description}
+                    </p>
+                  ) : null}
+                  <dl className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                    <div className="flex gap-1">
+                      <dt>Tipo:</dt>
+                      <dd>{resourceTypeLabel(material.resourceType)}</dd>
+                    </div>
+                    <div className="flex gap-1">
+                      <dt>Turno:</dt>
+                      <dd>{shiftLabel(material.shift)}</dd>
+                    </div>
+                  </dl>
+                </div>
+              ) : null}
               <div className="flex items-center gap-2 text-primary">
                 <MessageSquare aria-hidden="true" className="size-5" strokeWidth={1.8} />
                 <h2
-                  className="font-sans text-2xl font-bold text-foreground"
+                  className="font-sans text-xl font-extrabold text-foreground"
                   id="material-preview-community"
                 >
                   Comunidad
                 </h2>
               </div>
-              <div className="mt-4 space-y-3 border-b border-border pb-4">
+              <div className="mt-3 space-y-2 border-b border-line pb-3">
                 <h3 className="font-semibold text-foreground">Valoraciones</h3>
                 {currentMaterialState.status === 'ready' ? (
                   <CommunityRatingSummary
@@ -686,33 +777,11 @@ export function MaterialPreviewDialog({
                 ) : (
                   <p className="text-sm text-secondary-foreground">Cargando valoraciones…</p>
                 )}
-                <p className="text-xs leading-relaxed text-secondary-foreground">
+                <p className="text-sm leading-relaxed text-secondary-foreground">
                   Las estrellas reflejan opiniones de estudiantes y no una verificación académica.
                 </p>
               </div>
-              <div className="mt-6 grid gap-3 border-y border-border py-4">
-                <Button
-                  aria-pressed={viewer?.isSaved ?? false}
-                  disabled={actionIsDisabled}
-                  onClick={updateSaved}
-                  variant={viewer?.isSaved ? 'secondary' : 'outline'}
-                >
-                  <Bookmark aria-hidden="true" className="size-4" strokeWidth={1.8} />
-                  {pendingAction === 'saved'
-                    ? 'Guardando…'
-                    : viewer?.isSaved
-                      ? 'Guardado'
-                      : 'Guardar'}
-                </Button>
-                <Button
-                  aria-pressed={viewer?.isHelpful ?? false}
-                  disabled={actionIsDisabled || restricted}
-                  onClick={updateHelpfulness}
-                  variant={viewer?.isHelpful ? 'secondary' : 'outline'}
-                >
-                  <ThumbsUp aria-hidden="true" className="size-4" strokeWidth={1.8} />
-                  {pendingAction === 'helpfulness' ? 'Actualizando…' : 'Me sirvió'}
-                </Button>
+              <div className="order-3 mt-4 flex flex-wrap gap-2 border-b border-line pb-4 lg:order-none">
                 <ReportDialog
                   onReported={setReportFeedback}
                   returnPath={currentReturnPath()}
@@ -729,7 +798,7 @@ export function MaterialPreviewDialog({
               </div>
               <p
                 aria-live="polite"
-                className="mt-3 text-xs leading-relaxed text-secondary-foreground"
+                className="order-3 mt-3 text-sm leading-relaxed text-secondary-foreground lg:order-none"
               >
                 {reportFeedback
                   ? reportFeedback
@@ -747,7 +816,7 @@ export function MaterialPreviewDialog({
                               ? '1 persona indicó que le sirvió.'
                               : `${helpfulCount} personas indicaron que les sirvió.`}
               </p>
-              <div className="mt-6 border-t border-border pt-4">
+              <div className="order-2 mt-4 border-t border-line pt-4 lg:order-none">
                 <h3 className="font-semibold text-foreground">
                   {commentCount === null ? 'Comentarios' : `Comentarios (${commentCount})`}
                 </h3>
@@ -771,8 +840,8 @@ export function MaterialPreviewDialog({
                 ) : (
                   <ol className="mt-3 space-y-4" aria-label="Comentarios de estudiantes">
                     {currentCommunityState.ratings.data.map((rating) => (
-                      <li className="border-l-2 border-primary/40 pl-3" key={rating.id}>
-                        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-secondary-foreground">
+                      <li className="border-b border-line pb-4 last:border-0" key={rating.id}>
+                        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-sm text-secondary-foreground">
                           <strong className="text-foreground">
                             {rating.user.displayName || rating.user.username}
                           </strong>
@@ -788,7 +857,7 @@ export function MaterialPreviewDialog({
                             {rating.comment}
                           </p>
                         ) : (
-                          <p className="mt-2 text-xs text-secondary-foreground">
+                          <p className="mt-2 text-sm text-secondary-foreground">
                             Dejó una valoración sin comentario.
                           </p>
                         )}
@@ -800,7 +869,7 @@ export function MaterialPreviewDialog({
               {management.canManage ? (
                 <div className="mt-6 border-t border-border pt-4">
                   <h3 className="font-semibold text-foreground">Administración</h3>
-                  <p className="mt-2 text-xs leading-relaxed text-secondary-foreground">
+                  <p className="mt-2 text-sm leading-relaxed text-secondary-foreground">
                     Las acciones de edición y eliminación se mantienen fuera de las acciones de
                     estudio.
                   </p>
@@ -812,17 +881,71 @@ export function MaterialPreviewDialog({
                   </Button>
                 </div>
               ) : null}
-              <p className="mt-6 border-t border-border pt-4 text-sm text-secondary-foreground sm:hidden">
+              {navigation ? (
+                <nav
+                  aria-label="Otros recursos en móvil"
+                  className="order-5 mt-4 flex flex-wrap gap-2 sm:hidden"
+                >
+                  {navigation.previous ? (
+                    <Button
+                      aria-label={`Recurso anterior: ${navigation.previous.title}`}
+                      onClick={navigation.previous.onSelect}
+                      variant="outline"
+                    >
+                      <ArrowLeft aria-hidden="true" className="size-4" />
+                      Anterior
+                    </Button>
+                  ) : null}
+                  {navigation.next ? (
+                    <Button
+                      aria-label={`Recurso siguiente: ${navigation.next.title}`}
+                      onClick={navigation.next.onSelect}
+                      variant="outline"
+                    >
+                      Siguiente
+                      <ArrowRight aria-hidden="true" className="size-4" />
+                    </Button>
+                  ) : null}
+                </nav>
+              ) : null}
+              <p className="order-5 mt-6 border-t border-border pt-4 text-sm text-secondary-foreground sm:hidden">
                 Publicado el {uploadedAt}
               </p>
             </aside>
           </div>
 
           <footer
-            className="hidden items-center border-t border-border bg-background px-5 py-3 text-sm text-secondary-foreground sm:flex"
+            className="hidden items-center justify-between gap-4 border-t border-line bg-background px-5 py-2 text-sm text-muted-foreground sm:flex"
             data-slot="material-preview-footer"
           >
-            <span>Publicado el {uploadedAt}</span>
+            <span>
+              {(material?.fileType ?? file.fileType).toUpperCase().replace('APPLICATION/', '')} ·
+              Publicado el {uploadedAt}
+            </span>
+            {navigation ? (
+              <nav aria-label="Otros recursos" className="flex items-center gap-2">
+                {navigation.previous ? (
+                  <Button
+                    aria-label={`Recurso anterior: ${navigation.previous.title}`}
+                    onClick={navigation.previous.onSelect}
+                    variant="ghost"
+                  >
+                    <ArrowLeft aria-hidden="true" className="size-4" />
+                    Anterior
+                  </Button>
+                ) : null}
+                {navigation.next ? (
+                  <Button
+                    aria-label={`Recurso siguiente: ${navigation.next.title}`}
+                    onClick={navigation.next.onSelect}
+                    variant="ghost"
+                  >
+                    Siguiente
+                    <ArrowRight aria-hidden="true" className="size-4" />
+                  </Button>
+                ) : null}
+              </nav>
+            ) : null}
           </footer>
         </Dialog.Content>
       </Dialog.Portal>

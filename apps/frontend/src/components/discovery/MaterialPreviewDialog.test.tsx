@@ -154,6 +154,27 @@ describe('MaterialPreviewDialog', () => {
     );
   });
 
+  it('shows the actual author and navigates adjacent results without changing filters', async () => {
+    const onNavigate = vi.fn();
+    render(
+      <MaterialPreviewDialog
+        file={file}
+        focusTargetId="result"
+        onRequestClose={vi.fn()}
+        open
+        subjectName="Materia"
+        navigation={{ previous: { title: 'Parcial anterior', onSelect: onNavigate }, next: null }}
+      />,
+    );
+    expect(await screen.findByText('Subido por estudiante')).toBeInTheDocument();
+    expect(screen.getByText('0 descargas')).toBeInTheDocument();
+    fireEvent.click(
+      screen.getAllByRole('button', { name: 'Recurso anterior: Parcial anterior' })[0],
+    );
+    expect(onNavigate).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('button', { name: /Recurso siguiente/ })).not.toBeInTheDocument();
+  });
+
   it('offers visitors a sign-in link to report the material', async () => {
     render(<DialogFixture />);
 
@@ -253,7 +274,7 @@ describe('MaterialPreviewDialog', () => {
       'href',
       'http://localhost:3001/api/v1/materials/material-2/download',
     );
-    expect(screen.getByText(/Estructuras de Datos · APPLICATION\/PDF · 2026/)).toBeInTheDocument();
+    expect(screen.getByText(/Estructuras de Datos · PDF · 2026/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Comunidad' })).toBeInTheDocument();
   });
 

@@ -1,12 +1,12 @@
 # Concept illustrations
 
-The illustrations in `public/assets/ilustraciones/*.webp` come from the owner's UI concept (concepto de UI del owner) and are used on the Portada (`/`), Clasificados (`/clasificados`) and the browsing steps (`/universidades/**`). This record follows `openspec/specs/frontend/pixel-notebook-interface/spec.md` («Governed third-party and generated assets»).
+The illustrations in `public/assets/ilustraciones/*.webp` come from the owner's UI concept (concepto de UI del owner) and are used on the Portada (`/`), Clasificados (`/clasificados`), the browsing steps (`/universidades/**`) and Buscar (`/buscar`, which reuses `gato-cargando.webp`). This record follows `openspec/specs/frontend/pixel-notebook-interface/spec.md` («Governed third-party and generated assets»).
 
 - **Provider / creator**: concepto de UI del owner (artifact VwRuyScjfH3AjjpF2SPYaU), the «DevsProject · Home» canvas copied into `design/canvas/home/project/`.
 - **Rights**: the owner confirmed the concept illustrations are theirs (2026-12-05). No third-party attribution is known to be required.
 - **Acquired**: 2026-12-04 (change `home-concept-parity`); `gato-birrete-laptop`, `gato-idea` and `hero-tutoria` on 2026-12-05 (change `classifieds-concept-parity`); `hero-universidades` and `hero-ingenieria` on 2026-12-05 (change `browse-concept-parity`).
 - **Modifications**: palette PNG converted to lossless WebP (RGBA, method 6) at the source size; no resizing, cropping or retouching. Width and height are fixed in `components/home/home-ui.tsx` (`illustrations`).
-- **Consuming routes**: `/`, `/clasificados` and `/universidades/**`.
+- **Consuming routes**: `/`, `/clasificados`, `/universidades/**` and `/buscar`.
 - **Not adopted**: the concept's event flyers (`flyer-*.jpg`) and classifieds photos (`mini-*.png`) are mock data and are never shown as real content.
 
 | File | Size (px) | Source | Source SHA-256 | Bytes |

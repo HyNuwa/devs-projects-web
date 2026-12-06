@@ -1,19 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import {
-  ArrowRight,
-  BookOpen,
-  ClipboardCheck,
-  FileText,
-  GraduationCap,
-  Heart,
-  NotebookPen,
-  PencilLine,
-  ScrollText,
-  Sparkles,
-  type LucideIcon,
-} from 'lucide-react';
+import { materialTypeStyle } from './material-type-style';
+import { ArrowRight, Heart, PencilLine, Sparkles } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { MaterialPreviewDialog } from '@/components/discovery/MaterialPreviewDialog';
@@ -42,19 +31,7 @@ export const tileTypes = [
   'GUIA_EJERCICIOS',
 ] as const satisfies readonly MaterialResourceType[];
 
-/** Pastel and icon per type; navy text on every pastel reaches AA. */
-const typeStyle: Record<MaterialResourceType, { icon: LucideIcon; tone: string }> = {
-  PARCIAL: { icon: FileText, tone: 'bg-pastel-pink' },
-  FINAL: { icon: GraduationCap, tone: 'bg-pastel-blue' },
-  APUNTE: { icon: BookOpen, tone: 'bg-pastel-orange' },
-  RESUMEN: { icon: ScrollText, tone: 'bg-pastel-lime' },
-  TRABAJO_PRACTICO: { icon: ClipboardCheck, tone: 'bg-[#E5E8EF]' },
-  GUIA_EJERCICIOS: { icon: PencilLine, tone: 'bg-pastel-mint' },
-  OTRO: { icon: NotebookPen, tone: 'bg-muted' },
-};
-
-const styleOf = (type: string) =>
-  typeStyle[type as MaterialResourceType] ?? { icon: FileText, tone: 'bg-muted' };
+const styleOf = materialTypeStyle;
 
 const numberFormatter = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 1 });
 const decimalFormatter = new Intl.NumberFormat('es-AR', {
