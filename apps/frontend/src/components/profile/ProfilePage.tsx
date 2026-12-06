@@ -159,6 +159,7 @@ export function ProfilePage() {
                   entrada.
                 </p>
               </div>
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Preserve the existing document navigation; the upload slot catch-all matches this URL too. */}
               <a href="/auth/login" className={styles.verifyLink}>
                 Ir a login
               </a>

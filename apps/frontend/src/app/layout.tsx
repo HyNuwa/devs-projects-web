@@ -3,6 +3,7 @@ import { Caveat, Figtree } from 'next/font/google';
 import './globals.css';
 import { SkipLink } from '@/components/layout/SkipLink';
 import { ToastProvider } from '@/components/ui';
+import { UploadNavigationProvider } from '@/components/materials/UploadNavigationProvider';
 import { AuthInitializer } from '@/components/auth/AuthInitializer';
 
 // Figtree carries every piece of interface text; Caveat is only for handwritten
@@ -27,8 +28,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
+  upload,
 }: Readonly<{
   children: React.ReactNode;
+  upload: React.ReactNode;
 }>) {
   return (
     <html lang="es" className={`${figtree.variable} ${caveat.variable}`}>
@@ -36,7 +39,10 @@ export default function RootLayout({
         <SkipLink />
         <ToastProvider>
           <AuthInitializer />
-          {children}
+          <UploadNavigationProvider>
+            {children}
+            {upload}
+          </UploadNavigationProvider>
         </ToastProvider>
       </body>
     </html>

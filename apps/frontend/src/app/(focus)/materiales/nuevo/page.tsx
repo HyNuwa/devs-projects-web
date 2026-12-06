@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
-import { AuthGuard } from '@/components/auth/AuthGuard';
-import { MaterialCreateForm } from '@/components/materials/MaterialCreateForm';
+import { connection } from 'next/server';
+import { MaterialUploadDialog } from '@/components/materials/MaterialUploadDialog';
+import { UniversitiesView } from '@/components/browse/UniversitiesView';
+import { getUniversities } from '@/lib/catalog-client';
 
 export const metadata: Metadata = {
   title: 'Subir Material - DevsProject',
@@ -12,12 +14,15 @@ export default async function NuevoMaterialPage({
 }: {
   searchParams: Promise<{ subjectId?: string | string[] }>;
 }) {
+  await connection();
+  const universities = (await getUniversities()) ?? [];
   const { subjectId } = await searchParams;
   return (
-    <AuthGuard>
-      <MaterialCreateForm
+    <>
+      <UniversitiesView universities={universities} />
+      <MaterialUploadDialog
         initialSubjectId={typeof subjectId === 'string' ? subjectId : undefined}
       />
-    </AuthGuard>
+    </>
   );
 }
