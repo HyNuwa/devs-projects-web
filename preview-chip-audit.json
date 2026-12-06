@@ -1,0 +1,213 @@
+{
+  "samples": [
+    {
+      "borderline": [
+        {
+          "min": 4.5,
+          "px": 14,
+          "ratio": 4.62,
+          "text": "PDF"
+        }
+      ],
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "native": 0,
+        "overImage": 0,
+        "textOnly": 4
+      },
+      "hard": [],
+      "lineLength": {
+        "blocks": 0,
+        "long": [],
+        "max": 80,
+        "min": 45,
+        "short": []
+      },
+      "lowContrast": [],
+      "minText": 14,
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "noTouchAction": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "offScale": [],
+      "overImage": 0,
+      "overflowing": [],
+      "primaryActions": [
+        "Descargar",
+        "Reintentar"
+      ],
+      "reducedMotion": true,
+      "runningAnimations": 0,
+      "scrollX": false,
+      "smallTargets": [],
+      "smallText": [
+        {
+          "px": 13,
+          "text": "Reintentar comentarios"
+        }
+      ],
+      "spacingScale": {
+        "distinct": 6,
+        "off": [],
+        "scale": "multiples of 4",
+        "total": 99
+      },
+      "targetCount": 11,
+      "texts": 22,
+      "touch": false,
+      "unbalanced": [
+        "Vista previa: Archivo no disponi",
+        "Comunidad",
+        "Valoraciones",
+        "Comentarios"
+      ],
+      "url": "http://localhost:45164/auth/parity-preview",
+      "viewport": "1440x900",
+      "zoomLocked": false
+    },
+    {
+      "borderline": [
+        {
+          "min": 4.5,
+          "px": 14,
+          "ratio": 4.62,
+          "text": "PDF"
+        }
+      ],
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "native": 0,
+        "overImage": 0,
+        "textOnly": 4
+      },
+      "hard": [],
+      "lineLength": {
+        "blocks": 0,
+        "long": [],
+        "max": 80,
+        "min": 45,
+        "short": []
+      },
+      "lowContrast": [],
+      "minText": 14,
+      "nestedRadii": {
+        "off": [
+          {
+            "expected": 2,
+            "inner": 11,
+            "inset": 18,
+            "outer": 20,
+            "text": "Me sirvió 0"
+          },
+          {
+            "expected": 6,
+            "inner": 14,
+            "inset": 14,
+            "outer": 20,
+            "text": "Cerrar vista previa"
+          },
+          {
+            "expected": 8,
+            "inner": 11,
+            "inset": 16,
+            "outer": 24,
+            "text": "Iniciá sesión para reportar"
+          },
+          {
+            "expected": 8,
+            "inner": 11,
+            "inset": 16,
+            "outer": 24,
+            "text": "Reintentar comentarios"
+          }
+        ],
+        "pairs": 5
+      },
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Me sirvió 0",
+        "Guardar",
+        "Descargar",
+        "Cerrar vista previa",
+        "Reintentar",
+        "Descargar archivo",
+        "Iniciá sesión para reportar",
+        "Reintentar comentarios"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "offScale": [],
+      "overImage": 0,
+      "overflowing": [],
+      "primaryActions": [
+        "Descargar",
+        "Reintentar"
+      ],
+      "reducedMotion": true,
+      "runningAnimations": 0,
+      "scrollX": false,
+      "smallTargets": [],
+      "smallText": [
+        {
+          "px": 13,
+          "text": "Reintentar comentarios"
+        }
+      ],
+      "spacingScale": {
+        "distinct": 7,
+        "off": [],
+        "scale": "multiples of 4",
+        "total": 95
+      },
+      "targetCount": 11,
+      "texts": 22,
+      "touch": true,
+      "unbalanced": [
+        "Vista previa: Archivo no disponi",
+        "Comunidad",
+        "Valoraciones",
+        "Comentarios"
+      ],
+      "url": "http://localhost:45164/auth/parity-preview",
+      "viewport": "390x844",
+      "zoomLocked": false
+    }
+  ],
+  "summary": {
+    "hard": 0,
+    "textContrastFailures": 0,
+    "texts": 44,
+    "controlContrastFailures": 0,
+    "controls": 2,
+    "smallTargets": 0,
+    "targets": 22,
+    "overflow": 0
+  },
+  "limits": [
+    "API deliberately disconnected; temporary real-component route removed before build.",
+    "Only a real PDF format is known in these captures; no filename or size is fabricated.",
+    "An inherited 13px comments-retry button outside the file chip is reported once per viewport.",
+    "Forced hover, focus and reduced-motion states were not repeated for this narrow file-chip change."
+  ],
+  "behavior": [
+    "Known MIME types use human labels; loaded file size is shown when finite and positive.",
+    "Material title is not repeated or misrepresented as the original filename.",
+    "No recognized format or size means no chip; download and retry remain unchanged."
+  ]
+}
