@@ -12,7 +12,7 @@
 - [x] 3.1 Move evidence to orphan pr-assets/ui-subir and remove docs/ui-parity/subir-material from the PR.
 - [x] 3.2 Group and sort real subject placements, retain filtered grouping, and display real mobile career/year context.
 - [x] 3.3 Add colored type/file icons, a viewport-fixed mobile publish action and a single title requirement label; add counters only for existing maximum limits (none exist).
-- [ ] 3.4 Re-measure both viewports, update Spanish PR comparisons, and wait for green CI and mergeability without merge or history rewriting.
+- [x] 3.4 Re-measure both viewports, update Spanish PR comparisons, and wait for green CI and mergeability without merge or history rewriting.
 
 ## Log
 
@@ -28,3 +28,4 @@
 
 - Review update: screenshots and README removed from the application tree; image-only orphan branch pr-assets/ui-subir is published (8ad2b99), with no shared history with main. Validation notes and current comparisons are in PR 216. Numeric codes are ordered inside real career/year groups; title/description have no existing maximum, so counters are omitted.
 - Review checks: 22 focused tests and 140 files / 1254 full frontend tests passed; lint, TypeScript, production build and strict OpenSpec validation passed. Mobile fixed-bar keyboard clearance was reproduced and corrected, with 0/10 form focus stops covered afterwards. CI for the review commit remains a delivery condition.
+- Review delivery: commit 9ff1b7a passed all six CI jobs in run 47601071436 and PR 216 is CLEAN/MERGEABLE with no outstanding reviews. No merge, approval, rebase or force-push was performed. The final documentation-only completion record is checked again before handoff.
