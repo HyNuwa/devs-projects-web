@@ -6,7 +6,7 @@
 ## 2. Verification and delivery
 - [x] 2.1 Run strict OpenSpec validation, lint, typecheck, unit tests and production build.
 - [x] 2.2 Capture before/after desktop and mobile evidence alongside concepts; measure normal, empty, error and signed-out states with kero-audit.
-- [ ] 2.3 Open one Spanish-body PR, wait for green CI and mergeability, and do not merge or archive.
+- [x] 2.3 Open one Spanish-body PR, wait for green CI and mergeability, and do not merge or archive.
 
 ## Log
 
@@ -17,3 +17,4 @@
 - Kero: upload normal, empty form, no search matches, subject-load failure and file rejection at both widths: 0 low text contrast / 896 text samples and 0 low control contrast / 55 measured controls; no overflow or locked zoom. Existing mobile shell warnings remain (skip link and footer Inicio target; one 12px location label). Signed-out redirects to unchanged login: 0 low text contrast / 23 text samples, but 4 low-contrast field boundaries / 4 measured controls across both viewports and 4 undersized mobile targets. Those pre-existing access/shell findings are explicitly reported, not represented as a clean whole-app audit.
 - Keyboard: 16 real Tab stops remained visible; all 10 changed-form stops showed a 3px outline. Reduced-motion reload: 0 running form animations. Clean production console after reload and actual upload: 0 errors. Forced hover/focus contrast across every control was not measured.
 - Evidence: docs/ui-parity/subir-material contains the untouched concept captures and local before/after captures as lossless WebP. The shared focus shell is retained instead of copying the concept's inert modal backdrop; mobile retains accessible sizing rather than the concept's tiny controls.
+- Delivery: PR https://github.com/HyNuwa/devs-projects-web/pull/216, implementation commit 29e06fb. All six checks passed in run 47596964853 (lint-typecheck, unit, backend-e2e, migrations, build, ui-e2e); GitHub reports MERGEABLE. No merge or approval performed. Local frontend/backend/PostgreSQL and the named browser session were stopped; the generated upload file was removed and the pre-existing untracked .atl directory was preserved. This documentation-only evidence update is checked again before handoff.
