@@ -1,6 +1,6 @@
 # Concept illustrations
 
-The illustrations in `public/assets/ilustraciones/*.webp` come from the owner's UI concept (concepto de UI del owner) and are used on the Portada (`/`), Clasificados (`/clasificados`), the browsing steps (`/universidades/**`) and Buscar (`/buscar`, which reuses `gato-cargando.webp`). This record follows `openspec/specs/frontend/pixel-notebook-interface/spec.md` («Governed third-party and generated assets»).
+The illustrations in `public/assets/ilustraciones/*.webp` come from the owner's UI concept (concepto de UI del owner) and are used on the Portada (`/`), Clasificados (`/clasificados`), the browsing steps (`/universidades/**`), Buscar (`/buscar`, which reuses `gato-cargando.webp`) and Subir material (`/materiales/nuevo`, the same illustration). This record follows `openspec/specs/frontend/pixel-notebook-interface/spec.md` («Governed third-party and generated assets»).
 
 - **Provider / creator**: concepto de UI del owner (artifact VwRuyScjfH3AjjpF2SPYaU), the «DevsProject · Home» canvas copied into `design/canvas/home/project/`.
 - **Rights**: the owner confirmed the concept illustrations are theirs (2026-12-05). No third-party attribution is known to be required.
