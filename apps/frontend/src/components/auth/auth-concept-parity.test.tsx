@@ -23,6 +23,28 @@ beforeEach(() => {
 });
 
 describe('concept access composition', () => {
+  it('uses the concept eyebrows and places recovery alongside the password label', () => {
+    render(
+      <ToastProvider>
+        <LoginForm />
+      </ToastProvider>,
+    );
+    expect(screen.getByText('COMUNIDAD FI · UNJU')).toBeInTheDocument();
+    const passwordLabel = screen.getByText('Contraseña', { selector: 'label' });
+    expect(passwordLabel.parentElement).toContainElement(
+      screen.getByRole('link', { name: '¿La olvidaste?' }),
+    );
+  });
+
+  it('announces an expired session without promising an unsupported saved draft', () => {
+    mocks.params.set('expired', '1');
+    render(
+      <ToastProvider>
+        <LoginForm />
+      </ToastProvider>,
+    );
+    expect(screen.getByRole('status')).toHaveTextContent('Tu sesión venció');
+  });
   it.each([
     ['login', LoginForm, 'Contraseña', 'current-password'],
     ['register', RegisterForm, 'Contraseña', 'new-password'],
@@ -59,11 +81,15 @@ describe('concept access composition', () => {
   it('shows honest registration steps and all five password requirements', async () => {
     const user = userEvent.setup();
     render(<RegisterForm />);
+    expect(screen.getByText('PASO 1 DE 3')).toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Pasos para participar' })).toBeInTheDocument();
     const requirements = screen.getByRole('list', { name: 'Requisitos de la contraseña' });
     expect(requirements.querySelectorAll('li')).toHaveLength(5);
     await user.type(screen.getByLabelText('Contraseña'), 'Segura123!');
     expect(requirements.querySelectorAll('[data-met="true"]')).toHaveLength(5);
+    expect(requirements.querySelectorAll('[data-met="true"] .lucide-check')).toHaveLength(5);
+    await user.clear(screen.getByLabelText('Contraseña'));
+    expect(requirements.querySelectorAll('[data-met="true"]')).toHaveLength(0);
     expect(screen.getByRole('link', { name: 'normas de la comunidad' })).toHaveAttribute(
       'href',
       '/normas',

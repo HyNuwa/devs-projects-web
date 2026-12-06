@@ -37,6 +37,7 @@ export function ResetPasswordForm() {
   const loginHref = authHrefForReturnPath('/auth/login', redirect);
   const { addToast } = useToast();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [expiredMessage, setExpiredMessage] = useState<string | null>(null);
 
   const token = searchParams.get('token');
 
@@ -51,7 +52,7 @@ export function ResetPasswordForm() {
 
   const password = useWatch({ control, name: 'password', defaultValue: '' });
 
-  if (!token) {
+  if (!token || expiredMessage) {
     return (
       <div className={styles.accountPage}>
         <div className={styles.form}>
@@ -60,14 +61,14 @@ export function ResetPasswordForm() {
           </AccountIllustration>
           <h1 className={styles.title}>Enlace inválido</h1>
           <div className={styles.error} role="alert">
-            El enlace de restablecimiento de contraseña es inválido o ha expirado. Solicita uno
-            nuevo para continuar.
+            {expiredMessage ||
+              'El enlace de restablecimiento de contraseña es inválido o ha expirado. Solicita uno nuevo para continuar.'}
           </div>
           <a
             href={authHrefForReturnPath('/auth/forgot-password', redirect)}
             className={styles.submitLink}
           >
-            Solicitar nuevo enlace
+            Pedir uno nuevo
           </a>
           <p className={styles.switch}>
             ¿Ya tenés cuenta?{' '}
@@ -95,6 +96,18 @@ export function ResetPasswordForm() {
           ? (err as { response: { data?: { message?: string } } }).response?.data?.message
           : undefined;
       addToast(message || 'Error al restablecer la contraseña', 'error');
+      if (
+        err &&
+        typeof err === 'object' &&
+        'response' in err &&
+        (err as { response?: { status?: number } }).response?.status === 400 &&
+        (message === 'Token de recuperación inválido' ||
+          message === 'Token de recuperación expirado')
+      ) {
+        setExpiredMessage(
+          message || 'El enlace de restablecimiento de contraseña es inválido o ha expirado.',
+        );
+      }
     }
   };
 

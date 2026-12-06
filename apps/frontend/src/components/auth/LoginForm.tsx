@@ -86,6 +86,11 @@ export function LoginForm() {
               {serverError}
             </div>
           )}
+          {searchParams.get('expired') === '1' ? (
+            <p className={styles.info} role="status">
+              Tu sesión venció. Iniciá sesión de nuevo para continuar.
+            </p>
+          ) : null}
 
           <div className={styles.field}>
             <label htmlFor="email" className={styles.label}>
@@ -109,9 +114,17 @@ export function LoginForm() {
           </div>
 
           <div className={styles.field}>
-            <label htmlFor="password" className={styles.label}>
-              Contraseña
-            </label>
+            <div className={styles.labelRow}>
+              <label htmlFor="password" className={styles.label}>
+                Contraseña
+              </label>
+              <a
+                href={authHrefForReturnPath('/auth/forgot-password', searchParams.get('redirect'))}
+                className={styles.link}
+              >
+                ¿La olvidaste?
+              </a>
+            </div>
             <PasswordInput
               id="password"
               autoComplete="current-password"
@@ -127,16 +140,6 @@ export function LoginForm() {
               </span>
             )}
           </div>
-
-          <p className={styles.switch}>
-            ¿Olvidaste tu contraseña?{' '}
-            <a
-              href={authHrefForReturnPath('/auth/forgot-password', searchParams.get('redirect'))}
-              className={styles.link}
-            >
-              Recuperar
-            </a>
-          </p>
 
           <button type="submit" className={styles.submit} disabled={isSubmitting}>
             {isSubmitting ? 'Iniciando sesión...' : 'Iniciar sesión'}

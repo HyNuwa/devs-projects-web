@@ -43,7 +43,7 @@ describe('LoginForm', () => {
       'href',
       '/auth/register?redirect=%2Fmateriales%2Fingenieria-informatica%3Farchivo%3Dmaterial-2',
     );
-    expect(screen.getByRole('link', { name: 'Recuperar' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: '¿La olvidaste?' })).toHaveAttribute(
       'href',
       '/auth/forgot-password?redirect=%2Fmateriales%2Fingenieria-informatica%3Farchivo%3Dmaterial-2',
     );

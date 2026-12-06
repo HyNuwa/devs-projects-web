@@ -31,13 +31,11 @@ export default function NotFound() {
           <p className="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">
             Puede que el enlace esté mal escrito o que el material ya no esté publicado.
           </p>
-          <form
-            action="/buscar"
-            method="get"
-            role="search"
-            className="mt-7 flex max-w-2xl items-center gap-3 rounded-2xl border-2 border-foreground bg-card p-2 sm:pl-4"
-          >
-            <Search aria-hidden="true" className="hidden size-5 shrink-0 sm:block" />
+          <form action="/buscar" method="get" role="search" className="relative mt-7 max-w-2xl">
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute left-4 top-[22px] hidden size-5 sm:block"
+            />
             <label htmlFor="not-found-search" className="sr-only">
               Buscar una materia, un parcial o un tema
             </label>
@@ -46,9 +44,9 @@ export default function NotFound() {
               type="search"
               name="q"
               placeholder="Buscá una materia o un tema"
-              className={`min-h-11 min-w-0 flex-1 rounded-sm border-b border-foreground bg-card px-2 text-base placeholder:text-muted-foreground ${focusRing}`}
+              className={`min-h-16 w-full min-w-0 rounded-2xl border-2 border-foreground bg-card pl-4 pr-28 text-base placeholder:text-muted-foreground sm:pl-12 ${focusRing}`}
             />
-            <Button type="submit" className="rounded-sm">
+            <Button type="submit" className="absolute right-2 top-2 min-h-12 rounded-sm">
               Buscar
             </Button>
           </form>

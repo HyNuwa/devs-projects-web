@@ -33,3 +33,25 @@
 - Self-review: validation schemas, API payloads, rate-limit feedback and existing login/register/recovery return helpers remain intact; explicit retry callbacks are retained. Root UI e2e selectors follow the requested sentence-case sign-in action.
 - Delivery checkpoint: PR creation, final CI/review outcomes and mergeability are recorded on the PR rather than in a source commit that would immediately invalidate its own CI result. Archive is deferred until after merge, in a separate PR.
 - Risk: auth-form presentation and shared UI only; no session/security/persistence/dependency contract changes. Existing behavior is pinned by the auth, suspension, rate-limit, return-path, caller retry and full-suite checks.
+
+## 4. PR review follow-up
+
+- [x] 4.1 Give real empty-state callers contextual primary actions and compact context labels; no invented suggestion data.
+- [x] 4.2 Apply backed error cases on preview, access guard, expired session/reset, oversized upload and offline notice; document unsupported cases.
+- [x] 4.3 Remove the extra 404 field boundary, add auth eyebrows and place recovery next to its label; verify live password requirements and retain honest registration behavior.
+- [x] 4.4 Capture desktop/mobile states and viewport-height 390px shell evidence, run kero and full local checks, and publish the revised assets/Spanish PR evidence. Final CI/mergeability remains an external PR delivery checkpoint, not a self-invalidating source commit.
+
+Review constraints: same branch, no rebase, no force-push, no merge. Backend inspection confirms fixed persistent cookies (no remember-me option), registration returns to the existing destination (not a step-two route), and there is no resend-verification endpoint; no nonfunctional checkbox, continuation button or resend action will be invented.
+
+### Review verification
+
+- Observed RED: 6 failures across 4 focused files before implementing review fixes. GREEN: 147 files / 1,290 tests (`vitest run --maxWorkers=4`, 257.07s), plus focused preview, restriction, search, upload and expiry/validation tests. Production build 48.16s and typecheck pass.
+- Empty callers now own their blue primary recovery. Classifieds distinguishes actual URL filters from an unfiltered empty: no meaningless clear action. Subject contributions keep their subject context; no invented suggestion chips.
+- Real error integration: metadata/preview retry plus download, access-guard denial plus home, expired-session sign-in arrival preserving the safe destination, known invalid/expired reset-token messages plus new recovery, removable rejected oversized files preserving other fields, and the existing real account-restriction notice plus Normas. An unrelated 400 validation response does not masquerade as token expiry.
+- Offline notice is a bottom bar in document flow, not a fixed overlay: it intrinsically reserves space, clears mobile navigation and preserves entered text through offline/online events. No new autosave claim or draft-storage mechanism.
+- Password requirements: all five checks update live, with check icons and computed green `rgb(19, 98, 73)`; verified at both widths and in tests. No backend option supports a remember-me selector, required norms acceptance or mandatory step-two route; those controls are not invented. No resend-verification endpoint exists; the PR explicitly lists that unsupported action.
+- Kero review: 30 samples at 1440x900 / 390x844, 0/887 text contrast failures, 0/55 control contrast failures, 0/493 small targets, zero horizontal overflow. The 22 core samples contain no text below 14px. Supplemental real classifieds/experiences pages retain 41 inherited sub-14px text advisories in surrounding copy/filters, not in new state content. Two inherited hard failures in experiences (a low-contrast label and a search field boundary) were corrected narrowly, without recomposing that page.
+- Mobile viewport proof: BottomBar top 783px, bottom 844px; footer bottom <783px on both 404 and state examples, with the complete wave visible. The bar's mid-document position in a full-page screenshot is a capture artifact, not page positioning.
+- Upload/preview before images come from an isolated source snapshot of `16aa7ff`, using the same temporary diagnostic routes and disconnected API, without real credentials, a database or invented public records. All temporary workspace routes were removed before build.
+- Updated evidence is a normal child commit on the same orphan assets branch: `a01e13a0f14d28c1bce572bbe996756ae8cff0e8`. No screenshot enters the product branch. No rebase, force-push, merge or approval.
+- Rollback boundary: this review commit can be reverted independently, restoring the already delivered `16aa7ff` candidate; tests/docs stay with their behavior. Risk: session-arrival presentation and shared UI only; authorization, cookie policy, validation, persisted data and draft storage are unchanged.

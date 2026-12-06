@@ -123,7 +123,7 @@ describe('ExperienceTabs', () => {
     const { container } = render(<ExperienceTabs code="06" state={stateOf()} subject={subject} />);
     await screen.findByText('Todavía no hay experiencias de este tipo.');
     expect(container.querySelector('img')?.getAttribute('src')).toContain('gato-escribe');
-    expect(screen.getByRole('link', { name: 'Escribir la primera experiencia' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Escribir la primera' })).toHaveAttribute(
       'href',
       '/materias/06/resenar',
     );

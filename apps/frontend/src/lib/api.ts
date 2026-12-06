@@ -32,7 +32,7 @@ api.interceptors.response.use(
       window.location.pathname !== '/auth/login' &&
       !requestPath.startsWith('/auth/')
     ) {
-      redirectToLogin();
+      redirectToLogin(true);
     }
     // An access token issued before a suspensión still reaches the API, which refuses
     // every write: close that session.

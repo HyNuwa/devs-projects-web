@@ -530,6 +530,7 @@ function ExperienceList({
       {!busy && !failed && list.items.length === 0 ? (
         <EmptyState
           illustration="experiences"
+          context="EXPERIENCIAS DE LA MATERIA"
           heading={
             filterActive
               ? 'Ninguna experiencia coincide con estos filtros.'
@@ -538,12 +539,10 @@ function ExperienceList({
           description="La primera experiencia ayuda a quienes vienen después."
           action={
             filterActive ? (
-              <Button onClick={onClearFilters} variant="outline">
-                Limpiar filtros
-              </Button>
+              <Button onClick={onClearFilters}>Limpiar filtros</Button>
             ) : (
               <Button asChild>
-                <Link href={writeHref}>Escribir la primera experiencia</Link>
+                <Link href={writeHref}>Escribir la primera</Link>
               </Button>
             )
           }

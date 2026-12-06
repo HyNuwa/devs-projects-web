@@ -111,7 +111,7 @@ export function SubjectSearch({
   return (
     <div className="relative">
       <form
-        className="flex min-h-[3.25rem] items-center gap-3 rounded-xl border-[1.5px] border-foreground bg-card p-1.5 pl-4 shadow-none"
+        className="relative"
         onSubmit={(event) => {
           event.preventDefault();
           const first = items[activeIndex] ?? items[0];
@@ -119,7 +119,10 @@ export function SubjectSearch({
         }}
         role="search"
       >
-        <Search aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+        <Search
+          aria-hidden="true"
+          className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
+        />
         <input
           aria-activedescendant={
             showList && activeIndex >= 0 && items[activeIndex]
@@ -131,7 +134,7 @@ export function SubjectSearch({
           aria-expanded={showList}
           aria-label="Buscá una materia"
           autoComplete="off"
-          className="min-h-11 min-w-0 flex-1 border-none bg-transparent font-sans text-[0.9375rem] font-medium text-foreground outline-none placeholder:text-muted-foreground"
+          className="min-h-[60px] w-full min-w-0 rounded-xl border-[1.5px] border-foreground bg-card pl-12 pr-28 font-sans text-[0.9375rem] font-medium text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
           onChange={(event) => {
             setQuery(event.target.value);
             setGlobal(false);
@@ -161,7 +164,7 @@ export function SubjectSearch({
             Buscando materias…
           </span>
         ) : null}
-        <Button className="shrink-0" type="submit">
+        <Button className="absolute right-2 top-2" type="submit">
           Buscar
         </Button>
       </form>

@@ -35,3 +35,21 @@ The not-found page SHALL show the map cat, the concept's two-tone heading, a lab
 #### Scenario: Search from an unknown route
 - **WHEN** a visitor submits a search on the 404 page
 - **THEN** its query is passed to `/buscar` and Materias, Experiencias, Clasificados and Inicio remain directly reachable
+
+### Requirement: Contextual empty-state recovery
+Empty states SHALL use primary blue actions appropriate to their real screen: materia browsing for a generic empty collection, uploading for an empty search, subject-scoped experience/resource creation, removing actual classifieds filters, and uploading from submissions. A compact context label SHALL be shown where useful; suggestion chips SHALL require actual suggestion data.
+
+#### Scenario: Filtered classifieds has no matches
+- **WHEN** a filtered classifieds request returns no results
+- **THEN** the primary action removes the applied URL filters and a secondary publishing action remains available
+
+### Requirement: Backed error recovery
+The UI SHALL offer real retry/download actions for preview failures, a home action for role denial, sign-in for an expired session without clearing existing drafts, a new password-recovery request after reset-token expiry, and inline removal of an oversized rejected upload. An offline notice SHALL reserve space, respect mobile navigation and not erase entered form values. Unsupported resend-verification operations SHALL NOT be offered.
+
+#### Scenario: Oversized upload is removed
+- **WHEN** a visitor selects a file exceeding the actual upload limit and removes the rejected file
+- **THEN** its inline error and identity disappear, no file is uploaded, and the rest of the form remains intact
+
+#### Scenario: Session expires during a write
+- **WHEN** an authenticated write is refused with 401
+- **THEN** sign-in explains that the session expired, retains the safe return destination and leaves any existing draft storage untouched

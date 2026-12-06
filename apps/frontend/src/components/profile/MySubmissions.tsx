@@ -450,7 +450,7 @@ export function MySubmissions() {
         {state.status === 'error' ? (
           <ErrorState
             action={
-              <Button onClick={reload} size="sm" variant="outline">
+              <Button onClick={reload} size="sm">
                 Reintentar
               </Button>
             }
@@ -461,8 +461,9 @@ export function MySubmissions() {
         {state.status === 'ready' && state.submissions.length === 0 ? (
           <EmptyState
             illustration="submissions"
+            context="MIS ENVÍOS"
             action={
-              <Button asChild size="sm">
+              <Button asChild>
                 <Link href="/materiales/nuevo">Subir material</Link>
               </Button>
             }

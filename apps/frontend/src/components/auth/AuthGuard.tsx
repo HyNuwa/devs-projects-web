@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/stores/authStore';
 import { Role } from '@/types/auth';
 import { loginHrefForCurrentLocation } from '@/lib/auth-return-path';
+import { ErrorState, LoadingState } from '@/components/ui/shadcn';
 
 interface AuthGuardProps {
   children: React.ReactNode;
@@ -23,11 +24,7 @@ export function AuthGuard({ children, allowedRoles }: AuthGuardProps) {
   }, [isLoading, user, router]);
 
   if (isLoading) {
-    return (
-      <div style={centerStyle}>
-        <div style={spinnerStyle} />
-      </div>
-    );
+    return <LoadingState heading="Comprobando tu sesión" />;
   }
 
   if (!user) {
@@ -36,30 +33,14 @@ export function AuthGuard({ children, allowedRoles }: AuthGuardProps) {
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {
     return (
-      <div style={centerStyle}>
-        <h2>Acceso denegado</h2>
-        <p>No tienes permisos para acceder a esta página.</p>
-      </div>
+      <ErrorState
+        kind="permission"
+        context="SIN PERMISO"
+        heading="Acceso denegado"
+        description="No tienes permisos para acceder a esta página."
+      />
     );
   }
 
   return <>{children}</>;
 }
-
-const centerStyle: React.CSSProperties = {
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  justifyContent: 'center',
-  minHeight: '200px',
-  gap: '1rem',
-};
-
-const spinnerStyle: React.CSSProperties = {
-  width: 40,
-  height: 40,
-  border: '4px solid #e0e0e0',
-  borderTopColor: 'var(--primary, #2196F3)',
-  borderRadius: '50%',
-  animation: 'spin 0.8s linear infinite',
-};

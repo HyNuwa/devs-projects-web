@@ -16,6 +16,9 @@ it('offers a map cat, native search and only existing suggested destinations', (
   const form = screen.getByRole('search');
   expect(form).toHaveAttribute('action', '/buscar');
   expect(form).toHaveAttribute('method', 'get');
+  expect(form).not.toHaveClass('border-2');
+  expect(screen.getByRole('searchbox')).toHaveClass('border-2');
+  expect(screen.getByRole('searchbox')).not.toHaveClass('border-b');
   expect(
     screen.getByRole('searchbox', { name: 'Buscar una materia, un parcial o un tema' }),
   ).toHaveAttribute('name', 'q');

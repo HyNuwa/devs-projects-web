@@ -21,3 +21,13 @@ Shared panel rendering affects many routes: retain existing props and alert/stat
 ## Verification
 
 Observe focused RED then GREEN for password controls, registration requirements, shared actions/cats/retry and 404 search. Retain round-trip, rate-limit and appeal tests. Run frontend lint, typecheck, tests, token/asset checks and production build. Capture before/after and concept comparisons at 1440x900 and 390x844; run kero checks on changed pages and shared state cases with only the body grid temporarily removed. Screenshots stay outside the repository, published on an orphan assets branch. Wait for green CI and mergeability without merging.
+
+## Review refinement
+
+Contextual empty states use explicit caller-owned primary actions, not the generic fallback as a substitute for integration. Search leads to upload; subject experiences/resources preserve the materia in write/upload routes; classifieds clears its actual URL filters and keeps a secondary publish link; submissions leads to upload. Context labels are optional and compact.
+
+Represent only backed failures: preview failure keeps download and a real retry; role denial links home; a refused authenticated request marks the sign-in arrival as expired without clearing existing drafts or promising storage the form lacks; reset-token rejection links to password recovery. No resend-verification endpoint exists, so verification expiry keeps real login/browse recovery and is listed as unsupported for resend. An oversized upload remains rejected, shows file identity and can be removed without sending it. A shared offline bar listens to browser connectivity, stays in document flow at the page bottom and pads clear of mobile navigation, rather than floating over a form.
+
+The 404 uses the same single outlined input/overlaid submit pattern already used in classifieds, avoiding an extra underline solely to appease a boundary heuristic. Auth eyebrows follow the pinned concept, with accessible text sizes. The real registration flow returns to the preserved destination, so its button remains Crear cuenta without a fictitious step-two arrow.
+
+The existing backend does support account muting: its actual restriction notice keeps the real message/reason and adds a Normas destination. Only known invalid/expired reset-token responses transition to recovery; other 400 validations retain the form. While checking other outlined search boxes, the experiences search received the same single-field boundary treatment as 404, and one existing low-contrast label was corrected; no search logic or page composition changed.

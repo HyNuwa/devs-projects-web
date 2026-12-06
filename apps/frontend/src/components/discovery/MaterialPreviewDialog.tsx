@@ -123,9 +123,12 @@ function PreviewFallback({
 }) {
   return (
     <div
-      className="mx-auto flex w-full max-w-md flex-col items-center text-center"
+      className="mx-auto flex w-full max-w-md flex-col items-center rounded-2xl border-[1.5px] border-foreground bg-card p-6 text-center"
       data-slot="material-preview-fallback"
     >
+      <p className="mb-4 text-sm font-extrabold uppercase tracking-[0.12em] text-muted-foreground">
+        VISTA PREVIA · NO DISPONIBLE
+      </p>
       <TriangleAlert aria-hidden="true" className="size-10 text-primary" strokeWidth={1.6} />
       <h2 className="mt-4 text-balance font-sans text-2xl font-bold leading-tight text-foreground sm:text-3xl">
         {title}
@@ -133,7 +136,7 @@ function PreviewFallback({
       <p className="mt-3 text-pretty text-sm leading-relaxed text-secondary-foreground">
         {description}
       </p>
-      <p className="mt-5 flex max-w-full items-center gap-2 border border-border bg-background px-3 py-2 text-sm text-foreground">
+      <p className="mt-5 flex max-w-full items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground">
         <FileText aria-hidden="true" className="size-4 shrink-0 text-primary" strokeWidth={1.8} />
         <span className="min-w-0 truncate font-bold">{identity.title}</span>
         {identity.fileType ? (
@@ -143,17 +146,17 @@ function PreviewFallback({
         ) : null}
       </p>
       <div className="mt-5 flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:justify-center">
-        <Button asChild>
+        {onRetry ? (
+          <Button onClick={onRetry} aria-label="Reintentar vista previa">
+            Reintentar
+          </Button>
+        ) : null}
+        <Button asChild variant="outline">
           <a href={identity.downloadHref} rel="noreferrer">
             <Download aria-hidden="true" className="size-4" strokeWidth={1.8} />
             Descargar archivo
           </a>
         </Button>
-        {onRetry ? (
-          <Button onClick={onRetry} variant="outline">
-            Reintentar vista previa
-          </Button>
-        ) : null}
       </div>
     </div>
   );
@@ -294,6 +297,7 @@ function PreviewRegion({
   materialState,
   onPreviewError,
   onRetry,
+  onRetryMaterial,
   previewFailed,
 }: {
   attempt: number;
@@ -302,6 +306,7 @@ function PreviewRegion({
   materialState: MaterialState;
   onPreviewError: () => void;
   onRetry: () => void;
+  onRetryMaterial: () => void;
   previewFailed: boolean;
 }) {
   if (materialState.status === 'loading') {
@@ -314,6 +319,7 @@ function PreviewRegion({
         identity={identity}
         description="No pudimos obtener una fuente de vista previa. Todavía podés descargar el archivo."
         title="Vista previa no disponible"
+        onRetry={onRetryMaterial}
       />
     );
   }
@@ -352,6 +358,7 @@ function PreviewRegion({
             : 'Este material no tiene una vista previa disponible. Podés descargar el archivo para abrirlo en tu dispositivo.'
         }
         title="Vista previa no disponible"
+        onRetry={onRetryMaterial}
       />
     );
   }
@@ -424,6 +431,7 @@ export function MaterialPreviewDialog({
   );
   const [communityRequest, setCommunityRequest] = useState(0);
   const [attempt, setAttempt] = useState(0);
+  const [materialAttempt, setMaterialAttempt] = useState(0);
 
   useEffect(() => {
     if (!open) return;
@@ -442,7 +450,7 @@ export function MaterialPreviewDialog({
     return () => {
       cancelled = true;
     };
-  }, [file.id, open]);
+  }, [file.id, open, materialAttempt]);
 
   useEffect(() => {
     if (!open || !user) return;
@@ -716,6 +724,10 @@ export function MaterialPreviewDialog({
                   setAttempt((value) => value + 1);
                 }}
                 previewFailed={previewFailed}
+                onRetryMaterial={() => {
+                  setMaterialState({ status: 'loading' });
+                  setMaterialAttempt((value) => value + 1);
+                }}
               />
             </section>
 

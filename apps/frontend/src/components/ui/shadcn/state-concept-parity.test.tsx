@@ -7,6 +7,11 @@ import { EmptyState, ErrorState, ConnectionNotice } from './state';
 afterEach(cleanup);
 
 describe('illustrated shared states', () => {
+  it('uses a primary action and can show a compact context label', () => {
+    render(<EmptyState context="BÚSQUEDA" />);
+    expect(screen.getByText('BÚSQUEDA')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Explorar materias' })).toHaveClass('bg-primary');
+  });
   it.each([
     ['empty', 'gato-mochila-vacia'],
     ['search', 'gato-idea'],

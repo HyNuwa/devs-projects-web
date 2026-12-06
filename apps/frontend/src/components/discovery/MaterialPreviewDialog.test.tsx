@@ -155,6 +155,21 @@ describe('MaterialPreviewDialog', () => {
     );
   });
 
+  it('retries unavailable metadata while keeping the real download destination', async () => {
+    vi.mocked(getPublicMaterial).mockRejectedValueOnce(new Error('Network unavailable'));
+    const user = userEvent.setup();
+    render(<DialogFixture />);
+    const heading = await screen.findByRole('heading', { name: 'Vista previa no disponible' });
+    const fallback = heading.closest('[data-slot="material-preview-fallback"]') as HTMLElement;
+    expect(within(fallback).getByRole('link', { name: 'Descargar archivo' })).toHaveAttribute(
+      'href',
+      'http://localhost:3001/api/v1/materials/material-2/download',
+    );
+    await user.click(within(fallback).getByRole('button', { name: 'Reintentar vista previa' }));
+    await waitFor(() => expect(getPublicMaterial).toHaveBeenCalledTimes(2));
+    expect(await screen.findByTestId('suggest-correction')).toBeInTheDocument();
+  });
+
   it('shows the actual author and navigates adjacent results without changing filters', async () => {
     const onNavigate = vi.fn();
     render(

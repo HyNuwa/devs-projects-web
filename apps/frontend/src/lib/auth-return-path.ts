@@ -46,8 +46,8 @@ export function loginHrefForCurrentLocation(): string {
 }
 
 /** Hard navigation to login that keeps the current same-origin location as the return path. */
-export function redirectToLogin(): void {
-  window.location.href = loginHrefForCurrentLocation();
+export function redirectToLogin(expired = false): void {
+  window.location.href = `${loginHrefForCurrentLocation()}${expired ? '&expired=1' : ''}`;
 }
 
 /**

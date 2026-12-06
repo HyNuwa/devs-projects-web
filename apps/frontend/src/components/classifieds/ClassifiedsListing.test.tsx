@@ -66,6 +66,28 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
+it('gives a filtered empty a primary filter reset and a real secondary publishing action', async () => {
+  mockEmptyResponses();
+  render(<ClassifiedsListing />);
+  const empty = (await screen.findByText('No hay avisos con estos filtros.')).closest('section')!;
+  expect(within(empty).getByRole('link', { name: 'Quitar filtros' })).toHaveAttribute(
+    'href',
+    '/clasificados',
+  );
+  expect(within(empty).getByRole('link', { name: 'Publicar algo' }).getAttribute('href')).toContain(
+    '/auth/login?redirect=',
+  );
+});
+
+it('does not offer a meaningless filter reset when no filters are applied', async () => {
+  nav.params = new URLSearchParams();
+  mockEmptyResponses();
+  render(<ClassifiedsListing />);
+  const empty = (await screen.findByText('No hay avisos con estos filtros.')).closest('section')!;
+  expect(within(empty).queryByRole('link', { name: 'Quitar filtros' })).not.toBeInTheDocument();
+  expect(within(empty).getByRole('link', { name: 'Publicar algo' })).toHaveClass('bg-primary');
+});
+
 function mockFailedNoticeList() {
   const recovery = Promise.withResolvers<{ data: { items: []; nextOffset: null } }>();
   const list = vi

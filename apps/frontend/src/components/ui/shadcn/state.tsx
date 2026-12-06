@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { LoaderCircle, WifiOff } from 'lucide-react';
+import { FileWarning, LoaderCircle, ShieldAlert, WifiOff } from 'lucide-react';
 
 import { Illustration } from '@/components/home/home-ui';
 import { Button } from './button';
@@ -9,6 +9,7 @@ import { cn } from './utils';
 type StatePanelProps = React.ComponentProps<'section'> & {
   action?: React.ReactNode;
   description?: React.ReactNode;
+  context?: string;
   heading: React.ReactNode;
   icon: React.ReactNode;
   status: 'empty' | 'error' | 'loading';
@@ -18,6 +19,7 @@ function StatePanel({
   action,
   className,
   description,
+  context,
   heading,
   icon,
   status,
@@ -34,10 +36,20 @@ function StatePanel({
       )}
       {...props}
     >
+      {context && status !== 'error' ? (
+        <p className="text-sm font-extrabold uppercase tracking-[0.12em] text-muted-foreground">
+          {context}
+        </p>
+      ) : null}
       <span aria-hidden="true" data-status-icon className="shrink-0">
         {icon}
       </span>
       <div className="grid min-w-0 gap-2">
+        {context && status === 'error' ? (
+          <p className="text-sm font-extrabold uppercase tracking-[0.12em] text-muted-foreground">
+            {context}
+          </p>
+        ) : null}
         <h2 className="text-balance font-sans text-xl font-extrabold tracking-[-0.025em] text-card-foreground">
           {heading}
         </h2>
@@ -102,7 +114,7 @@ export function EmptyState({
       description={description}
       action={
         action ?? (
-          <Button asChild variant="outline">
+          <Button asChild>
             <Link href="/universidades">Explorar materias</Link>
           </Button>
         )
@@ -117,19 +129,36 @@ export function ErrorState({
   heading = 'No pudimos cargar esto',
   description = 'Revisá tu conexión y probá de nuevo en un rato.',
   action,
+  kind = 'server',
+  context = kind === 'server'
+    ? 'ERROR DEL SERVIDOR'
+    : kind === 'permission'
+      ? 'SIN PERMISO'
+      : 'VISTA PREVIA · NO DISPONIBLE',
   ...props
-}: PublicStateProps) {
+}: PublicStateProps & { kind?: 'server' | 'permission' | 'preview' }) {
   return (
     <StatePanel
       aria-live="assertive"
       className={className}
       icon={
-        <Illustration className="h-32 w-32 object-contain" name="gatoDesenchufado" sizes="128px" />
+        kind === 'server' ? (
+          <Illustration
+            className="h-32 w-32 object-contain"
+            name="gatoDesenchufado"
+            sizes="128px"
+          />
+        ) : kind === 'permission' ? (
+          <ShieldAlert className="size-12 text-link" />
+        ) : (
+          <FileWarning className="size-12 text-link" />
+        )
       }
       role="alert"
       status="error"
       heading={heading}
       description={description}
+      context={context}
       action={
         action ?? (
           <Button asChild variant="outline">

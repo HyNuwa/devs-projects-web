@@ -13,12 +13,16 @@ import {
 } from 'lucide-react';
 
 import { Illustration } from '@/components/home/home-ui';
+import { SectionEyebrow } from '@/components/home/home-ui';
 import styles from './AuthPresentation.module.css';
 
 export function AuthHero({ registration = false }: { registration?: boolean }) {
   return (
     <aside className={styles.hero}>
       <div className={styles.heroIntro}>
+        <SectionEyebrow className="mb-4 text-sm">
+          {registration ? 'PASO 1 DE 3' : 'COMUNIDAD FI · UNJU'}
+        </SectionEyebrow>
         <h1 className={styles.heroTitle}>
           {registration ? (
             <>

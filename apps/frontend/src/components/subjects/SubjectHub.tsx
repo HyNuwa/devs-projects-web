@@ -226,7 +226,7 @@ export function SubjectHub({ code }: { code: string }) {
           action={
             <div className="flex flex-wrap justify-center gap-3">
               <Button onClick={() => setAttempt((value) => value + 1)}>Reintentar</Button>
-              <Button asChild variant="outline">
+              <Button asChild>
                 <Link href="/universidades">Volver a materias</Link>
               </Button>
             </div>
@@ -427,10 +427,7 @@ export function SubjectHub({ code }: { code: string }) {
               ) : currentMaterials.status === 'error' ? (
                 <ErrorState
                   action={
-                    <Button
-                      onClick={() => setMaterialsAttempt((value) => value + 1)}
-                      variant="outline"
-                    >
+                    <Button onClick={() => setMaterialsAttempt((value) => value + 1)}>
                       Reintentar
                     </Button>
                   }
@@ -440,16 +437,25 @@ export function SubjectHub({ code }: { code: string }) {
               ) : currentMaterials.items.length === 0 ? (
                 query ? (
                   <EmptyState
-                    illustration="materials"
+                    illustration="search"
+                    context="BÚSQUEDA"
+                    action={
+                      <Button asChild>
+                        <Link href={uploadHref}>¿Lo tenés? Subilo</Link>
+                      </Button>
+                    }
                     description="Probá con otras palabras o borrá la búsqueda para ver todos."
                     heading={`No encontramos materiales para «${query}»`}
                   />
                 ) : (
                   <EmptyState
                     illustration="materials"
+                    context="RECURSOS DE LA MATERIA"
                     action={
-                      <Button asChild variant="outline">
-                        <Link href={uploadHref}>Subir material</Link>
+                      <Button asChild>
+                        <Link href={uploadHref}>
+                          {resourceType === 'FINAL' ? 'Subir un final' : 'Subir material'}
+                        </Link>
                       </Button>
                     }
                     description={
