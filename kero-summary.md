@@ -1,54 +1,34 @@
-# Kero audit
+# Review follow-up Kero results
 
-48 state/viewport combinations.
+Baseline frontend: `7d7058c3d732c1e59bb63ad9e9182122848f9b87`. Current implementation: PR 227 review follow-up.
 
-| Screen | Low text contrast / measured | Low control contrast / measured | Small targets | Overflow |
-|---|---:|---:|---:|---:|
-| MenuAvatar 1440 | 0/12 | 0/0 | 0 | 0 |
-| Perfil 1440 | 0/62 | 0/0 | 0 | 0 |
-| PerfilPersonalizado 1440 | 0/45 | 0/0 | 0 | 0 |
-| Configuracion 1440 | 0/45 | 0/0 | 0 | 0 |
-| TuProgreso 1440 | 0/163 | 0/0 | 0 | 0 |
-| MisAportes 1440 | 0/80 | 0/0 | 0 | 0 |
-| Configuracion-publico 1440 | 0/78 | 0/0 | 0 | 0 |
-| Configuracion-estudios 1440 | 0/40 | 0/1 | 0 | 0 |
-| Configuracion-solicitudes 1440 | 0/37 | 0/0 | 0 | 0 |
-| Perfil-empty 1440 | 0/45 | 0/0 | 0 | 0 |
-| TuProgreso-empty 1440 | 0/156 | 0/0 | 0 | 0 |
-| MisAportes-empty 1440 | 0/59 | 0/0 | 0 | 0 |
-| MenuAvatar-error 1440 | 0/12 | 0/0 | 0 | 0 |
-| Perfil-error 1440 | 0/24 | 0/0 | 0 | 0 |
-| Configuracion-error 1440 | 0/37 | 0/0 | 0 | 0 |
-| TuProgreso-error 1440 | 0/24 | 0/0 | 0 | 0 |
-| MisAportes-error 1440 | 0/37 | 0/0 | 0 | 0 |
-| Perfil-signedout 1440 | 0/61 | 0/0 | 0 | 0 |
-| PerfilPersonalizado-signedout 1440 | 0/45 | 0/0 | 0 | 0 |
-| Configuracion-signedout 1440 | 0/21 | 0/2 | 0 | 0 |
-| TuProgreso-signedout 1440 | 0/23 | 0/0 | 0 | 0 |
-| MisAportes-signedout 1440 | 0/21 | 0/2 | 0 | 0 |
-| MenuAvatar-signedout 1440 | 0/23 | 0/0 | 0 | 0 |
-| MenuAvatar 390 | 0/14 | 0/1 | 0 | 0 |
-| Perfil 390 | 0/60 | 0/1 | 0 | 0 |
-| PerfilPersonalizado 390 | 0/43 | 0/1 | 0 | 0 |
-| Configuracion 390 | 0/42 | 0/1 | 0 | 0 |
-| TuProgreso 390 | 0/160 | 0/1 | 0 | 0 |
-| MisAportes 390 | 0/77 | 0/1 | 0 | 0 |
-| Configuracion-publico 390 | 0/75 | 0/1 | 0 | 0 |
-| Configuracion-estudios 390 | 0/37 | 0/2 | 0 | 0 |
-| Configuracion-solicitudes 390 | 0/34 | 0/1 | 0 | 0 |
-| Perfil-empty 390 | 0/43 | 0/1 | 0 | 0 |
-| TuProgreso-empty 390 | 0/153 | 0/1 | 0 | 0 |
-| MisAportes-empty 390 | 0/56 | 0/1 | 0 | 0 |
-| MenuAvatar-error 390 | 0/14 | 0/1 | 0 | 0 |
-| Perfil-error 390 | 0/22 | 0/1 | 0 | 0 |
-| Configuracion-error 390 | 0/34 | 0/1 | 0 | 0 |
-| TuProgreso-error 390 | 0/22 | 0/1 | 0 | 0 |
-| MisAportes-error 390 | 0/34 | 0/1 | 0 | 0 |
-| Perfil-signedout 390 | 0/60 | 0/0 | 0 | 0 |
-| PerfilPersonalizado-signedout 390 | 0/44 | 0/0 | 0 | 0 |
-| Configuracion-signedout 390 | 0/20 | 0/2 | 0 | 0 |
-| TuProgreso-signedout 390 | 0/22 | 0/0 | 0 | 0 |
-| MisAportes-signedout 390 | 0/20 | 0/2 | 0 | 0 |
-| MenuAvatar-signedout 390 | 0/22 | 0/0 | 0 | 0 |
-| PerfilPersonalizado-poblado 1440 | 0/78 | 0/0 | 0 | 0 |
-| PerfilPersonalizado-poblado 390 | 0/76 | 0/1 | 0 | 0 |
+20 screen/state/viewport combinations. Body/profile grid disabled only during measurement. Native focus/state walkers sampled on the six primary screen/viewport combinations (40-control cap); variants are static. General console errors were not exhaustively audited; page exceptions were listened for.
+
+| Screen/state | Viewport | Text faults / measured | Control faults / measured | State faults / measured | Missing focus / walked | Small targets | Overflow |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Perfil | 1440x900 | 0/105 | 0/0 | 0/63 | 0/3 | 0 | 0 |
+| MisAportes | 1440x900 | 0/122 | 0/1 | 0/79 | 0/3 | 0 | 0 |
+| Perfil | 390x844 | 0/103 | 0/1 | 0/61 | 0/9 | 0 | 0 |
+| MisAportes | 390x844 | 0/119 | 0/2 | 0/79 | 0/6 | 0 | 0 |
+| Perfil-visitor | 1440x900 | 0/101 | 0/0 | Not measured | Not measured | 0 | 0 |
+| Perfil-empty | 1440x900 | 0/45 | 0/0 | Not measured | Not measured | 0 | 0 |
+| Perfil-error | 1440x900 | 0/24 | 0/0 | Not measured | Not measured | 0 | 0 |
+| MisAportes-empty | 1440x900 | 0/55 | 0/0 | Not measured | Not measured | 0 | 0 |
+| MisAportes-error | 1440x900 | 0/37 | 0/0 | Not measured | Not measured | 0 | 0 |
+| MisAportes-signedout | 1440x900 | 0/21 | 0/2 | Not measured | Not measured | 0 | 0 |
+| Perfil-visitor | 390x844 | 0/100 | 0/0 | Not measured | Not measured | 0 | 0 |
+| Perfil-empty | 390x844 | 0/44 | 0/0 | Not measured | Not measured | 0 | 0 |
+| Perfil-error | 390x844 | 0/23 | 0/0 | Not measured | Not measured | 0 | 0 |
+| MisAportes-empty | 390x844 | 0/52 | 0/1 | Not measured | Not measured | 0 | 0 |
+| MisAportes-error | 390x844 | 0/34 | 0/1 | Not measured | Not measured | 0 | 0 |
+| MisAportes-signedout | 390x844 | 0/20 | 0/2 | Not measured | Not measured | 0 | 0 |
+| PerfilPersonalizado | 1440x900 | 0/126 | 0/0 | 0/69 | 0/3 | 0 | 0 |
+| PerfilPersonalizado-visitor | 1440x900 | 0/122 | 0/0 | Not measured | Not measured | 0 | 0 |
+| PerfilPersonalizado | 390x844 | 0/124 | 0/1 | 0/67 | 0/8 | 0 | 0 |
+| PerfilPersonalizado-visitor | 390x844 | 0/121 | 0/0 | Not measured | Not measured | 0 | 0 |
+
+Totals: `{"combinations": 20, "texts": 1498, "lowText": 0, "controls": 11, "lowControls": 0, "states": 418, "lowStates": 0, "focusWalked": 32, "missingFocus": 0, "pageExceptions": 0}`
+
+The rejected-material file input received a visible navy boundary and focus ring after the control-contrast rule flagged the borderless control. Warnings remain listed in JSON (inherited small navigation text, spacing/radii, short card lines and heading balance); they are not presented as zero. Public badges show no earned dates; edition labels are existing badge names. Mobile public avatars measured 72x72, desktop 136x136.
+
+The original implementation report is retained in the assets branch history at 916b0d5b5c39c7ab87c47c66fd9c555d4650871e; its 48 combinations are not counted as current follow-up proof.
