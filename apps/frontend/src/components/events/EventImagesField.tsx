@@ -109,13 +109,13 @@ export function EventImagesField({
                 src={image.url}
               />
               {index === 0 ? (
-                <span className="absolute bottom-2 left-2 rounded-[7px] bg-foreground px-2 py-0.5 font-sans text-[0.6875rem] font-extrabold text-background">
+                <span className="absolute bottom-2 left-2 rounded-[7px] bg-foreground px-2 py-0.5 font-sans text-sm font-extrabold text-background">
                   Portada
                 </span>
               ) : null}
               <button
                 aria-label={`Quitar imagen ${index + 1}`}
-                className="absolute top-1.5 right-1.5 grid size-8 place-items-center rounded-full border-[1.5px] border-foreground bg-card text-foreground focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+                className="absolute top-1.5 right-1.5 grid size-11 place-items-center rounded-full border-[1.5px] border-foreground bg-card text-foreground focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
                 disabled={disabled}
                 onClick={() => remove(index)}
                 type="button"
@@ -128,14 +128,14 @@ export function EventImagesField({
         {value.length < MAX_EVENT_IMAGES ? (
           <label
             className={cn(
-              'flex size-[84px] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-primary/45 bg-secondary font-sans text-[0.71875rem] font-extrabold text-primary focus-within:ring-[3px] focus-within:ring-ring',
+              'flex size-[84px] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-primary bg-secondary font-sans text-sm font-extrabold text-primary focus-within:ring-[3px] focus-within:ring-ring',
               disabled && 'cursor-not-allowed opacity-50',
             )}
           >
             <input
               accept={EVENT_IMAGE_TYPES.join(',')}
               aria-label="Agregar imagen"
-              className="sr-only"
+              className="sr-only appearance-auto"
               disabled={disabled}
               multiple
               onChange={add}
@@ -146,7 +146,7 @@ export function EventImagesField({
           </label>
         ) : null}
       </div>
-      <p className="max-w-[52ch] font-sans text-[0.78125rem] font-semibold leading-normal text-muted-foreground">
+      <p className="max-w-[52ch] font-sans text-sm font-semibold leading-normal text-muted-foreground">
         Cuadrada o vertical (4:5), hasta 3 imágenes. La primera es la portada. Si no subís ninguna,
         armamos una portada con el título y el color del tipo.
       </p>

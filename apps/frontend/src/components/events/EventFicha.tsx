@@ -2,6 +2,9 @@
 
 import {
   ArrowLeft,
+  CalendarDays,
+  Clock,
+  Heart,
   Bookmark,
   ExternalLink,
   MapPin,
@@ -16,7 +19,7 @@ import { useEffect, useState } from 'react';
 
 import { ReportDialog } from '@/components/moderation/ReportDialog';
 import { useToast } from '@/components/ui';
-import { Button, ErrorState, LoadingState } from '@/components/ui/shadcn';
+import { Breadcrumb, Button, ErrorState, LoadingState } from '@/components/ui/shadcn';
 import { cn } from '@/components/ui/shadcn/utils';
 import { loginHrefForReturnPath } from '@/lib/auth-return-path';
 import {
@@ -37,6 +40,8 @@ import type { EventFecha, EventFicha as Ficha } from '@/types/events';
 import { dayLabel, longDayLabel } from './calendar-month';
 import { TipoPill } from './EventCard';
 import { EventCover } from './EventCover';
+import { EventMobileDock } from './EventMobileDock';
+import { eventModalityLabels } from './event-labels';
 
 type FichaState =
   | { status: 'loading' }
@@ -44,8 +49,8 @@ type FichaState =
   | { status: 'unavailable' }
   | { status: 'error' };
 
-const eyebrow = 'font-sans text-xs font-extrabold uppercase tracking-[0.08em] text-primary';
-const sectionTitle = 'font-sans text-2xl font-extrabold uppercase tracking-[-0.04em]';
+const eyebrow = 'font-sans text-sm font-extrabold uppercase tracking-[0.08em] text-primary';
+const sectionTitle = 'text-balance font-sans text-2xl font-extrabold tracking-[-0.04em]';
 const textLink =
   'inline-flex min-h-11 items-center gap-2 font-sans text-sm font-bold text-link underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 const NEW_TAB = { rel: 'noopener noreferrer', target: '_blank' } as const;
@@ -67,6 +72,15 @@ function fechaLabel({ endsAt, startsAt }: EventFecha) {
     : `${label} al ${dayLabel(end.date)} · ${end.time}`;
 }
 
+function fechaTimeLabel({ endsAt, startsAt }: EventFecha) {
+  const start = jujuyDateParts(startsAt);
+  if (!endsAt) return start.time;
+  const end = jujuyDateParts(endsAt);
+  return end.date === start.date
+    ? `${start.time} a ${end.time}`
+    : `${start.time} al ${longDayLabel(end.date).toLowerCase()} a las ${end.time}`;
+}
+
 /** This ficha with its fecha, as a link, a sign-in return path or a share. */
 function fichaPath(id: string, dateId?: string) {
   const query = dateId ? `?${new URLSearchParams({ date: dateId })}` : '';
@@ -77,7 +91,14 @@ const interestedLabel = (count: number) => `${count} ${count === 1 ? 'interesado
 
 function Flyers({ ficha }: { ficha: Ficha }) {
   return (
-    <section aria-label="Flyers">
+    <section aria-label="Flyers" className="relative -mx-4 min-w-0 sm:mx-0">
+      <Link
+        aria-label="Volver a eventos"
+        className="absolute left-4 top-4 z-10 flex size-11 items-center justify-center rounded-xl border border-foreground bg-card outline-none focus-visible:ring-[3px] focus-visible:ring-ring sm:hidden"
+        href="/eventos"
+      >
+        <ArrowLeft aria-hidden="true" className="size-5" />
+      </Link>
       {ficha.images.length ? (
         <ul
           className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
@@ -85,22 +106,29 @@ function Flyers({ ficha }: { ficha: Ficha }) {
         >
           {ficha.images.map((image, index) => (
             <li
-              className="relative aspect-[4/5] w-full max-w-[34rem] shrink-0 snap-start overflow-hidden rounded-2xl border-[1.5px] border-foreground bg-[#EFE8DA]"
+              className="relative isolate aspect-square w-full shrink-0 snap-start overflow-hidden border-y-[1.5px] border-foreground bg-foreground sm:aspect-[10/7] sm:rounded-2xl sm:border-[1.5px]"
               key={image.path}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element -- a flyer served by the API host */}
+              {/* eslint-disable-next-line @next/next/no-img-element -- decorative copy of the API flyer */}
+              <img
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 -z-10 size-full scale-110 object-cover opacity-65 blur-2xl"
+                src={eventImageUrl(image.path)}
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element -- an API-hosted flyer must retain its complete content */}
               <img
                 alt={
                   index === 0 ? `Flyer de ${ficha.title}` : `Flyer ${index + 1} de ${ficha.title}`
                 }
-                className="absolute inset-0 size-full object-cover"
+                className="absolute inset-0 size-full object-contain"
                 src={eventImageUrl(image.path)}
               />
             </li>
           ))}
         </ul>
       ) : (
-        <div className="relative aspect-[4/5] w-full max-w-[34rem] overflow-hidden rounded-2xl border-[1.5px] border-foreground">
+        <div className="relative aspect-square w-full overflow-hidden border-y-[1.5px] border-foreground sm:aspect-[10/7] sm:rounded-2xl sm:border-[1.5px]">
           <EventCover category={ficha.category} className="absolute inset-0" title={ficha.title} />
         </div>
       )}
@@ -234,39 +262,53 @@ function FichaActions({ ficha, returnPath }: { ficha: Ficha; returnPath: string 
 
   return (
     <div className="grid gap-3">
-      <div className="grid grid-cols-2 gap-2">
-        {viewer ? (
-          <>
-            {offersInterest ? (
+      {offersInterest || (ficha.registrationUrl && !ficha.isPast) ? (
+        <EventMobileDock mode="detail" className="grid grid-cols-2 gap-2">
+          {offersInterest ? (
+            viewer ? (
               <ToggleButton
-                icon={Star}
+                icon={Heart}
                 onClick={toggleInterest}
                 pending={pending === 'interest'}
                 pressed={interest.interested}
               >
                 Me interesa
               </ToggleButton>
-            ) : null}
-            <ToggleButton
-              icon={Bookmark}
-              onClick={toggleSave}
-              pending={pending === 'save'}
-              pressed={saved}
-            >
-              Guardar
-            </ToggleButton>
-          </>
-        ) : (
-          <>
-            {offersInterest ? (
-              <SignInToggle href={signInHref} icon={Star}>
+            ) : (
+              <SignInToggle href={signInHref} icon={Heart}>
                 Me interesa
               </SignInToggle>
-            ) : null}
-            <SignInToggle href={signInHref} icon={Bookmark}>
-              Guardar
-            </SignInToggle>
-          </>
+            )
+          ) : null}
+          {ficha.registrationUrl && !ficha.isPast ? (
+            <Button asChild className={cn(!offersInterest && 'col-span-2')}>
+              <a href={ficha.registrationUrl} {...NEW_TAB}>
+                Inscribirme
+                <ExternalLink aria-hidden="true" className="size-4" />
+              </a>
+            </Button>
+          ) : null}
+        </EventMobileDock>
+      ) : null}
+      {ficha.registrationUrl && !ficha.isPast ? (
+        <p className="hidden font-sans text-sm text-muted-foreground min-[900px]:block">
+          Te lleva al formulario del organizador. DevsProject no toma inscripciones.
+        </p>
+      ) : null}
+      <div className="grid grid-cols-2 gap-2">
+        {viewer ? (
+          <ToggleButton
+            icon={Bookmark}
+            onClick={toggleSave}
+            pending={pending === 'save'}
+            pressed={saved}
+          >
+            Guardar
+          </ToggleButton>
+        ) : (
+          <SignInToggle href={signInHref} icon={Bookmark}>
+            Guardar
+          </SignInToggle>
         )}
         <Button onClick={share} variant="outline">
           <Share2 aria-hidden="true" className="size-4" strokeWidth={2} />
@@ -275,7 +317,7 @@ function FichaActions({ ficha, returnPath }: { ficha: Ficha; returnPath: string 
         {viewer?.isAuthor ? (
           <Button asChild variant="outline">
             <Link href={`/eventos/${encodeURIComponent(ficha.id)}/editar`}>
-              <Pencil aria-hidden="true" className="size-4" strokeWidth={2} />
+              <Pencil aria-hidden="true" className="size-4" />
               Editar
             </Link>
           </Button>
@@ -298,6 +340,18 @@ function FichaActions({ ficha, returnPath }: { ficha: Ficha; returnPath: string 
           </p>
         ) : null}
       </div>
+      <section
+        aria-label="Ubicación del evento"
+        className="hidden gap-2 border-t border-line pt-4 min-[900px]:grid"
+      >
+        <h3 className={eyebrow}>Dónde</h3>
+        <p className="text-base font-extrabold">
+          {ficha.place ? `${ficha.faculty.shortName} · ${ficha.place}` : 'Modalidad virtual'}
+        </p>
+        <p className="text-sm text-muted-foreground">
+          {ficha.faculty.name} · {ficha.faculty.universityName}
+        </p>
+      </section>
       {viewer?.isAuthor ? null : (
         <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3">
           <ReportDialog
@@ -356,52 +410,105 @@ function FichaContent({ dateId, ficha }: { dateId?: string; ficha: Ficha }) {
   const price = ficha.isFree ? 'Gratis' : ficha.priceNote;
   const shownFecha = ficha.selectedDate ?? ficha.lastDate;
   const fechaHeading = ficha.isPast ? 'Ya pasó' : 'Esta fecha';
+  const words = ficha.title.split(' ');
+  const lastWord = words.pop();
 
   return (
-    <section className="page-container grid gap-6 py-7 sm:py-10">
-      <nav aria-label="Ruta de eventos">
-        <Link className={textLink} href="/eventos">
-          <ArrowLeft aria-hidden="true" className="size-4" />
-          Eventos
-        </Link>
-      </nav>
-
-      <div className="grid gap-8 min-[900px]:grid-cols-[minmax(0,1fr)_22rem] min-[900px]:items-start">
-        <article className="grid min-w-0 content-start gap-6">
-          {ficha.viewer?.isAuthor ? <AuthorStatusNotice ficha={ficha} /> : null}
+    <section className="page-container grid gap-6 pb-12 pt-0 sm:pt-8">
+      <div className="hidden sm:block">
+        <Breadcrumb items={[{ href: '/eventos', label: 'Eventos' }, { label: ficha.title }]} />
+      </div>
+      {ficha.viewer?.isAuthor ? <AuthorStatusNotice ficha={ficha} /> : null}
+      <div className="grid min-w-0 gap-6 min-[900px]:grid-cols-[minmax(0,1fr)_380px] min-[900px]:items-start min-[900px]:gap-x-8">
+        <div className="min-w-0 min-[900px]:col-start-1">
           <Flyers ficha={ficha} />
-          <div className="grid gap-3">
-            <div className="flex flex-wrap gap-2 font-sans text-xs font-extrabold">
-              <TipoPill category={ficha.category} />
-              {price ? (
-                <span
-                  className={cn(
-                    'rounded-full px-[9px] py-[3px]',
-                    ficha.isFree ? 'bg-success/12 text-success-ink' : 'bg-[#F1EEE4]',
-                  )}
-                >
-                  {price}
-                </span>
-              ) : null}
-              <span className="rounded-full bg-[#F1EEE4] px-[9px] py-[3px] text-secondary-foreground">
-                {ficha.faculty.name}
+        </div>
+        <div className="grid min-w-0 gap-3 min-[900px]:col-start-1">
+          <div className="flex flex-wrap gap-2 font-sans text-sm font-extrabold">
+            <TipoPill category={ficha.category} />
+            {price ? (
+              <span
+                className={cn(
+                  'rounded-full px-3 py-1',
+                  ficha.isFree ? 'bg-success/12 text-success-ink' : 'bg-muted',
+                )}
+              >
+                {price}
               </span>
-            </div>
-            <h1 className="font-sans text-4xl font-extrabold uppercase leading-[0.92] tracking-[-0.058em] text-foreground break-words sm:text-6xl">
-              {ficha.title}
-            </h1>
-            <p className="max-w-[72ch] whitespace-pre-wrap font-sans text-base leading-relaxed text-secondary-foreground">
-              {ficha.description}
-            </p>
+            ) : null}
           </div>
-
-          <div className="grid gap-8 sm:grid-cols-2">
+          <h1 className="text-balance break-words font-sans text-4xl font-extrabold uppercase leading-[0.96] tracking-[-0.05em] text-foreground sm:text-6xl">
+            {words.join(' ')} <span className="text-primary">{lastWord}</span>
+          </h1>
+        </div>
+        <section
+          aria-label="Acciones del evento"
+          className="grid min-w-0 gap-4 rounded-2xl border-[1.5px] border-foreground bg-card p-5 min-[900px]:sticky min-[900px]:top-24 min-[900px]:col-start-2 min-[900px]:row-start-1 min-[900px]:row-span-4 min-[900px]:shadow-pop-lg"
+          id="event-actions"
+        >
+          <section aria-labelledby="ficha-fecha" className="grid gap-2">
+            <h2 className={eyebrow} id="ficha-fecha">
+              {fechaHeading}
+            </h2>
+            {shownFecha ? (
+              <p className="text-balance font-sans text-2xl font-extrabold leading-tight tracking-[-0.04em]">
+                <time dateTime={shownFecha.startsAt}>
+                  <span className="block">
+                    {longDayLabel(jujuyDateParts(shownFecha.startsAt).date)}
+                  </span>{' '}
+                  <span className="mt-1 block text-xl">{fechaTimeLabel(shownFecha)}</span>
+                </time>
+              </p>
+            ) : null}
+          </section>
+          <FichaActions ficha={ficha} returnPath={returnPath} />
+        </section>
+        <article className="grid min-w-0 gap-7 min-[900px]:col-start-1">
+          <div
+            className={cn(
+              'hidden gap-3 min-[900px]:grid',
+              shownFecha ? 'grid-cols-3' : 'grid-cols-2',
+            )}
+            aria-label="Datos del evento"
+          >
+            <div className="flex gap-3 rounded-xl border border-line bg-card/60 p-4">
+              <Video aria-hidden="true" className="size-5 shrink-0 text-link" />
+              <div>
+                <p className="text-sm font-bold">Modalidad</p>
+                <p className="mt-1 text-sm text-secondary-foreground">
+                  Evento {eventModalityLabels[ficha.modality].toLowerCase()}
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-3 rounded-xl border border-line bg-card/60 p-4">
+              <CalendarDays aria-hidden="true" className="size-5 shrink-0 text-link" />
+              <div>
+                <p className="text-sm font-bold">Facultad</p>
+                <p className="mt-1 text-sm text-secondary-foreground">{ficha.faculty.name}</p>
+              </div>
+            </div>
+            {shownFecha ? (
+              <div className="flex gap-3 rounded-xl border border-line bg-card/60 p-4">
+                <Clock aria-hidden="true" className="size-5 shrink-0 text-link" />
+                <div>
+                  <p className="text-sm font-bold">Horario</p>
+                  <p className="mt-1 text-sm text-secondary-foreground">
+                    {fechaTimeLabel(shownFecha)}
+                  </p>
+                </div>
+              </div>
+            ) : null}
+          </div>
+          <p className="max-w-[72ch] whitespace-pre-wrap font-sans text-base leading-relaxed text-secondary-foreground">
+            {ficha.description}
+          </p>
+          <div className="grid gap-7 sm:grid-cols-2">
             {ficha.otherDates.length ? (
               <section aria-labelledby="ficha-other-dates">
                 <h2 className={sectionTitle} id="ficha-other-dates">
                   Otras fechas
                 </h2>
-                <ul className="mt-2 divide-y divide-line">
+                <ul className="mt-3 divide-y divide-line">
                   {ficha.otherDates.map((other) => (
                     <li key={other.id}>
                       <Link className={textLink} href={fichaPath(ficha.id, other.id)}>
@@ -412,10 +519,18 @@ function FichaContent({ dateId, ficha }: { dateId?: string; ficha: Ficha }) {
                 </ul>
               </section>
             ) : null}
-            <section aria-labelledby="ficha-organizer">
-              <h2 className={sectionTitle} id="ficha-organizer">
-                Quién organiza
-              </h2>
+            <section
+              aria-labelledby="ficha-organizer"
+              className="rounded-2xl border-[1.5px] border-foreground bg-card p-5"
+            >
+              <div className="flex items-center gap-3">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-foreground bg-secondary">
+                  <Users aria-hidden="true" className="size-5 text-link" />
+                </span>
+                <h2 className={sectionTitle} id="ficha-organizer">
+                  Quién organiza
+                </h2>
+              </div>
               {ficha.backing ? (
                 <VerifiedOrganizer
                   backing={ficha.backing}
@@ -427,7 +542,7 @@ function FichaContent({ dateId, ficha }: { dateId?: string; ficha: Ficha }) {
               ) : null}
               <p className="mt-3 font-sans text-base font-extrabold">
                 <Link
-                  className="underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
+                  className="inline-flex min-h-11 items-center rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
                   href={`/usuarios/${encodeURIComponent(ficha.organizer.username)}`}
                 >
                   {ficha.organizer.displayName || ficha.organizer.username}
@@ -440,23 +555,23 @@ function FichaContent({ dateId, ficha }: { dateId?: string; ficha: Ficha }) {
               ) : null}
             </section>
           </div>
-
           <section aria-labelledby="ficha-where">
             <h2 className={sectionTitle} id="ficha-where">
               Dónde
             </h2>
-            <div className="mt-3 grid gap-1 font-sans">
+            <div className="mt-3 grid gap-2 rounded-2xl border-[1.5px] border-foreground bg-card p-5 font-sans">
               {ficha.place ? (
                 <>
-                  <p className="flex items-center gap-2 text-base font-extrabold">
-                    <MapPin aria-hidden="true" className="size-4 text-primary" strokeWidth={2} />
+                  <p className="flex items-center gap-3 text-base font-extrabold">
+                    <MapPin aria-hidden="true" className="size-5 shrink-0 text-link" />
                     {ficha.place}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    {ficha.faculty.name} · {ficha.faculty.universityName}
                   </p>
                   <a
                     className={textLink}
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                      `${ficha.place}, ${ficha.faculty.name}, ${ficha.faculty.universityName}`,
-                    )}`}
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${ficha.place}, ${ficha.faculty.name}, ${ficha.faculty.universityName}`)}`}
                     {...NEW_TAB}
                   >
                     Abrir en el mapa
@@ -464,8 +579,8 @@ function FichaContent({ dateId, ficha }: { dateId?: string; ficha: Ficha }) {
                   </a>
                 </>
               ) : (
-                <p className="flex items-center gap-2 text-base font-extrabold">
-                  <Video aria-hidden="true" className="size-4 text-primary" strokeWidth={2} />
+                <p className="flex items-center gap-3 text-base font-extrabold">
+                  <Video aria-hidden="true" className="size-5 text-link" />
                   Virtual
                 </p>
               )}
@@ -478,33 +593,6 @@ function FichaContent({ dateId, ficha }: { dateId?: string; ficha: Ficha }) {
             </div>
           </section>
         </article>
-
-        <aside className="grid content-start gap-4 rounded-2xl border-[1.5px] border-foreground bg-card p-5 shadow-pop-lg min-[900px]:sticky min-[900px]:top-24">
-          <section aria-labelledby="ficha-fecha" className="grid gap-2">
-            <h2 className={eyebrow} id="ficha-fecha">
-              {fechaHeading}
-            </h2>
-            {shownFecha ? (
-              <p className="font-sans text-2xl font-extrabold uppercase leading-[0.95] tracking-[-0.05em]">
-                <time dateTime={shownFecha.startsAt}>{fechaLabel(shownFecha)}</time>
-              </p>
-            ) : null}
-          </section>
-          {ficha.registrationUrl && !ficha.isPast ? (
-            <div className="grid gap-1">
-              <Button asChild>
-                <a href={ficha.registrationUrl} {...NEW_TAB}>
-                  Inscribirme
-                  <ExternalLink aria-hidden="true" className="size-4" />
-                </a>
-              </Button>
-              <p className="text-center font-sans text-xs font-semibold text-muted-foreground">
-                Te lleva al formulario del organizador. DevsProject no toma inscripciones.
-              </p>
-            </div>
-          ) : null}
-          <FichaActions ficha={ficha} returnPath={returnPath} />
-        </aside>
       </div>
     </section>
   );

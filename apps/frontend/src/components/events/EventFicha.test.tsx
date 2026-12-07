@@ -104,6 +104,33 @@ function deferred<T>() {
   return { promise, resolve };
 }
 
+it('places date and actions before the description and never invents a map', async () => {
+  await open(ficha());
+  const actions = screen.getByRole('region', { name: 'Acciones del evento' });
+  const description = screen.getByText('Tres horas para resolver problemas en equipos de tres.');
+  expect(
+    actions.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  expect(within(actions).getByRole('link', { name: /Inscribirme/ })).toHaveAttribute(
+    'href',
+    'https://forms.example.com/jornada',
+  );
+  expect(screen.getByRole('region', { name: 'Dónde' })).toHaveTextContent('Aula 15');
+  expect(screen.queryByRole('img', { name: /mapa/i })).not.toBeInTheDocument();
+});
+
+it('shows real location inside the action card and separates its date and time', async () => {
+  await open(ficha());
+  const actions = screen.getByRole('region', { name: 'Acciones del evento' });
+  const location = within(actions).getByRole('region', { name: 'Ubicación del evento' });
+  expect(location).toHaveTextContent('FI · Aula 15');
+  expect(location).toHaveTextContent('Facultad de Ingeniería · Universidad Nacional de Jujuy');
+  const date = within(actions).getByRole('region', { name: 'Esta fecha' });
+  expect(within(date).getByText('Sábado 14 de noviembre')).toBeInTheDocument();
+  expect(within(date).getByText('17:30 a 20:30')).toBeInTheDocument();
+  expect(date).not.toHaveTextContent('·');
+});
+
 const fichaUrl = () => `${window.location.origin}/eventos/event-1?date=date-2`;
 
 beforeEach(() => {
@@ -141,7 +168,7 @@ describe('EventFicha (/eventos/[id])', () => {
     expect(vi.mocked(api.get).mock.calls).toEqual([['/events/event-1']]);
     expect(screen.getByText('Gratis')).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Esta fecha' })).toHaveTextContent(
-      'Sábado 17 de octubre · 17:30 a 20:30',
+      'Sábado 17 de octubre 17:30 a 20:30',
     );
   });
 
@@ -186,7 +213,7 @@ describe('EventFicha (/eventos/[id])', () => {
     await open(ficha({ selectedDate: nov14, otherDates: [dec12] }));
 
     expect(screen.getByRole('region', { name: 'Esta fecha' })).toHaveTextContent(
-      'Sábado 14 de noviembre · 17:30 a 20:30',
+      'Sábado 14 de noviembre 17:30 a 20:30',
     );
     const others = screen.getByRole('region', { name: 'Otras fechas' });
     expect(
@@ -218,7 +245,7 @@ describe('EventFicha (/eventos/[id])', () => {
     );
 
     const past = screen.getByRole('region', { name: 'Ya pasó' });
-    expect(past).toHaveTextContent('Sábado 17 de octubre · 17:30 a 20:30');
+    expect(past).toHaveTextContent('Sábado 17 de octubre 17:30 a 20:30');
     expect(screen.queryByRole('region', { name: 'Esta fecha' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Inscribirme/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Me interesa' })).not.toBeInTheDocument();

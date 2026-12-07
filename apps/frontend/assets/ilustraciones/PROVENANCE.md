@@ -35,3 +35,7 @@ Owner permission above also covers these decoded concept illustrations, acquired
 | `gato-desenchufado.webp` | 449x460 | `design/canvas/home/project/gato-desenchufado.png` | `3b0229401d7854523bedc41004ce23c86dafc320c14c2d7337141a5e1613612e` | 105590 |
 | `gato-etiqueta.webp` | 460x454 | `design/canvas/home/project/gato-etiqueta.png` | `b3d716c8ac6e76403893163cf93ca79dffb6e70783c0752802cd133905804ac2` | 126834 |
 | `gato-escribe.webp` | 300x295 | `design/canvas/home/project/gato-escribe.png` | `b85e89075a201a45c606b556932105afb02ad3e458561ea5d808d6e814a36fd6` | 11106 |
+
+## Events concept parity (2026-12-07)
+
+`eventos-concept-parity` reuses the already registered, owner-authorized `hero-campus.webp` (820x404) on `/eventos` and `/eventos/calendario`, including compact mobile heroes, and `gato-idea.webp` (300x298) in event form tips. These are the same unmodified derivatives recorded above; no new artwork, crop or rights source is introduced. The source artboards are `EventosListado.dc.html`, `EventosMes.dc.html` and `CrearEvento.dc.html` in the owner's concept export.

@@ -1,0 +1,41 @@
+/* Keep the existing header, main and footer together in a protected event scrollport. */
+@media (width < 40rem) {
+  :global(body):has(.list) {
+    height: 100dvh;
+    min-height: 0;
+    overflow-y: hidden;
+  }
+
+  :global(div):has(> :global(main#main-content)):has(.list) {
+    display: block;
+    height: calc(100dvh - 156px - env(safe-area-inset-bottom));
+    min-height: 0;
+    flex: none;
+    /* BottomBar: 62px row/border + 22px raised upload; event dock: 72px. */
+    padding-bottom: 24px;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scroll-padding-block: 16px;
+    scrollbar-width: none;
+  }
+}
+
+@media (width < 56.25rem) {
+  :global(body):has(.detail) {
+    height: 100dvh;
+    min-height: 0;
+    overflow-y: hidden;
+  }
+
+  :global(div):has(> :global(main#main-content)):has(.detail) {
+    display: block;
+    height: calc(100dvh - 156px - env(safe-area-inset-bottom));
+    min-height: 0;
+    flex: none;
+    padding-bottom: 24px;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scroll-padding-block: 16px;
+    scrollbar-width: none;
+  }
+}

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { Button, EmptyState, ErrorState, LoadingState } from '@/components/ui/shadcn';
@@ -8,8 +9,11 @@ import { getFeaturedEvent, listEvents } from '@/lib/events-client';
 import type { EventEntry } from '@/types/events';
 
 import { EventCard } from './EventCard';
+import { monthTitle } from './calendar-month';
+import { jujuyDateParts } from '@/lib/events-client';
 import { EventFilterBar, EventsHeader, SignInForList } from './EventFilterBar';
 import { FeaturedEvent } from './FeaturedEvent';
+import { EventMobileDock } from './EventMobileDock';
 import { hasListingFilters, listingHref, NO_LISTING_FILTERS } from './listing-filters';
 import { useEventFilters } from './use-event-filters';
 
@@ -126,9 +130,18 @@ export function EventsListing() {
   };
 
   const filtered = hasListingFilters(filters);
+  const groups = new Map<string, EventEntry[]>();
+  if (current?.status === 'ready') {
+    for (const entry of current.items) {
+      const month = jujuyDateParts(entry.startsAt).date.slice(0, 7);
+      const entries = groups.get(month) ?? [];
+      entries.push(entry);
+      groups.set(month, entries);
+    }
+  }
 
   return (
-    <div className="page-container py-8 sm:py-10">
+    <div className="page-container pt-8 pb-24 sm:py-10">
       <EventsHeader />
 
       <EventFilterBar
@@ -187,13 +200,26 @@ export function EventsListing() {
           <section aria-label="Próximos eventos" className="grid gap-6">
             <ul
               aria-label="Eventos"
-              className="grid grid-cols-[minmax(0,1fr)] gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-4"
+              className="grid grid-cols-[minmax(0,1fr)] gap-x-5 sm:grid-cols-2 sm:gap-y-7 lg:grid-cols-4"
             >
-              {current.items.map((entry) => (
-                <li key={entry.dateId}>
-                  <EventCard entry={entry} />
-                </li>
-              ))}
+              {[...groups].flatMap(([month, entries]) => [
+                <li
+                  className="col-span-full mt-4 flex items-baseline justify-between gap-4 border-b border-line pb-3 sm:mt-2 sm:border-0 sm:pb-0"
+                  key={month}
+                >
+                  <h2 className="text-balance text-2xl font-extrabold tracking-[-0.04em] sm:text-3xl">
+                    {monthTitle(month)}
+                  </h2>
+                  <span className="text-sm font-semibold text-muted-foreground">
+                    {entries.length} {entries.length === 1 ? 'evento' : 'eventos'}
+                  </span>
+                </li>,
+                ...entries.map((entry) => (
+                  <li key={entry.dateId}>
+                    <EventCard entry={entry} />
+                  </li>
+                )),
+              ])}
             </ul>
             {current.moreFailed ? (
               <p className="font-sans text-sm font-bold text-destructive-ink" role="alert">
@@ -215,6 +241,14 @@ export function EventsListing() {
           </section>
         )}
       </div>
+      <EventMobileDock mode="list">
+        <Button asChild className="rounded-full shadow-pop">
+          <Link href="/eventos/nuevo">
+            <Plus aria-hidden="true" className="size-4" />
+            Crear evento
+          </Link>
+        </Button>
+      </EventMobileDock>
     </div>
   );
 }

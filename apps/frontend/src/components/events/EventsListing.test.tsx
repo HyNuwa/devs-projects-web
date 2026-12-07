@@ -165,6 +165,25 @@ afterEach(() => {
 });
 
 describe('EventsListing (/eventos)', () => {
+  it('groups real entries by their Jujuy month without losing selected fechas', async () => {
+    serve({
+      pages: {
+        '/events': page([
+          entry(1, { startsAt: '2027-01-01T01:00:00.000Z' }),
+          entry(2, { startsAt: '2027-01-03T20:30:00.000Z' }),
+        ]),
+      },
+    });
+    render(<EventsListing />);
+    expect(await screen.findByRole('heading', { name: 'Diciembre 2026' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Enero 2027' })).toBeInTheDocument();
+    expect(listedTitles()).toEqual(['Evento 1', 'Evento 2']);
+    expect(screen.getByRole('link', { name: 'Me interesa: Evento 1' })).toHaveAttribute(
+      'href',
+      '/eventos/event-1?date=date-1#event-actions',
+    );
+  });
+
   it('lists every entry with its card for a signed-out visitor, without a facultad', async () => {
     serve({ pages: { '/events': page([entry(1), entry(2)]) } });
 

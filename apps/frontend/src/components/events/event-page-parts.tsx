@@ -40,7 +40,7 @@ export function SignInPrompt({
 }) {
   return (
     <CenteredMessage>
-      <section className="grid max-w-lg gap-5 border border-border bg-card p-7 text-center">
+      <section className="grid max-w-lg gap-5 rounded-2xl border-[1.5px] border-border bg-card p-7 text-center">
         <h1 className="font-sans text-3xl font-bold text-foreground">{heading}</h1>
         <p className="font-sans leading-relaxed text-muted-foreground">{description}</p>
         <Button asChild className="justify-self-center">
