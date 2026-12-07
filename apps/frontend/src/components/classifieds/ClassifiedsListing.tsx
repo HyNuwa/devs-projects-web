@@ -38,7 +38,7 @@ const control = cn(
   focusRing,
 );
 const fieldLabel =
-  'font-sans text-xs font-extrabold uppercase tracking-[0.14em] text-secondary-foreground';
+  'font-sans text-sm font-extrabold uppercase leading-5 tracking-[0.08em] text-secondary-foreground';
 const tabs = [
   ['', 'Todo'],
   ['items', 'Compra y venta'],
@@ -78,6 +78,7 @@ function CatalogFilter({
         {label}
       </label>
       <select
+        aria-describedby={`${id}-feedback`}
         className={control}
         id={id}
         name={name}
@@ -94,7 +95,9 @@ function CatalogFilter({
           </option>
         ))}
       </select>
-      <CatalogFeedback catalog={catalog} status={status} retry={retry} />
+      <div className="min-h-5 [&_[role=status]]:py-0" id={`${id}-feedback`}>
+        <CatalogFeedback catalog={catalog} status={status} retry={retry} />
+      </div>
     </div>
   );
 }
@@ -279,6 +282,18 @@ export function ClassifiedsListing() {
             Comprá, vendé o conseguí tutorías entre estudiantes.
           </p>
         </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none mt-4 flex justify-center xl:hidden"
+          data-slot="mobile-discovery-hero"
+        >
+          <Illustration
+            className="h-28 w-auto max-w-full object-contain"
+            name="heroClasificados"
+            preload
+            sizes="239px"
+          />
+        </div>
         <div className="relative mt-5 flex flex-col gap-3.5 sm:mt-[26px] xl:flex-row xl:items-center">
           <div className="hidden flex-wrap gap-3.5 sm:flex">
             <Link className={primaryAction} href={publishHref}>
@@ -376,7 +391,7 @@ export function ClassifiedsListing() {
           </div>
           <form
             className={cn(
-              'mt-2.5 items-end gap-3 border-t-[1.5px] border-dashed border-line px-1 pb-1 pt-3 sm:grid-cols-2 lg:grid',
+              'mt-2.5 items-start gap-3 border-t-[1.5px] border-dashed border-line px-1 pb-1 pt-3 sm:grid-cols-2 lg:grid',
               tutoring
                 ? 'lg:grid-cols-3 xl:grid-cols-[repeat(5,minmax(0,1fr))_auto]'
                 : 'lg:grid-cols-[repeat(3,minmax(0,1fr))_auto]',
@@ -482,7 +497,7 @@ export function ClassifiedsListing() {
                 type="number"
               />
             </div>
-            <div className="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-1">
+            <div className="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-1 lg:pt-[26px]">
               <Button className="min-h-11" type="submit">
                 Aplicar filtros
               </Button>
@@ -651,7 +666,7 @@ export function ClassifiedsListing() {
       </div>
 
       {/* The phone shortcut only over a list: error, empty and sign-in states carry their own action. */}
-      {items.length ? (
+      {items.length && !filtersOpen ? (
         <Link
           className={cn(
             'fixed bottom-[84px] right-4 z-30 inline-flex min-h-12 items-center gap-2 rounded-full border-[1.5px] border-foreground bg-primary px-5 font-sans text-[0.9375rem] font-bold text-primary-foreground shadow-[3px_3px_0_var(--foreground)] sm:hidden',

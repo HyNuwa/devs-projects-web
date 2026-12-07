@@ -171,7 +171,7 @@ export function ExperienceCard({
 
       <h3 className="font-sans text-[1.0625rem] font-extrabold leading-snug tracking-[-0.02em] text-card-foreground">
         <Link
-          className="outline-none transition-colors hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="inline-flex min-h-11 items-center outline-none transition-colors hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           href={item.subject.href}
         >
           {item.subject.name}

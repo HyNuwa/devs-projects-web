@@ -7,6 +7,18 @@ import { EmptyState, ErrorState, ConnectionNotice } from './state';
 afterEach(cleanup);
 
 describe('illustrated shared states', () => {
+  it('gives server errors responsive artwork without enlarging permission or preview icons', () => {
+    const { container, rerender } = render(<ErrorState />);
+    const cat = container.querySelector('img');
+    expect(cat).toHaveClass('h-36', 'w-36', 'sm:h-52', 'sm:w-52');
+    expect(cat).toHaveAttribute('sizes', '(min-width: 640px) 208px, 144px');
+    rerender(<ErrorState kind="permission" />);
+    expect(container.querySelector('img')).not.toBeInTheDocument();
+    expect(container.querySelector('svg')).toHaveClass('size-12');
+    rerender(<ErrorState kind="preview" />);
+    expect(container.querySelector('img')).not.toBeInTheDocument();
+    expect(container.querySelector('svg')).toHaveClass('size-12');
+  });
   it('uses a primary action and can show a compact context label', () => {
     render(<EmptyState context="BÚSQUEDA" />);
     expect(screen.getByText('BÚSQUEDA')).toBeInTheDocument();
