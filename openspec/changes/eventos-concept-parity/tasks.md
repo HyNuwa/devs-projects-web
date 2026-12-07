@@ -20,3 +20,6 @@
 - Final scoped calendar regression: 15/15 pass, including month navigation, busy-day dialog and previous-month entries.
 - Frontend lint, TypeScript and production build passed locally; final audit and CI are pending.
 - One PR is required by the dispatched slice; the cohesive four-screen UI unit intentionally exceeds the advisory 400-line slice budget.
+
+- Final full frontend run: 147 suites and 1300 tests passed. Final kero matrix: 30 screens/states, zero hard failures; the matrix exposed shrinking mobile filter targets (34x44), reproduced by a real-browser assertion. A non-shrinking rail fixes the root cause; the same assertion now measures all controls at least 44x44 and confirms off-screen filter activation. Scoped kero recheck pending.
+

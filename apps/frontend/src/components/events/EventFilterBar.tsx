@@ -29,7 +29,7 @@ const timeLabels: Record<EventListingTime, string> = {
 
 const pildora = (active: boolean) =>
   cn(
-    'inline-flex min-h-11 touch-manipulation items-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-foreground px-4 font-sans text-sm font-extrabold outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+    'inline-flex min-h-11 shrink-0 touch-manipulation items-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-foreground px-4 font-sans text-sm font-extrabold outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
     active ? 'bg-foreground text-background' : 'bg-card text-foreground hover:bg-secondary',
   );
 
