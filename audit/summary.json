@@ -1,0 +1,30 @@
+{
+  "samples": 18,
+  "text": {
+    "failures": 0,
+    "measured": 990
+  },
+  "control": {
+    "failures": 0,
+    "measured": 46
+  },
+  "targets": {
+    "small": 0,
+    "measured": 644
+  },
+  "keyboard": {
+    "visible": 216,
+    "walked": 216
+  },
+  "geometry": {
+    "failures": 0,
+    "checks": 42
+  },
+  "smallTextAdvisories": 198,
+  "notMeasured": [
+    "Forced hover/focus state contrast",
+    "Complete keyboard traversal",
+    "Full reduced-motion reload sweep"
+  ],
+  "data": "Private PostgreSQL 18 instance with repository seed and two local-only demonstration records; no real credentials or production services. Error/catalog failure cases inject 503 responses, and the experiences empty case uses a deterministic empty response."
+}

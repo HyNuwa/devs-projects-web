@@ -1,0 +1,5202 @@
+[
+  {
+    "screen": "experiencias",
+    "state": "normal",
+    "width": 1440,
+    "height": 900,
+    "geometry": {
+      "hero": null,
+      "search": {
+        "x": 64,
+        "y": 391.71875,
+        "width": 660,
+        "height": 60,
+        "bottom": 451.71875,
+        "visible": true
+      },
+      "cat": null,
+      "form": null,
+      "fields": [],
+      "labels": [],
+      "apply": null
+    },
+    "assertions": [],
+    "audit": {
+      "url": "http://localhost:45212/experiencias",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [
+        {
+          "text": "Experiencias · Comunidad",
+          "px": 12,
+          "ratio": 4.62,
+          "min": 4.5
+        },
+        {
+          "text": "01",
+          "px": 12,
+          "ratio": 4.51,
+          "min": 4.5
+        },
+        {
+          "text": "Tu turno",
+          "px": 14,
+          "ratio": 4.63,
+          "min": 4.5
+        }
+      ],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "Experiencias · Comunidad",
+          "px": 12
+        },
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "Reseñas y finales",
+          "px": 13
+        },
+        {
+          "text": "Solo reseñas",
+          "px": 13
+        },
+        {
+          "text": "Solo finales",
+          "px": 13
+        },
+        {
+          "text": "01",
+          "px": 12
+        },
+        {
+          "text": "Ingeniería Informática · 1° año",
+          "px": 11.52
+        },
+        {
+          "text": "experiencias",
+          "px": 11.52
+        },
+        {
+          "text": "Nueva hace 3 horas",
+          "px": 12
+        },
+        {
+          "text": "Ver experiencias",
+          "px": 12
+        },
+        {
+          "text": "Contá cómo te fue. Podés publica",
+          "px": 13
+        },
+        {
+          "text": "Escribir experiencia",
+          "px": 13
+        },
+        {
+          "text": "Cada una cuenta una cursada o un",
+          "px": 13
+        },
+        {
+          "text": "una cursada o un final concretos",
+          "px": 13
+        },
+        {
+          "text": "La dificultad es cómo la vivió q",
+          "px": 13
+        },
+        {
+          "text": "cómo la vivió",
+          "px": 13
+        },
+        {
+          "text": "No hay puntajes de profesores.",
+          "px": 13
+        },
+        {
+          "text": "No hay puntajes de profesores. F",
+          "px": 13
+        },
+        {
+          "text": "Ver todas las reseñas",
+          "px": 13
+        },
+        {
+          "text": "Ver todos los finales",
+          "px": 13
+        },
+        {
+          "text": "Reseña de cursada · hace 3 horas",
+          "px": 12
+        },
+        {
+          "text": "la recomienda",
+          "px": 12
+        },
+        {
+          "text": "Contexto de la cursada",
+          "px": 12
+        },
+        {
+          "text": "Ciclo 2026",
+          "px": 12
+        },
+        {
+          "text": "Leer completa",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 64,
+      "smallTargets": [
+        {
+          "text": "Introducción a la Programación",
+          "w": 237,
+          "h": 20
+        }
+      ],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [
+        "Cómo les fue a los que ya cursar",
+        "Materias más comentadas",
+        "¿Ya la cursaste o la rendiste?",
+        "Cómo leer una experiencia",
+        "Recién publicadas",
+        "Introducción a la Programación"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 6,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 6,
+            "uses": 24
+          },
+          {
+            "value": 10,
+            "uses": 22
+          },
+          {
+            "value": 14,
+            "uses": 11
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 2,
+            "uses": 5
+          }
+        ],
+        "distinct": 20,
+        "total": 203,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Cada una cuenta una cursada o un",
+            "chars": 32,
+            "lines": 3
+          },
+          {
+            "text": "La dificultad es cómo la vivió q",
+            "chars": 25,
+            "lines": 3
+          },
+          {
+            "text": "No hay puntajes de profesores. F",
+            "chars": 25,
+            "lines": 3
+          }
+        ],
+        "blocks": 3,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Buscar",
+        "Reseñas y finales",
+        "Escribir experiencia"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ]
+    },
+    "targets": 32,
+    "consoleErrors": [],
+    "keyboard": {
+      "walked": 12,
+      "visible": 12
+    },
+    "notMeasured": [
+      "hover/focus-state contrast",
+      "complete keyboard traversal"
+    ]
+  },
+  {
+    "screen": "experiencias",
+    "state": "error",
+    "width": 1440,
+    "height": 900,
+    "geometry": {
+      "hero": null,
+      "search": {
+        "x": 64,
+        "y": 391.71875,
+        "width": 660,
+        "height": 60,
+        "bottom": 451.71875,
+        "visible": true
+      },
+      "cat": {
+        "x": 89,
+        "y": 712.09375,
+        "width": 128,
+        "height": 128,
+        "bottom": 840.09375,
+        "visible": true
+      },
+      "form": null,
+      "fields": [],
+      "labels": [],
+      "apply": null
+    },
+    "assertions": [
+      {
+        "name": "server illustration is enlarged",
+        "pass": false,
+        "reason": "The expression evaluated to a falsy value:\n\n  assert(geometry.cat?.width >= (width===390?144:208))\n"
+      }
+    ],
+    "audit": {
+      "url": "http://localhost:45212/experiencias",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [
+        {
+          "text": "Experiencias · Comunidad",
+          "px": 12,
+          "ratio": 4.62,
+          "min": 4.5
+        },
+        {
+          "text": "Tu turno",
+          "px": 14,
+          "ratio": 4.63,
+          "min": 4.5
+        }
+      ],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "Experiencias · Comunidad",
+          "px": 12
+        },
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "Reseñas y finales",
+          "px": 13
+        },
+        {
+          "text": "Solo reseñas",
+          "px": 13
+        },
+        {
+          "text": "Solo finales",
+          "px": 13
+        },
+        {
+          "text": "Contá cómo te fue. Podés publica",
+          "px": 13
+        },
+        {
+          "text": "Escribir experiencia",
+          "px": 13
+        },
+        {
+          "text": "Cada una cuenta una cursada o un",
+          "px": 13
+        },
+        {
+          "text": "una cursada o un final concretos",
+          "px": 13
+        },
+        {
+          "text": "La dificultad es cómo la vivió q",
+          "px": 13
+        },
+        {
+          "text": "cómo la vivió",
+          "px": 13
+        },
+        {
+          "text": "No hay puntajes de profesores.",
+          "px": 13
+        },
+        {
+          "text": "No hay puntajes de profesores. F",
+          "px": 13
+        }
+      ],
+      "overImage": 0,
+      "texts": 46,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [
+        "Cómo les fue a los que ya cursar",
+        "¿Ya la cursaste o la rendiste?",
+        "Cómo leer una experiencia"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 7,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 18
+          },
+          {
+            "value": 6,
+            "uses": 10
+          },
+          {
+            "value": 14,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          }
+        ],
+        "distinct": 19,
+        "total": 147,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Cada una cuenta una cursada o un",
+            "chars": 32,
+            "lines": 3
+          },
+          {
+            "text": "La dificultad es cómo la vivió q",
+            "chars": 25,
+            "lines": 3
+          },
+          {
+            "text": "No hay puntajes de profesores. F",
+            "chars": 25,
+            "lines": 3
+          }
+        ],
+        "blocks": 3,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Buscar",
+        "Reseñas y finales",
+        "Reintentar",
+        "Escribir experiencia"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ]
+    },
+    "targets": 27,
+    "consoleErrors": [],
+    "keyboard": {
+      "walked": 12,
+      "visible": 12
+    },
+    "notMeasured": [
+      "hover/focus-state contrast",
+      "complete keyboard traversal"
+    ]
+  },
+  {
+    "screen": "experiencias",
+    "state": "empty",
+    "width": 1440,
+    "height": 900,
+    "geometry": {
+      "hero": null,
+      "search": {
+        "x": 64,
+        "y": 391.71875,
+        "width": 660,
+        "height": 60,
+        "bottom": 451.71875,
+        "visible": true
+      },
+      "cat": null,
+      "form": null,
+      "fields": [],
+      "labels": [],
+      "apply": null
+    },
+    "assertions": [],
+    "audit": {
+      "url": "http://localhost:45212/experiencias",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [
+        {
+          "text": "Experiencias · Comunidad",
+          "px": 12,
+          "ratio": 4.62,
+          "min": 4.5
+        },
+        {
+          "text": "Tu turno",
+          "px": 14,
+          "ratio": 4.63,
+          "min": 4.5
+        }
+      ],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "Experiencias · Comunidad",
+          "px": 12
+        },
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "Reseñas y finales",
+          "px": 13
+        },
+        {
+          "text": "Solo reseñas",
+          "px": 13
+        },
+        {
+          "text": "Solo finales",
+          "px": 13
+        },
+        {
+          "text": "Contá cómo te fue. Podés publica",
+          "px": 13
+        },
+        {
+          "text": "Escribir experiencia",
+          "px": 13
+        },
+        {
+          "text": "Cada una cuenta una cursada o un",
+          "px": 13
+        },
+        {
+          "text": "una cursada o un final concretos",
+          "px": 13
+        },
+        {
+          "text": "La dificultad es cómo la vivió q",
+          "px": 13
+        },
+        {
+          "text": "cómo la vivió",
+          "px": 13
+        },
+        {
+          "text": "No hay puntajes de profesores.",
+          "px": 13
+        },
+        {
+          "text": "No hay puntajes de profesores. F",
+          "px": 13
+        },
+        {
+          "text": "Ver todas las reseñas",
+          "px": 13
+        },
+        {
+          "text": "Ver todos los finales",
+          "px": 13
+        }
+      ],
+      "overImage": 0,
+      "texts": 52,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [
+        "Cómo les fue a los que ya cursar",
+        "Materias más comentadas",
+        "¿Ya la cursaste o la rendiste?",
+        "Cómo leer una experiencia",
+        "Recién publicadas"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 6,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 18
+          },
+          {
+            "value": 6,
+            "uses": 14
+          },
+          {
+            "value": 14,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          }
+        ],
+        "distinct": 19,
+        "total": 171,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Cada una cuenta una cursada o un",
+            "chars": 32,
+            "lines": 3
+          },
+          {
+            "text": "La dificultad es cómo la vivió q",
+            "chars": 25,
+            "lines": 3
+          },
+          {
+            "text": "No hay puntajes de profesores. F",
+            "chars": 25,
+            "lines": 3
+          }
+        ],
+        "blocks": 3,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Buscar",
+        "Reseñas y finales",
+        "Escribir la primera",
+        "Escribir experiencia"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ]
+    },
+    "targets": 30,
+    "consoleErrors": [],
+    "keyboard": {
+      "walked": 12,
+      "visible": 12
+    },
+    "notMeasured": [
+      "hover/focus-state contrast",
+      "complete keyboard traversal"
+    ]
+  },
+  {
+    "screen": "clasificados",
+    "state": "normal",
+    "width": 1440,
+    "height": 900,
+    "geometry": {
+      "hero": null,
+      "search": {
+        "x": 756,
+        "y": 412.5,
+        "width": 620,
+        "height": 54,
+        "bottom": 466.5,
+        "visible": true
+      },
+      "cat": null,
+      "form": {
+        "x": 77,
+        "y": 555.5,
+        "width": 1286,
+        "height": 83,
+        "bottom": 638.5,
+        "visible": true
+      },
+      "fields": [
+        {
+          "name": "facultyId",
+          "x": 81,
+          "y": 590.5,
+          "width": 370.828125,
+          "height": 44,
+          "bottom": 634.5,
+          "visible": true
+        },
+        {
+          "name": "intent",
+          "x": 463.828125,
+          "y": 590.5,
+          "width": 370.84375,
+          "height": 44,
+          "bottom": 634.5,
+          "visible": true
+        },
+        {
+          "name": "maxPrice",
+          "x": 846.671875,
+          "y": 590.5,
+          "width": 370.828125,
+          "height": 44,
+          "bottom": 634.5,
+          "visible": true
+        }
+      ],
+      "labels": [
+        {
+          "text": "Facultad",
+          "x": 81,
+          "y": 568.5,
+          "width": 370.828125,
+          "height": 16,
+          "bottom": 584.5,
+          "visible": true
+        },
+        {
+          "text": "Intención",
+          "x": 463.828125,
+          "y": 568.5,
+          "width": 370.84375,
+          "height": 16,
+          "bottom": 584.5,
+          "visible": true
+        },
+        {
+          "text": "Precio máximo",
+          "x": 846.671875,
+          "y": 568.5,
+          "width": 370.828125,
+          "height": 16,
+          "bottom": 584.5,
+          "visible": true
+        }
+      ],
+      "apply": {
+        "x": 1229.5,
+        "y": 590.5,
+        "width": 129.484375,
+        "height": 44,
+        "bottom": 634.5,
+        "visible": true
+      }
+    },
+    "assertions": [
+      {
+        "name": "control tops aligned",
+        "pass": true
+      },
+      {
+        "name": "labels aligned",
+        "pass": true
+      },
+      {
+        "name": "submit aligned",
+        "pass": true
+      }
+    ],
+    "audit": {
+      "url": "http://localhost:45212/clasificados",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "Cosas y ayuda entre estudiantes",
+          "px": 12
+        },
+        {
+          "text": "Facultad",
+          "px": 12
+        },
+        {
+          "text": "Intención",
+          "px": 12
+        },
+        {
+          "text": "Precio máximo",
+          "px": 12
+        },
+        {
+          "text": "Vendo",
+          "px": 12
+        },
+        {
+          "text": "Libros y apuntes",
+          "px": 12
+        },
+        {
+          "text": "Publicado hace 3 horas · FI",
+          "px": 12
+        },
+        {
+          "text": "Ver publicación",
+          "px": 13
+        },
+        {
+          "text": "Pedí el contacto y hablá directo",
+          "px": 13
+        },
+        {
+          "text": "Revisá el aviso antes de pedir e",
+          "px": 13
+        },
+        {
+          "text": "Reportá publicaciones sospechosa",
+          "px": 13
+        },
+        {
+          "text": "DevsProject conecta estudiantes.",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 59,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 4,
+        "textOnly": 3,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Todo",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Compra y venta",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Tutorías",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Todas",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "DIV",
+            "outer": 14,
+            "inset": 13,
+            "inner": 10,
+            "expected": 1
+          },
+          {
+            "text": "Vendo",
+            "outer": 14,
+            "inset": 13,
+            "inner": 6,
+            "expected": 1
+          }
+        ],
+        "pairs": 6
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 14,
+            "uses": 33
+          },
+          {
+            "value": 10,
+            "uses": 21
+          },
+          {
+            "value": 6,
+            "uses": 18
+          },
+          {
+            "value": 18,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 2,
+            "uses": 4
+          },
+          {
+            "value": 26,
+            "uses": 1
+          }
+        ],
+        "distinct": 21,
+        "total": 252,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Pedí el contacto y hablá directo",
+            "chars": 17,
+            "lines": 3
+          },
+          {
+            "text": "DevsProject conecta estudiantes.",
+            "chars": 18,
+            "lines": 4
+          }
+        ],
+        "blocks": 2,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Publicar algo",
+        "Buscar",
+        "Todo",
+        "Todas",
+        "Aplicar filtros"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ]
+    },
+    "targets": 41,
+    "consoleErrors": [],
+    "keyboard": {
+      "walked": 12,
+      "visible": 12
+    },
+    "notMeasured": [
+      "hover/focus-state contrast",
+      "complete keyboard traversal"
+    ]
+  },
+  {
+    "screen": "clasificados",
+    "state": "error",
+    "width": 1440,
+    "height": 900,
+    "geometry": {
+      "hero": null,
+      "search": {
+        "x": 756,
+        "y": 412.5,
+        "width": 620,
+        "height": 54,
+        "bottom": 466.5,
+        "visible": true
+      },
+      "cat": {
+        "x": 89,
+        "y": 779.875,
+        "width": 128,
+        "height": 128,
+        "bottom": 907.875,
+        "visible": true
+      },
+      "form": {
+        "x": 77,
+        "y": 555.5,
+        "width": 1286,
+        "height": 83,
+        "bottom": 638.5,
+        "visible": true
+      },
+      "fields": [
+        {
+          "name": "facultyId",
+          "x": 81,
+          "y": 590.5,
+          "width": 370.828125,
+          "height": 44,
+          "bottom": 634.5,
+          "visible": true
+        },
+        {
+          "name": "intent",
+          "x": 463.828125,
+          "y": 590.5,
+          "width": 370.84375,
+          "height": 44,
+          "bottom": 634.5,
+          "visible": true
+        },
+        {
+          "name": "maxPrice",
+          "x": 846.671875,
+          "y": 590.5,
+          "width": 370.828125,
+          "height": 44,
+          "bottom": 634.5,
+          "visible": true
+        }
+      ],
+      "labels": [
+        {
+          "text": "Facultad",
+          "x": 81,
+          "y": 568.5,
+          "width": 370.828125,
+          "height": 16,
+          "bottom": 584.5,
+          "visible": true
+        },
+        {
+          "text": "Intención",
+          "x": 463.828125,
+          "y": 568.5,
+          "width": 370.84375,
+          "height": 16,
+          "bottom": 584.5,
+          "visible": true
+        },
+        {
+          "text": "Precio máximo",
+          "x": 846.671875,
+          "y": 568.5,
+          "width": 370.828125,
+          "height": 16,
+          "bottom": 584.5,
+          "visible": true
+        }
+      ],
+      "apply": {
+        "x": 1229.5,
+        "y": 590.5,
+        "width": 129.484375,
+        "height": 44,
+        "bottom": 634.5,
+        "visible": true
+      }
+    },
+    "assertions": [
+      {
+        "name": "server illustration is enlarged",
+        "pass": false,
+        "reason": "The expression evaluated to a falsy value:\n\n  assert(geometry.cat?.width >= (width===390?144:208))\n"
+      },
+      {
+        "name": "control tops aligned",
+        "pass": true
+      },
+      {
+        "name": "labels aligned",
+        "pass": true
+      },
+      {
+        "name": "submit aligned",
+        "pass": true
+      }
+    ],
+    "audit": {
+      "url": "http://localhost:45212/clasificados",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "Cosas y ayuda entre estudiantes",
+          "px": 12
+        },
+        {
+          "text": "Facultad",
+          "px": 12
+        },
+        {
+          "text": "Intención",
+          "px": 12
+        },
+        {
+          "text": "Precio máximo",
+          "px": 12
+        },
+        {
+          "text": "Pedí el contacto y hablá directo",
+          "px": 13
+        },
+        {
+          "text": "Revisá el aviso antes de pedir e",
+          "px": 13
+        },
+        {
+          "text": "Reportá publicaciones sospechosa",
+          "px": 13
+        },
+        {
+          "text": "DevsProject conecta estudiantes.",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 57,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 4,
+        "textOnly": 4,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Todo",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Compra y venta",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Tutorías",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Todas",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          }
+        ],
+        "pairs": 4
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 14,
+            "uses": 29
+          },
+          {
+            "value": 10,
+            "uses": 21
+          },
+          {
+            "value": 6,
+            "uses": 11
+          },
+          {
+            "value": 18,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 26,
+            "uses": 1
+          }
+        ],
+        "distinct": 20,
+        "total": 241,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Pedí el contacto y hablá directo",
+            "chars": 17,
+            "lines": 3
+          },
+          {
+            "text": "DevsProject conecta estudiantes.",
+            "chars": 18,
+            "lines": 4
+          }
+        ],
+        "blocks": 2,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Publicar algo",
+        "Buscar",
+        "Todo",
+        "Todas",
+        "Aplicar filtros",
+        "Volver a cargar avisos"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ]
+    },
+    "targets": 41,
+    "consoleErrors": [],
+    "keyboard": {
+      "walked": 12,
+      "visible": 12
+    },
+    "notMeasured": [
+      "hover/focus-state contrast",
+      "complete keyboard traversal"
+    ]
+  },
+  {
+    "screen": "clasificados",
+    "state": "empty",
+    "width": 1440,
+    "height": 900,
+    "geometry": {
+      "hero": null,
+      "search": {
+        "x": 756,
+        "y": 412.5,
+        "width": 620,
+        "height": 54,
+        "bottom": 466.5,
+        "visible": true
+      },
+      "cat": null,
+      "form": {
+        "x": 77,
+        "y": 555.5,
+        "width": 1286,
+        "height": 83,
+        "bottom": 638.5,
+        "visible": true
+      },
+      "fields": [
+        {
+          "name": "facultyId",
+          "x": 81,
+          "y": 590.5,
+          "width": 370.828125,
+          "height": 44,
+          "bottom": 634.5,
+          "visible": true
+        },
+        {
+          "name": "intent",
+          "x": 463.828125,
+          "y": 590.5,
+          "width": 370.84375,
+          "height": 44,
+          "bottom": 634.5,
+          "visible": true
+        },
+        {
+          "name": "maxPrice",
+          "x": 846.671875,
+          "y": 590.5,
+          "width": 370.828125,
+          "height": 44,
+          "bottom": 634.5,
+          "visible": true
+        }
+      ],
+      "labels": [
+        {
+          "text": "Facultad",
+          "x": 81,
+          "y": 568.5,
+          "width": 370.828125,
+          "height": 16,
+          "bottom": 584.5,
+          "visible": true
+        },
+        {
+          "text": "Intención",
+          "x": 463.828125,
+          "y": 568.5,
+          "width": 370.84375,
+          "height": 16,
+          "bottom": 584.5,
+          "visible": true
+        },
+        {
+          "text": "Precio máximo",
+          "x": 846.671875,
+          "y": 568.5,
+          "width": 370.828125,
+          "height": 16,
+          "bottom": 584.5,
+          "visible": true
+        }
+      ],
+      "apply": {
+        "x": 1229.5,
+        "y": 590.5,
+        "width": 129.484375,
+        "height": 44,
+        "bottom": 634.5,
+        "visible": true
+      }
+    },
+    "assertions": [
+      {
+        "name": "control tops aligned",
+        "pass": true
+      },
+      {
+        "name": "labels aligned",
+        "pass": true
+      },
+      {
+        "name": "submit aligned",
+        "pass": true
+      }
+    ],
+    "audit": {
+      "url": "http://localhost:45212/clasificados?q=zz-empty-audit-only",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "Cosas y ayuda entre estudiantes",
+          "px": 12
+        },
+        {
+          "text": "Facultad",
+          "px": 12
+        },
+        {
+          "text": "Intención",
+          "px": 12
+        },
+        {
+          "text": "Precio máximo",
+          "px": 12
+        },
+        {
+          "text": "Pedí el contacto y hablá directo",
+          "px": 13
+        },
+        {
+          "text": "Revisá el aviso antes de pedir e",
+          "px": 13
+        },
+        {
+          "text": "Reportá publicaciones sospechosa",
+          "px": 13
+        },
+        {
+          "text": "DevsProject conecta estudiantes.",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 58,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 4,
+        "textOnly": 3,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Todo",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Compra y venta",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Tutorías",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Todas",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          }
+        ],
+        "pairs": 4
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 14,
+            "uses": 29
+          },
+          {
+            "value": 10,
+            "uses": 21
+          },
+          {
+            "value": 6,
+            "uses": 11
+          },
+          {
+            "value": 18,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 26,
+            "uses": 1
+          }
+        ],
+        "distinct": 20,
+        "total": 247,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Pedí el contacto y hablá directo",
+            "chars": 17,
+            "lines": 3
+          },
+          {
+            "text": "DevsProject conecta estudiantes.",
+            "chars": 18,
+            "lines": 4
+          }
+        ],
+        "blocks": 2,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Publicar algo",
+        "Buscar",
+        "Todo",
+        "Todas",
+        "Aplicar filtros"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ]
+    },
+    "targets": 42,
+    "consoleErrors": [],
+    "keyboard": {
+      "walked": 12,
+      "visible": 12
+    },
+    "notMeasured": [
+      "hover/focus-state contrast",
+      "complete keyboard traversal"
+    ]
+  },
+  {
+    "screen": "clasificados",
+    "state": "signed-out",
+    "width": 1440,
+    "height": 900,
+    "geometry": {
+      "hero": null,
+      "search": {
+        "x": 756,
+        "y": 412.5,
+        "width": 620,
+        "height": 54,
+        "bottom": 466.5,
+        "visible": true
+      },
+      "cat": null,
+      "form": {
+        "x": 77,
+        "y": 555.5,
+        "width": 1286,
+        "height": 83,
+        "bottom": 638.5,
+        "visible": true
+      },
+      "fields": [
+        {
+          "name": "facultyId",
+          "x": 81,
+          "y": 590.5,
+          "width": 370.828125,
+          "height": 44,
+          "bottom": 634.5,
+          "visible": true
+        },
+        {
+          "name": "intent",
+          "x": 463.828125,
+          "y": 590.5,
+          "width": 370.84375,
+          "height": 44,
+          "bottom": 634.5,
+          "visible": true
+        },
+        {
+          "name": "maxPrice",
+          "x": 846.671875,
+          "y": 590.5,
+          "width": 370.828125,
+          "height": 44,
+          "bottom": 634.5,
+          "visible": true
+        }
+      ],
+      "labels": [
+        {
+          "text": "Facultad",
+          "x": 81,
+          "y": 568.5,
+          "width": 370.828125,
+          "height": 16,
+          "bottom": 584.5,
+          "visible": true
+        },
+        {
+          "text": "Intención",
+          "x": 463.828125,
+          "y": 568.5,
+          "width": 370.84375,
+          "height": 16,
+          "bottom": 584.5,
+          "visible": true
+        },
+        {
+          "text": "Precio máximo",
+          "x": 846.671875,
+          "y": 568.5,
+          "width": 370.828125,
+          "height": 16,
+          "bottom": 584.5,
+          "visible": true
+        }
+      ],
+      "apply": {
+        "x": 1229.5,
+        "y": 590.5,
+        "width": 129.484375,
+        "height": 44,
+        "bottom": 634.5,
+        "visible": true
+      }
+    },
+    "assertions": [
+      {
+        "name": "control tops aligned",
+        "pass": true
+      },
+      {
+        "name": "labels aligned",
+        "pass": true
+      },
+      {
+        "name": "submit aligned",
+        "pass": true
+      }
+    ],
+    "audit": {
+      "url": "http://localhost:45212/clasificados?saved=true",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "Cosas y ayuda entre estudiantes",
+          "px": 12
+        },
+        {
+          "text": "Facultad",
+          "px": 12
+        },
+        {
+          "text": "Intención",
+          "px": 12
+        },
+        {
+          "text": "Precio máximo",
+          "px": 12
+        },
+        {
+          "text": "Pedí el contacto y hablá directo",
+          "px": 13
+        },
+        {
+          "text": "Revisá el aviso antes de pedir e",
+          "px": 13
+        },
+        {
+          "text": "Reportá publicaciones sospechosa",
+          "px": 13
+        },
+        {
+          "text": "DevsProject conecta estudiantes.",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 57,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 4,
+        "textOnly": 3,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Todo",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Compra y venta",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Tutorías",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Todas",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          }
+        ],
+        "pairs": 4
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 14,
+            "uses": 29
+          },
+          {
+            "value": 10,
+            "uses": 21
+          },
+          {
+            "value": 6,
+            "uses": 11
+          },
+          {
+            "value": 18,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 26,
+            "uses": 1
+          }
+        ],
+        "distinct": 20,
+        "total": 239,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Pedí el contacto y hablá directo",
+            "chars": 17,
+            "lines": 3
+          },
+          {
+            "text": "DevsProject conecta estudiantes.",
+            "chars": 18,
+            "lines": 4
+          }
+        ],
+        "blocks": 2,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Publicar algo",
+        "Buscar",
+        "Todo",
+        "Todas",
+        "Aplicar filtros",
+        "Ver todos los avisos"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ]
+    },
+    "targets": 41,
+    "consoleErrors": [],
+    "keyboard": {
+      "walked": 12,
+      "visible": 12
+    },
+    "notMeasured": [
+      "hover/focus-state contrast",
+      "complete keyboard traversal"
+    ]
+  },
+  {
+    "screen": "clasificados",
+    "state": "filters-loading",
+    "width": 1440,
+    "height": 900,
+    "geometry": {
+      "hero": null,
+      "search": {
+        "x": 756,
+        "y": 412.5,
+        "width": 620,
+        "height": 54,
+        "bottom": 466.5,
+        "visible": true
+      },
+      "cat": null,
+      "form": {
+        "x": 77,
+        "y": 555.5,
+        "width": 1286,
+        "height": 133,
+        "bottom": 688.5,
+        "visible": true
+      },
+      "fields": [
+        {
+          "name": "facultyId",
+          "x": 81,
+          "y": 590.5,
+          "width": 370.828125,
+          "height": 44,
+          "bottom": 634.5,
+          "visible": true
+        },
+        {
+          "name": "intent",
+          "x": 463.828125,
+          "y": 640.5,
+          "width": 370.84375,
+          "height": 44,
+          "bottom": 684.5,
+          "visible": true
+        },
+        {
+          "name": "maxPrice",
+          "x": 846.671875,
+          "y": 640.5,
+          "width": 370.828125,
+          "height": 44,
+          "bottom": 684.5,
+          "visible": true
+        }
+      ],
+      "labels": [
+        {
+          "text": "Facultad",
+          "x": 81,
+          "y": 568.5,
+          "width": 370.828125,
+          "height": 16,
+          "bottom": 584.5,
+          "visible": true
+        },
+        {
+          "text": "Intención",
+          "x": 463.828125,
+          "y": 618.5,
+          "width": 370.84375,
+          "height": 16,
+          "bottom": 634.5,
+          "visible": true
+        },
+        {
+          "text": "Precio máximo",
+          "x": 846.671875,
+          "y": 618.5,
+          "width": 370.828125,
+          "height": 16,
+          "bottom": 634.5,
+          "visible": true
+        }
+      ],
+      "apply": {
+        "x": 1229.5,
+        "y": 640.5,
+        "width": 129.484375,
+        "height": 44,
+        "bottom": 684.5,
+        "visible": true
+      }
+    },
+    "assertions": [
+      {
+        "name": "control tops aligned",
+        "pass": false,
+        "reason": "The expression evaluated to a falsy value:\n\n  assert(Math.max(...geometry.fields.map(f=>f.y))-Math.min(...geometry.fields.map(f=>f.y))<1)\n"
+      },
+      {
+        "name": "labels aligned",
+        "pass": false,
+        "reason": "The expression evaluated to a falsy value:\n\n  assert(Math.max(...geometry.labels.map(f=>f.y))-Math.min(...geometry.labels.map(f=>f.y))<1)\n"
+      },
+      {
+        "name": "submit aligned",
+        "pass": false,
+        "reason": "The expression evaluated to a falsy value:\n\n  assert(Math.abs(geometry.apply.y-geometry.fields[0].y)<1)\n"
+      },
+      {
+        "name": "catalog resolution causes no layout shift",
+        "pass": false,
+        "reason": "The expression evaluated to a falsy value:\n\n  assert(Math.abs(after.height-geometry.form.height)<1)\n"
+      }
+    ],
+    "audit": {
+      "url": "http://localhost:45212/clasificados",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "Cosas y ayuda entre estudiantes",
+          "px": 12
+        },
+        {
+          "text": "Facultad",
+          "px": 12
+        },
+        {
+          "text": "Intención",
+          "px": 12
+        },
+        {
+          "text": "Precio máximo",
+          "px": 12
+        },
+        {
+          "text": "Vendo",
+          "px": 12
+        },
+        {
+          "text": "Libros y apuntes",
+          "px": 12
+        },
+        {
+          "text": "Publicado hace 3 horas · FI",
+          "px": 12
+        },
+        {
+          "text": "Ver publicación",
+          "px": 13
+        },
+        {
+          "text": "Pedí el contacto y hablá directo",
+          "px": 13
+        },
+        {
+          "text": "Revisá el aviso antes de pedir e",
+          "px": 13
+        },
+        {
+          "text": "Reportá publicaciones sospechosa",
+          "px": 13
+        },
+        {
+          "text": "DevsProject conecta estudiantes.",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 60,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 4,
+        "textOnly": 3,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Todo",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Compra y venta",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Tutorías",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Todas",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "DIV",
+            "outer": 14,
+            "inset": 13,
+            "inner": 10,
+            "expected": 1
+          },
+          {
+            "text": "Vendo",
+            "outer": 14,
+            "inset": 13,
+            "inner": 6,
+            "expected": 1
+          }
+        ],
+        "pairs": 6
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 14,
+            "uses": 33
+          },
+          {
+            "value": 10,
+            "uses": 21
+          },
+          {
+            "value": 6,
+            "uses": 18
+          },
+          {
+            "value": 18,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 2,
+            "uses": 4
+          },
+          {
+            "value": 26,
+            "uses": 1
+          }
+        ],
+        "distinct": 21,
+        "total": 254,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Pedí el contacto y hablá directo",
+            "chars": 17,
+            "lines": 3
+          },
+          {
+            "text": "DevsProject conecta estudiantes.",
+            "chars": 24,
+            "lines": 3
+          }
+        ],
+        "blocks": 2,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Publicar algo",
+        "Buscar",
+        "Todo",
+        "Todas",
+        "Aplicar filtros"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ]
+    },
+    "targets": 41,
+    "consoleErrors": [],
+    "keyboard": {
+      "walked": 12,
+      "visible": 12
+    },
+    "notMeasured": [
+      "hover/focus-state contrast",
+      "complete keyboard traversal"
+    ]
+  },
+  {
+    "screen": "clasificados",
+    "state": "filters-failed",
+    "width": 1440,
+    "height": 900,
+    "geometry": {
+      "hero": null,
+      "search": {
+        "x": 756,
+        "y": 412.5,
+        "width": 620,
+        "height": 54,
+        "bottom": 466.5,
+        "visible": true
+      },
+      "cat": null,
+      "form": {
+        "x": 77,
+        "y": 555.5,
+        "width": 1286,
+        "height": 211,
+        "bottom": 766.5,
+        "visible": true
+      },
+      "fields": [
+        {
+          "name": "facultyId",
+          "x": 81,
+          "y": 590.5,
+          "width": 194.9375,
+          "height": 44,
+          "bottom": 634.5,
+          "visible": true
+        },
+        {
+          "name": "subjectId",
+          "x": 287.9375,
+          "y": 590.5,
+          "width": 194.9375,
+          "height": 44,
+          "bottom": 634.5,
+          "visible": true
+        },
+        {
+          "name": "modality",
+          "x": 494.875,
+          "y": 718.5,
+          "width": 194.953125,
+          "height": 44,
+          "bottom": 762.5,
+          "visible": true
+        },
+        {
+          "name": "availability",
+          "x": 701.828125,
+          "y": 718.5,
+          "width": 194.9375,
+          "height": 44,
+          "bottom": 762.5,
+          "visible": true
+        },
+        {
+          "name": "maxPrice",
+          "x": 908.765625,
+          "y": 718.5,
+          "width": 194.953125,
+          "height": 44,
+          "bottom": 762.5,
+          "visible": true
+        }
+      ],
+      "labels": [
+        {
+          "text": "Facultad",
+          "x": 81,
+          "y": 568.5,
+          "width": 194.9375,
+          "height": 16,
+          "bottom": 584.5,
+          "visible": true
+        },
+        {
+          "text": "Materia",
+          "x": 287.9375,
+          "y": 568.5,
+          "width": 194.9375,
+          "height": 16,
+          "bottom": 584.5,
+          "visible": true
+        },
+        {
+          "text": "Modalidad",
+          "x": 494.875,
+          "y": 696.5,
+          "width": 194.953125,
+          "height": 16,
+          "bottom": 712.5,
+          "visible": true
+        },
+        {
+          "text": "Disponibilidad",
+          "x": 701.828125,
+          "y": 696.5,
+          "width": 194.9375,
+          "height": 16,
+          "bottom": 712.5,
+          "visible": true
+        },
+        {
+          "text": "Precio máximo",
+          "x": 908.765625,
+          "y": 696.5,
+          "width": 194.953125,
+          "height": 16,
+          "bottom": 712.5,
+          "visible": true
+        }
+      ],
+      "apply": {
+        "x": 1115.71875,
+        "y": 718.5,
+        "width": 129.484375,
+        "height": 44,
+        "bottom": 762.5,
+        "visible": true
+      }
+    },
+    "assertions": [
+      {
+        "name": "control tops aligned",
+        "pass": false,
+        "reason": "The expression evaluated to a falsy value:\n\n  assert(Math.max(...geometry.fields.map(f=>f.y))-Math.min(...geometry.fields.map(f=>f.y))<1)\n"
+      },
+      {
+        "name": "labels aligned",
+        "pass": false,
+        "reason": "The expression evaluated to a falsy value:\n\n  assert(Math.max(...geometry.labels.map(f=>f.y))-Math.min(...geometry.labels.map(f=>f.y))<1)\n"
+      },
+      {
+        "name": "submit aligned",
+        "pass": false,
+        "reason": "The expression evaluated to a falsy value:\n\n  assert(Math.abs(geometry.apply.y-geometry.fields[0].y)<1)\n"
+      }
+    ],
+    "audit": {
+      "url": "http://localhost:45212/clasificados?tab=tutoring&facultyId=20000000-0000-4000-8000-0000000000f1",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "Cosas y ayuda entre estudiantes",
+          "px": 12
+        },
+        {
+          "text": "Facultad",
+          "px": 12
+        },
+        {
+          "text": "Volver a cargar facultades",
+          "px": 13
+        },
+        {
+          "text": "Materia",
+          "px": 12
+        },
+        {
+          "text": "Volver a cargar materias",
+          "px": 13
+        },
+        {
+          "text": "Modalidad",
+          "px": 12
+        },
+        {
+          "text": "Disponibilidad",
+          "px": 12
+        },
+        {
+          "text": "Precio máximo",
+          "px": 12
+        },
+        {
+          "text": "O publicá lo que necesitás y que",
+          "px": 12
+        },
+        {
+          "text": "Materias, horarios, modalidad y ",
+          "px": 12
+        },
+        {
+          "text": "Con tu sesión iniciada; coordina",
+          "px": 12
+        },
+        {
+          "text": "DevsProject conecta estudiantes.",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 63,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 6,
+        "textOnly": 5,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Todo",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Compra y venta",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Tutorías",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Todas",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          }
+        ],
+        "pairs": 4
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 14,
+            "uses": 21
+          },
+          {
+            "value": 6,
+            "uses": 15
+          },
+          {
+            "value": 10,
+            "uses": 13
+          },
+          {
+            "value": 18,
+            "uses": 7
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 2,
+            "uses": 3
+          },
+          {
+            "value": 26,
+            "uses": 1
+          },
+          {
+            "value": 150,
+            "uses": 1
+          }
+        ],
+        "distinct": 21,
+        "total": 254,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Publicar algo",
+        "Buscar",
+        "Tutorías",
+        "Todas",
+        "Aplicar filtros"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ]
+    },
+    "targets": 42,
+    "consoleErrors": [],
+    "keyboard": {
+      "walked": 12,
+      "visible": 12
+    },
+    "notMeasured": [
+      "hover/focus-state contrast",
+      "complete keyboard traversal"
+    ]
+  },
+  {
+    "screen": "experiencias",
+    "state": "normal",
+    "width": 390,
+    "height": 844,
+    "geometry": {
+      "hero": null,
+      "search": {
+        "x": 16,
+        "y": 414.5625,
+        "width": 358,
+        "height": 60,
+        "bottom": 474.5625,
+        "visible": true
+      },
+      "cat": null,
+      "form": null,
+      "fields": [],
+      "labels": [],
+      "apply": null
+    },
+    "assertions": [
+      {
+        "name": "compact mobile hero",
+        "pass": false,
+        "reason": "The expression evaluated to a falsy value:\n\n  assert(geometry.hero?.visible)\n"
+      },
+      {
+        "name": "search in first viewport",
+        "pass": true
+      }
+    ],
+    "audit": {
+      "url": "http://localhost:45212/experiencias",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [
+        {
+          "text": "Experiencias · Comunidad",
+          "px": 12,
+          "ratio": 4.62,
+          "min": 4.5
+        },
+        {
+          "text": "01",
+          "px": 12,
+          "ratio": 4.51,
+          "min": 4.5
+        },
+        {
+          "text": "Tu turno",
+          "px": 14,
+          "ratio": 4.63,
+          "min": 4.5
+        }
+      ],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "Experiencias · Comunidad",
+          "px": 12
+        },
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "Reseñas y finales",
+          "px": 13
+        },
+        {
+          "text": "Solo reseñas",
+          "px": 13
+        },
+        {
+          "text": "Solo finales",
+          "px": 13
+        },
+        {
+          "text": "01",
+          "px": 12
+        },
+        {
+          "text": "Ingeniería Informática · 1° año",
+          "px": 11.52
+        },
+        {
+          "text": "experiencias",
+          "px": 11.52
+        },
+        {
+          "text": "Nueva hace 3 horas",
+          "px": 12
+        },
+        {
+          "text": "Ver experiencias",
+          "px": 12
+        },
+        {
+          "text": "Contá cómo te fue. Podés publica",
+          "px": 13
+        },
+        {
+          "text": "Escribir experiencia",
+          "px": 13
+        },
+        {
+          "text": "Cada una cuenta una cursada o un",
+          "px": 13
+        },
+        {
+          "text": "una cursada o un final concretos",
+          "px": 13
+        },
+        {
+          "text": "La dificultad es cómo la vivió q",
+          "px": 13
+        },
+        {
+          "text": "cómo la vivió",
+          "px": 13
+        },
+        {
+          "text": "No hay puntajes de profesores.",
+          "px": 13
+        },
+        {
+          "text": "No hay puntajes de profesores. F",
+          "px": 13
+        },
+        {
+          "text": "Ver todas las reseñas",
+          "px": 13
+        },
+        {
+          "text": "Ver todos los finales",
+          "px": 13
+        },
+        {
+          "text": "Reseña de cursada · hace 3 horas",
+          "px": 12
+        },
+        {
+          "text": "la recomienda",
+          "px": 12
+        },
+        {
+          "text": "Contexto de la cursada",
+          "px": 12
+        },
+        {
+          "text": "Ciclo 2026",
+          "px": 12
+        },
+        {
+          "text": "Leer completa",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 63,
+      "smallTargets": [
+        {
+          "text": "Introducción a la Programación",
+          "w": 237,
+          "h": 20
+        }
+      ],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Ingresar",
+        "Buscá una materia",
+        "Reseñas y finales",
+        "Solo reseñas",
+        "Solo finales",
+        "01Ingeniería Informática · 1° añ",
+        "Escribir experiencia",
+        "Ver todas las reseñas",
+        "Ver todos los finales",
+        "Introducción a la Programación",
+        "Leer completa",
+        "Iniciá sesión para reportar",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [
+        "Cómo les fue a los que ya cursar",
+        "Materias más comentadas",
+        "¿Ya la cursaste o la rendiste?",
+        "Cómo leer una experiencia",
+        "Recién publicadas",
+        "Introducción a la Programación"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 6,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 6,
+            "uses": 24
+          },
+          {
+            "value": 10,
+            "uses": 20
+          },
+          {
+            "value": 14,
+            "uses": 11
+          },
+          {
+            "value": 2,
+            "uses": 5
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 20,
+        "total": 206,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Reseñas de cursada y experiencia",
+            "chars": 34,
+            "lines": 4
+          },
+          {
+            "text": "Cada una cuenta una cursada o un",
+            "chars": 24,
+            "lines": 4
+          },
+          {
+            "text": "La dificultad es cómo la vivió q",
+            "chars": 25,
+            "lines": 3
+          },
+          {
+            "text": "No hay puntajes de profesores. F",
+            "chars": 25,
+            "lines": 3
+          }
+        ],
+        "blocks": 4,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Buscar",
+        "Reseñas y finales"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ]
+    },
+    "targets": 31,
+    "consoleErrors": [],
+    "keyboard": {
+      "walked": 12,
+      "visible": 12
+    },
+    "notMeasured": [
+      "hover/focus-state contrast",
+      "complete keyboard traversal"
+    ]
+  },
+  {
+    "screen": "experiencias",
+    "state": "error",
+    "width": 390,
+    "height": 844,
+    "geometry": {
+      "hero": null,
+      "search": {
+        "x": 16,
+        "y": 414.5625,
+        "width": 358,
+        "height": 60,
+        "bottom": 474.5625,
+        "visible": true
+      },
+      "cat": {
+        "x": 131,
+        "y": 805.5625,
+        "width": 128,
+        "height": 128,
+        "bottom": 933.5625,
+        "visible": true
+      },
+      "form": null,
+      "fields": [],
+      "labels": [],
+      "apply": null
+    },
+    "assertions": [
+      {
+        "name": "compact mobile hero",
+        "pass": false,
+        "reason": "The expression evaluated to a falsy value:\n\n  assert(geometry.hero?.visible)\n"
+      },
+      {
+        "name": "search in first viewport",
+        "pass": true
+      },
+      {
+        "name": "server illustration is enlarged",
+        "pass": false,
+        "reason": "The expression evaluated to a falsy value:\n\n  assert(geometry.cat?.width >= (width===390?144:208))\n"
+      }
+    ],
+    "audit": {
+      "url": "http://localhost:45212/experiencias",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [
+        {
+          "text": "Experiencias · Comunidad",
+          "px": 12,
+          "ratio": 4.62,
+          "min": 4.5
+        },
+        {
+          "text": "Tu turno",
+          "px": 14,
+          "ratio": 4.63,
+          "min": 4.5
+        }
+      ],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "Experiencias · Comunidad",
+          "px": 12
+        },
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "Reseñas y finales",
+          "px": 13
+        },
+        {
+          "text": "Solo reseñas",
+          "px": 13
+        },
+        {
+          "text": "Solo finales",
+          "px": 13
+        },
+        {
+          "text": "Contá cómo te fue. Podés publica",
+          "px": 13
+        },
+        {
+          "text": "Escribir experiencia",
+          "px": 13
+        },
+        {
+          "text": "Cada una cuenta una cursada o un",
+          "px": 13
+        },
+        {
+          "text": "una cursada o un final concretos",
+          "px": 13
+        },
+        {
+          "text": "La dificultad es cómo la vivió q",
+          "px": 13
+        },
+        {
+          "text": "cómo la vivió",
+          "px": 13
+        },
+        {
+          "text": "No hay puntajes de profesores.",
+          "px": 13
+        },
+        {
+          "text": "No hay puntajes de profesores. F",
+          "px": 13
+        }
+      ],
+      "overImage": 0,
+      "texts": 45,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Ingresar",
+        "Buscá una materia",
+        "Reseñas y finales",
+        "Solo reseñas",
+        "Solo finales",
+        "Reintentar",
+        "Escribir experiencia",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [
+        "Cómo les fue a los que ya cursar",
+        "¿Ya la cursaste o la rendiste?",
+        "Cómo leer una experiencia"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 7,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 16
+          },
+          {
+            "value": 6,
+            "uses": 10
+          },
+          {
+            "value": 14,
+            "uses": 6
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 19,
+        "total": 150,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Reseñas de cursada y experiencia",
+            "chars": 34,
+            "lines": 4
+          },
+          {
+            "text": "Cada una cuenta una cursada o un",
+            "chars": 24,
+            "lines": 4
+          }
+        ],
+        "blocks": 2,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Buscar",
+        "Reseñas y finales"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ]
+    },
+    "targets": 26,
+    "consoleErrors": [],
+    "keyboard": {
+      "walked": 12,
+      "visible": 12
+    },
+    "notMeasured": [
+      "hover/focus-state contrast",
+      "complete keyboard traversal"
+    ]
+  },
+  {
+    "screen": "experiencias",
+    "state": "empty",
+    "width": 390,
+    "height": 844,
+    "geometry": {
+      "hero": null,
+      "search": {
+        "x": 16,
+        "y": 414.5625,
+        "width": 358,
+        "height": 60,
+        "bottom": 474.5625,
+        "visible": true
+      },
+      "cat": null,
+      "form": null,
+      "fields": [],
+      "labels": [],
+      "apply": null
+    },
+    "assertions": [
+      {
+        "name": "compact mobile hero",
+        "pass": false,
+        "reason": "The expression evaluated to a falsy value:\n\n  assert(geometry.hero?.visible)\n"
+      },
+      {
+        "name": "search in first viewport",
+        "pass": true
+      }
+    ],
+    "audit": {
+      "url": "http://localhost:45212/experiencias",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [
+        {
+          "text": "Experiencias · Comunidad",
+          "px": 12,
+          "ratio": 4.62,
+          "min": 4.5
+        },
+        {
+          "text": "Tu turno",
+          "px": 14,
+          "ratio": 4.63,
+          "min": 4.5
+        }
+      ],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "Experiencias · Comunidad",
+          "px": 12
+        },
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "Reseñas y finales",
+          "px": 13
+        },
+        {
+          "text": "Solo reseñas",
+          "px": 13
+        },
+        {
+          "text": "Solo finales",
+          "px": 13
+        },
+        {
+          "text": "Contá cómo te fue. Podés publica",
+          "px": 13
+        },
+        {
+          "text": "Escribir experiencia",
+          "px": 13
+        },
+        {
+          "text": "Cada una cuenta una cursada o un",
+          "px": 13
+        },
+        {
+          "text": "una cursada o un final concretos",
+          "px": 13
+        },
+        {
+          "text": "La dificultad es cómo la vivió q",
+          "px": 13
+        },
+        {
+          "text": "cómo la vivió",
+          "px": 13
+        },
+        {
+          "text": "No hay puntajes de profesores.",
+          "px": 13
+        },
+        {
+          "text": "No hay puntajes de profesores. F",
+          "px": 13
+        },
+        {
+          "text": "Ver todas las reseñas",
+          "px": 13
+        },
+        {
+          "text": "Ver todos los finales",
+          "px": 13
+        }
+      ],
+      "overImage": 0,
+      "texts": 51,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Ingresar",
+        "Buscá una materia",
+        "Reseñas y finales",
+        "Solo reseñas",
+        "Solo finales",
+        "Escribir la primera",
+        "Escribir experiencia",
+        "Ver todas las reseñas",
+        "Ver todos los finales",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [
+        "Cómo les fue a los que ya cursar",
+        "Materias más comentadas",
+        "¿Ya la cursaste o la rendiste?",
+        "Cómo leer una experiencia",
+        "Recién publicadas"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 6,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 16
+          },
+          {
+            "value": 6,
+            "uses": 14
+          },
+          {
+            "value": 14,
+            "uses": 6
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 19,
+        "total": 174,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Reseñas de cursada y experiencia",
+            "chars": 34,
+            "lines": 4
+          },
+          {
+            "text": "Cada una cuenta una cursada o un",
+            "chars": 24,
+            "lines": 4
+          },
+          {
+            "text": "La dificultad es cómo la vivió q",
+            "chars": 25,
+            "lines": 3
+          },
+          {
+            "text": "No hay puntajes de profesores. F",
+            "chars": 25,
+            "lines": 3
+          }
+        ],
+        "blocks": 4,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Buscar",
+        "Reseñas y finales"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ]
+    },
+    "targets": 29,
+    "consoleErrors": [],
+    "keyboard": {
+      "walked": 12,
+      "visible": 12
+    },
+    "notMeasured": [
+      "hover/focus-state contrast",
+      "complete keyboard traversal"
+    ]
+  },
+  {
+    "screen": "clasificados",
+    "state": "normal",
+    "width": 390,
+    "height": 844,
+    "geometry": {
+      "hero": null,
+      "search": {
+        "x": 16,
+        "y": 222,
+        "width": 358,
+        "height": 54,
+        "bottom": 276,
+        "visible": true
+      },
+      "cat": null,
+      "form": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "visible": false
+      },
+      "fields": [
+        {
+          "name": "facultyId",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "bottom": 0,
+          "visible": false
+        },
+        {
+          "name": "intent",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "bottom": 0,
+          "visible": false
+        },
+        {
+          "name": "maxPrice",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "bottom": 0,
+          "visible": false
+        }
+      ],
+      "labels": [
+        {
+          "text": "Facultad",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "bottom": 0,
+          "visible": false
+        },
+        {
+          "text": "Intención",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "bottom": 0,
+          "visible": false
+        },
+        {
+          "text": "Precio máximo",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "bottom": 0,
+          "visible": false
+        }
+      ],
+      "apply": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "visible": false
+      }
+    },
+    "assertions": [
+      {
+        "name": "compact mobile hero",
+        "pass": false,
+        "reason": "The expression evaluated to a falsy value:\n\n  assert(geometry.hero?.visible)\n"
+      },
+      {
+        "name": "search in first viewport",
+        "pass": true
+      }
+    ],
+    "audit": {
+      "url": "http://localhost:45212/clasificados",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "Vendo",
+          "px": 12
+        },
+        {
+          "text": "Libros y apuntes",
+          "px": 12
+        },
+        {
+          "text": "Publicado hace 3 horas · FI",
+          "px": 12
+        },
+        {
+          "text": "Ver publicación",
+          "px": 13
+        },
+        {
+          "text": "Pedí el contacto y hablá directo",
+          "px": 13
+        },
+        {
+          "text": "Revisá el aviso antes de pedir e",
+          "px": 13
+        },
+        {
+          "text": "Reportá publicaciones sospechosa",
+          "px": 13
+        },
+        {
+          "text": "DevsProject conecta estudiantes.",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 52,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Ingresar",
+        "Buscar avisos",
+        "Todo",
+        "Compra y venta",
+        "Tutorías",
+        "Todas",
+        "Libros",
+        "Calculadoras",
+        "Tecnología",
+        "Electrónica",
+        "Para la facultad",
+        "Otros",
+        "Filtros",
+        "Guardados",
+        "Ver publicación",
+        "Buscar tutor",
+        "Publicar tutoría",
+        "Publicar",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 3,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Todo",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Compra y venta",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Tutorías",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Todas",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Filtros",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "DIV",
+            "outer": 14,
+            "inset": 13,
+            "inner": 10,
+            "expected": 1
+          },
+          {
+            "text": "Vendo",
+            "outer": 14,
+            "inset": 13,
+            "inner": 6,
+            "expected": 1
+          }
+        ],
+        "pairs": 7
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 14,
+            "uses": 33
+          },
+          {
+            "value": 10,
+            "uses": 22
+          },
+          {
+            "value": 6,
+            "uses": 12
+          },
+          {
+            "value": 2,
+            "uses": 4
+          },
+          {
+            "value": 18,
+            "uses": 3
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 19,
+        "total": 228,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Pedí el contacto y hablá directo",
+            "chars": 17,
+            "lines": 3
+          },
+          {
+            "text": "DevsProject conecta estudiantes.",
+            "chars": 24,
+            "lines": 3
+          }
+        ],
+        "blocks": 2,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Buscar",
+        "Todo",
+        "Todas",
+        "Publicar"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ]
+    },
+    "targets": 36,
+    "consoleErrors": [],
+    "keyboard": {
+      "walked": 12,
+      "visible": 12
+    },
+    "notMeasured": [
+      "hover/focus-state contrast",
+      "complete keyboard traversal"
+    ]
+  },
+  {
+    "screen": "clasificados",
+    "state": "error",
+    "width": 390,
+    "height": 844,
+    "geometry": {
+      "hero": null,
+      "search": {
+        "x": 16,
+        "y": 222,
+        "width": 358,
+        "height": 54,
+        "bottom": 276,
+        "visible": true
+      },
+      "cat": {
+        "x": 131,
+        "y": 622,
+        "width": 128,
+        "height": 128,
+        "bottom": 750,
+        "visible": true
+      },
+      "form": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "visible": false
+      },
+      "fields": [
+        {
+          "name": "facultyId",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "bottom": 0,
+          "visible": false
+        },
+        {
+          "name": "intent",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "bottom": 0,
+          "visible": false
+        },
+        {
+          "name": "maxPrice",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "bottom": 0,
+          "visible": false
+        }
+      ],
+      "labels": [
+        {
+          "text": "Facultad",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "bottom": 0,
+          "visible": false
+        },
+        {
+          "text": "Intención",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "bottom": 0,
+          "visible": false
+        },
+        {
+          "text": "Precio máximo",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "bottom": 0,
+          "visible": false
+        }
+      ],
+      "apply": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "visible": false
+      }
+    },
+    "assertions": [
+      {
+        "name": "compact mobile hero",
+        "pass": false,
+        "reason": "The expression evaluated to a falsy value:\n\n  assert(geometry.hero?.visible)\n"
+      },
+      {
+        "name": "search in first viewport",
+        "pass": true
+      },
+      {
+        "name": "server illustration is enlarged",
+        "pass": false,
+        "reason": "The expression evaluated to a falsy value:\n\n  assert(geometry.cat?.width >= (width===390?144:208))\n"
+      }
+    ],
+    "audit": {
+      "url": "http://localhost:45212/clasificados",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "Pedí el contacto y hablá directo",
+          "px": 13
+        },
+        {
+          "text": "Revisá el aviso antes de pedir e",
+          "px": 13
+        },
+        {
+          "text": "Reportá publicaciones sospechosa",
+          "px": 13
+        },
+        {
+          "text": "DevsProject conecta estudiantes.",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 49,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Ingresar",
+        "Buscar avisos",
+        "Todo",
+        "Compra y venta",
+        "Tutorías",
+        "Todas",
+        "Libros",
+        "Calculadoras",
+        "Tecnología",
+        "Electrónica",
+        "Para la facultad",
+        "Otros",
+        "Filtros",
+        "Guardados",
+        "Volver a cargar avisos",
+        "Buscar tutor",
+        "Publicar tutoría",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 4,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Todo",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Compra y venta",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Tutorías",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Todas",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Filtros",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          }
+        ],
+        "pairs": 5
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 14,
+            "uses": 29
+          },
+          {
+            "value": 10,
+            "uses": 22
+          },
+          {
+            "value": 6,
+            "uses": 5
+          },
+          {
+            "value": 18,
+            "uses": 3
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 18,
+        "total": 213,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Pedí el contacto y hablá directo",
+            "chars": 17,
+            "lines": 3
+          },
+          {
+            "text": "DevsProject conecta estudiantes.",
+            "chars": 18,
+            "lines": 4
+          }
+        ],
+        "blocks": 2,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Buscar",
+        "Todo",
+        "Todas"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ]
+    },
+    "targets": 35,
+    "consoleErrors": [],
+    "keyboard": {
+      "walked": 12,
+      "visible": 12
+    },
+    "notMeasured": [
+      "hover/focus-state contrast",
+      "complete keyboard traversal"
+    ]
+  },
+  {
+    "screen": "clasificados",
+    "state": "empty",
+    "width": 390,
+    "height": 844,
+    "geometry": {
+      "hero": null,
+      "search": {
+        "x": 16,
+        "y": 222,
+        "width": 358,
+        "height": 54,
+        "bottom": 276,
+        "visible": true
+      },
+      "cat": null,
+      "form": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "visible": false
+      },
+      "fields": [
+        {
+          "name": "facultyId",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "bottom": 0,
+          "visible": false
+        },
+        {
+          "name": "intent",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "bottom": 0,
+          "visible": false
+        },
+        {
+          "name": "maxPrice",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "bottom": 0,
+          "visible": false
+        }
+      ],
+      "labels": [
+        {
+          "text": "Facultad",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "bottom": 0,
+          "visible": false
+        },
+        {
+          "text": "Intención",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "bottom": 0,
+          "visible": false
+        },
+        {
+          "text": "Precio máximo",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "bottom": 0,
+          "visible": false
+        }
+      ],
+      "apply": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "visible": false
+      }
+    },
+    "assertions": [
+      {
+        "name": "compact mobile hero",
+        "pass": false,
+        "reason": "The expression evaluated to a falsy value:\n\n  assert(geometry.hero?.visible)\n"
+      },
+      {
+        "name": "search in first viewport",
+        "pass": true
+      }
+    ],
+    "audit": {
+      "url": "http://localhost:45212/clasificados?q=zz-empty-audit-only",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "Pedí el contacto y hablá directo",
+          "px": 13
+        },
+        {
+          "text": "Revisá el aviso antes de pedir e",
+          "px": 13
+        },
+        {
+          "text": "Reportá publicaciones sospechosa",
+          "px": 13
+        },
+        {
+          "text": "DevsProject conecta estudiantes.",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 50,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Ingresar",
+        "Buscar avisos",
+        "Todo",
+        "Compra y venta",
+        "Tutorías",
+        "Todas",
+        "Libros",
+        "Calculadoras",
+        "Tecnología",
+        "Electrónica",
+        "Para la facultad",
+        "Otros",
+        "Filtros",
+        "Guardados",
+        "Quitar filtros",
+        "Publicar algo",
+        "Buscar tutor",
+        "Publicar tutoría",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 3,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Todo",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Compra y venta",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Tutorías",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Todas",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Filtros",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          }
+        ],
+        "pairs": 5
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 14,
+            "uses": 29
+          },
+          {
+            "value": 10,
+            "uses": 22
+          },
+          {
+            "value": 6,
+            "uses": 5
+          },
+          {
+            "value": 18,
+            "uses": 3
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 18,
+        "total": 219,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Pedí el contacto y hablá directo",
+            "chars": 17,
+            "lines": 3
+          },
+          {
+            "text": "DevsProject conecta estudiantes.",
+            "chars": 24,
+            "lines": 3
+          }
+        ],
+        "blocks": 2,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Buscar",
+        "Todo",
+        "Todas"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ]
+    },
+    "targets": 36,
+    "consoleErrors": [],
+    "keyboard": {
+      "walked": 12,
+      "visible": 12
+    },
+    "notMeasured": [
+      "hover/focus-state contrast",
+      "complete keyboard traversal"
+    ]
+  },
+  {
+    "screen": "clasificados",
+    "state": "signed-out",
+    "width": 390,
+    "height": 844,
+    "geometry": {
+      "hero": null,
+      "search": {
+        "x": 16,
+        "y": 222,
+        "width": 358,
+        "height": 54,
+        "bottom": 276,
+        "visible": true
+      },
+      "cat": null,
+      "form": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "visible": false
+      },
+      "fields": [
+        {
+          "name": "facultyId",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "bottom": 0,
+          "visible": false
+        },
+        {
+          "name": "intent",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "bottom": 0,
+          "visible": false
+        },
+        {
+          "name": "maxPrice",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "bottom": 0,
+          "visible": false
+        }
+      ],
+      "labels": [
+        {
+          "text": "Facultad",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "bottom": 0,
+          "visible": false
+        },
+        {
+          "text": "Intención",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "bottom": 0,
+          "visible": false
+        },
+        {
+          "text": "Precio máximo",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "bottom": 0,
+          "visible": false
+        }
+      ],
+      "apply": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "visible": false
+      }
+    },
+    "assertions": [
+      {
+        "name": "compact mobile hero",
+        "pass": false,
+        "reason": "The expression evaluated to a falsy value:\n\n  assert(geometry.hero?.visible)\n"
+      },
+      {
+        "name": "search in first viewport",
+        "pass": true
+      }
+    ],
+    "audit": {
+      "url": "http://localhost:45212/clasificados?saved=true",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "Pedí el contacto y hablá directo",
+          "px": 13
+        },
+        {
+          "text": "Revisá el aviso antes de pedir e",
+          "px": 13
+        },
+        {
+          "text": "Reportá publicaciones sospechosa",
+          "px": 13
+        },
+        {
+          "text": "DevsProject conecta estudiantes.",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 49,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Ingresar",
+        "Buscar avisos",
+        "Todo",
+        "Compra y venta",
+        "Tutorías",
+        "Todas",
+        "Libros",
+        "Calculadoras",
+        "Tecnología",
+        "Electrónica",
+        "Para la facultad",
+        "Otros",
+        "Filtros",
+        "Ver todos los avisos",
+        "Ingresá para ver tus guardados",
+        "Buscar tutor",
+        "Publicar tutoría",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 3,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Todo",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Compra y venta",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Tutorías",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Todas",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Filtros",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          }
+        ],
+        "pairs": 5
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 14,
+            "uses": 29
+          },
+          {
+            "value": 10,
+            "uses": 22
+          },
+          {
+            "value": 6,
+            "uses": 5
+          },
+          {
+            "value": 18,
+            "uses": 3
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 18,
+        "total": 211,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Pedí el contacto y hablá directo",
+            "chars": 17,
+            "lines": 3
+          },
+          {
+            "text": "DevsProject conecta estudiantes.",
+            "chars": 24,
+            "lines": 3
+          }
+        ],
+        "blocks": 2,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Buscar",
+        "Todo",
+        "Todas",
+        "Ver todos los avisos"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ]
+    },
+    "targets": 35,
+    "consoleErrors": [],
+    "keyboard": {
+      "walked": 12,
+      "visible": 12
+    },
+    "notMeasured": [
+      "hover/focus-state contrast",
+      "complete keyboard traversal"
+    ]
+  },
+  {
+    "screen": "clasificados",
+    "state": "filters-loading",
+    "width": 390,
+    "height": 844,
+    "geometry": {
+      "hero": null,
+      "search": {
+        "x": 16,
+        "y": 222,
+        "width": 358,
+        "height": 54,
+        "bottom": 276,
+        "visible": true
+      },
+      "cat": null,
+      "form": {
+        "x": 27,
+        "y": 465,
+        "width": 336,
+        "height": 345,
+        "bottom": 810,
+        "visible": true
+      },
+      "fields": [
+        {
+          "name": "facultyId",
+          "x": 31,
+          "y": 500,
+          "width": 328,
+          "height": 44,
+          "bottom": 544,
+          "visible": true
+        },
+        {
+          "name": "intent",
+          "x": 31,
+          "y": 628,
+          "width": 328,
+          "height": 44,
+          "bottom": 672,
+          "visible": true
+        },
+        {
+          "name": "maxPrice",
+          "x": 31,
+          "y": 706,
+          "width": 328,
+          "height": 44,
+          "bottom": 750,
+          "visible": true
+        }
+      ],
+      "labels": [
+        {
+          "text": "Facultad",
+          "x": 31,
+          "y": 478,
+          "width": 328,
+          "height": 16,
+          "bottom": 494,
+          "visible": true
+        },
+        {
+          "text": "Intención",
+          "x": 31,
+          "y": 606,
+          "width": 328,
+          "height": 16,
+          "bottom": 622,
+          "visible": true
+        },
+        {
+          "text": "Precio máximo",
+          "x": 31,
+          "y": 684,
+          "width": 328,
+          "height": 16,
+          "bottom": 700,
+          "visible": true
+        }
+      ],
+      "apply": {
+        "x": 31,
+        "y": 762,
+        "width": 129.484375,
+        "height": 44,
+        "bottom": 806,
+        "visible": true
+      }
+    },
+    "assertions": [
+      {
+        "name": "compact mobile hero",
+        "pass": false,
+        "reason": "The expression evaluated to a falsy value:\n\n  assert(geometry.hero?.visible)\n"
+      },
+      {
+        "name": "search in first viewport",
+        "pass": true
+      },
+      {
+        "name": "catalog resolution causes no layout shift",
+        "pass": false,
+        "reason": "The expression evaluated to a falsy value:\n\n  assert(Math.abs(after.height-geometry.form.height)<1)\n"
+      }
+    ],
+    "audit": {
+      "url": "http://localhost:45212/clasificados",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "Facultad",
+          "px": 12
+        },
+        {
+          "text": "Intención",
+          "px": 12
+        },
+        {
+          "text": "Precio máximo",
+          "px": 12
+        },
+        {
+          "text": "Vendo",
+          "px": 12
+        },
+        {
+          "text": "Libros y apuntes",
+          "px": 12
+        },
+        {
+          "text": "Publicado hace 3 horas · FI",
+          "px": 12
+        },
+        {
+          "text": "Ver publicación",
+          "px": 13
+        },
+        {
+          "text": "Pedí el contacto y hablá directo",
+          "px": 13
+        },
+        {
+          "text": "Revisá el aviso antes de pedir e",
+          "px": 13
+        },
+        {
+          "text": "Reportá publicaciones sospechosa",
+          "px": 13
+        },
+        {
+          "text": "DevsProject conecta estudiantes.",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 57,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Ingresar",
+        "Buscar avisos",
+        "Todo",
+        "Compra y venta",
+        "Tutorías",
+        "Todas",
+        "Libros",
+        "Calculadoras",
+        "Tecnología",
+        "Electrónica",
+        "Para la facultad",
+        "Otros",
+        "Filtros",
+        "Facultad",
+        "Intención",
+        "TodasVendoBuscoOfrezco tutoríaBu",
+        "Precio máximo",
+        "Sin límite",
+        "Aplicar filtros",
+        "Guardados",
+        "Ver publicación",
+        "Buscar tutor",
+        "Publicar tutoría",
+        "Publicar",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 4,
+        "textOnly": 4,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Todo",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Compra y venta",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Tutorías",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Todas",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Filtros",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "DIV",
+            "outer": 14,
+            "inset": 13,
+            "inner": 10,
+            "expected": 1
+          },
+          {
+            "text": "Vendo",
+            "outer": 14,
+            "inset": 13,
+            "inner": 6,
+            "expected": 1
+          }
+        ],
+        "pairs": 7
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 14,
+            "uses": 33
+          },
+          {
+            "value": 10,
+            "uses": 23
+          },
+          {
+            "value": 6,
+            "uses": 18
+          },
+          {
+            "value": 2,
+            "uses": 4
+          },
+          {
+            "value": 18,
+            "uses": 3
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 19,
+        "total": 257,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Pedí el contacto y hablá directo",
+            "chars": 13,
+            "lines": 4
+          },
+          {
+            "text": "DevsProject conecta estudiantes.",
+            "chars": 24,
+            "lines": 3
+          }
+        ],
+        "blocks": 2,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Buscar",
+        "Todo",
+        "Todas",
+        "Aplicar filtros",
+        "Publicar"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ]
+    },
+    "targets": 40,
+    "consoleErrors": [],
+    "keyboard": {
+      "walked": 12,
+      "visible": 12
+    },
+    "notMeasured": [
+      "hover/focus-state contrast",
+      "complete keyboard traversal"
+    ]
+  },
+  {
+    "screen": "clasificados",
+    "state": "filters-failed",
+    "width": 390,
+    "height": 844,
+    "geometry": {
+      "hero": null,
+      "search": {
+        "x": 16,
+        "y": 222,
+        "width": 358,
+        "height": 54,
+        "bottom": 276,
+        "visible": true
+      },
+      "cat": null,
+      "form": {
+        "x": 27,
+        "y": 465,
+        "width": 336,
+        "height": 659,
+        "bottom": 1124,
+        "visible": true
+      },
+      "fields": [
+        {
+          "name": "facultyId",
+          "x": 31,
+          "y": 500,
+          "width": 328,
+          "height": 44,
+          "bottom": 544,
+          "visible": true
+        },
+        {
+          "name": "subjectId",
+          "x": 31,
+          "y": 682,
+          "width": 328,
+          "height": 44,
+          "bottom": 726,
+          "visible": true
+        },
+        {
+          "name": "modality",
+          "x": 31,
+          "y": 864,
+          "width": 328,
+          "height": 44,
+          "bottom": 908,
+          "visible": true
+        },
+        {
+          "name": "availability",
+          "x": 31,
+          "y": 942,
+          "width": 328,
+          "height": 44,
+          "bottom": 986,
+          "visible": true
+        },
+        {
+          "name": "maxPrice",
+          "x": 31,
+          "y": 1020,
+          "width": 328,
+          "height": 44,
+          "bottom": 1064,
+          "visible": true
+        }
+      ],
+      "labels": [
+        {
+          "text": "Facultad",
+          "x": 31,
+          "y": 478,
+          "width": 328,
+          "height": 16,
+          "bottom": 494,
+          "visible": true
+        },
+        {
+          "text": "Materia",
+          "x": 31,
+          "y": 660,
+          "width": 328,
+          "height": 16,
+          "bottom": 676,
+          "visible": true
+        },
+        {
+          "text": "Modalidad",
+          "x": 31,
+          "y": 842,
+          "width": 328,
+          "height": 16,
+          "bottom": 858,
+          "visible": true
+        },
+        {
+          "text": "Disponibilidad",
+          "x": 31,
+          "y": 920,
+          "width": 328,
+          "height": 16,
+          "bottom": 936,
+          "visible": true
+        },
+        {
+          "text": "Precio máximo",
+          "x": 31,
+          "y": 998,
+          "width": 328,
+          "height": 16,
+          "bottom": 1014,
+          "visible": true
+        }
+      ],
+      "apply": {
+        "x": 31,
+        "y": 1076,
+        "width": 129.484375,
+        "height": 44,
+        "bottom": 1120,
+        "visible": true
+      }
+    },
+    "assertions": [
+      {
+        "name": "compact mobile hero",
+        "pass": false,
+        "reason": "The expression evaluated to a falsy value:\n\n  assert(geometry.hero?.visible)\n"
+      },
+      {
+        "name": "search in first viewport",
+        "pass": true
+      }
+    ],
+    "audit": {
+      "url": "http://localhost:45212/clasificados?tab=tutoring&facultyId=20000000-0000-4000-8000-0000000000f1",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "Facultad",
+          "px": 12
+        },
+        {
+          "text": "Volver a cargar facultades",
+          "px": 13
+        },
+        {
+          "text": "Materia",
+          "px": 12
+        },
+        {
+          "text": "Volver a cargar materias",
+          "px": 13
+        },
+        {
+          "text": "Modalidad",
+          "px": 12
+        },
+        {
+          "text": "Disponibilidad",
+          "px": 12
+        },
+        {
+          "text": "Precio máximo",
+          "px": 12
+        },
+        {
+          "text": "O publicá lo que necesitás y que",
+          "px": 12
+        },
+        {
+          "text": "Materias, horarios, modalidad y ",
+          "px": 12
+        },
+        {
+          "text": "Con tu sesión iniciada; coordina",
+          "px": 12
+        },
+        {
+          "text": "DevsProject conecta estudiantes.",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 59,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Ingresar",
+        "Buscar avisos",
+        "Todo",
+        "Compra y venta",
+        "Tutorías",
+        "Todas",
+        "Ofrezco tutoría",
+        "Busco tutor",
+        "Filtros",
+        "Facultad",
+        "TodasFacultad seleccionada",
+        "Volver a cargar facultades",
+        "Materia",
+        "Volver a cargar materias",
+        "Modalidad",
+        "TodasPresencialVirtualMixta",
+        "Disponibilidad",
+        "CualquieraCon horarios indicados",
+        "Precio máximo",
+        "Sin límite",
+        "Aplicar filtros",
+        "Limpiar filtros",
+        "Guardados",
+        "Quitar filtros",
+        "Publicar algo",
+        "Pedir ayuda",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 6,
+        "textOnly": 6,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Todo",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Compra y venta",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Tutorías",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Todas",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          },
+          {
+            "text": "Filtros",
+            "outer": 14,
+            "inset": 11,
+            "inner": 10,
+            "expected": 3
+          }
+        ],
+        "pairs": 5
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 14,
+            "uses": 21
+          },
+          {
+            "value": 10,
+            "uses": 15
+          },
+          {
+            "value": 6,
+            "uses": 15
+          },
+          {
+            "value": 18,
+            "uses": 4
+          },
+          {
+            "value": 2,
+            "uses": 3
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 19,
+        "total": 253,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "DevsProject conecta estudiantes.",
+            "chars": 29,
+            "lines": 3
+          }
+        ],
+        "blocks": 1,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Buscar",
+        "Tutorías",
+        "Todas"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ]
+    },
+    "targets": 40,
+    "consoleErrors": [],
+    "keyboard": {
+      "walked": 12,
+      "visible": 12
+    },
+    "notMeasured": [
+      "hover/focus-state contrast",
+      "complete keyboard traversal"
+    ]
+  }
+]
