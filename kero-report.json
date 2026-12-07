@@ -1,0 +1,5692 @@
+{
+  "method": "Owner kero checks.js; body grid removed only while measuring. Primary state/focus walkers sample up to 40 controls; other states are static checks. Inherited 12px header labels are outside the changed surfaces.",
+  "reports": [
+    {
+      "name": "MenuAvatar",
+      "width": 1440,
+      "url": "http://localhost:3209/mi-espacio/aportes",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [],
+      "overImage": 0,
+      "texts": 12,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [
+        "Mis aportes.",
+        "Publicaciones",
+        "Reseña de cursada · anónima",
+        "Guía 2 de cinemática",
+        "Parcial 1 escaneado",
+        "Parcial 1 resuelto",
+        "Mis avisos de Clasificados",
+        "Mis eventos",
+        "Mis experiencias",
+        "Sanciones"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 0,
+        "textOnly": 0,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 10
+          },
+          {
+            "value": 6,
+            "uses": 4
+          }
+        ],
+        "distinct": 5,
+        "total": 43,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": {
+        "low": [],
+        "measured": 8,
+        "controls": 4
+      },
+      "focus": {
+        "walked": 1,
+        "missing": []
+      },
+      "moving": 0,
+      "consoleErrors": []
+    },
+    {
+      "name": "Perfil",
+      "width": 1440,
+      "url": "http://localhost:3209/usuarios/user",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 62,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [
+        "Usuario de Prueba.",
+        "Aportes",
+        "Insignias",
+        "Donde más aporta"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 0,
+        "textOnly": 8,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 1
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 6,
+            "uses": 2
+          }
+        ],
+        "distinct": 13,
+        "total": 205,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Desarrollo Sistemático de Progra",
+            "chars": 11,
+            "lines": 4
+          },
+          {
+            "text": "Teoría de la Información y la Co",
+            "chars": 17,
+            "lines": 3
+          },
+          {
+            "text": "Compartir también es hacer facul",
+            "chars": 23,
+            "lines": 3
+          }
+        ],
+        "blocks": 3,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Todos"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": {
+        "low": [],
+        "measured": 37,
+        "controls": 26
+      },
+      "focus": {
+        "walked": 0,
+        "missing": []
+      },
+      "moving": 0,
+      "consoleErrors": []
+    },
+    {
+      "name": "PerfilPersonalizado",
+      "width": 1440,
+      "url": "http://localhost:3209/usuarios/admin",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 45,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [
+        "Max.",
+        "Aportes",
+        "Donde más aporta"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 0,
+        "textOnly": 6,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 1
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 6,
+            "uses": 2
+          }
+        ],
+        "distinct": 13,
+        "total": 137,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Compartir también es hacer facul",
+            "chars": 23,
+            "lines": 3
+          }
+        ],
+        "blocks": 1,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Todos"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": {
+        "low": [],
+        "measured": 45,
+        "controls": 23
+      },
+      "focus": {
+        "walked": 0,
+        "missing": []
+      },
+      "moving": 0,
+      "consoleErrors": []
+    },
+    {
+      "name": "Configuracion",
+      "width": 1440,
+      "url": "http://localhost:3209/mi-espacio/configuracion",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 45,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [
+        "Configuración.",
+        "Usuario de Prueba",
+        "Datos de tu cuenta"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 0,
+        "textOnly": 8,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Mi perfil",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Tu progreso",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mis aportes",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Configuración",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mi cuenta",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Perfil público",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Lo que estudio",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Mis solicitudes",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Ver mi perfil público →",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          }
+        ],
+        "pairs": 10
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 6,
+            "uses": 2
+          },
+          {
+            "value": 6.4,
+            "uses": 2
+          },
+          {
+            "value": 12.8,
+            "uses": 2
+          }
+        ],
+        "distinct": 14,
+        "total": 165,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Configuración"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": {
+        "low": [],
+        "measured": 61,
+        "controls": 31
+      },
+      "focus": {
+        "walked": 0,
+        "missing": []
+      },
+      "moving": 0,
+      "consoleErrors": []
+    },
+    {
+      "name": "TuProgreso",
+      "width": 1440,
+      "url": "http://localhost:3209/mi-espacio/progreso",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 163,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [
+        "Bigotes curiosos.",
+        "Al llegar a Nv. 3 se desbloquea",
+        "El camino",
+        "Insignias",
+        "Las más cercanas",
+        "Ganadas",
+        "Por ganar",
+        "Privilegios de confianza",
+        "Últimos movimientos"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 0,
+        "textOnly": 5,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Mi perfil",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Tu progreso",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mis aportes",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Configuración",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          }
+        ],
+        "pairs": 5
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 6,
+            "uses": 61
+          },
+          {
+            "value": 2,
+            "uses": 45
+          },
+          {
+            "value": 10,
+            "uses": 14
+          },
+          {
+            "value": 3,
+            "uses": 5
+          }
+        ],
+        "distinct": 13,
+        "total": 434,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Color de acento del perfil, fija",
+            "chars": 29,
+            "lines": 3
+          },
+          {
+            "text": "Lo que ya desbloqueaste lo elegí",
+            "chars": 24,
+            "lines": 3
+          },
+          {
+            "text": "Primer material de un tipo en un",
+            "chars": 29,
+            "lines": 3
+          },
+          {
+            "text": "Un material tuyo recibe «Me sirv",
+            "chars": 22,
+            "lines": 3
+          },
+          {
+            "text": "Experiencias de final con nombre",
+            "chars": 27,
+            "lines": 3
+          },
+          {
+            "text": "Contaste con nombre una experien",
+            "chars": 23,
+            "lines": 3
+          },
+          {
+            "text": "Cuenta del primer cuatrimestre d",
+            "chars": 26,
+            "lines": 3
+          },
+          {
+            "text": "Sugerir correccionesTodavía noPr",
+            "chars": 28,
+            "lines": 5
+          },
+          {
+            "text": "Reportes prioritariosTodavía noT",
+            "chars": 33,
+            "lines": 4
+          }
+        ],
+        "blocks": 9,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Tu progreso",
+        "Todas"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": {
+        "low": [],
+        "measured": 57,
+        "controls": 29
+      },
+      "focus": {
+        "walked": 0,
+        "missing": []
+      },
+      "moving": 0,
+      "consoleErrors": []
+    },
+    {
+      "name": "MisAportes",
+      "width": 1440,
+      "url": "http://localhost:3209/mi-espacio/aportes",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 80,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [
+        "Mis aportes.",
+        "Publicaciones",
+        "Reseña de cursada · anónima",
+        "Guía 2 de cinemática",
+        "Parcial 1 escaneado",
+        "Parcial 1 resuelto",
+        "Mis avisos de Clasificados",
+        "Mis eventos",
+        "Mis experiencias",
+        "Sanciones"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 0,
+        "textOnly": 13,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Mi perfil",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Tu progreso",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mis aportes",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Configuración",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          }
+        ],
+        "pairs": 5
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 14
+          },
+          {
+            "value": 6,
+            "uses": 10
+          },
+          {
+            "value": 3,
+            "uses": 5
+          }
+        ],
+        "distinct": 12,
+        "total": 225,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Mis aportes",
+        "Subir material",
+        "Todos 4"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": {
+        "low": [],
+        "measured": 73,
+        "controls": 37
+      },
+      "focus": {
+        "walked": 0,
+        "missing": []
+      },
+      "moving": 0,
+      "consoleErrors": []
+    },
+    {
+      "name": "Configuracion-publico",
+      "width": 1440,
+      "url": "http://localhost:3209/mi-espacio/configuracion#perfil-publico",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 78,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [
+        "Configuración.",
+        "Perfil público"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 0,
+        "textOnly": 7,
+        "native": 20,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Mi perfil",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Tu progreso",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mis aportes",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Configuración",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mi cuenta",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Perfil público",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Lo que estudio",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Mis solicitudes",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Ver mi perfil público →",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          }
+        ],
+        "pairs": 10
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 6,
+            "uses": 2
+          }
+        ],
+        "distinct": 12,
+        "total": 438,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Configuración"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": {
+        "low": [],
+        "measured": 65,
+        "controls": 40
+      },
+      "focus": {
+        "walked": 5,
+        "missing": []
+      },
+      "moving": 0,
+      "consoleErrors": []
+    },
+    {
+      "name": "Configuracion-estudios",
+      "width": 1440,
+      "url": "http://localhost:3209/mi-espacio/configuracion",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 40,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [
+        "Configuración.",
+        "Mi carrera"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 6,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Mi perfil",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Tu progreso",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mis aportes",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Configuración",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mi cuenta",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Perfil público",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Lo que estudio",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Mis solicitudes",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Ver mi perfil público →",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          }
+        ],
+        "pairs": 10
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 6,
+            "uses": 2
+          }
+        ],
+        "distinct": 12,
+        "total": 149,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Configuración",
+        "Agregar carrera"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "Configuracion-solicitudes",
+      "width": 1440,
+      "url": "http://localhost:3209/mi-espacio/configuracion",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 37,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [
+        "Configuración.",
+        "Mis solicitudes"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 0,
+        "textOnly": 6,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Mi perfil",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Tu progreso",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mis aportes",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Configuración",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mi cuenta",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Perfil público",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Lo que estudio",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Mis solicitudes",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Ver mi perfil público →",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          }
+        ],
+        "pairs": 10
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 6,
+            "uses": 2
+          }
+        ],
+        "distinct": 12,
+        "total": 124,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Configuración"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "Perfil-empty",
+      "width": 1440,
+      "url": "http://localhost:3209/usuarios/e2e_ui_admin",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 45,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [
+        "e2e_ui_admin.",
+        "Aportes",
+        "Donde más aporta"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 0,
+        "textOnly": 6,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 1
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 6,
+            "uses": 2
+          }
+        ],
+        "distinct": 13,
+        "total": 137,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Compartir también es hacer facul",
+            "chars": 23,
+            "lines": 3
+          }
+        ],
+        "blocks": 1,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Todos"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "TuProgreso-empty",
+      "width": 1440,
+      "url": "http://localhost:3209/mi-espacio/progreso",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 156,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [
+        "Primeros pasos.",
+        "Al llegar a Nv. 2 se desbloquea",
+        "El camino",
+        "Insignias",
+        "Las más cercanas",
+        "Ganadas",
+        "Por ganar",
+        "Privilegios de confianza",
+        "Últimos movimientos"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 0,
+        "textOnly": 5,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Mi perfil",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Tu progreso",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mis aportes",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Configuración",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          }
+        ],
+        "pairs": 5
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 6,
+            "uses": 61
+          },
+          {
+            "value": 2,
+            "uses": 42
+          },
+          {
+            "value": 10,
+            "uses": 8
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 26,
+            "uses": 1
+          }
+        ],
+        "distinct": 14,
+        "total": 410,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Lo que ya desbloqueaste lo elegí",
+            "chars": 24,
+            "lines": 3
+          },
+          {
+            "text": "Primer material de un tipo en un",
+            "chars": 29,
+            "lines": 3
+          },
+          {
+            "text": "Un material tuyo recibe «Me sirv",
+            "chars": 22,
+            "lines": 3
+          },
+          {
+            "text": "Experiencias de final con nombre",
+            "chars": 27,
+            "lines": 3
+          },
+          {
+            "text": "Contaste con nombre una experien",
+            "chars": 23,
+            "lines": 3
+          },
+          {
+            "text": "Cuenta del primer cuatrimestre d",
+            "chars": 26,
+            "lines": 3
+          },
+          {
+            "text": "Sugerir correccionesTodavía noPr",
+            "chars": 35,
+            "lines": 4
+          },
+          {
+            "text": "Reportes prioritariosTodavía noT",
+            "chars": 33,
+            "lines": 4
+          },
+          {
+            "text": "Todavía no tenés movimientos. Pu",
+            "chars": 38,
+            "lines": 3
+          }
+        ],
+        "blocks": 9,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Tu progreso",
+        "Todas"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "MisAportes-empty",
+      "width": 1440,
+      "url": "http://localhost:3209/mi-espacio/aportes",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 59,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [
+        "Mis aportes.",
+        "Publicaciones",
+        "Sanciones"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 0,
+        "textOnly": 13,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Mi perfil",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Tu progreso",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mis aportes",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Configuración",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          }
+        ],
+        "pairs": 5
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 6,
+            "uses": 2
+          }
+        ],
+        "distinct": 12,
+        "total": 159,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Mis aportes",
+        "Subir material",
+        "Todos 0",
+        "Subir material"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "MenuAvatar-error",
+      "width": 1440,
+      "url": "http://localhost:3209/mi-espacio/aportes",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Reintentar",
+          "px": 13
+        }
+      ],
+      "overImage": 0,
+      "texts": 12,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [
+        "Mis aportes.",
+        "Publicaciones",
+        "Sanciones"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 0,
+        "textOnly": 1,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 10
+          },
+          {
+            "value": 6,
+            "uses": 4
+          }
+        ],
+        "distinct": 8,
+        "total": 61,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "Perfil-error",
+      "width": 1440,
+      "url": "http://localhost:3209/usuarios/user",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 24,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 0,
+        "textOnly": 2,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 1
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 6,
+            "uses": 2
+          }
+        ],
+        "distinct": 12,
+        "total": 67,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "Configuracion-error",
+      "width": 1440,
+      "url": "http://localhost:3209/mi-espacio/configuracion#perfil-publico",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 37,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [
+        "Configuración."
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 0,
+        "textOnly": 6,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Mi perfil",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Tu progreso",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mis aportes",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Configuración",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mi cuenta",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Perfil público",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Lo que estudio",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Mis solicitudes",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Ver mi perfil público →",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          }
+        ],
+        "pairs": 10
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 6,
+            "uses": 2
+          }
+        ],
+        "distinct": 12,
+        "total": 137,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Configuración"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "TuProgreso-error",
+      "width": 1440,
+      "url": "http://localhost:3209/mi-espacio/progreso",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 24,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 0,
+        "textOnly": 3,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 1
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 6,
+            "uses": 2
+          }
+        ],
+        "distinct": 13,
+        "total": 71,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "MisAportes-error",
+      "width": 1440,
+      "url": "http://localhost:3209/mi-espacio/aportes",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "Reintentar",
+          "px": 13
+        }
+      ],
+      "overImage": 0,
+      "texts": 37,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [
+        "Mis aportes.",
+        "Publicaciones",
+        "Sanciones"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 0,
+        "textOnly": 3,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Mi perfil",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Tu progreso",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mis aportes",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Configuración",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          }
+        ],
+        "pairs": 5
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 6,
+            "uses": 2
+          }
+        ],
+        "distinct": 12,
+        "total": 111,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Mis aportes",
+        "Subir material",
+        "Reintentar"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "Perfil-signedout",
+      "width": 1440,
+      "url": "http://localhost:3209/usuarios/user",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 61,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [
+        "Usuario de Prueba.",
+        "Aportes",
+        "Insignias",
+        "Donde más aporta"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 0,
+        "textOnly": 7,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 6,
+            "uses": 2
+          }
+        ],
+        "distinct": 13,
+        "total": 201,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Desarrollo Sistemático de Progra",
+            "chars": 11,
+            "lines": 4
+          },
+          {
+            "text": "Teoría de la Información y la Co",
+            "chars": 17,
+            "lines": 3
+          },
+          {
+            "text": "Compartir también es hacer facul",
+            "chars": 23,
+            "lines": 3
+          }
+        ],
+        "blocks": 3,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Todos"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "PerfilPersonalizado-signedout",
+      "width": 1440,
+      "url": "http://localhost:3209/usuarios/admin",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 45,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [
+        "Max.",
+        "Aportes",
+        "Donde más aporta"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 0,
+        "textOnly": 5,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 6,
+            "uses": 2
+          }
+        ],
+        "distinct": 13,
+        "total": 137,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Compartir también es hacer facul",
+            "chars": 23,
+            "lines": 3
+          }
+        ],
+        "blocks": 1,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Todos"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "Configuracion-signedout",
+      "width": 1440,
+      "url": "http://localhost:3209/auth/login?redirect=%2Fmi-espacio%2Fconfiguracion",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [],
+      "overImage": 0,
+      "texts": 21,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 2,
+        "textOnly": 2,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 2
+          },
+          {
+            "value": 14,
+            "uses": 2
+          }
+        ],
+        "distinct": 12,
+        "total": 72,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "TuProgreso-signedout",
+      "width": 1440,
+      "url": "http://localhost:3209/mi-espacio/progreso",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 23,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 0,
+        "textOnly": 1,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 6,
+            "uses": 2
+          }
+        ],
+        "distinct": 13,
+        "total": 71,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Ingresar"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "MisAportes-signedout",
+      "width": 1440,
+      "url": "http://localhost:3209/auth/login?redirect=%2Fmi-espacio%2Faportes",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [],
+      "overImage": 0,
+      "texts": 21,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 2,
+        "textOnly": 2,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 2
+          },
+          {
+            "value": 14,
+            "uses": 2
+          }
+        ],
+        "distinct": 12,
+        "total": 72,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "MenuAvatar-signedout",
+      "width": 1440,
+      "url": "http://localhost:3209/mi-espacio/progreso",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 23,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 0,
+        "textOnly": 1,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 6,
+            "uses": 2
+          }
+        ],
+        "distinct": 13,
+        "total": 71,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Ingresar"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "MenuAvatar",
+      "width": 390,
+      "url": "http://localhost:3209/mi-espacio/aportes",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [],
+      "overImage": 0,
+      "texts": 14,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Usuario de Prueba, abrir menú de",
+        "Subir material",
+        "Guía 2 de cinemática",
+        "Parcial 1 resuelto",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Normas",
+        "Subir",
+        "Cerrar",
+        "Mi perfil",
+        "Tu progreso",
+        "Mis aportes",
+        "Configuración",
+        "Cerrar sesión"
+      ],
+      "offScale": [],
+      "unbalanced": [
+        "Mis aportes.",
+        "Publicaciones",
+        "Reseña de cursada · anónima",
+        "Guía 2 de cinemática",
+        "Parcial 1 escaneado",
+        "Parcial 1 resuelto",
+        "Mis avisos de Clasificados",
+        "Mis eventos",
+        "Mis experiencias",
+        "Sanciones",
+        "Tu cuenta"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 1,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [],
+        "distinct": 4,
+        "total": 46,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": {
+        "low": [],
+        "measured": 12,
+        "controls": 6
+      },
+      "focus": {
+        "walked": 3,
+        "missing": []
+      },
+      "moving": 0,
+      "consoleErrors": []
+    },
+    {
+      "name": "Perfil",
+      "width": 390,
+      "url": "http://localhost:3209/usuarios/user",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 60,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Usuario de Prueba, abrir menú de",
+        "MaterialGuía 2 de cinemáticaDesa",
+        "MaterialParcial 1 resueltoTeoría",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [
+        "Usuario de Prueba.",
+        "Aportes",
+        "Insignias",
+        "Donde más aporta"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 7,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "IMG",
+            "outer": 16,
+            "inset": 9,
+            "inner": 56,
+            "expected": 7
+          }
+        ],
+        "pairs": 2
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 4
+          },
+          {
+            "value": 6,
+            "uses": 2
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 14,
+        "total": 207,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Teoría de la Información y la Co",
+            "chars": 13,
+            "lines": 4
+          },
+          {
+            "text": "Compartir también es hacer facul",
+            "chars": 23,
+            "lines": 3
+          }
+        ],
+        "blocks": 2,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": {
+        "low": [],
+        "measured": 48,
+        "controls": 25
+      },
+      "focus": {
+        "walked": 0,
+        "missing": []
+      },
+      "moving": 0,
+      "consoleErrors": []
+    },
+    {
+      "name": "PerfilPersonalizado",
+      "width": 390,
+      "url": "http://localhost:3209/usuarios/admin",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 43,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Usuario de Prueba, abrir menú de",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [
+        "Max.",
+        "Aportes",
+        "Donde más aporta"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 5,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 1
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 4
+          },
+          {
+            "value": 6,
+            "uses": 2
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 14,
+        "total": 139,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Compartir también es hacer facul",
+            "chars": 23,
+            "lines": 3
+          }
+        ],
+        "blocks": 1,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": {
+        "low": [],
+        "measured": 42,
+        "controls": 22
+      },
+      "focus": {
+        "walked": 0,
+        "missing": []
+      },
+      "moving": 0,
+      "consoleErrors": []
+    },
+    {
+      "name": "Configuracion",
+      "width": 390,
+      "url": "http://localhost:3209/mi-espacio/configuracion",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 42,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Usuario de Prueba, abrir menú de",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [
+        "Configuración.",
+        "Usuario de Prueba",
+        "Datos de tu cuenta"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 7,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Mi perfil",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Tu progreso",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mis aportes",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mi cuenta",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Perfil público",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Lo que estudio",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Ver mi perfil público →",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          }
+        ],
+        "pairs": 8
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 4
+          },
+          {
+            "value": 6,
+            "uses": 2
+          },
+          {
+            "value": 6.4,
+            "uses": 2
+          },
+          {
+            "value": 12.8,
+            "uses": 2
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 15,
+        "total": 166,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": {
+        "low": [],
+        "measured": 58,
+        "controls": 30
+      },
+      "focus": {
+        "walked": 0,
+        "missing": []
+      },
+      "moving": 0,
+      "consoleErrors": []
+    },
+    {
+      "name": "TuProgreso",
+      "width": 390,
+      "url": "http://localhost:3209/mi-espacio/progreso",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 160,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Usuario de Prueba, abrir menú de",
+        "Personalizá tu perfil →",
+        "Cómo funcionan los puntos →",
+        "Ver rankings →",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [
+        "Bigotes curiosos.",
+        "Al llegar a Nv. 3 se desbloquea",
+        "El camino",
+        "Insignias",
+        "Las más cercanas",
+        "Ganadas",
+        "Por ganar",
+        "Privilegios de confianza",
+        "Últimos movimientos"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 4,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Mi perfil",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Tu progreso",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mis aportes",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          }
+        ],
+        "pairs": 4
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 6,
+            "uses": 61
+          },
+          {
+            "value": 2,
+            "uses": 44
+          },
+          {
+            "value": 10,
+            "uses": 12
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 14,
+        "total": 434,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Color de acento del perfil, fija",
+            "chars": 29,
+            "lines": 3
+          },
+          {
+            "text": "Lo que ya desbloqueaste lo elegí",
+            "chars": 24,
+            "lines": 3
+          },
+          {
+            "text": "Un material tuyo llega a 50 «Me ",
+            "chars": 21,
+            "lines": 3
+          },
+          {
+            "text": "Materiales publicados en 5 mater",
+            "chars": 19,
+            "lines": 3
+          },
+          {
+            "text": "Primer material de un tipo en un",
+            "chars": 22,
+            "lines": 4
+          },
+          {
+            "text": "Materiales de 4 tipos distintos ",
+            "chars": 18,
+            "lines": 3
+          },
+          {
+            "text": "Materiales del mismo tipo y mate",
+            "chars": 19,
+            "lines": 3
+          },
+          {
+            "text": "Un material tuyo recibe «Me sirv",
+            "chars": 16,
+            "lines": 4
+          },
+          {
+            "text": "Aportes en 2 cuatrimestres segui",
+            "chars": 18,
+            "lines": 3
+          },
+          {
+            "text": "5 reseñas de cursada con nombre ",
+            "chars": 18,
+            "lines": 3
+          },
+          {
+            "text": "10 reseñas con nombre con todo e",
+            "chars": 19,
+            "lines": 3
+          },
+          {
+            "text": "Experiencias de final con nombre",
+            "chars": 21,
+            "lines": 4
+          },
+          {
+            "text": "Contaste con nombre una experien",
+            "chars": 17,
+            "lines": 4
+          },
+          {
+            "text": "Cuenta del primer cuatrimestre d",
+            "chars": 20,
+            "lines": 4
+          },
+          {
+            "text": "Sugerir correccionesTodavía noPr",
+            "chars": 28,
+            "lines": 5
+          },
+          {
+            "text": "Reportes prioritariosTodavía noT",
+            "chars": 19,
+            "lines": 7
+          }
+        ],
+        "blocks": 16,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": {
+        "low": [],
+        "measured": 54,
+        "controls": 28
+      },
+      "focus": {
+        "walked": 0,
+        "missing": []
+      },
+      "moving": 0,
+      "consoleErrors": []
+    },
+    {
+      "name": "MisAportes",
+      "width": 390,
+      "url": "http://localhost:3209/mi-espacio/aportes",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 77,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Usuario de Prueba, abrir menú de",
+        "Subir material",
+        "Guía 2 de cinemática",
+        "Parcial 1 resuelto",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [
+        "Mis aportes.",
+        "Publicaciones",
+        "Reseña de cursada · anónima",
+        "Guía 2 de cinemática",
+        "Parcial 1 escaneado",
+        "Parcial 1 resuelto",
+        "Mis avisos de Clasificados",
+        "Mis eventos",
+        "Mis experiencias",
+        "Sanciones"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 12,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Mi perfil",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Tu progreso",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mis aportes",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          }
+        ],
+        "pairs": 4
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 12
+          },
+          {
+            "value": 6,
+            "uses": 10
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 13,
+        "total": 226,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 2,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Mis aportes",
+        "Subir material",
+        "Todos 4"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": {
+        "low": [],
+        "measured": 70,
+        "controls": 36
+      },
+      "focus": {
+        "walked": 0,
+        "missing": []
+      },
+      "moving": 0,
+      "consoleErrors": []
+    },
+    {
+      "name": "Configuracion-publico",
+      "width": 390,
+      "url": "http://localhost:3209/mi-espacio/configuracion#perfil-publico",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 75,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Usuario de Prueba, abrir menú de",
+        "Mostrar mi nivel e insignias",
+        "LABEL",
+        "Gato asignado",
+        "Gato con birrete",
+        "Gato crema",
+        "Gato guiñando",
+        "Max",
+        "Gato con lentes",
+        "Gato con bufanda",
+        "Gato con lápiz",
+        "Gato matero",
+        "Gato pixelNv. 7",
+        "Gato doradoNv. 7",
+        "Gato nocturnoNv. 7",
+        "Gato animadoNv. 9",
+        "Ninguno",
+        "MentaNv. 3",
+        "CoralNv. 3",
+        "CieloNv. 3",
+        "ÁmbarNv. 3",
+        "LavandaNv. 3",
+        "PizarraNv. 3",
+        "CuadriculadoNv. 4",
+        "Hoja de apuntesNv. 4",
+        "PixelNv. 4",
+        "Marco clásicoNv. 5",
+        "Marco legendarioNv. 10",
+        "Marco SalvavidasInsignia Salvavi",
+        "BibliotecaNv. 5",
+        "Pasillo de la facultadNv. 5",
+        "Atardecer en el campusNv. 5",
+        "Faro de la carreraNv. 8",
+        "Título",
+        "NingunoPrimer aportePrimera luzT",
+        "Primer aporte",
+        "Primera luz",
+        "Temporada de finales",
+        "Guía 2 de cinemática · Material",
+        "Parcial 1 resuelto · Material",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [
+        "Configuración.",
+        "Perfil público"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 6,
+        "native": 20,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Mi perfil",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Tu progreso",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mis aportes",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mi cuenta",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Perfil público",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Lo que estudio",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Ver mi perfil público →",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          }
+        ],
+        "pairs": 8
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 4
+          },
+          {
+            "value": 6,
+            "uses": 2
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 13,
+        "total": 439,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": {
+        "low": [],
+        "measured": 65,
+        "controls": 40
+      },
+      "focus": {
+        "walked": 1,
+        "missing": []
+      },
+      "moving": 0,
+      "consoleErrors": []
+    },
+    {
+      "name": "Configuracion-estudios",
+      "width": 390,
+      "url": "http://localhost:3209/mi-espacio/configuracion",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 37,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Usuario de Prueba, abrir menú de",
+        "Universidad",
+        "Elegí una universidadUniversidad",
+        "Facultad",
+        "Elegí una facultad",
+        "Carrera",
+        "Elegí una carrera",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [
+        "Configuración.",
+        "Mi carrera"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 2,
+        "textOnly": 5,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Mi perfil",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Tu progreso",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mis aportes",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mi cuenta",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Perfil público",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Lo que estudio",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Ver mi perfil público →",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          }
+        ],
+        "pairs": 8
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 4
+          },
+          {
+            "value": 6,
+            "uses": 2
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 13,
+        "total": 150,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "Configuracion-solicitudes",
+      "width": 390,
+      "url": "http://localhost:3209/mi-espacio/configuracion",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 34,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Usuario de Prueba, abrir menú de",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [
+        "Configuración.",
+        "Mis solicitudes"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 5,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Mi perfil",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Tu progreso",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mis aportes",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mi cuenta",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Perfil público",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Lo que estudio",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Ver mi perfil público →",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          }
+        ],
+        "pairs": 8
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 4
+          },
+          {
+            "value": 6,
+            "uses": 2
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 13,
+        "total": 125,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Las carreras que pediste o a las",
+            "chars": 28,
+            "lines": 3
+          }
+        ],
+        "blocks": 1,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "Perfil-empty",
+      "width": 390,
+      "url": "http://localhost:3209/usuarios/e2e_ui_admin",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 43,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "e2e_ui_admin, abrir menú de cuen",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [
+        "e2e_ui_admin.",
+        "Aportes",
+        "Donde más aporta"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 5,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "IMG",
+            "outer": 16,
+            "inset": 9,
+            "inner": 56,
+            "expected": 7
+          }
+        ],
+        "pairs": 2
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 4
+          },
+          {
+            "value": 6,
+            "uses": 2
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 14,
+        "total": 139,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Compartir también es hacer facul",
+            "chars": 23,
+            "lines": 3
+          }
+        ],
+        "blocks": 1,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "TuProgreso-empty",
+      "width": 390,
+      "url": "http://localhost:3209/mi-espacio/progreso",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 153,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "e2e_ui_admin, abrir menú de cuen",
+        "Personalizá tu perfil →",
+        "Cómo funcionan los puntos →",
+        "Ver rankings →",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [
+        "Primeros pasos.",
+        "Al llegar a Nv. 2 se desbloquea",
+        "El camino",
+        "Insignias",
+        "Las más cercanas",
+        "Ganadas",
+        "Por ganar",
+        "Privilegios de confianza",
+        "Últimos movimientos"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 4,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Mi perfil",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Tu progreso",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mis aportes",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          }
+        ],
+        "pairs": 4
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 6,
+            "uses": 61
+          },
+          {
+            "value": 2,
+            "uses": 42
+          },
+          {
+            "value": 10,
+            "uses": 6
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 14,
+        "total": 410,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Lo que ya desbloqueaste lo elegí",
+            "chars": 24,
+            "lines": 3
+          },
+          {
+            "text": "Un material tuyo llega a 50 «Me ",
+            "chars": 21,
+            "lines": 3
+          },
+          {
+            "text": "Materiales publicados en 5 mater",
+            "chars": 19,
+            "lines": 3
+          },
+          {
+            "text": "Primer material de un tipo en un",
+            "chars": 22,
+            "lines": 4
+          },
+          {
+            "text": "Primer material publicado de una",
+            "chars": 16,
+            "lines": 4
+          },
+          {
+            "text": "Materiales de 4 tipos distintos ",
+            "chars": 18,
+            "lines": 3
+          },
+          {
+            "text": "Materiales del mismo tipo y mate",
+            "chars": 19,
+            "lines": 3
+          },
+          {
+            "text": "Un material tuyo recibe «Me sirv",
+            "chars": 16,
+            "lines": 4
+          },
+          {
+            "text": "Aportes en 2 cuatrimestres segui",
+            "chars": 18,
+            "lines": 3
+          },
+          {
+            "text": "5 reseñas de cursada con nombre ",
+            "chars": 18,
+            "lines": 3
+          },
+          {
+            "text": "10 reseñas con nombre con todo e",
+            "chars": 19,
+            "lines": 3
+          },
+          {
+            "text": "Experiencias de final con nombre",
+            "chars": 21,
+            "lines": 4
+          },
+          {
+            "text": "Contaste con nombre una experien",
+            "chars": 17,
+            "lines": 4
+          },
+          {
+            "text": "3 aportes publicados durante un ",
+            "chars": 16,
+            "lines": 3
+          },
+          {
+            "text": "Cuenta del primer cuatrimestre d",
+            "chars": 20,
+            "lines": 4
+          },
+          {
+            "text": "Sugerir correccionesTodavía noPr",
+            "chars": 28,
+            "lines": 5
+          },
+          {
+            "text": "Reportes prioritariosTodavía noT",
+            "chars": 33,
+            "lines": 4
+          },
+          {
+            "text": "Todavía no tenés movimientos. Pu",
+            "chars": 38,
+            "lines": 3
+          }
+        ],
+        "blocks": 18,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "MisAportes-empty",
+      "width": 390,
+      "url": "http://localhost:3209/mi-espacio/aportes",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 56,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "e2e_ui_admin, abrir menú de cuen",
+        "Subir material",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [
+        "Mis aportes.",
+        "Publicaciones",
+        "Sanciones"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 12,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Mi perfil",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Tu progreso",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mis aportes",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          }
+        ],
+        "pairs": 4
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 4
+          },
+          {
+            "value": 6,
+            "uses": 2
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 13,
+        "total": 160,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Lo que subas aparece acá con su ",
+            "chars": 33,
+            "lines": 3
+          }
+        ],
+        "blocks": 1,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Mis aportes",
+        "Subir material",
+        "Todos 0"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "MenuAvatar-error",
+      "width": 390,
+      "url": "http://localhost:3209/mi-espacio/aportes",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Reintentar",
+          "px": 13
+        }
+      ],
+      "overImage": 0,
+      "texts": 14,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Usuario de Prueba, abrir menú de",
+        "Subir material",
+        "Reintentar",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Normas",
+        "Subir",
+        "Cerrar",
+        "Mi perfil",
+        "Tu progreso",
+        "Mis aportes",
+        "Configuración",
+        "Cerrar sesión"
+      ],
+      "offScale": [],
+      "unbalanced": [
+        "Mis aportes.",
+        "Publicaciones",
+        "Sanciones",
+        "Tu cuenta"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 2,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 62,
+            "uses": 1
+          }
+        ],
+        "distinct": 8,
+        "total": 65,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "Perfil-error",
+      "width": 390,
+      "url": "http://localhost:3209/usuarios/user",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 22,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Usuario de Prueba, abrir menú de",
+        "Volver al inicio",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 1,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 1
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 4
+          },
+          {
+            "value": 6,
+            "uses": 2
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 12,
+        "total": 70,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "Configuracion-error",
+      "width": 390,
+      "url": "http://localhost:3209/mi-espacio/configuracion#perfil-publico",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 34,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Usuario de Prueba, abrir menú de",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [
+        "Configuración."
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 5,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Mi perfil",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Tu progreso",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mis aportes",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mi cuenta",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Perfil público",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Lo que estudio",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          },
+          {
+            "text": "Ver mi perfil público →",
+            "outer": 16,
+            "inset": 13,
+            "inner": 14,
+            "expected": 3
+          }
+        ],
+        "pairs": 8
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 4
+          },
+          {
+            "value": 6,
+            "uses": 2
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 13,
+        "total": 138,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "TuProgreso-error",
+      "width": 390,
+      "url": "http://localhost:3209/mi-espacio/progreso",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 22,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Usuario de Prueba, abrir menú de",
+        "Reintentar",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 2,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 1
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 4
+          },
+          {
+            "value": 6,
+            "uses": 2
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 13,
+        "total": 72,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "MisAportes-error",
+      "width": 390,
+      "url": "http://localhost:3209/mi-espacio/aportes",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "Reintentar",
+          "px": 13
+        }
+      ],
+      "overImage": 0,
+      "texts": 34,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Usuario de Prueba, abrir menú de",
+        "Subir material",
+        "Reintentar",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [
+        "Mis aportes.",
+        "Publicaciones",
+        "Sanciones"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 2,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "Mi perfil",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Tu progreso",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          },
+          {
+            "text": "Mis aportes",
+            "outer": 16,
+            "inset": 9,
+            "inner": 14,
+            "expected": 7
+          }
+        ],
+        "pairs": 4
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 4
+          },
+          {
+            "value": 6,
+            "uses": 2
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 13,
+        "total": 112,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Mis aportes",
+        "Subir material",
+        "Reintentar"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "Perfil-signedout",
+      "width": 390,
+      "url": "http://localhost:3209/usuarios/user",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 60,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Ingresar",
+        "MaterialGuía 2 de cinemáticaDesa",
+        "MaterialParcial 1 resueltoTeoría",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [
+        "Usuario de Prueba.",
+        "Aportes",
+        "Insignias",
+        "Donde más aporta"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 0,
+        "textOnly": 7,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [
+          {
+            "text": "IMG",
+            "outer": 16,
+            "inset": 9,
+            "inner": 56,
+            "expected": 7
+          }
+        ],
+        "pairs": 1
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 4
+          },
+          {
+            "value": 6,
+            "uses": 2
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 14,
+        "total": 203,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Teoría de la Información y la Co",
+            "chars": 13,
+            "lines": 4
+          },
+          {
+            "text": "Compartir también es hacer facul",
+            "chars": 23,
+            "lines": 3
+          }
+        ],
+        "blocks": 2,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "PerfilPersonalizado-signedout",
+      "width": 390,
+      "url": "http://localhost:3209/usuarios/admin",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 44,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Ingresar",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [
+        "Max.",
+        "Aportes",
+        "Donde más aporta"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 0,
+        "textOnly": 5,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 4
+          },
+          {
+            "value": 6,
+            "uses": 2
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 14,
+        "total": 139,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Compartir también es hacer facul",
+            "chars": 23,
+            "lines": 3
+          }
+        ],
+        "blocks": 1,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "Configuracion-signedout",
+      "width": 390,
+      "url": "http://localhost:3209/auth/login?redirect=%2Fmi-espacio%2Fconfiguracion",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [],
+      "overImage": 0,
+      "texts": 20,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Email",
+        "ana@ejemplo.com",
+        "Contraseña",
+        "••••••••"
+      ],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 2,
+        "textOnly": 2,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 14,
+            "uses": 2
+          }
+        ],
+        "distinct": 9,
+        "total": 73,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Los materiales y las experiencia",
+            "chars": 23,
+            "lines": 3
+          },
+          {
+            "text": "Mirar materiales es libre. La cu",
+            "chars": 29,
+            "lines": 3
+          }
+        ],
+        "blocks": 2,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "TuProgreso-signedout",
+      "width": 390,
+      "url": "http://localhost:3209/mi-espacio/progreso",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 22,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Ingresar",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 0,
+        "textOnly": 1,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 4
+          },
+          {
+            "value": 6,
+            "uses": 2
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 13,
+        "total": 72,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "MisAportes-signedout",
+      "width": 390,
+      "url": "http://localhost:3209/auth/login?redirect=%2Fmi-espacio%2Faportes",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [],
+      "overImage": 0,
+      "texts": 20,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Email",
+        "ana@ejemplo.com",
+        "Contraseña",
+        "••••••••"
+      ],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 2,
+        "textOnly": 2,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 14,
+            "uses": 2
+          }
+        ],
+        "distinct": 9,
+        "total": 73,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Los materiales y las experiencia",
+            "chars": 23,
+            "lines": 3
+          },
+          {
+            "text": "Mirar materiales es libre. La cu",
+            "chars": 29,
+            "lines": 3
+          }
+        ],
+        "blocks": 2,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "MenuAvatar-signedout",
+      "width": 390,
+      "url": "http://localhost:3209/mi-espacio/progreso",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 22,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Ingresar",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 0,
+        "textOnly": 1,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 4
+          },
+          {
+            "value": 6,
+            "uses": 2
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 13,
+        "total": 72,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "stateContrast": null,
+      "focus": null,
+      "moving": null,
+      "consoleErrors": []
+    },
+    {
+      "name": "PerfilPersonalizado-poblado",
+      "width": 1440,
+      "url": "http://localhost:3209/usuarios/user",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 78,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [
+        "Usuario de Prueba.",
+        "Aportes fijados",
+        "Aportes",
+        "Insignias destacadas",
+        "Insignias",
+        "Donde más aporta"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 0,
+        "textOnly": 10,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 1
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 6,
+            "uses": 2
+          }
+        ],
+        "distinct": 13,
+        "total": 271,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Desarrollo Sistemático de Progra",
+            "chars": 15,
+            "lines": 3
+          },
+          {
+            "text": "Teoría de la Información y la Co",
+            "chars": 13,
+            "lines": 4
+          },
+          {
+            "text": "Compartir también es hacer facul",
+            "chars": 23,
+            "lines": 3
+          }
+        ],
+        "blocks": 3,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ]
+    },
+    {
+      "name": "PerfilPersonalizado-poblado",
+      "width": 390,
+      "url": "http://localhost:3209/usuarios/user",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 76,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Usuario de Prueba, abrir menú de",
+        "MaterialGuía 2 de cinemáticaDesa",
+        "MaterialParcial 1 resueltoTeoría",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [
+        "Usuario de Prueba.",
+        "Aportes fijados",
+        "Aportes",
+        "Insignias destacadas",
+        "Insignias",
+        "Donde más aporta"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 9,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 1
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 4
+          },
+          {
+            "value": 6,
+            "uses": 2
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 14,
+        "total": 273,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Teoría de la Información y la Co",
+            "chars": 17,
+            "lines": 3
+          },
+          {
+            "text": "Compartir también es hacer facul",
+            "chars": 23,
+            "lines": 3
+          }
+        ],
+        "blocks": 2,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ]
+    }
+  ]
+}
