@@ -1316,6 +1316,503 @@
     "zoomLocked": false
   },
   {
+    "name": "EscribirTrasFiltros-390-after-kero.json",
+    "borderline": [
+      {
+        "min": 4.5,
+        "px": 12,
+        "ratio": 4.62,
+        "text": "Experiencias · 1° año · 2° cuatr"
+      }
+    ],
+    "controlContrast": {
+      "low": [],
+      "measured": 2,
+      "native": 0,
+      "overImage": 0,
+      "textOnly": 18
+    },
+    "hard": [],
+    "lineLength": {
+      "blocks": 8,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": [
+        {
+          "chars": 36,
+          "lines": 4,
+          "text": "“Lo que me destrabó fue hacer lo"
+        },
+        {
+          "chars": 35,
+          "lines": 4,
+          "text": "“La recursé y la segunda vez me "
+        },
+        {
+          "chars": 43,
+          "lines": 4,
+          "text": "“Los parciales son largos y toma"
+        },
+        {
+          "chars": 36,
+          "lines": 4,
+          "text": "“Lo que me destrabó fue hacer lo"
+        },
+        {
+          "chars": 35,
+          "lines": 4,
+          "text": "“La recursé y la segunda vez me "
+        },
+        {
+          "chars": 43,
+          "lines": 4,
+          "text": "“Los parciales son largos y toma"
+        }
+      ]
+    },
+    "lowContrast": [],
+    "minText": 14,
+    "nestedRadii": {
+      "off": [],
+      "pairs": 2
+    },
+    "noTouchAction": [
+      "Saltar al contenido principal",
+      "DevsProject✦",
+      "FIUNJU · FI",
+      "Buscar",
+      "Lucía P., abrir menú de cuenta",
+      "Ver recursos de la materia",
+      "EscribirEscribir experiencia",
+      "Ver dificultad y datos del final",
+      "Reseñas · 8",
+      "Finales · 8",
+      "Ciclo",
+      "Franja",
+      "Profesor",
+      "Situación",
+      "Resultado",
+      "Más recientes",
+      "Leer completa",
+      "Reportar",
+      "estudiante_paridad",
+      "DevsProject",
+      "Inicio",
+      "Materias",
+      "Experiencias",
+      "Eventos",
+      "Clasificados",
+      "Subir material",
+      "Normas",
+      "Subir"
+    ],
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ],
+    "offScale": [],
+    "overImage": 0,
+    "overflowing": [],
+    "primaryActions": [],
+    "scrollX": false,
+    "smallTargets": [],
+    "smallText": [
+      {
+        "px": 12,
+        "text": "FI"
+      },
+      {
+        "px": 12,
+        "text": "Experiencias · 1° año · 2° cuatr"
+      },
+      {
+        "px": 12,
+        "text": "reseñas de cursada"
+      },
+      {
+        "px": 12,
+        "text": "experiencias de final"
+      },
+      {
+        "px": 12,
+        "text": "recomendación · 8 respuestas"
+      },
+      {
+        "px": 12,
+        "text": "aprobaron"
+      },
+      {
+        "px": 12,
+        "text": "8 contaron el resultado · 0 pref"
+      },
+      {
+        "px": 12,
+        "text": "Reseña de cursada · hace 55 minu"
+      },
+      {
+        "px": 12,
+        "text": "la recomienda"
+      },
+      {
+        "px": 12,
+        "text": "Contexto de la cursada"
+      },
+      {
+        "px": 12,
+        "text": "Ciclo 2026"
+      },
+      {
+        "px": 12,
+        "text": "Mañana"
+      },
+      {
+        "px": 12,
+        "text": "Prof. A. Gómez"
+      },
+      {
+        "px": 12,
+        "text": "Primera cursada"
+      },
+      {
+        "px": 12,
+        "text": "Regular"
+      },
+      {
+        "px": 12,
+        "text": "Dificultad media"
+      },
+      {
+        "px": 12,
+        "text": "Leer completa"
+      },
+      {
+        "px": 12,
+        "text": "Reseña de cursada · hace 55 minu"
+      },
+      {
+        "px": 12,
+        "text": "la recomienda"
+      },
+      {
+        "px": 12,
+        "text": "Contexto de la cursada"
+      },
+      {
+        "px": 12,
+        "text": "Ciclo 2026"
+      },
+      {
+        "px": 12,
+        "text": "Tarde"
+      },
+      {
+        "px": 12,
+        "text": "Prof. A. Gómez"
+      },
+      {
+        "px": 12,
+        "text": "Primera cursada"
+      },
+      {
+        "px": 12,
+        "text": "Promoción · 8"
+      },
+      {
+        "px": 12,
+        "text": "Dificultad baja"
+      },
+      {
+        "px": 12,
+        "text": "Leer completa"
+      },
+      {
+        "px": 12,
+        "text": "Reseña de cursada · hace 55 minu"
+      },
+      {
+        "px": 12,
+        "text": "la recomienda"
+      },
+      {
+        "px": 12,
+        "text": "Contexto de la cursada"
+      },
+      {
+        "px": 12,
+        "text": "Ciclo 2026"
+      },
+      {
+        "px": 12,
+        "text": "Mañana"
+      },
+      {
+        "px": 12,
+        "text": "Prof. A. Gómez"
+      },
+      {
+        "px": 12,
+        "text": "Primera cursada"
+      },
+      {
+        "px": 12,
+        "text": "Libre"
+      },
+      {
+        "px": 12,
+        "text": "Dificultad muy baja"
+      },
+      {
+        "px": 12,
+        "text": "Leer completa"
+      },
+      {
+        "px": 12,
+        "text": "Reseña de cursada · hace 55 minu"
+      },
+      {
+        "px": 12,
+        "text": "la recomienda"
+      },
+      {
+        "px": 12,
+        "text": "Contexto de la cursada"
+      },
+      {
+        "px": 12,
+        "text": "Ciclo 2026"
+      },
+      {
+        "px": 12,
+        "text": "Tarde"
+      },
+      {
+        "px": 12,
+        "text": "Prof. A. Gómez"
+      },
+      {
+        "px": 12,
+        "text": "Primera cursada"
+      },
+      {
+        "px": 12,
+        "text": "Regular"
+      },
+      {
+        "px": 12,
+        "text": "Dificultad muy alta"
+      },
+      {
+        "px": 12,
+        "text": "Leer completa"
+      },
+      {
+        "px": 12,
+        "text": "Reseña de cursada · hace 55 minu"
+      },
+      {
+        "px": 12,
+        "text": "la recomienda"
+      },
+      {
+        "px": 12,
+        "text": "Contexto de la cursada"
+      },
+      {
+        "px": 12,
+        "text": "Ciclo 2026"
+      },
+      {
+        "px": 12,
+        "text": "Mañana"
+      },
+      {
+        "px": 12,
+        "text": "Prof. A. Gómez"
+      },
+      {
+        "px": 12,
+        "text": "Primera cursada"
+      },
+      {
+        "px": 12,
+        "text": "Promoción · 8"
+      },
+      {
+        "px": 12,
+        "text": "Dificultad alta"
+      },
+      {
+        "px": 12,
+        "text": "Leer completa"
+      },
+      {
+        "px": 12,
+        "text": "Reseña de cursada · hace 55 minu"
+      },
+      {
+        "px": 12,
+        "text": "la recomienda"
+      },
+      {
+        "px": 12,
+        "text": "Contexto de la cursada"
+      },
+      {
+        "px": 12,
+        "text": "Ciclo 2026"
+      },
+      {
+        "px": 12,
+        "text": "Tarde"
+      },
+      {
+        "px": 12,
+        "text": "Prof. A. Gómez"
+      },
+      {
+        "px": 12,
+        "text": "Primera cursada"
+      },
+      {
+        "px": 12,
+        "text": "Libre"
+      },
+      {
+        "px": 12,
+        "text": "Dificultad media"
+      },
+      {
+        "px": 12,
+        "text": "Leer completa"
+      },
+      {
+        "px": 12,
+        "text": "Reseña de cursada · hace 55 minu"
+      },
+      {
+        "px": 12,
+        "text": "la recomienda"
+      },
+      {
+        "px": 12,
+        "text": "Contexto de la cursada"
+      },
+      {
+        "px": 12,
+        "text": "Ciclo 2026"
+      },
+      {
+        "px": 12,
+        "text": "Mañana"
+      },
+      {
+        "px": 12,
+        "text": "Prof. A. Gómez"
+      },
+      {
+        "px": 12,
+        "text": "Primera cursada"
+      },
+      {
+        "px": 12,
+        "text": "Regular"
+      },
+      {
+        "px": 12,
+        "text": "Dificultad baja"
+      },
+      {
+        "px": 12,
+        "text": "Leer completa"
+      },
+      {
+        "px": 12,
+        "text": "Reseña de cursada · hace 55 minu"
+      },
+      {
+        "px": 12,
+        "text": "la recomienda"
+      },
+      {
+        "px": 12,
+        "text": "Contexto de la cursada"
+      },
+      {
+        "px": 12,
+        "text": "Ciclo 2026"
+      },
+      {
+        "px": 12,
+        "text": "Tarde"
+      },
+      {
+        "px": 12,
+        "text": "Prof. A. Gómez"
+      },
+      {
+        "px": 12,
+        "text": "Primera cursada"
+      },
+      {
+        "px": 12,
+        "text": "Promoción · 8"
+      },
+      {
+        "px": 12,
+        "text": "Dificultad muy baja"
+      },
+      {
+        "px": 12,
+        "text": "Leer completa"
+      }
+    ],
+    "spacingScale": {
+      "distinct": 15,
+      "off": [
+        {
+          "uses": 146,
+          "value": 6
+        },
+        {
+          "uses": 100,
+          "value": 10
+        },
+        {
+          "uses": 24,
+          "value": 2
+        },
+        {
+          "uses": 16,
+          "value": 14
+        },
+        {
+          "uses": 1,
+          "value": 62
+        },
+        {
+          "uses": 1,
+          "value": 22
+        }
+      ],
+      "scale": "multiples of 4",
+      "total": 599
+    },
+    "texts": 151,
+    "touch": true,
+    "unbalanced": [
+      "Análisis Matemático II.",
+      "Resumen de 16 experiencias",
+      "Cómo terminó la cursada"
+    ],
+    "url": "http://localhost:3184/experiencias/06",
+    "viewport": "390x844",
+    "zoomLocked": false
+  },
+  {
     "name": "ExperienciaCompleta-1440-after-kero.json",
     "borderline": [
       {
@@ -1336,31 +1833,15 @@
       "measured": 0,
       "native": 0,
       "overImage": 0,
-      "textOnly": 8
+      "textOnly": 5
     },
     "hard": [],
     "lineLength": {
-      "blocks": 3,
+      "blocks": 0,
       "long": [],
       "max": 80,
       "min": 45,
-      "short": [
-        {
-          "chars": 36,
-          "lines": 4,
-          "text": "“Lo que me destrabó fue hacer lo"
-        },
-        {
-          "chars": 35,
-          "lines": 4,
-          "text": "“La recursé y la segunda vez me "
-        },
-        {
-          "chars": 36,
-          "lines": 4,
-          "text": "“Lo que me destrabó fue hacer lo"
-        }
-      ]
+      "short": []
     },
     "lowContrast": [],
     "minText": 14,
@@ -1420,158 +1901,34 @@
         "text": "8 contaron el resultado · 0 pref"
       },
       {
-        "px": 12,
-        "text": "Reseña de cursada · hace 18 minu"
-      },
-      {
-        "px": 12,
-        "text": "la recomienda"
-      },
-      {
-        "px": 12,
-        "text": "Contexto de la cursada"
-      },
-      {
-        "px": 12,
-        "text": "Ciclo 2026"
-      },
-      {
-        "px": 12,
-        "text": "Mañana"
-      },
-      {
-        "px": 12,
-        "text": "Prof. A. Gómez"
-      },
-      {
-        "px": 12,
-        "text": "Primera cursada"
-      },
-      {
-        "px": 12,
-        "text": "Regular"
-      },
-      {
-        "px": 12,
-        "text": "Dificultad media"
-      },
-      {
-        "px": 12,
-        "text": "Leer completa"
-      },
-      {
-        "px": 12,
-        "text": "Reseña de cursada · hace 18 minu"
-      },
-      {
-        "px": 12,
-        "text": "la recomienda"
-      },
-      {
-        "px": 12,
-        "text": "Contexto de la cursada"
-      },
-      {
-        "px": 12,
-        "text": "Ciclo 2026"
-      },
-      {
-        "px": 12,
-        "text": "Mañana"
-      },
-      {
-        "px": 12,
-        "text": "Prof. A. Gómez"
-      },
-      {
-        "px": 12,
-        "text": "Primera cursada"
-      },
-      {
-        "px": 12,
-        "text": "Libre"
-      },
-      {
-        "px": 12,
-        "text": "Dificultad muy baja"
-      },
-      {
-        "px": 12,
-        "text": "Leer completa"
-      },
-      {
-        "px": 12,
-        "text": "Reseña de cursada · hace 18 minu"
-      },
-      {
-        "px": 12,
-        "text": "la recomienda"
-      },
-      {
-        "px": 12,
-        "text": "Contexto de la cursada"
-      },
-      {
-        "px": 12,
-        "text": "Ciclo 2026"
-      },
-      {
-        "px": 12,
-        "text": "Mañana"
-      },
-      {
-        "px": 12,
-        "text": "Prof. A. Gómez"
-      },
-      {
-        "px": 12,
-        "text": "Primera cursada"
-      },
-      {
-        "px": 12,
-        "text": "Promoción · 8"
-      },
-      {
-        "px": 12,
-        "text": "Dificultad alta"
-      },
-      {
-        "px": 12,
-        "text": "Leer completa"
-      },
-      {
         "px": 13,
         "text": "Contá cómo te fue. Podés publica"
       }
     ],
     "spacingScale": {
-      "distinct": 15,
+      "distinct": 14,
       "off": [
         {
-          "uses": 56,
-          "value": 6
-        },
-        {
-          "uses": 44,
+          "uses": 8,
           "value": 10
         },
         {
-          "uses": 11,
+          "uses": 8,
           "value": 2
-        },
-        {
-          "uses": 6,
-          "value": 14
         },
         {
           "uses": 5,
           "value": 3
+        },
+        {
+          "uses": 2,
+          "value": 6
         }
       ],
       "scale": "multiples of 4",
-      "total": 340
+      "total": 200
     },
-    "texts": 107,
+    "texts": 75,
     "touch": false,
     "unbalanced": [
       "Análisis Matemático II.",
@@ -1579,12 +1936,9 @@
       "La materia según 8 reseñas",
       "Cómo terminó la cursada",
       "Con el mismo contexto",
-      "Análisis Matemático II",
-      "Análisis Matemático II",
-      "Análisis Matemático II",
       "¿Ya la cursaste o la rendiste?"
     ],
-    "url": "http://localhost:3180/resenas/891260e2-4d52-4091-ba66-522503f11097",
+    "url": "http://localhost:3184/resenas/891260e2-4d52-4091-ba66-522503f11097",
     "viewport": "1440x900",
     "zoomLocked": false
   },
@@ -1609,11 +1963,11 @@
       "measured": 1,
       "native": 0,
       "overImage": 0,
-      "textOnly": 7
+      "textOnly": 4
     },
     "hard": [],
     "lineLength": {
-      "blocks": 4,
+      "blocks": 1,
       "long": [],
       "max": 80,
       "min": 45,
@@ -1622,21 +1976,6 @@
           "chars": 35,
           "lines": 4,
           "text": "La recursé y la segunda vez me f"
-        },
-        {
-          "chars": 36,
-          "lines": 4,
-          "text": "“Lo que me destrabó fue hacer lo"
-        },
-        {
-          "chars": 35,
-          "lines": 4,
-          "text": "“La recursé y la segunda vez me "
-        },
-        {
-          "chars": 36,
-          "lines": 4,
-          "text": "“Lo que me destrabó fue hacer lo"
         }
       ]
     },
@@ -1657,8 +1996,7 @@
       "Compartir",
       "Reportar",
       "Ver todas las experiencias",
-      "Análisis Matemático II",
-      "Leer completa",
+      "Leer experiencia de Anónimo",
       "EscribirEscribir experiencia",
       "DevsProject",
       "Inicio",
@@ -1721,148 +2059,24 @@
         "text": "8 contaron el resultado · 0 pref"
       },
       {
-        "px": 12,
-        "text": "Reseña de cursada · hace 18 minu"
-      },
-      {
-        "px": 12,
-        "text": "la recomienda"
-      },
-      {
-        "px": 12,
-        "text": "Contexto de la cursada"
-      },
-      {
-        "px": 12,
-        "text": "Ciclo 2026"
-      },
-      {
-        "px": 12,
-        "text": "Mañana"
-      },
-      {
-        "px": 12,
-        "text": "Prof. A. Gómez"
-      },
-      {
-        "px": 12,
-        "text": "Primera cursada"
-      },
-      {
-        "px": 12,
-        "text": "Regular"
-      },
-      {
-        "px": 12,
-        "text": "Dificultad media"
-      },
-      {
-        "px": 12,
-        "text": "Leer completa"
-      },
-      {
-        "px": 12,
-        "text": "Reseña de cursada · hace 18 minu"
-      },
-      {
-        "px": 12,
-        "text": "la recomienda"
-      },
-      {
-        "px": 12,
-        "text": "Contexto de la cursada"
-      },
-      {
-        "px": 12,
-        "text": "Ciclo 2026"
-      },
-      {
-        "px": 12,
-        "text": "Mañana"
-      },
-      {
-        "px": 12,
-        "text": "Prof. A. Gómez"
-      },
-      {
-        "px": 12,
-        "text": "Primera cursada"
-      },
-      {
-        "px": 12,
-        "text": "Libre"
-      },
-      {
-        "px": 12,
-        "text": "Dificultad muy baja"
-      },
-      {
-        "px": 12,
-        "text": "Leer completa"
-      },
-      {
-        "px": 12,
-        "text": "Reseña de cursada · hace 18 minu"
-      },
-      {
-        "px": 12,
-        "text": "la recomienda"
-      },
-      {
-        "px": 12,
-        "text": "Contexto de la cursada"
-      },
-      {
-        "px": 12,
-        "text": "Ciclo 2026"
-      },
-      {
-        "px": 12,
-        "text": "Mañana"
-      },
-      {
-        "px": 12,
-        "text": "Prof. A. Gómez"
-      },
-      {
-        "px": 12,
-        "text": "Primera cursada"
-      },
-      {
-        "px": 12,
-        "text": "Promoción · 8"
-      },
-      {
-        "px": 12,
-        "text": "Dificultad alta"
-      },
-      {
-        "px": 12,
-        "text": "Leer completa"
-      },
-      {
         "px": 13,
         "text": "Contá cómo te fue. Podés publica"
       }
     ],
     "spacingScale": {
-      "distinct": 16,
+      "distinct": 15,
       "off": [
         {
-          "uses": 56,
-          "value": 6
-        },
-        {
-          "uses": 42,
-          "value": 10
-        },
-        {
-          "uses": 11,
+          "uses": 8,
           "value": 2
         },
         {
           "uses": 6,
-          "value": 14
+          "value": 10
+        },
+        {
+          "uses": 2,
+          "value": 6
         },
         {
           "uses": 1,
@@ -1874,9 +2088,9 @@
         }
       ],
       "scale": "multiples of 4",
-      "total": 343
+      "total": 203
     },
-    "texts": 105,
+    "texts": 73,
     "touch": true,
     "unbalanced": [
       "Análisis Matemático II.",
@@ -1884,12 +2098,9 @@
       "La materia según 8 reseñas",
       "Cómo terminó la cursada",
       "Con el mismo contexto",
-      "Análisis Matemático II",
-      "Análisis Matemático II",
-      "Análisis Matemático II",
       "¿Ya la cursaste o la rendiste?"
     ],
-    "url": "http://localhost:3180/resenas/891260e2-4d52-4091-ba66-522503f11097",
+    "url": "http://localhost:3184/resenas/891260e2-4d52-4091-ba66-522503f11097",
     "viewport": "390x844",
     "zoomLocked": false
   },
@@ -3989,7 +4200,7 @@
     "minText": 14,
     "nestedRadii": {
       "off": [],
-      "pairs": 2
+      "pairs": 1
     },
     "noTouchAction": [],
     "notMeasured": [
@@ -4051,7 +4262,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 22 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -4091,7 +4302,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 22 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -4131,7 +4342,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 22 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -4171,7 +4382,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 22 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -4211,7 +4422,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 22 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -4251,7 +4462,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 22 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -4291,7 +4502,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 22 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -4331,7 +4542,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 22 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -4406,7 +4617,7 @@
       "Dificultad de la cursada",
       "El final"
     ],
-    "url": "http://localhost:3180/experiencias/06",
+    "url": "http://localhost:3184/experiencias/06",
     "viewport": "1440x900",
     "zoomLocked": false
   },
@@ -4425,7 +4636,7 @@
       "measured": 2,
       "native": 0,
       "overImage": 0,
-      "textOnly": 18
+      "textOnly": 17
     },
     "hard": [],
     "lineLength": {
@@ -4470,7 +4681,7 @@
     "minText": 14,
     "nestedRadii": {
       "off": [],
-      "pairs": 2
+      "pairs": 1
     },
     "noTouchAction": [
       "Saltar al contenido principal",
@@ -4479,7 +4690,6 @@
       "Buscar",
       "Lucía P., abrir menú de cuenta",
       "Ver recursos de la materia",
-      "EscribirEscribir experiencia",
       "Ver dificultad y datos del final",
       "Reseñas · 8",
       "Finales · 8",
@@ -4512,10 +4722,7 @@
     "offScale": [],
     "overImage": 0,
     "overflowing": [],
-    "primaryActions": [
-      "EscribirEscribir experiencia",
-      "Reseñas · 8"
-    ],
+    "primaryActions": [],
     "scrollX": false,
     "smallTargets": [],
     "smallText": [
@@ -4549,7 +4756,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 22 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -4589,7 +4796,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 22 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -4629,7 +4836,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 22 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -4669,7 +4876,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 22 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -4709,7 +4916,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 22 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -4749,7 +4956,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 22 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -4789,7 +4996,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 22 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -4829,7 +5036,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 22 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -4897,16 +5104,16 @@
         }
       ],
       "scale": "multiples of 4",
-      "total": 599
+      "total": 593
     },
-    "texts": 151,
+    "texts": 150,
     "touch": true,
     "unbalanced": [
       "Análisis Matemático II.",
       "Resumen de 16 experiencias",
       "Cómo terminó la cursada"
     ],
-    "url": "http://localhost:3180/experiencias/06",
+    "url": "http://localhost:3184/experiencias/06",
     "viewport": "390x844",
     "zoomLocked": false
   },
@@ -4931,31 +5138,15 @@
       "measured": 0,
       "native": 0,
       "overImage": 0,
-      "textOnly": 8
+      "textOnly": 5
     },
     "hard": [],
     "lineLength": {
-      "blocks": 3,
+      "blocks": 0,
       "long": [],
       "max": 80,
       "min": 45,
-      "short": [
-        {
-          "chars": 38,
-          "lines": 5,
-          "text": "“Tomaron integrales dobles y el "
-        },
-        {
-          "chars": 38,
-          "lines": 5,
-          "text": "“Tomaron integrales dobles y el "
-        },
-        {
-          "chars": 38,
-          "lines": 5,
-          "text": "“Tomaron integrales dobles y el "
-        }
-      ]
+      "short": []
     },
     "lowContrast": [],
     "minText": 14,
@@ -5043,120 +5234,20 @@
         "text": "Teorema de Green"
       },
       {
-        "px": 12,
-        "text": "Experiencia de final · hace 18 m"
-      },
-      {
-        "px": 12,
-        "text": "La mesa"
-      },
-      {
-        "px": 12,
-        "text": "Mesa de diciembre 2026"
-      },
-      {
-        "px": 12,
-        "text": "Oral"
-      },
-      {
-        "px": 12,
-        "text": "Prof. A. Gómez"
-      },
-      {
-        "px": 12,
-        "text": "Aprobado · 8"
-      },
-      {
-        "px": 12,
-        "text": "Teoría 4/5 · Práctica 3/5"
-      },
-      {
-        "px": 12,
-        "text": "Leer completa"
-      },
-      {
-        "px": 12,
-        "text": "Experiencia de final · hace 18 m"
-      },
-      {
-        "px": 12,
-        "text": "La mesa"
-      },
-      {
-        "px": 12,
-        "text": "Mesa de diciembre 2026"
-      },
-      {
-        "px": 12,
-        "text": "Oral"
-      },
-      {
-        "px": 12,
-        "text": "Prof. A. Gómez"
-      },
-      {
-        "px": 12,
-        "text": "Aprobado · 8"
-      },
-      {
-        "px": 12,
-        "text": "Teoría 4/5 · Práctica 3/5"
-      },
-      {
-        "px": 12,
-        "text": "Leer completa"
-      },
-      {
-        "px": 12,
-        "text": "Experiencia de final · hace 18 m"
-      },
-      {
-        "px": 12,
-        "text": "La mesa"
-      },
-      {
-        "px": 12,
-        "text": "Mesa de diciembre 2026"
-      },
-      {
-        "px": 12,
-        "text": "Oral"
-      },
-      {
-        "px": 12,
-        "text": "Prof. A. Gómez"
-      },
-      {
-        "px": 12,
-        "text": "Desaprobado · 3"
-      },
-      {
-        "px": 12,
-        "text": "Teoría 4/5 · Práctica 3/5"
-      },
-      {
-        "px": 12,
-        "text": "Leer completa"
-      },
-      {
         "px": 13,
         "text": "Contá cómo te fue. Podés publica"
       }
     ],
     "spacingScale": {
-      "distinct": 14,
+      "distinct": 13,
       "off": [
         {
-          "uses": 60,
-          "value": 6
-        },
-        {
-          "uses": 46,
+          "uses": 16,
           "value": 10
         },
         {
-          "uses": 6,
-          "value": 14
+          "uses": 12,
+          "value": 6
         },
         {
           "uses": 5,
@@ -5164,9 +5255,9 @@
         }
       ],
       "scale": "multiples of 4",
-      "total": 359
+      "total": 234
     },
-    "texts": 113,
+    "texts": 87,
     "touch": false,
     "unbalanced": [
       "Análisis Matemático II.",
@@ -5174,12 +5265,9 @@
       "Relato completo",
       "La materia según 8 finales",
       "Con el mismo contexto",
-      "Análisis Matemático II",
-      "Análisis Matemático II",
-      "Análisis Matemático II",
       "¿Ya la cursaste o la rendiste?"
     ],
-    "url": "http://localhost:3180/finales/abcdccfa-206e-4392-ae51-ba2345d6db81",
+    "url": "http://localhost:3184/finales/abcdccfa-206e-4392-ae51-ba2345d6db81",
     "viewport": "1440x900",
     "zoomLocked": false
   },
@@ -5204,11 +5292,11 @@
       "measured": 1,
       "native": 0,
       "overImage": 0,
-      "textOnly": 7
+      "textOnly": 4
     },
     "hard": [],
     "lineLength": {
-      "blocks": 4,
+      "blocks": 1,
       "long": [],
       "max": 80,
       "min": 45,
@@ -5217,21 +5305,6 @@
           "chars": 37,
           "lines": 5,
           "text": "Tomaron integrales dobles y el t"
-        },
-        {
-          "chars": 38,
-          "lines": 5,
-          "text": "“Tomaron integrales dobles y el "
-        },
-        {
-          "chars": 38,
-          "lines": 5,
-          "text": "“Tomaron integrales dobles y el "
-        },
-        {
-          "chars": 38,
-          "lines": 5,
-          "text": "“Tomaron integrales dobles y el "
         }
       ]
     },
@@ -5252,8 +5325,7 @@
       "Compartir",
       "Reportar",
       "Ver todas las experiencias",
-      "Análisis Matemático II",
-      "Leer completa",
+      "Leer experiencia de Anónimo",
       "EscribirEscribir experiencia",
       "DevsProject",
       "Inicio",
@@ -5344,120 +5416,20 @@
         "text": "Teorema de Green"
       },
       {
-        "px": 12,
-        "text": "Experiencia de final · hace 18 m"
-      },
-      {
-        "px": 12,
-        "text": "La mesa"
-      },
-      {
-        "px": 12,
-        "text": "Mesa de diciembre 2026"
-      },
-      {
-        "px": 12,
-        "text": "Oral"
-      },
-      {
-        "px": 12,
-        "text": "Prof. A. Gómez"
-      },
-      {
-        "px": 12,
-        "text": "Aprobado · 8"
-      },
-      {
-        "px": 12,
-        "text": "Teoría 4/5 · Práctica 3/5"
-      },
-      {
-        "px": 12,
-        "text": "Leer completa"
-      },
-      {
-        "px": 12,
-        "text": "Experiencia de final · hace 18 m"
-      },
-      {
-        "px": 12,
-        "text": "La mesa"
-      },
-      {
-        "px": 12,
-        "text": "Mesa de diciembre 2026"
-      },
-      {
-        "px": 12,
-        "text": "Oral"
-      },
-      {
-        "px": 12,
-        "text": "Prof. A. Gómez"
-      },
-      {
-        "px": 12,
-        "text": "Aprobado · 8"
-      },
-      {
-        "px": 12,
-        "text": "Teoría 4/5 · Práctica 3/5"
-      },
-      {
-        "px": 12,
-        "text": "Leer completa"
-      },
-      {
-        "px": 12,
-        "text": "Experiencia de final · hace 18 m"
-      },
-      {
-        "px": 12,
-        "text": "La mesa"
-      },
-      {
-        "px": 12,
-        "text": "Mesa de diciembre 2026"
-      },
-      {
-        "px": 12,
-        "text": "Oral"
-      },
-      {
-        "px": 12,
-        "text": "Prof. A. Gómez"
-      },
-      {
-        "px": 12,
-        "text": "Desaprobado · 3"
-      },
-      {
-        "px": 12,
-        "text": "Teoría 4/5 · Práctica 3/5"
-      },
-      {
-        "px": 12,
-        "text": "Leer completa"
-      },
-      {
         "px": 13,
         "text": "Contá cómo te fue. Podés publica"
       }
     ],
     "spacingScale": {
-      "distinct": 15,
+      "distinct": 14,
       "off": [
         {
-          "uses": 60,
-          "value": 6
-        },
-        {
-          "uses": 44,
+          "uses": 14,
           "value": 10
         },
         {
-          "uses": 6,
-          "value": 14
+          "uses": 12,
+          "value": 6
         },
         {
           "uses": 1,
@@ -5469,9 +5441,9 @@
         }
       ],
       "scale": "multiples of 4",
-      "total": 362
+      "total": 237
     },
-    "texts": 111,
+    "texts": 85,
     "touch": true,
     "unbalanced": [
       "Análisis Matemático II.",
@@ -5479,12 +5451,9 @@
       "Relato completo",
       "La materia según 8 finales",
       "Con el mismo contexto",
-      "Análisis Matemático II",
-      "Análisis Matemático II",
-      "Análisis Matemático II",
       "¿Ya la cursaste o la rendiste?"
     ],
-    "url": "http://localhost:3180/finales/abcdccfa-206e-4392-ae51-ba2345d6db81",
+    "url": "http://localhost:3184/finales/abcdccfa-206e-4392-ae51-ba2345d6db81",
     "viewport": "390x844",
     "zoomLocked": false
   },
@@ -5517,7 +5486,7 @@
     "minText": 14,
     "nestedRadii": {
       "off": [],
-      "pairs": 2
+      "pairs": 1
     },
     "noTouchAction": [],
     "notMeasured": [
@@ -5606,7 +5575,7 @@
       "Dificultad de la cursada",
       "El final"
     ],
-    "url": "http://localhost:3180/experiencias/06",
+    "url": "http://localhost:3184/experiencias/06",
     "viewport": "1440x900",
     "zoomLocked": false
   },
@@ -5625,7 +5594,7 @@
       "measured": 2,
       "native": 0,
       "overImage": 0,
-      "textOnly": 11
+      "textOnly": 10
     },
     "hard": [],
     "lineLength": {
@@ -5639,7 +5608,7 @@
     "minText": 14,
     "nestedRadii": {
       "off": [],
-      "pairs": 2
+      "pairs": 1
     },
     "noTouchAction": [
       "Saltar al contenido principal",
@@ -5648,7 +5617,6 @@
       "Buscar",
       "Lucía P., abrir menú de cuenta",
       "Ver recursos de la materia",
-      "EscribirEscribir experiencia",
       "Ver dificultad y datos del final",
       "Reseñas · 8",
       "Finales · 8",
@@ -5679,10 +5647,7 @@
     "offScale": [],
     "overImage": 0,
     "overflowing": [],
-    "primaryActions": [
-      "EscribirEscribir experiencia",
-      "Reseñas · 8"
-    ],
+    "primaryActions": [],
     "scrollX": false,
     "smallTargets": [],
     "smallText": [
@@ -5736,16 +5701,16 @@
         }
       ],
       "scale": "multiples of 4",
-      "total": 182
+      "total": 176
     },
-    "texts": 51,
+    "texts": 50,
     "touch": true,
     "unbalanced": [
       "Análisis Matemático II.",
       "Resumen de 16 experiencias",
       "Cómo terminó la cursada"
     ],
-    "url": "http://localhost:3180/experiencias/06",
+    "url": "http://localhost:3184/experiencias/06",
     "viewport": "390x844",
     "zoomLocked": false
   },
@@ -5778,7 +5743,7 @@
     "minText": 14,
     "nestedRadii": {
       "off": [],
-      "pairs": 2
+      "pairs": 1
     },
     "noTouchAction": [],
     "notMeasured": [
@@ -5828,7 +5793,7 @@
     "unbalanced": [
       "Matemática Discreta."
     ],
-    "url": "http://localhost:3180/experiencias/EMPTY",
+    "url": "http://localhost:3184/experiencias/EMPTY",
     "viewport": "1440x900",
     "zoomLocked": false
   },
@@ -5847,7 +5812,7 @@
       "measured": 1,
       "native": 0,
       "overImage": 0,
-      "textOnly": 3
+      "textOnly": 2
     },
     "hard": [],
     "lineLength": {
@@ -5861,7 +5826,7 @@
     "minText": 14,
     "nestedRadii": {
       "off": [],
-      "pairs": 2
+      "pairs": 1
     },
     "noTouchAction": [
       "Saltar al contenido principal",
@@ -5870,7 +5835,6 @@
       "Buscar",
       "Lucía P., abrir menú de cuenta",
       "Ver recursos de la materia",
-      "EscribirEscribir experiencia",
       "Escribir la primera",
       "DevsProject",
       "Inicio",
@@ -5892,10 +5856,7 @@
     "offScale": [],
     "overImage": 0,
     "overflowing": [],
-    "primaryActions": [
-      "EscribirEscribir experiencia",
-      "Escribir la primera"
-    ],
+    "primaryActions": [],
     "scrollX": false,
     "smallTargets": [],
     "smallText": [
@@ -5929,14 +5890,14 @@
         }
       ],
       "scale": "multiples of 4",
-      "total": 95
+      "total": 89
     },
-    "texts": 25,
+    "texts": 24,
     "touch": true,
     "unbalanced": [
       "Matemática Discreta."
     ],
-    "url": "http://localhost:3180/experiencias/EMPTY",
+    "url": "http://localhost:3184/experiencias/EMPTY",
     "viewport": "390x844",
     "zoomLocked": false
   },
@@ -6300,7 +6261,7 @@
       "measured": 6,
       "native": 0,
       "overImage": 0,
-      "textOnly": 5
+      "textOnly": 14
     },
     "hard": [],
     "lineLength": {
@@ -6341,7 +6302,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 11 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -6381,7 +6342,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 11 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -6421,7 +6382,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 11 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -6461,7 +6422,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 11 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -6501,7 +6462,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 11 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -6541,7 +6502,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 11 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -6581,7 +6542,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 11 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -6621,7 +6582,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 11 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -6692,7 +6653,7 @@
     "unbalanced": [
       "Análisis Matemático II."
     ],
-    "url": "http://localhost:3180/experiencias/06",
+    "url": "http://localhost:3184/experiencias/06",
     "viewport": "1440x900",
     "zoomLocked": false
   },
@@ -6708,10 +6669,10 @@
     ],
     "controlContrast": {
       "low": [],
-      "measured": 0,
+      "measured": 1,
       "native": 0,
       "overImage": 0,
-      "textOnly": 11
+      "textOnly": 18
     },
     "hard": [],
     "lineLength": {
@@ -6763,9 +6724,8 @@
       "DevsProject✦",
       "FIUNJU · FI",
       "Buscar",
-      "Ingresar",
+      "Lucía P., abrir menú de cuenta",
       "Ver recursos de la materia",
-      "EscribirEscribir experiencia",
       "Reintentar",
       "Reseñas",
       "Finales",
@@ -6776,7 +6736,7 @@
       "Resultado",
       "Más recientes",
       "Leer completa",
-      "Iniciá sesión para reportar",
+      "Reportar",
       "estudiante_paridad",
       "DevsProject",
       "Inicio",
@@ -6798,10 +6758,7 @@
     "offScale": [],
     "overImage": 0,
     "overflowing": [],
-    "primaryActions": [
-      "EscribirEscribir experiencia",
-      "Reseñas"
-    ],
+    "primaryActions": [],
     "scrollX": false,
     "smallTargets": [],
     "smallText": [
@@ -6815,7 +6772,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 11 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -6855,7 +6812,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 11 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -6895,7 +6852,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 11 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -6935,7 +6892,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 11 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -6975,7 +6932,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 11 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -7015,7 +6972,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 11 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -7055,7 +7012,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 11 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -7095,7 +7052,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 11 minu"
+        "text": "Reseña de cursada · hace 54 minu"
       },
       {
         "px": 12,
@@ -7163,14 +7120,14 @@
         }
       ],
       "scale": "multiples of 4",
-      "total": 577
+      "total": 571
     },
-    "texts": 139,
+    "texts": 137,
     "touch": true,
     "unbalanced": [
       "Análisis Matemático II."
     ],
-    "url": "http://localhost:3180/experiencias/06",
+    "url": "http://localhost:3184/experiencias/06",
     "viewport": "390x844",
     "zoomLocked": false
   }
