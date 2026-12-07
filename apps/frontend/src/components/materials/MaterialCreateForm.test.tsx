@@ -294,10 +294,15 @@ describe('MaterialCreateForm', () => {
       </ToastProvider>,
     );
     const dropzone = screen.getByText('Arrastrá tu archivo acá').parentElement!.parentElement!;
+    fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Mi apunte' } });
     const file = new File(['pdf'], 'notes.pdf', { type: 'application/pdf' });
     Object.defineProperty(file, 'size', { value: 25 * 1024 * 1024 + 1, configurable: true });
     fireEvent.drop(dropzone, { dataTransfer: { files: [file] } });
     expect(screen.getByRole('alert')).toHaveTextContent('25MB');
+    expect(screen.getByRole('alert')).toHaveTextContent('notes.pdf');
+    fireEvent.click(screen.getByRole('button', { name: 'Quitar archivo rechazado' }));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Título')).toHaveValue('Mi apunte');
     Object.defineProperty(file, 'size', { value: 25 * 1024 * 1024 });
     fireEvent.drop(dropzone, { dataTransfer: { files: [file] } });
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();

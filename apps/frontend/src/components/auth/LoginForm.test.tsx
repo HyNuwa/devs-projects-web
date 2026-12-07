@@ -32,7 +32,9 @@ describe('LoginForm', () => {
       expect(screen.queryByRole('button', { name })).toBeNull();
     }
     expect(screen.queryByText('O continúa con')).toBeNull();
-    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(
+      screen.getAllByRole('button', { name: /Iniciar sesión|Mostrar contraseña/ }),
+    ).toHaveLength(2);
   });
 
   it('keeps the intended contribution when switching auth forms', () => {
@@ -41,7 +43,7 @@ describe('LoginForm', () => {
       'href',
       '/auth/register?redirect=%2Fmateriales%2Fingenieria-informatica%3Farchivo%3Dmaterial-2',
     );
-    expect(screen.getByRole('link', { name: 'Recuperar' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: '¿La olvidaste?' })).toHaveAttribute(
       'href',
       '/auth/forgot-password?redirect=%2Fmateriales%2Fingenieria-informatica%3Farchivo%3Dmaterial-2',
     );
@@ -67,7 +69,7 @@ describe('LoginForm', () => {
 
     await user.type(screen.getByLabelText('Email'), 'estudiante@example.com');
     await user.type(screen.getByLabelText('Contraseña'), 'segura');
-    await user.click(screen.getByRole('button', { name: 'Iniciar Sesión' }));
+    await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
 
     await waitFor(() =>
       expect(login).toHaveBeenCalledWith({
@@ -87,7 +89,7 @@ describe('LoginForm', () => {
 
     await user.type(screen.getByLabelText('Email'), 'estudiante@example.com');
     await user.type(screen.getByLabelText('Contraseña'), 'segura');
-    await user.click(screen.getByRole('button', { name: 'Iniciar Sesión' }));
+    await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
 
     expect(await screen.findByText(TOO_MANY_REQUESTS_MESSAGE)).toBeInTheDocument();
     expect(navigation.push).not.toHaveBeenCalled();
@@ -116,7 +118,7 @@ describe('LoginForm', () => {
       render(<LoginForm />);
       await user.type(screen.getByLabelText('Email'), 'fede@example.com');
       await user.type(screen.getByLabelText('Contraseña'), 'segura');
-      await user.click(screen.getByRole('button', { name: 'Iniciar Sesión' }));
+      await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
       return user;
     }
 

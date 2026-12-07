@@ -5,6 +5,7 @@ import { SkipLink } from '@/components/layout/SkipLink';
 import { ToastProvider } from '@/components/ui';
 import { UploadNavigationProvider } from '@/components/materials/UploadNavigationProvider';
 import { AuthInitializer } from '@/components/auth/AuthInitializer';
+import { OfflineNotice } from '@/components/layout/OfflineNotice';
 
 // Figtree carries every piece of interface text; Caveat is only for handwritten
 // accents. Both are variable fonts, self-hosted by next/font and exposed as the
@@ -44,6 +45,7 @@ export default function RootLayout({
             {upload}
           </UploadNavigationProvider>
         </ToastProvider>
+        <OfflineNotice />
       </body>
     </html>
   );

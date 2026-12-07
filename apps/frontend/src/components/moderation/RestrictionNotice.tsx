@@ -1,6 +1,8 @@
 'use client';
 
 import { ShieldAlert } from 'lucide-react';
+import Link from 'next/link';
+import { Button } from '@/components/ui/shadcn';
 
 import { cn } from '@/components/ui/shadcn/utils';
 import { useAccountRestriction } from '@/hooks/useAccountRestriction';
@@ -10,18 +12,29 @@ import { useAccountRestriction } from '@/hooks/useAccountRestriction';
  * fills in a form they cannot submit (openspec moderation/sanctions).
  */
 export function RestrictionNotice({ className }: { className?: string }) {
-  const { message } = useAccountRestriction();
+  const { message, restriction } = useAccountRestriction();
   if (!message) return null;
   return (
-    <p
+    <div
       className={cn(
-        'flex items-start gap-2 rounded-lg border-[1.5px] border-destructive bg-destructive/10 p-3 font-sans text-sm font-semibold text-destructive-ink',
+        'grid gap-3 rounded-xl border-[1.5px] border-foreground bg-card p-4 font-sans text-sm text-foreground',
         className,
       )}
       role="alert"
     >
-      <ShieldAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-      {message}
-    </p>
+      <div className="flex items-center gap-2 font-extrabold uppercase tracking-[0.12em] text-muted-foreground">
+        <ShieldAlert aria-hidden="true" className="size-5 shrink-0" />
+        CUENTA RESTRINGIDA
+      </div>
+      <p className="font-bold">{message}</p>
+      {restriction?.reason ? (
+        <p className="leading-relaxed text-muted-foreground">{restriction.reason}</p>
+      ) : null}
+      <div>
+        <Button asChild variant="outline">
+          <Link href="/normas">Leer las normas</Link>
+        </Button>
+      </div>
+    </div>
   );
 }

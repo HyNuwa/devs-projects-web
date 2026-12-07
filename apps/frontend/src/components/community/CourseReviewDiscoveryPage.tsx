@@ -547,6 +547,8 @@ function ReviewListContent({ state }: { state: CourseReviewDiscoveryState }) {
 
           {results && results.data.length === 0 ? (
             <EmptyState
+              illustration="experiences"
+              context="EXPERIENCIAS"
               className="mt-7"
               heading={
                 filtersAreActive
@@ -560,10 +562,12 @@ function ReviewListContent({ state }: { state: CourseReviewDiscoveryState }) {
               }
               action={
                 filtersAreActive ? (
-                  <Button onClick={clearFilters} variant="outline">
-                    Quitar todos los filtros
+                  <Button onClick={clearFilters}>Quitar todos los filtros</Button>
+                ) : (
+                  <Button asChild>
+                    <Link href="/experiencias/escribir">Escribir la primera</Link>
                   </Button>
-                ) : undefined
+                )
               }
             />
           ) : null}

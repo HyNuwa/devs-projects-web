@@ -3,10 +3,12 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { CheckCircle2, AlertCircle, AlertTriangle, ArrowRight } from 'lucide-react';
+import { CheckCircle2, AlertCircle, AlertTriangle, ArrowRight, LoaderCircle } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useToast } from '@/components/ui';
-import styles from './VerifyEmail.module.css';
+import { authHrefForReturnPath } from '@/lib/auth-return-path';
+import { AccountIllustration } from './AuthPresentation';
+import styles from './AuthPresentation.module.css';
 
 type VerifyStatus = 'loading' | 'success' | 'error' | 'missing';
 
@@ -67,13 +69,13 @@ export function VerifyEmail() {
       tag: 'PROCESANDO',
       title: 'Verificando tu email',
       message: 'Estamos confirmando tu cuenta. Esto tomará solo unos segundos...',
-      icon: <span className={styles.spinner} aria-hidden="true" />,
+      icon: <LoaderCircle className="animate-spin motion-reduce:animate-none" aria-hidden="true" />,
       tone: 'loading',
     },
     success: {
-      tag: 'MISIÓN COMPLETADA',
+      tag: 'EMAIL VERIFICADO',
       title: 'Email verificado correctamente',
-      message: 'Tu cuenta está lista. Ya puedes iniciar sesión y unirte a la aventura.',
+      message: 'Tu cuenta está lista. Ya podés iniciar sesión y compartir con la comunidad.',
       icon: <CheckCircle2 size={36} strokeWidth={2.5} aria-hidden="true" />,
       tone: 'success',
     },
@@ -97,20 +99,26 @@ export function VerifyEmail() {
   const current = content[status];
 
   return (
-    <div className={styles.pageContainer}>
+    <div className={styles.accountPage}>
       <div className={styles.card} role="status" aria-live="polite">
-        <div className={`${styles.iconBadge} ${styles[current.tone]}`}>{current.icon}</div>
+        <AccountIllustration invalid={status === 'error' || status === 'missing'}>
+          {current.icon}
+        </AccountIllustration>
         <h1 className={styles.title}>{current.title}</h1>
         <p className={styles.message}>{current.message}</p>
 
-        <span className={`${styles.pixelTag} ${styles[current.tone]}`}>{current.tag}</span>
-
         {status !== 'loading' && (
-          <Link href="/auth/login" className={styles.button}>
-            Ir a Iniciar Sesión
+          <Link
+            href={authHrefForReturnPath('/auth/login', searchParams.get('redirect'))}
+            className={styles.submitLink}
+          >
+            Ir a iniciar sesión
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
         )}
+        <Link href="/universidades" className={styles.link}>
+          Explorar materias
+        </Link>
       </div>
     </div>
   );

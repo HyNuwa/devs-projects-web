@@ -450,7 +450,7 @@ export function MySubmissions() {
         {state.status === 'error' ? (
           <ErrorState
             action={
-              <Button onClick={reload} size="sm" variant="outline">
+              <Button onClick={reload} size="sm">
                 Reintentar
               </Button>
             }
@@ -460,12 +460,15 @@ export function MySubmissions() {
         ) : null}
         {state.status === 'ready' && state.submissions.length === 0 ? (
           <EmptyState
+            illustration="submissions"
+            context="MIS ENVÍOS"
             action={
-              <Button asChild size="sm">
+              <Button asChild>
                 <Link href="/materiales/nuevo">Subir material</Link>
               </Button>
             }
             heading="Todavía no compartiste nada."
+            description="Lo que subas aparece acá con su estado: publicado, en revisión previa u oculto mientras se revisa."
           />
         ) : null}
         {state.status === 'ready' && state.submissions.length > 0 ? (

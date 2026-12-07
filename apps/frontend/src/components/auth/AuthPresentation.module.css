@@ -1,0 +1,446 @@
+.pageContainer {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 40px 64px 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 470px;
+  gap: 56px;
+  align-items: center;
+}
+.registration {
+  grid-template-columns: minmax(0, 1fr) 520px;
+  gap: 64px;
+  align-items: start;
+}
+.hero {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  min-width: 0;
+}
+.heroIntro {
+  flex: 1;
+  min-width: 0;
+}
+.heroTitle {
+  font-size: clamp(56px, 6vw, 86px);
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+.heroTitle > span {
+  color: var(--link);
+}
+.heroTitle > .dot {
+  color: var(--color-orange);
+}
+.heroCopy {
+  margin-top: 20px;
+  max-width: 440px;
+  font-size: 18px;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--secondary-foreground);
+}
+.heroArt {
+  width: 300px;
+  height: auto;
+  flex-shrink: 0;
+  margin-bottom: -16px;
+}
+.benefits {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+}
+.benefits li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--secondary-foreground);
+}
+.benefits svg {
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  flex-shrink: 0;
+  border: 1.5px solid var(--foreground);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--link);
+}
+.registration .hero {
+  flex-direction: column;
+  align-items: start;
+  padding-top: 48px;
+}
+.registration .heroTitle {
+  font-size: 80px;
+}
+.registration .heroArt {
+  width: 280px;
+  margin: 32px 0 0;
+}
+.form,
+.card {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  padding: 32px;
+  background: var(--card);
+  border: 1.5px solid var(--foreground);
+  border-radius: 16px;
+  box-shadow: var(--elevation-pop-lg);
+}
+.title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.subtitle,
+.message {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+}
+.field {
+  display: grid;
+  gap: 8px;
+}
+.label {
+  font-size: 14px;
+  font-weight: 800;
+}
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px;
+  border: 1.5px solid var(--foreground);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 16px;
+}
+.input::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+.input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.input:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+.password {
+  position: relative;
+}
+.password .input {
+  padding-right: 112px;
+}
+.password button {
+  position: absolute;
+  right: 4px;
+  top: 2px;
+  min-width: 104px;
+  min-height: 44px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--link);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.password button:hover {
+  background: var(--secondary);
+}
+.fieldError {
+  color: var(--danger);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.error,
+.success,
+.info {
+  padding: 16px;
+  border-radius: 11px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.error {
+  color: var(--danger);
+  background: var(--color-pastel-orange);
+  border: 1.5px solid var(--danger);
+}
+.success {
+  color: var(--success-ink);
+  background: var(--color-pastel-green);
+}
+.info {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+}
+.info svg {
+  flex-shrink: 0;
+}
+.submit,
+.submitLink {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border: 1.5px solid var(--foreground);
+  border-radius: 11px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.submit:hover,
+.submitLink:hover {
+  background: var(--link);
+  color: var(--primary-foreground);
+}
+.submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.switch {
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--secondary-foreground);
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--link);
+  font-weight: 800;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+.link:hover {
+  text-decoration: underline;
+}
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: -8px;
+}
+.footnote {
+  display: flex;
+  justify-content: center;
+  align-items: start;
+  gap: 8px;
+  margin-top: 20px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+.footnote svg {
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+.steps {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted-foreground);
+}
+.steps li[aria-current] {
+  color: var(--foreground);
+}
+.steps span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  background: var(--card);
+  border: 1.5px solid var(--foreground);
+  border-radius: 50%;
+}
+.steps li[aria-current] span {
+  background: var(--foreground);
+  color: var(--card);
+}
+.requirements {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 4px;
+}
+.requirements li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+.requirements [data-met='true'] {
+  color: var(--success-ink);
+}
+.accountPage {
+  display: grid;
+  place-items: start center;
+  padding: 48px 16px 64px;
+}
+.accountPage .form,
+.accountPage .card {
+  width: 100%;
+  max-width: 480px;
+}
+.accountArt {
+  position: relative;
+  width: 160px;
+  margin: 0 auto 8px;
+}
+.accountCat {
+  display: block;
+  width: 160px;
+  height: auto;
+}
+.accountIcon {
+  position: absolute;
+  right: -16px;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 1.5px solid var(--foreground);
+  border-radius: 16px;
+  background: var(--color-pastel-blue);
+  color: var(--link);
+}
+.accountIcon svg {
+  width: 24px;
+  height: 24px;
+}
+@media (max-width: 1279px) {
+  .pageContainer {
+    padding-inline: 40px;
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 440px);
+    gap: 32px;
+  }
+  .hero {
+    flex-direction: column;
+    align-items: start;
+  }
+  .heroArt {
+    width: 240px;
+    margin-top: 24px;
+  }
+  .registration .heroTitle {
+    font-size: 64px;
+  }
+}
+@media (max-width: 1023px) {
+  .pageContainer {
+    max-width: 640px;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 24px 16px 48px;
+    gap: 28px;
+  }
+  .hero,
+  .registration .hero {
+    position: relative;
+    display: block;
+    padding-top: 0;
+  }
+  .heroIntro {
+    padding-right: 112px;
+  }
+  .heroTitle,
+  .registration .heroTitle {
+    font-size: 48px;
+    letter-spacing: -0.045em;
+  }
+  .heroCopy {
+    font-size: 16px;
+    margin-top: 12px;
+  }
+  .heroArt,
+  .registration .heroArt {
+    position: absolute;
+    width: 132px;
+    right: -4px;
+    top: 4px;
+    margin: 0;
+  }
+  .benefits {
+    margin-top: 16px;
+    width: calc(100% + 112px);
+    gap: 8px;
+  }
+  .benefits li {
+    font-size: 14px;
+    gap: 8px;
+  }
+  .benefits svg {
+    width: 28px;
+    height: 28px;
+    padding: 5px;
+    border-radius: 8px;
+  }
+  .form,
+  .card {
+    padding: 24px;
+    gap: 16px;
+  }
+  .steps {
+    gap: 8px;
+  }
+  .steps li {
+    gap: 4px;
+    font-size: 14px;
+    line-height: 1.25;
+  }
+  .accountPage {
+    padding-top: 24px;
+  }
+}

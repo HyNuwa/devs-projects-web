@@ -147,6 +147,7 @@ export function PublicProfilePage({ username }: { username: string }) {
   if (state.status === 'not-found') {
     return (
       <EmptyState
+        illustration="submissions"
         description="Puede que el nombre de usuario esté mal escrito."
         heading="No encontramos ese perfil"
       />

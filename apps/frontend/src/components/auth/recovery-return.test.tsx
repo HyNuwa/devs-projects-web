@@ -20,6 +20,44 @@ beforeEach(() => {
 });
 
 describe('password recovery return', () => {
+  it('does not mislabel an unrelated 400 validation response as an expired link', async () => {
+    mocks.params.set('token', 'valid-test-token');
+    mocks.post.mockRejectedValueOnce({
+      response: { status: 400, data: { message: ['Password validation failed'] } },
+    });
+    const user = userEvent.setup();
+    render(
+      <ToastProvider>
+        <ResetPasswordForm />
+      </ToastProvider>,
+    );
+    await user.type(screen.getByLabelText('Nueva contraseña'), 'Ejemplo-seguro9!');
+    await user.type(screen.getByLabelText('Confirmar contraseña'), 'Ejemplo-seguro9!');
+    await user.click(screen.getByRole('button', { name: 'Restablecer contraseña' }));
+    await screen.findByText('Password validation failed');
+    expect(screen.getByLabelText('Nueva contraseña')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Pedir uno nuevo' })).not.toBeInTheDocument();
+  });
+  it('offers a real new-link request after a reset token is refused', async () => {
+    mocks.params.set('token', 'expired-test-token');
+    mocks.post.mockRejectedValueOnce({
+      response: { status: 400, data: { message: 'Token de recuperación expirado' } },
+    });
+    const user = userEvent.setup();
+    render(
+      <ToastProvider>
+        <ResetPasswordForm />
+      </ToastProvider>,
+    );
+    await user.type(screen.getByLabelText('Nueva contraseña'), 'Ejemplo-seguro9!');
+    await user.type(screen.getByLabelText('Confirmar contraseña'), 'Ejemplo-seguro9!');
+    await user.click(screen.getByRole('button', { name: 'Restablecer contraseña' }));
+    expect(await screen.findByRole('link', { name: 'Pedir uno nuevo' })).toHaveAttribute(
+      'href',
+      '/auth/forgot-password?redirect=%2Fmateriales%2Fnuevo%3FsubjectId%3Dsub-1%23archivo',
+    );
+    expect(mocks.push).not.toHaveBeenCalled();
+  });
   it('sends the local destination for the reset email and keeps it on the login link', async () => {
     const user = userEvent.setup();
     render(
@@ -34,7 +72,7 @@ describe('password recovery return', () => {
       email: 'estudiante@example.com',
       redirect: '/materiales/nuevo?subjectId=sub-1#archivo',
     });
-    expect(screen.getByRole('link', { name: 'Volver a Iniciar Sesión' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Volver a iniciar sesión' })).toHaveAttribute(
       'href',
       '/auth/login?redirect=%2Fmateriales%2Fnuevo%3FsubjectId%3Dsub-1%23archivo',
     );
@@ -50,7 +88,7 @@ describe('password recovery return', () => {
     );
     await user.type(screen.getByLabelText('Nueva contraseña'), 'Ejemplo-seguro9!');
     await user.type(screen.getByLabelText('Confirmar contraseña'), 'Ejemplo-seguro9!');
-    await user.click(screen.getByRole('button', { name: 'Restablecer Contraseña' }));
+    await user.click(screen.getByRole('button', { name: 'Restablecer contraseña' }));
     await waitFor(() =>
       expect(mocks.push).toHaveBeenCalledWith(
         '/auth/login?redirect=%2Fmateriales%2Fnuevo%3FsubjectId%3Dsub-1%23archivo',

@@ -59,6 +59,7 @@ describe('AuthGuard contribution continuity', () => {
       </AuthGuard>,
     );
     expect(screen.getByText('Acceso denegado')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Volver al inicio' })).toHaveAttribute('href', '/');
     expect(screen.queryByText('Contenido protegido')).not.toBeInTheDocument();
     expect(navigation.replace).not.toHaveBeenCalled();
   });

@@ -705,8 +705,15 @@ function SearchContent({
           ) : null}
           {group === 'subjects' && ready && !subjects.length && !strongSubject ? (
             <EmptyState
+              illustration="search"
+              context="BÚSQUEDA"
               heading="No encontramos materias coincidentes"
               description="Probá con el nombre o código de una materia."
+              action={
+                <Button asChild>
+                  <Link href="/universidades">Explorar materias</Link>
+                </Button>
+              }
             />
           ) : null}
           <div className={cn(!show('materials') && 'hidden')}>
@@ -757,15 +764,12 @@ function SearchContent({
               />
             ) : null}
             {requestState.status === 'error' ? (
-              <ErrorState
-                className="mt-6"
-                description="Conservamos tu búsqueda y filtros para que puedas intentarlo de nuevo."
-                action={
-                  <Button onClick={retrySearch} variant="outline">
-                    Reintentar
-                  </Button>
-                }
-              />
+              <div className="mt-6 grid gap-4">
+                <ErrorState
+                  description="Conservamos tu búsqueda y filtros para que puedas intentarlo de nuevo."
+                  action={<Button onClick={retrySearch}>Reintentar</Button>}
+                />
+              </div>
             ) : null}
             {ready && ready.results.data.length > 0 && show('materials') ? (
               <section aria-labelledby="resource-results" className="mt-3 sm:mt-0">
@@ -816,6 +820,8 @@ function SearchContent({
             ) : null}
             {requestState.status === 'ready' && requestState.results.data.length === 0 ? (
               <EmptyState
+                illustration="search"
+                context="BÚSQUEDA"
                 className="mt-8"
                 heading={
                   filtersAreActive
@@ -832,23 +838,43 @@ function SearchContent({
                       : 'Todavía no hay recursos públicos para mostrar.'
                 }
                 action={
-                  filtersAreActive ? (
-                    <Button
-                      onClick={() =>
-                        updateSearch({
-                          ...state,
-                          subjectId: undefined,
-                          resourceType: undefined,
-                          academicYear: undefined,
-                          professorId: undefined,
-                          page: 1,
-                        })
-                      }
-                      variant="outline"
-                    >
-                      Quitar todos los filtros
+                  <div className="flex flex-wrap justify-center gap-3">
+                    <Button asChild>
+                      <Link
+                        href={
+                          state.subjectId
+                            ? `/materiales/nuevo?subjectId=${encodeURIComponent(state.subjectId)}`
+                            : '/materiales/nuevo'
+                        }
+                      >
+                        ¿Lo tenés? Subilo
+                      </Link>
                     </Button>
-                  ) : undefined
+                    {filtersAreActive ? (
+                      <Button
+                        onClick={() =>
+                          updateSearch({
+                            ...state,
+                            subjectId: undefined,
+                            resourceType: undefined,
+                            academicYear: undefined,
+                            professorId: undefined,
+                            page: 1,
+                          })
+                        }
+                        variant="outline"
+                      >
+                        Quitar todos los filtros
+                      </Button>
+                    ) : state.q ? (
+                      <Button
+                        onClick={() => updateSearch({ ...state, q: '', page: 1 })}
+                        variant="outline"
+                      >
+                        Borrar búsqueda
+                      </Button>
+                    ) : null}
+                  </div>
                 }
               />
             ) : null}

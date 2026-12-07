@@ -57,6 +57,7 @@ describe('api 401 interceptor', () => {
     ).rejects.toMatchObject({ response: { status: 401 } });
 
     expect(redirectToLogin).toHaveBeenCalledTimes(1);
+    expect(redirectToLogin).toHaveBeenCalledWith(true);
     expect(loginHrefForCurrentLocation()).toBe(
       '/auth/login?redirect=%2Fbuscar%3Fq%3Dparcial%26archivo%3Dmaterial-1',
     );

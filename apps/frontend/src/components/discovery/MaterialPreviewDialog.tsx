@@ -106,8 +106,25 @@ export function resolveAllowedPreviewUrl(previewUrl: string | null): string | nu
 type PreviewIdentity = {
   downloadHref: string;
   fileType: string;
-  title: string;
+  fileSize?: string;
 };
+
+const previewFormatLabels: Readonly<Record<string, string>> = {
+  'application/pdf': 'PDF',
+  'image/jpeg': 'JPG',
+  'image/png': 'PNG',
+  'image/webp': 'WebP',
+  'application/msword': 'DOC',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'DOCX',
+  'application/zip': 'ZIP',
+};
+
+function previewFileSize(value: string | undefined): string | null {
+  const bytes = Number(value);
+  if (!Number.isFinite(bytes) || bytes <= 0) return null;
+  const unit = Math.min(3, Math.max(0, Math.floor(Math.log(bytes) / Math.log(1024))));
+  return `${(bytes / 1024 ** unit).toLocaleString('es-AR', { maximumFractionDigits: 1 })} ${['B', 'KB', 'MB', 'GB'][unit]}`;
+}
 
 /** Centred, self-contained failure state: file identity plus download stay in reach. */
 function PreviewFallback({
@@ -121,11 +138,16 @@ function PreviewFallback({
   onRetry?: () => void;
   title: string;
 }) {
+  const format = previewFormatLabels[identity.fileType.trim().toLowerCase()];
+  const size = previewFileSize(identity.fileSize);
   return (
     <div
-      className="mx-auto flex w-full max-w-md flex-col items-center text-center"
+      className="mx-auto flex w-full max-w-md flex-col items-center rounded-2xl border-[1.5px] border-foreground bg-card p-6 text-center"
       data-slot="material-preview-fallback"
     >
+      <p className="mb-4 text-sm font-extrabold uppercase tracking-[0.12em] text-muted-foreground">
+        VISTA PREVIA · NO DISPONIBLE
+      </p>
       <TriangleAlert aria-hidden="true" className="size-10 text-primary" strokeWidth={1.6} />
       <h2 className="mt-4 text-balance font-sans text-2xl font-bold leading-tight text-foreground sm:text-3xl">
         {title}
@@ -133,27 +155,29 @@ function PreviewFallback({
       <p className="mt-3 text-pretty text-sm leading-relaxed text-secondary-foreground">
         {description}
       </p>
-      <p className="mt-5 flex max-w-full items-center gap-2 border border-border bg-background px-3 py-2 text-sm text-foreground">
-        <FileText aria-hidden="true" className="size-4 shrink-0 text-primary" strokeWidth={1.8} />
-        <span className="min-w-0 truncate font-bold">{identity.title}</span>
-        {identity.fileType ? (
-          <span className="shrink-0 font-sans text-sm font-extrabold uppercase tracking-[0.08em] text-primary">
-            {identity.fileType}
-          </span>
-        ) : null}
-      </p>
+      {format || size ? (
+        <p
+          data-slot="preview-file-chip"
+          className="mt-5 flex max-w-full items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground"
+        >
+          <FileText aria-hidden="true" className="size-4 shrink-0 text-primary" strokeWidth={1.8} />
+          {format ? <span className="font-extrabold text-primary">{format}</span> : null}
+          {format && size ? <span aria-hidden="true">·</span> : null}
+          {size ? <span>{size}</span> : null}
+        </p>
+      ) : null}
       <div className="mt-5 flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:justify-center">
-        <Button asChild>
+        {onRetry ? (
+          <Button onClick={onRetry} aria-label="Reintentar vista previa">
+            Reintentar
+          </Button>
+        ) : null}
+        <Button asChild variant="outline">
           <a href={identity.downloadHref} rel="noreferrer">
             <Download aria-hidden="true" className="size-4" strokeWidth={1.8} />
             Descargar archivo
           </a>
         </Button>
-        {onRetry ? (
-          <Button onClick={onRetry} variant="outline">
-            Reintentar vista previa
-          </Button>
-        ) : null}
       </div>
     </div>
   );
@@ -294,6 +318,7 @@ function PreviewRegion({
   materialState,
   onPreviewError,
   onRetry,
+  onRetryMaterial,
   previewFailed,
 }: {
   attempt: number;
@@ -302,6 +327,7 @@ function PreviewRegion({
   materialState: MaterialState;
   onPreviewError: () => void;
   onRetry: () => void;
+  onRetryMaterial: () => void;
   previewFailed: boolean;
 }) {
   if (materialState.status === 'loading') {
@@ -314,6 +340,7 @@ function PreviewRegion({
         identity={identity}
         description="No pudimos obtener una fuente de vista previa. Todavía podés descargar el archivo."
         title="Vista previa no disponible"
+        onRetry={onRetryMaterial}
       />
     );
   }
@@ -352,6 +379,7 @@ function PreviewRegion({
             : 'Este material no tiene una vista previa disponible. Podés descargar el archivo para abrirlo en tu dispositivo.'
         }
         title="Vista previa no disponible"
+        onRetry={onRetryMaterial}
       />
     );
   }
@@ -424,6 +452,7 @@ export function MaterialPreviewDialog({
   );
   const [communityRequest, setCommunityRequest] = useState(0);
   const [attempt, setAttempt] = useState(0);
+  const [materialAttempt, setMaterialAttempt] = useState(0);
 
   useEffect(() => {
     if (!open) return;
@@ -442,7 +471,7 @@ export function MaterialPreviewDialog({
     return () => {
       cancelled = true;
     };
-  }, [file.id, open]);
+  }, [file.id, open, materialAttempt]);
 
   useEffect(() => {
     if (!open || !user) return;
@@ -706,8 +735,8 @@ export function MaterialPreviewDialog({
                 file={file}
                 identity={{
                   downloadHref,
-                  fileType: (material?.fileType ?? file.fileType).toUpperCase(),
-                  title: material?.title ?? file.title,
+                  fileType: material?.fileType ?? file.fileType,
+                  fileSize: material?.fileSize,
                 }}
                 materialState={currentMaterialState}
                 onPreviewError={() => setFailedPreviewId(file.id)}
@@ -716,6 +745,10 @@ export function MaterialPreviewDialog({
                   setAttempt((value) => value + 1);
                 }}
                 previewFailed={previewFailed}
+                onRetryMaterial={() => {
+                  setMaterialState({ status: 'loading' });
+                  setMaterialAttempt((value) => value + 1);
+                }}
               />
             </section>
 

@@ -549,6 +549,8 @@ export function ClassifiedsListing() {
         <div className="grid content-start gap-4">
           {!authLoading && saved && !viewer ? (
             <EmptyState
+              illustration="empty"
+              context="MIS GUARDADOS"
               action={
                 <Link
                   className={primaryAction}
@@ -565,7 +567,7 @@ export function ClassifiedsListing() {
           ) : currentResult.status === 'failed' ? (
             <ErrorState
               action={
-                <Button onClick={retryNotices} type="button" variant="outline">
+                <Button onClick={retryNotices} type="button">
                   Volver a cargar avisos
                 </Button>
               }
@@ -592,11 +594,32 @@ export function ClassifiedsListing() {
                 </ul>
               ) : (
                 <EmptyState
+                  illustration="classifieds"
+                  context={
+                    saved
+                      ? 'MIS GUARDADOS'
+                      : params.size
+                        ? 'CLASIFICADOS · CON FILTROS'
+                        : 'CLASIFICADOS'
+                  }
                   action={
-                    <Link className={primaryAction} href={publishHref}>
-                      <Plus aria-hidden="true" className="size-4" strokeWidth={2.4} />
-                      Publicar algo
-                    </Link>
+                    <div className="flex flex-wrap justify-center gap-3">
+                      <Link
+                        className={primaryAction}
+                        href={!saved && !params.size ? publishHref : href(new URLSearchParams())}
+                      >
+                        {saved
+                          ? 'Explorar avisos'
+                          : params.size
+                            ? 'Quitar filtros'
+                            : 'Publicar algo'}
+                      </Link>
+                      {params.size || saved ? (
+                        <Button asChild variant="outline">
+                          <Link href={publishHref}>Publicar algo</Link>
+                        </Button>
+                      ) : null}
+                    </div>
                   }
                   description="Probá con otra categoría o publicá lo que estás buscando."
                   heading="No hay avisos con estos filtros."

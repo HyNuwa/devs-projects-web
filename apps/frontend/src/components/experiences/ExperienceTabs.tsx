@@ -1,10 +1,11 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
 import { ExperienceCard } from '@/components/experiences/ExperienceCard';
-import { Button } from '@/components/ui/shadcn';
+import { Button, EmptyState, ErrorState } from '@/components/ui/shadcn';
 import { cn } from '@/components/ui/shadcn/utils';
 import {
   courseAttempts,
@@ -418,6 +419,7 @@ export function ExperienceTabs({
             )
           }
           subjectId={subject.id}
+          writeHref={`/materias/${encodeURIComponent(code)}/${tab === 'resenas' ? 'resenar' : 'final'}`}
           tab={tab}
         />
       </div>
@@ -435,12 +437,14 @@ function ExperienceList({
   onClearFilters,
   subjectId,
   tab,
+  writeHref,
 }: {
   filtered: Record<string, unknown>;
   filterActive: boolean;
   onClearFilters: () => void;
   subjectId: string;
   tab: Tab;
+  writeHref: string;
 }) {
   const [list, setList] = useState<ListState>({ items: [], page: 0, status: 'loading', total: 0 });
   const [now] = useState(() => new Date());
@@ -507,17 +511,14 @@ function ExperienceList({
         </p>
       ) : null}
       {failed ? (
-        <div
-          className="flex flex-wrap items-center gap-3 rounded-lg border-[1.5px] border-line bg-card px-4 py-3"
-          role="alert"
-        >
-          <p className="font-sans text-sm font-semibold text-muted-foreground">
-            No pudimos cargar estas experiencias.
-          </p>
-          <Button onClick={loadMore} size="sm" variant="outline">
-            Reintentar
-          </Button>
-        </div>
+        <ErrorState
+          heading="No pudimos cargar estas experiencias."
+          action={
+            <Button onClick={loadMore} variant="outline">
+              Reintentar
+            </Button>
+          }
+        />
       ) : null}
       {list.items.map((entry) => (
         <ExperienceCard
@@ -527,18 +528,25 @@ function ExperienceList({
         />
       ))}
       {!busy && !failed && list.items.length === 0 ? (
-        <div className="rounded-lg border-[1.5px] border-line bg-card px-4 py-6 text-center">
-          <p className="font-sans text-sm font-semibold text-muted-foreground">
-            {filterActive
+        <EmptyState
+          illustration="experiences"
+          context="EXPERIENCIAS DE LA MATERIA"
+          heading={
+            filterActive
               ? 'Ninguna experiencia coincide con estos filtros.'
-              : 'Todavía no hay experiencias de este tipo.'}
-          </p>
-          {filterActive ? (
-            <Button className="mt-3" onClick={onClearFilters} size="sm" variant="outline">
-              Limpiar filtros
-            </Button>
-          ) : null}
-        </div>
+              : 'Todavía no hay experiencias de este tipo.'
+          }
+          description="La primera experiencia ayuda a quienes vienen después."
+          action={
+            filterActive ? (
+              <Button onClick={onClearFilters}>Limpiar filtros</Button>
+            ) : (
+              <Button asChild>
+                <Link href={writeHref}>Escribir la primera</Link>
+              </Button>
+            )
+          }
+        />
       ) : null}
       {hasMore && !failed ? (
         <Button disabled={busy} onClick={loadMore} variant="outline">

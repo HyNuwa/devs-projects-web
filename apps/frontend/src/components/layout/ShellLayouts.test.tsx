@@ -68,12 +68,16 @@ describe('shell layouts', () => {
     render(<NotFound />);
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Esta página no existe.' }),
+      screen.getByRole('heading', { level: 1, name: 'Esta página se fue a rendir y no volvió' }),
     ).toBeInTheDocument();
     expect(screen.getAllByRole('main')).toHaveLength(1);
     expect(screen.getByRole('navigation', { name: 'Navegación principal' })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Secciones' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ir al inicio' })).toHaveAttribute('href', '/');
+    expect(
+      within(screen.getByRole('navigation', { name: 'Destinos sugeridos' })).getByRole('link', {
+        name: 'Inicio',
+      }),
+    ).toHaveAttribute('href', '/');
   });
 
   it.each([

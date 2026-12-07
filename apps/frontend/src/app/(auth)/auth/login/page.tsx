@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { LoginForm } from '@/components/auth/LoginForm';
 
 export const metadata: Metadata = {
-  title: 'Iniciar Sesión - DevsProject',
+  title: 'Iniciar sesión - DevsProject',
   description: 'Inicia sesión en DevsProject',
 };
 

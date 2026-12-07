@@ -16,7 +16,7 @@ test.setup('signs in as the admin', { sessions: ['admin'] }, async ({ app, scree
   await app.open('/auth/login');
   await screen.getByLabel('Email').fill(admin.username);
   await screen.getByLabel('Contraseña').fill(admin.password);
-  await screen.getByRole('button', 'Iniciar Sesión').tap();
+  await screen.getByRole('button', 'Iniciar sesión').tap();
   await expect(browser).toHaveURL('/');
   await session.save('admin');
 });

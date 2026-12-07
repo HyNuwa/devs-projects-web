@@ -44,7 +44,7 @@ describe('RegisterForm return destination', () => {
     await user.type(screen.getByLabelText('Email'), 'estudiante@example.com');
     await user.type(screen.getByLabelText('Contraseña'), 'Ejemplo-seguro9!');
     await user.type(screen.getByLabelText('Confirmar contraseña'), 'Ejemplo-seguro9!');
-    await user.click(screen.getByRole('button', { name: 'Crear Cuenta' }));
+    await user.click(screen.getByRole('button', { name: 'Crear cuenta' }));
     await waitFor(() =>
       expect(navigation.push).toHaveBeenCalledWith(
         redirect.startsWith('/materiales/') ? redirect : '/',

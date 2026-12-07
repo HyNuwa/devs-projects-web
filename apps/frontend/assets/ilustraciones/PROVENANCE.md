@@ -23,3 +23,15 @@ The illustrations in `public/assets/ilustraciones/*.webp` come from the owner's 
 | `hero-tutoria.webp` | 760x385 | `design/canvas/home/project/hero-tutoria.png` | `1e5f39d44b51fd6fc69fd59fdda13f667a809ee1da752429b20224a5e7d13160` | 23004 |
 | `hero-universidades.webp` | 840x439 | `design/canvas/home/project/hero-universidades.png` | `457b06f6799eea8507efeb2496f9ba60696a70535b452409f0fafc79ed4ea78f` | 27002 |
 | `hero-ingenieria.webp` | 820x410 | `design/canvas/home/project/hero-ingenieria.png` | `87cd22ffbae28ee46c5ba142975b429ae22b5b7d8aa4b2629b9c77ad251c830b` | 36336 |
+
+## Access and shared states (2026-12-06)
+
+Owner permission above also covers these decoded concept illustrations, acquired for `auth-states-concept-parity`. Source PNGs match the committed concept files; lossless RGBA WebP at original dimensions, no crop or retouch. Consuming routes: `/auth/**`, 404 and all callers of shared empty/error panels. Existing `hero-mochila`, `gato-bocadillo`, `gato-idea`, `gato-cargando` and `gato-checklist` are reused.
+
+| File | Size (px) | Source | Source SHA-256 | Bytes |
+|---|---|---|---|---|
+| `gato-mapa.webp` | 453x460 | `design/canvas/home/project/gato-mapa.png` | `c9afb2093722beae257f8ee269a7897dd9216994233cdab80ef053c4e02d8399` | 105092 |
+| `gato-mochila-vacia.webp` | 460x457 | `design/canvas/home/project/gato-mochila-vacia.png` | `5d6552e48e30018a2d4b1885c50457a464738387729a1dd9d24b309fa06ceb15` | 123768 |
+| `gato-desenchufado.webp` | 449x460 | `design/canvas/home/project/gato-desenchufado.png` | `3b0229401d7854523bedc41004ce23c86dafc320c14c2d7337141a5e1613612e` | 105590 |
+| `gato-etiqueta.webp` | 460x454 | `design/canvas/home/project/gato-etiqueta.png` | `b3d716c8ac6e76403893163cf93ca79dffb6e70783c0752802cd133905804ac2` | 126834 |
+| `gato-escribe.webp` | 300x295 | `design/canvas/home/project/gato-escribe.png` | `b85e89075a201a45c606b556932105afb02ad3e458561ea5d808d6e814a36fd6` | 11106 |

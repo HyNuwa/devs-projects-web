@@ -10,7 +10,7 @@ test.setup(
     await app.open("/auth/login");
     await screen.getByLabel("Email").fill(admin.username);
     await screen.getByLabel("Contraseña").fill(admin.password);
-    await screen.getByRole("button", "Iniciar Sesión").tap();
+    await screen.getByRole("button", "Iniciar sesión").tap();
     await expect(browser).toHaveURL("/");
     await session.save("upload-admin");
   },
@@ -181,7 +181,7 @@ describe("signed-out contribution link", () => {
     const admin = credentials.user("admin");
     await screen.getByLabel("Email").fill(admin.username);
     await screen.getByLabel("Contraseña").fill(admin.password);
-    await screen.getByRole("button", "Iniciar Sesión").tap();
+    await screen.getByRole("button", "Iniciar sesión").tap();
     await expect(screen.getByRole("dialog", "Subir material")).toBeVisible();
     await expect(screen.getByRole("radio", name)).toBeChecked();
     expect(

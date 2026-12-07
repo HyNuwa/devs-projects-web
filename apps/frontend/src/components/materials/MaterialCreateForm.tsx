@@ -99,6 +99,7 @@ export function MaterialCreateForm({
   const [placements, setPlacements] = useState<UploadPlacement[]>([]);
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
+  const [rejectedFile, setRejectedFile] = useState<File | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [result, setResult] = useState<SubmissionResult | null>(null);
@@ -210,6 +211,7 @@ export function MaterialCreateForm({
   }, [selectedSubject?.code]);
 
   const selectFile = (selected: File | null) => {
+    setRejectedFile(null);
     setFileError(null);
     setRefusal(null);
     setSubmitError(null);
@@ -226,6 +228,7 @@ export function MaterialCreateForm({
       return;
     }
     if (selected.size > MAX_FILE_SIZE) {
+      setRejectedFile(selected);
       setFileError('El archivo supera el tamaño máximo de 25MB');
       setFile(null);
       return;
@@ -547,9 +550,30 @@ export function MaterialCreateForm({
               </label>
             </div>
             {fileError && (
-              <p id="file-error" className={styles.fieldError} role="alert">
-                {fileError}
-              </p>
+              <div
+                id="file-error"
+                className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border-[1.5px] border-danger bg-pastel-orange p-4 text-sm text-danger"
+                role="alert"
+              >
+                <div>
+                  {rejectedFile ? (
+                    <p className="mb-2 font-bold">
+                      {rejectedFile.name} · {formatFileSize(rejectedFile.size)}
+                    </p>
+                  ) : null}
+                  <p>{fileError}</p>
+                </div>
+                {rejectedFile ? (
+                  <button
+                    type="button"
+                    onClick={() => selectFile(null)}
+                    aria-label="Quitar archivo rechazado"
+                    className="min-h-11 rounded-md border-[1.5px] border-danger bg-card px-4 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+                  >
+                    Quitar
+                  </button>
+                ) : null}
+              </div>
             )}
             <div className={styles.details}>
               {file && (

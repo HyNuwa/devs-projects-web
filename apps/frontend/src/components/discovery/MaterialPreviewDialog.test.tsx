@@ -155,6 +155,50 @@ describe('MaterialPreviewDialog', () => {
     );
   });
 
+  it('retries unavailable metadata while keeping the real download destination', async () => {
+    vi.mocked(getPublicMaterial).mockRejectedValueOnce(new Error('Network unavailable'));
+    const user = userEvent.setup();
+    render(<DialogFixture />);
+    const heading = await screen.findByRole('heading', { name: 'Vista previa no disponible' });
+    const fallback = heading.closest('[data-slot="material-preview-fallback"]') as HTMLElement;
+    expect(within(fallback).getByRole('link', { name: 'Descargar archivo' })).toHaveAttribute(
+      'href',
+      'http://localhost:3001/api/v1/materials/material-2/download',
+    );
+    await user.click(within(fallback).getByRole('button', { name: 'Reintentar vista previa' }));
+    await waitFor(() => expect(getPublicMaterial).toHaveBeenCalledTimes(2));
+    expect(await screen.findByTestId('suggest-correction')).toBeInTheDocument();
+  });
+
+  it('shows a human file format without repeating the material title when metadata fails', async () => {
+    vi.mocked(getPublicMaterial).mockRejectedValueOnce(new Error('Network unavailable'));
+    render(<DialogFixture />);
+    const heading = await screen.findByRole('heading', { name: 'Vista previa no disponible' });
+    const fallback = heading.closest('[data-slot="material-preview-fallback"]') as HTMLElement;
+    expect(within(fallback).getByText('PDF')).toBeInTheDocument();
+    expect(fallback).not.toHaveTextContent(/application\/pdf/i);
+    expect(within(fallback).queryByText(file.title)).not.toBeInTheDocument();
+  });
+
+  it('omits the file chip when no recognizable format or real size is known', async () => {
+    vi.mocked(getPublicMaterial).mockRejectedValueOnce(new Error('Network unavailable'));
+    render(
+      <MaterialPreviewDialog
+        file={{ ...file, fileType: 'application/octet-stream' }}
+        focusTargetId="none"
+        onRequestClose={vi.fn()}
+        open
+        subjectName="Estructuras de Datos"
+      />,
+    );
+    const heading = await screen.findByRole('heading', { name: 'Vista previa no disponible' });
+    const fallback = heading.closest('[data-slot="material-preview-fallback"]') as HTMLElement;
+    expect(within(fallback).queryByText(file.title)).not.toBeInTheDocument();
+    expect(fallback).not.toHaveTextContent(/octet-stream/i);
+    expect(fallback.querySelector('[data-slot="preview-file-chip"]')).not.toBeInTheDocument();
+    expect(within(fallback).getByRole('link', { name: 'Descargar archivo' })).toBeInTheDocument();
+  });
+
   it('shows the actual author and navigates adjacent results without changing filters', async () => {
     const onNavigate = vi.fn();
     render(
@@ -371,8 +415,10 @@ describe('MaterialPreviewDialog', () => {
       );
       const fallback = heading.closest('[data-slot="material-preview-fallback"]') as HTMLElement;
       expect(fallback).toHaveClass('mx-auto', 'items-center', 'text-center');
-      expect(within(fallback).getByText('Parcial 1')).toBeInTheDocument();
-      expect(within(fallback).getByText('APPLICATION/PDF')).toBeInTheDocument();
+      expect(within(fallback).queryByText('Parcial 1')).not.toBeInTheDocument();
+      expect(within(fallback).getByText('PDF')).toBeInTheDocument();
+      expect(within(fallback).getByText('1 KB')).toBeInTheDocument();
+      expect(fallback).not.toHaveTextContent(/application\/pdf/i);
       expect(within(fallback).getByRole('link', { name: 'Descargar archivo' })).toHaveAttribute(
         'href',
         'http://localhost:3001/api/v1/materials/material-2/download',

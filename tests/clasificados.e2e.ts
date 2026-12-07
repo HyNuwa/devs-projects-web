@@ -16,7 +16,7 @@ test('publishes a sale, gates contact, saves privately and removes a paused avis
   async function signIn() {
     await screen.getByLabel('Email').fill(admin.username);
     await screen.getByLabel('Contraseña').fill(admin.password);
-    await screen.getByRole('button', 'Iniciar Sesión').tap();
+    await screen.getByRole('button', 'Iniciar sesión').tap();
   }
 
   try {

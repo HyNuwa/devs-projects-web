@@ -31,7 +31,7 @@ describe('forms refused by a rate limit', () => {
     await user.type(screen.getByLabelText('Email'), 'fede@example.com');
     await user.type(screen.getByLabelText('Contraseña'), 'Segura123!');
     await user.type(screen.getByLabelText('Confirmar contraseña'), 'Segura123!');
-    await user.click(screen.getByRole('button', { name: 'Crear Cuenta' }));
+    await user.click(screen.getByRole('button', { name: 'Crear cuenta' }));
 
     expect(await screen.findByText(TOO_MANY_REQUESTS_MESSAGE)).toBeInTheDocument();
   });

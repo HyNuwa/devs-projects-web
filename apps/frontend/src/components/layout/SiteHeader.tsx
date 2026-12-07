@@ -75,7 +75,12 @@ export function SiteHeader() {
               <Button asChild className="hidden lg:inline-flex" variant="outline">
                 <Link href="/auth/login">Iniciar sesión</Link>
               </Button>
-              <Button asChild className="border-foreground lg:hidden" size="sm" variant="outline">
+              <Button
+                asChild
+                className="border-foreground text-sm lg:hidden"
+                size="sm"
+                variant="outline"
+              >
                 <Link href="/auth/login">Ingresar</Link>
               </Button>
             </>

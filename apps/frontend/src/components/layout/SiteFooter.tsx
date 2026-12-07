@@ -5,7 +5,7 @@ import { primaryDestinations, uploadDestination } from './navigation';
 // White focus ring: the shared blue ring would vanish on the blue band.
 const focusRing =
   'outline-none focus-visible:ring-[3px] focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary';
-const linkClassName = `inline-flex min-h-11 items-center rounded-sm underline-offset-4 hover:underline ${focusRing}`;
+const linkClassName = `inline-flex min-h-11 min-w-11 items-center rounded-sm underline-offset-4 hover:underline ${focusRing}`;
 
 /**
  * The concept's blue wave footer. It keeps the content the app shell requires:

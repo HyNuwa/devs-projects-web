@@ -257,9 +257,7 @@ function LandingContent({ state }: { state: ExperiencesLandingState }) {
             ) : !overview ? (
               <ErrorState
                 action={
-                  <Button onClick={() => setRetryKey((value) => value + 1)} variant="outline">
-                    Reintentar
-                  </Button>
+                  <Button onClick={() => setRetryKey((value) => value + 1)}>Reintentar</Button>
                 }
                 description="No pudimos cargar las experiencias. Intentá de nuevo."
                 heading="No pudimos cargar las experiencias"

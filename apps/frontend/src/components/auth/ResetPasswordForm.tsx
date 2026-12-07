@@ -1,14 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { KeyRound, Link2Off } from 'lucide-react';
 import { useToast } from '@/components/ui';
 import { api } from '@/lib/api';
 import { authHrefForReturnPath } from '@/lib/auth-return-path';
-import styles from './ResetPasswordForm.module.css';
+import { AccountIllustration, PasswordInput, PasswordRequirements } from './AuthPresentation';
+import styles from './AuthPresentation.module.css';
 
 const resetPasswordSchema = z
   .object({
@@ -35,34 +37,41 @@ export function ResetPasswordForm() {
   const loginHref = authHrefForReturnPath('/auth/login', redirect);
   const { addToast } = useToast();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [expiredMessage, setExpiredMessage] = useState<string | null>(null);
 
   const token = searchParams.get('token');
 
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<ResetPasswordFormData>({
     resolver: zodResolver(resetPasswordSchema),
   });
 
-  if (!token) {
+  const password = useWatch({ control, name: 'password', defaultValue: '' });
+
+  if (!token || expiredMessage) {
     return (
-      <div className={styles.pageContainer}>
+      <div className={styles.accountPage}>
         <div className={styles.form}>
+          <AccountIllustration invalid>
+            <Link2Off aria-hidden="true" />
+          </AccountIllustration>
           <h1 className={styles.title}>Enlace inválido</h1>
-          <div className={styles.error}>
-            El enlace de restablecimiento de contraseña es inválido o ha expirado. Solicita uno
-            nuevo para continuar.
+          <div className={styles.error} role="alert">
+            {expiredMessage ||
+              'El enlace de restablecimiento de contraseña es inválido o ha expirado. Solicita uno nuevo para continuar.'}
           </div>
           <a
             href={authHrefForReturnPath('/auth/forgot-password', redirect)}
             className={styles.submitLink}
           >
-            Solicitar nuevo enlace
+            Pedir uno nuevo
           </a>
           <p className={styles.switch}>
-            ¿Ya tienes cuenta?{' '}
+            ¿Ya tenés cuenta?{' '}
             <a href={loginHref} className={styles.link}>
               Iniciar sesión
             </a>
@@ -87,13 +96,29 @@ export function ResetPasswordForm() {
           ? (err as { response: { data?: { message?: string } } }).response?.data?.message
           : undefined;
       addToast(message || 'Error al restablecer la contraseña', 'error');
+      if (
+        err &&
+        typeof err === 'object' &&
+        'response' in err &&
+        (err as { response?: { status?: number } }).response?.status === 400 &&
+        (message === 'Token de recuperación inválido' ||
+          message === 'Token de recuperación expirado')
+      ) {
+        setExpiredMessage(
+          message || 'El enlace de restablecimiento de contraseña es inválido o ha expirado.',
+        );
+      }
     }
   };
 
   return (
-    <div className={styles.pageContainer}>
+    <div className={styles.accountPage}>
       <form onSubmit={handleSubmit(onSubmit)} className={styles.form}>
-        <h1 className={styles.title}>Restablecer Contraseña</h1>
+        <AccountIllustration>
+          <KeyRound aria-hidden="true" />
+        </AccountIllustration>
+        <h1 className={styles.title}>Elegí una contraseña nueva</h1>
+        <p className={styles.subtitle}>Después de guardarla, volvé a iniciar sesión.</p>
 
         {serverError && <div className={styles.error}>{serverError}</div>}
 
@@ -101,38 +126,52 @@ export function ResetPasswordForm() {
           <label htmlFor="password" className={styles.label}>
             Nueva contraseña
           </label>
-          <input
+          <PasswordInput
             id="password"
-            type="password"
+            autoComplete="new-password"
             className={styles.input}
             placeholder="••••••••"
+            aria-invalid={!!errors.password}
+            aria-describedby="password-requirements password-error"
             {...register('password')}
           />
-          {errors.password && <span className={styles.fieldError}>{errors.password.message}</span>}
+          <PasswordRequirements password={password} />
+          <span
+            id="password-error"
+            className={styles.fieldError}
+            role={errors.password ? 'alert' : undefined}
+          >
+            {errors.password?.message}
+          </span>
         </div>
 
         <div className={styles.field}>
           <label htmlFor="confirmPassword" className={styles.label}>
             Confirmar contraseña
           </label>
-          <input
+          <PasswordInput
             id="confirmPassword"
-            type="password"
+            confirmation
+            autoComplete="new-password"
             className={styles.input}
             placeholder="••••••••"
+            aria-invalid={!!errors.confirmPassword}
+            aria-describedby={errors.confirmPassword ? 'confirm-error' : undefined}
             {...register('confirmPassword')}
           />
           {errors.confirmPassword && (
-            <span className={styles.fieldError}>{errors.confirmPassword.message}</span>
+            <span id="confirm-error" className={styles.fieldError} role="alert">
+              {errors.confirmPassword.message}
+            </span>
           )}
         </div>
 
         <button type="submit" className={styles.submit} disabled={isSubmitting}>
-          {isSubmitting ? 'Restableciendo...' : 'Restablecer Contraseña'}
+          {isSubmitting ? 'Restableciendo...' : 'Restablecer contraseña'}
         </button>
 
         <p className={styles.switch}>
-          ¿Ya tienes cuenta?{' '}
+          ¿Ya tenés cuenta?{' '}
           <a href={loginHref} className={styles.link}>
             Iniciar sesión
           </a>
