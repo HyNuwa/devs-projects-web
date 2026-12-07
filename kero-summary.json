@@ -4051,7 +4051,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 18 minu"
+        "text": "Reseña de cursada · hace 22 minu"
       },
       {
         "px": 12,
@@ -4091,7 +4091,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 18 minu"
+        "text": "Reseña de cursada · hace 22 minu"
       },
       {
         "px": 12,
@@ -4131,7 +4131,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 18 minu"
+        "text": "Reseña de cursada · hace 22 minu"
       },
       {
         "px": 12,
@@ -4171,7 +4171,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 18 minu"
+        "text": "Reseña de cursada · hace 22 minu"
       },
       {
         "px": 12,
@@ -4211,7 +4211,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 18 minu"
+        "text": "Reseña de cursada · hace 22 minu"
       },
       {
         "px": 12,
@@ -4251,7 +4251,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 18 minu"
+        "text": "Reseña de cursada · hace 22 minu"
       },
       {
         "px": 12,
@@ -4291,7 +4291,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 18 minu"
+        "text": "Reseña de cursada · hace 22 minu"
       },
       {
         "px": 12,
@@ -4331,7 +4331,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 18 minu"
+        "text": "Reseña de cursada · hace 22 minu"
       },
       {
         "px": 12,
@@ -4422,10 +4422,10 @@
     ],
     "controlContrast": {
       "low": [],
-      "measured": 1,
+      "measured": 2,
       "native": 0,
       "overImage": 0,
-      "textOnly": 19
+      "textOnly": 18
     },
     "hard": [],
     "lineLength": {
@@ -4549,7 +4549,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 18 minu"
+        "text": "Reseña de cursada · hace 22 minu"
       },
       {
         "px": 12,
@@ -4589,7 +4589,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 18 minu"
+        "text": "Reseña de cursada · hace 22 minu"
       },
       {
         "px": 12,
@@ -4629,7 +4629,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 18 minu"
+        "text": "Reseña de cursada · hace 22 minu"
       },
       {
         "px": 12,
@@ -4669,7 +4669,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 18 minu"
+        "text": "Reseña de cursada · hace 22 minu"
       },
       {
         "px": 12,
@@ -4709,7 +4709,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 18 minu"
+        "text": "Reseña de cursada · hace 22 minu"
       },
       {
         "px": 12,
@@ -4749,7 +4749,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 18 minu"
+        "text": "Reseña de cursada · hace 22 minu"
       },
       {
         "px": 12,
@@ -4789,7 +4789,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 18 minu"
+        "text": "Reseña de cursada · hace 22 minu"
       },
       {
         "px": 12,
@@ -4829,7 +4829,7 @@
       },
       {
         "px": 12,
-        "text": "Reseña de cursada · hace 18 minu"
+        "text": "Reseña de cursada · hace 22 minu"
       },
       {
         "px": 12,
@@ -4897,9 +4897,9 @@
         }
       ],
       "scale": "multiples of 4",
-      "total": 603
+      "total": 599
     },
-    "texts": 153,
+    "texts": 151,
     "touch": true,
     "unbalanced": [
       "Análisis Matemático II.",
@@ -5503,7 +5503,7 @@
       "measured": 6,
       "native": 0,
       "overImage": 0,
-      "textOnly": 5
+      "textOnly": 6
     },
     "hard": [],
     "lineLength": {
@@ -5517,7 +5517,7 @@
     "minText": 14,
     "nestedRadii": {
       "off": [],
-      "pairs": 1
+      "pairs": 2
     },
     "noTouchAction": [],
     "notMeasured": [
@@ -5622,10 +5622,10 @@
     ],
     "controlContrast": {
       "low": [],
-      "measured": 0,
+      "measured": 2,
       "native": 0,
       "overImage": 0,
-      "textOnly": 12
+      "textOnly": 11
     },
     "hard": [],
     "lineLength": {
@@ -5639,14 +5639,14 @@
     "minText": 14,
     "nestedRadii": {
       "off": [],
-      "pairs": 1
+      "pairs": 2
     },
     "noTouchAction": [
       "Saltar al contenido principal",
       "DevsProject✦",
       "FIUNJU · FI",
       "Buscar",
-      "Ingresar",
+      "Lucía P., abrir menú de cuenta",
       "Ver recursos de la materia",
       "EscribirEscribir experiencia",
       "Ver dificultad y datos del final",
@@ -5736,9 +5736,9 @@
         }
       ],
       "scale": "multiples of 4",
-      "total": 186
+      "total": 182
     },
-    "texts": 54,
+    "texts": 51,
     "touch": true,
     "unbalanced": [
       "Análisis Matemático II.",
