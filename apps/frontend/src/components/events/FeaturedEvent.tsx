@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { Heart } from 'lucide-react';
+import { Button } from '@/components/ui/shadcn';
 import { useId } from 'react';
 
 import { jujuyEntryLabel } from '@/lib/events-client';
@@ -15,12 +17,24 @@ export function FeaturedEvent({ entry }: { entry: EventEntry }) {
   const labelId = useId();
   return (
     <section aria-labelledby={labelId}>
-      <article className="grid gap-6 rounded-2xl border-[1.5px] border-foreground bg-card p-4 shadow-pop-lg md:grid-cols-[minmax(0,360px)_minmax(0,1fr)] md:items-center md:gap-7">
-        <EntryCover entry={entry} />
-        <div className="md:pr-3">
+      <article className="grid overflow-hidden rounded-2xl border-[1.5px] border-foreground bg-card shadow-pop-lg sm:gap-6 sm:p-4 md:grid-cols-[minmax(0,360px)_minmax(0,1fr)] md:items-center md:gap-7">
+        <div className="relative">
+          <EntryCover
+            className="rounded-none border-0 sm:rounded-2xl sm:border-[1.5px]"
+            entry={entry}
+          />
+          <Link
+            aria-label={`Me interesa: ${entry.title}`}
+            className="absolute right-3 top-3 flex size-11 items-center justify-center rounded-full border-[1.5px] border-foreground bg-card outline-none hover:bg-secondary focus-visible:ring-[3px] focus-visible:ring-ring"
+            href={`${fichaHref(entry)}#event-actions`}
+          >
+            <Heart aria-hidden="true" className="size-5" />
+          </Link>
+        </div>
+        <div className="p-4 sm:p-0 md:pr-3">
           <div className="flex flex-wrap gap-2">
             <span
-              className="inline-flex items-center rounded-full border-[1.5px] border-foreground bg-lime px-2.5 py-[3px] font-sans text-xs font-extrabold uppercase tracking-[0.08em] text-foreground"
+              className="inline-flex items-center rounded-full border-[1.5px] border-foreground bg-lime px-2.5 py-[3px] font-sans text-sm font-extrabold uppercase tracking-[0.08em] text-foreground"
               id={labelId}
             >
               Destacado
@@ -36,7 +50,7 @@ export function FeaturedEvent({ entry }: { entry: EventEntry }) {
             </Link>
           </h2>
           <EventBackingLabel backing={entry.backing} />
-          <p className="mt-3.5 font-sans text-[0.8125rem] font-bold uppercase leading-[1.7] tracking-[0.06em] text-secondary-foreground">
+          <p className="mt-3.5 font-sans text-sm font-bold uppercase leading-[1.7] tracking-[0.06em] text-secondary-foreground">
             <time dateTime={entry.startsAt}>{jujuyEntryLabel(entry.startsAt)}</time>
             <br />
             {entry.modality === 'VIRTUAL' ? 'Virtual' : entry.place}
@@ -47,6 +61,9 @@ export function FeaturedEvent({ entry }: { entry: EventEntry }) {
             {entry.isFree ? ' · Gratis' : null}
           </p>
           <InterestCount className="mt-4 text-sm" count={entry.interestCount} />
+          <Button asChild className="mt-4" variant="outline">
+            <Link href={fichaHref(entry)}>Ver evento</Link>
+          </Button>
         </div>
       </article>
     </section>

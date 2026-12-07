@@ -21,7 +21,7 @@ import {
   readMonth,
   shiftMonth,
 } from './calendar-month';
-import { fichaHref, TipoPill } from './EventCard';
+import { EntryCover, fichaHref, TipoPill } from './EventCard';
 import { EventFilterBar, EventsHeader, SignInForList } from './EventFilterBar';
 import { eventCategoryStyles } from './event-labels';
 import { calendarHref, hasListingFilters, NO_LISTING_FILTERS } from './listing-filters';
@@ -41,10 +41,14 @@ function DayDialog({ date, entries }: { date: string; entries: EventEntry[] }) {
     <Dialog.Root>
       <Dialog.Trigger asChild>
         <button
-          className="mt-auto self-start rounded-sm font-sans text-xs font-extrabold uppercase leading-tight tracking-[0.06em] text-primary outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring sm:text-xs"
+          aria-label="Ver todo el día"
+          className="mt-auto inline-flex min-h-11 min-w-11 items-center justify-center self-start rounded-sm font-sans text-sm font-extrabold leading-tight text-link outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
           type="button"
         >
-          Ver todo el día
+          <span aria-hidden="true" className="sm:hidden">
+            +{entries.length - TITLES_PER_DAY}
+          </span>
+          <span className="hidden sm:inline">Ver todo el día</span>
         </button>
       </Dialog.Trigger>
       <Dialog.Portal>
@@ -55,7 +59,7 @@ function DayDialog({ date, entries }: { date: string; entries: EventEntry[] }) {
               <Dialog.Title className="font-sans text-3xl font-extrabold leading-[0.95] tracking-[-0.05em]">
                 {longDayLabel(date)}
               </Dialog.Title>
-              <Dialog.Description className="mt-2 font-sans text-xs font-extrabold uppercase tracking-[0.06em] text-muted-foreground">
+              <Dialog.Description className="mt-2 font-sans text-sm font-extrabold uppercase tracking-[0.06em] text-muted-foreground">
                 {entries.length} eventos
               </Dialog.Description>
             </div>
@@ -72,7 +76,7 @@ function DayDialog({ date, entries }: { date: string; entries: EventEntry[] }) {
                 key={entry.dateId}
               >
                 <time
-                  className="w-12 shrink-0 pt-0.5 font-sans text-xs font-extrabold text-secondary-foreground"
+                  className="w-12 shrink-0 pt-0.5 font-sans text-sm font-extrabold text-secondary-foreground"
                   dateTime={entry.startsAt}
                 >
                   {jujuyDateParts(entry.startsAt).time}
@@ -87,7 +91,7 @@ function DayDialog({ date, entries }: { date: string; entries: EventEntry[] }) {
                   <div className="mt-1.5">
                     <TipoPill category={entry.category} />
                   </div>
-                  <p className="mt-1.5 font-sans text-xs font-bold uppercase tracking-[0.04em] text-muted-foreground">
+                  <p className="mt-1.5 font-sans text-sm font-bold uppercase tracking-[0.04em] text-muted-foreground">
                     {entry.modality === 'VIRTUAL' ? 'Virtual' : entry.place}
                   </p>
                 </div>
@@ -105,7 +109,19 @@ function DayDialog({ date, entries }: { date: string; entries: EventEntry[] }) {
  * linking to its ficha with that fecha. Days before today are dimmed and named
  * «ya pasó»; today is the current date.
  */
-function DayCell({ date, entries, today }: { date: string; entries: EventEntry[]; today: string }) {
+function DayCell({
+  date,
+  entries,
+  today,
+  selected,
+  onSelect,
+}: {
+  date: string;
+  entries: EventEntry[];
+  today: string;
+  selected: string;
+  onSelect: (date: string) => void;
+}) {
   const past = date < today;
   const isToday = date === today;
   return (
@@ -116,42 +132,67 @@ function DayCell({ date, entries, today }: { date: string; entries: EventEntry[]
     >
       <div
         className={cn(
-          'flex h-full min-h-24 flex-col gap-1 rounded-xl border-[1.5px] p-1 sm:min-h-[118px] sm:gap-1.5 sm:px-2.5 sm:py-2',
-          entries.length > 0 ? 'border-foreground bg-card' : 'border-[#E4DCCB] bg-card/55',
-          isToday && 'border-2 border-primary bg-card shadow-pop',
-          past && 'opacity-60',
+          'flex h-full min-h-[88px] min-w-0 flex-col gap-1 rounded-xl border-[1.5px] p-0 sm:min-h-[132px] sm:gap-2 sm:p-2',
+          entries.length > 0 ? 'border-foreground bg-card' : 'border-line bg-card/55',
+          past && 'bg-muted/60',
+          date === selected && 'border-2 border-primary bg-card shadow-pop',
         )}
       >
-        <span
-          aria-hidden="true"
-          className={cn(
-            'font-sans text-sm font-extrabold sm:text-[0.9375rem]',
-            isToday
-              ? 'text-primary'
-              : entries.length > 0
-                ? 'text-foreground'
-                : 'text-muted-foreground',
-          )}
-        >
-          {Number(date.slice(8))}
-        </span>
+        <div className="flex items-start justify-between">
+          <button
+            aria-label={`Seleccionar ${dayLabel(date)}`}
+            aria-pressed={date === selected}
+            className={cn(
+              'flex min-h-11 min-w-11 touch-manipulation items-center justify-center rounded-lg font-sans text-sm font-extrabold outline-none hover:bg-secondary focus-visible:ring-[3px] focus-visible:ring-ring sm:-ml-1 sm:-mt-1',
+              isToday
+                ? 'text-primary'
+                : entries.length > 0
+                  ? 'text-foreground'
+                  : 'text-muted-foreground',
+            )}
+            onClick={() => onSelect(date)}
+            type="button"
+          >
+            {Number(date.slice(8))}
+          </button>
+          {entries[0]?.cover ? (
+            <div className="hidden size-8 shrink-0 overflow-hidden rounded-md sm:block">
+              <EntryCover className="rounded-md border-0" entry={entries[0]} />
+            </div>
+          ) : null}
+        </div>
         {entries.length > 0 ? (
-          <ul className="grid gap-1">
-            {entries.slice(0, TITLES_PER_DAY).map((entry) => {
-              const { ink, tint } = eventCategoryStyles[entry.category];
-              return (
-                <li key={entry.dateId}>
-                  <Link
-                    className="line-clamp-2 break-words rounded-md px-1 py-0.5 font-sans text-[0.625rem] font-bold leading-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring sm:px-1.5 sm:text-[0.6875rem]"
-                    href={fichaHref(entry)}
-                    style={{ backgroundColor: tint, color: ink }}
-                  >
-                    {entry.title}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <>
+            <div aria-hidden="true" className="flex flex-wrap justify-center gap-1 px-1 sm:hidden">
+              {entries.slice(0, 5).map((entry) => (
+                <span
+                  className="size-1.5 rounded-full"
+                  key={entry.dateId}
+                  style={{ backgroundColor: eventCategoryStyles[entry.category].ink }}
+                />
+              ))}
+            </div>
+            <ul className="hidden gap-2 sm:grid">
+              {entries.slice(0, TITLES_PER_DAY).map((entry) => {
+                const { ink } = eventCategoryStyles[entry.category];
+                return (
+                  <li key={entry.dateId}>
+                    <Link
+                      className="flex min-h-11 items-start gap-1.5 break-words rounded-md font-sans text-sm font-bold leading-tight text-foreground outline-none hover:text-link focus-visible:ring-[3px] focus-visible:ring-ring"
+                      href={fichaHref(entry)}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="mt-1.5 size-1.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: ink }}
+                      />
+                      {entry.title}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
         ) : null}
         {entries.length > TITLES_PER_DAY ? <DayDialog date={date} entries={entries} /> : null}
       </div>
@@ -164,11 +205,15 @@ function MonthGrid({
   labelledBy,
   month,
   today,
+  selected,
+  onSelect,
 }: {
   days: Map<string, EventEntry[]>;
   labelledBy: string;
   month: string;
   today: string;
+  selected: string;
+  onSelect: (date: string) => void;
 }) {
   return (
     <table
@@ -179,7 +224,7 @@ function MonthGrid({
         <tr>
           {CALENDAR_WEEKDAYS.map((weekday) => (
             <th
-              className="pb-1 text-center font-sans text-xs font-extrabold uppercase tracking-[0.08em] text-muted-foreground sm:text-xs"
+              className="pb-1 text-center font-sans text-sm font-extrabold uppercase tracking-[0.08em] text-muted-foreground sm:text-sm"
               key={weekday}
               scope="col"
             >
@@ -193,12 +238,19 @@ function MonthGrid({
           <tr className="h-full" key={week.find(Boolean)}>
             {week.map((date, column) =>
               date ? (
-                <DayCell date={date} entries={days.get(date) ?? []} key={date} today={today} />
+                <DayCell
+                  date={date}
+                  entries={days.get(date) ?? []}
+                  key={date}
+                  today={today}
+                  selected={selected}
+                  onSelect={onSelect}
+                />
               ) : (
                 <td className="h-full p-0" key={`blank-${column}`}>
                   <div
                     aria-hidden="true"
-                    className="h-full min-h-24 rounded-xl bg-foreground/[0.03] sm:min-h-[118px]"
+                    className="h-full min-h-[88px] rounded-xl bg-foreground/[0.03] sm:min-h-[132px]"
                   />
                 </td>
               ),
@@ -207,6 +259,48 @@ function MonthGrid({
         ))}
       </tbody>
     </table>
+  );
+}
+
+function SelectedDay({ date, entries }: { date: string; entries: EventEntry[] }) {
+  return (
+    <aside
+      aria-label="Eventos del día"
+      className="self-start rounded-2xl border-[1.5px] border-foreground bg-card p-5 shadow-pop-lg lg:sticky lg:top-24"
+    >
+      <p className="text-sm font-bold uppercase tracking-wide text-link">Día seleccionado</p>
+      <h2 className="mt-2 text-balance text-3xl font-extrabold leading-tight tracking-[-0.04em]">
+        {longDayLabel(date)}
+      </h2>
+      {entries.length ? (
+        <ul className="mt-5 divide-y divide-line">
+          {entries.map((entry) => (
+            <li className="flex gap-3 py-4 first:pt-0" key={entry.dateId}>
+              <div className="w-20 shrink-0 [&_[role=img]]:p-2 [&_[role=img]>span]:hidden">
+                <EntryCover entry={entry} />
+              </div>
+              <div className="min-w-0">
+                <Link
+                  className="inline-flex min-h-11 items-center rounded-sm text-base font-extrabold leading-tight outline-none hover:text-link focus-visible:ring-[3px] focus-visible:ring-ring"
+                  href={fichaHref(entry)}
+                >
+                  {entry.title}
+                </Link>
+                <div className="mt-2">
+                  <TipoPill category={entry.category} />
+                </div>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  <time dateTime={entry.startsAt}>{jujuyDateParts(entry.startsAt).time}</time> ·{' '}
+                  {entry.modality === 'VIRTUAL' ? 'Virtual' : entry.place}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-4 text-base text-muted-foreground">No hay eventos para este día.</p>
+      )}
+    </aside>
   );
 }
 
@@ -235,6 +329,9 @@ export function EventsCalendar() {
   } = useEventFilters((next) => calendarHref(next, monthParam));
   const [loaded, setLoaded] = useState<MonthState | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [selection, setSelection] = useState<{ month: string; date: string } | null>(null);
+  const selectedDate =
+    selection?.month === month ? selection.date : today.startsWith(month) ? today : `${month}-01`;
   const titleId = useId();
 
   const query = new URLSearchParams([
@@ -293,7 +390,7 @@ export function EventsCalendar() {
             id={titleId}
           >
             <span className="uppercase">{monthName}</span>{' '}
-            <span className="font-sans text-xs font-extrabold tracking-[0.08em] text-muted-foreground">
+            <span className="font-sans text-sm font-extrabold tracking-[0.08em] text-muted-foreground">
               {year}
             </span>
           </h2>
@@ -361,7 +458,17 @@ export function EventsCalendar() {
                 menos.
               </p>
             ) : null}
-            <MonthGrid days={current.days} labelledBy={titleId} month={month} today={today} />
+            <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_360px]">
+              <MonthGrid
+                days={current.days}
+                labelledBy={titleId}
+                month={month}
+                today={today}
+                selected={selectedDate}
+                onSelect={(date) => setSelection({ month, date })}
+              />
+              <SelectedDay date={selectedDate} entries={current.days.get(selectedDate) ?? []} />
+            </div>
           </>
         )}
       </section>

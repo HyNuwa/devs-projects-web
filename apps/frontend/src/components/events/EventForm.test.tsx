@@ -503,6 +503,8 @@ describe('EventForm', () => {
 
       await user.type(within(fecha(1)).getByLabelText('Día'), jujuyDay(7));
       await user.tab();
+      expect(screen.getByRole('button', { name: 'Elegir día de la fecha 1' })).toHaveFocus();
+      await user.tab();
 
       expect(within(fecha(1)).getByLabelText('Empieza')).toHaveFocus();
       const error = await within(fecha(1)).findByText('Indicá a qué hora empieza la fecha 1.');

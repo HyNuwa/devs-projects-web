@@ -136,6 +136,29 @@ afterEach(() => {
 });
 
 describe('EventsCalendar (/eventos/calendario)', () => {
+  it('selects a day into a real-data side panel and clears it for an empty day', async () => {
+    serve({
+      '/events/month?month=2026-11': monthOf('2026-11', [
+        { date: '2026-11-25', entries: [entry(1)] },
+      ]),
+    });
+    const user = userEvent.setup();
+    render(<EventsCalendar />);
+    await screen.findByRole('table', { name: 'Noviembre 2026' });
+    await user.click(screen.getByRole('button', { name: 'Seleccionar 25 de noviembre' }));
+    const panel = screen.getByRole('complementary', { name: 'Eventos del día' });
+    expect(
+      within(panel).getByRole('heading', { name: 'Miércoles 25 de noviembre' }),
+    ).toBeInTheDocument();
+    expect(within(panel).getByRole('link', { name: 'Evento 1' })).toHaveAttribute(
+      'href',
+      '/eventos/event-1?date=date-1',
+    );
+    await user.click(screen.getByRole('button', { name: 'Seleccionar 26 de noviembre' }));
+    expect(within(panel).getByText('No hay eventos para este día.')).toBeInTheDocument();
+    expect(within(panel).queryByRole('link', { name: 'Evento 1' })).not.toBeInTheDocument();
+  });
+
   describe('the month grid', () => {
     it('starts on the current Jujuy month, in weeks from Monday, with today marked', async () => {
       serve({ '/events/month?month=2026-11': monthOf('2026-11') });
@@ -272,7 +295,7 @@ describe('EventsCalendar (/eventos/calendario)', () => {
   });
 
   describe('a busy day', () => {
-    it('shows 2 titles colored by tipo and «Ver todo el día», which lists all 4 (Busy day)', async () => {
+    it('shows 2 titles with category dots and «Ver todo el día», which lists all 4 (Busy day)', async () => {
       serve({
         '/events/month?month=2026-11': monthOf('2026-11', [
           {
@@ -309,14 +332,12 @@ describe('EventsCalendar (/eventos/calendario)', () => {
         'href',
         '/eventos/event-2?date=date-2',
       );
-      expect(within(busy).getByRole('link', { name: 'Taller de Git' })).toHaveStyle({
-        backgroundColor: '#D6E5FB',
-        color: '#0050D0',
-      });
-      expect(within(busy).getByRole('link', { name: 'Charla de IA' })).toHaveStyle({
-        backgroundColor: '#EDE6FB',
-        color: '#5B4B8A',
-      });
+      expect(
+        within(busy).getByRole('link', { name: 'Taller de Git' }).querySelector('span'),
+      ).toHaveStyle({ backgroundColor: '#0050D0' });
+      expect(
+        within(busy).getByRole('link', { name: 'Charla de IA' }).querySelector('span'),
+      ).toHaveStyle({ backgroundColor: '#5B4B8A' });
       const twoFechas = dayCell('26 de noviembre');
       expect(linkNames(twoFechas)).toEqual(['Evento 5', 'Evento 6']);
       expect(

@@ -150,7 +150,7 @@ export function NewEventForm() {
       <Breadcrumb items={[{ href: '/eventos', label: 'Eventos' }, { label: 'Crear evento' }]} />
 
       <header className="mt-5 mb-7">
-        <p className="font-sans text-xs font-extrabold tracking-[0.14em] text-primary uppercase">
+        <p className="font-sans text-sm font-extrabold tracking-[0.14em] text-primary uppercase">
           Nuevo evento
         </p>
         <PageTitle
@@ -193,7 +193,7 @@ export function NewEventForm() {
               <label className="grid gap-1 text-sm font-bold">
                 Publicar en nombre de
                 <select
-                  className="rounded-lg border border-border bg-card p-2"
+                  className="min-h-11 rounded-xl border-[1.5px] border-foreground bg-card p-2 outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
                   value={organizationId ?? ''}
                   onChange={(event) => {
                     const id = event.target.value;
@@ -209,7 +209,10 @@ export function NewEventForm() {
                 </select>
               </label>
             ) : null}
-            <Link className="text-sm font-bold text-link underline" href="/eventos/organizadores">
+            <Link
+              className="inline-flex min-h-11 items-center text-sm font-bold text-link underline outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+              href="/eventos/organizadores"
+            >
               Verificar o gestionar una agrupación
             </Link>
           </div>

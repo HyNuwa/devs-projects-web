@@ -1,4 +1,4 @@
-import { Plus, X } from 'lucide-react';
+import { CalendarDays, Clock, Plus, X } from 'lucide-react';
 
 import { Button, Input } from '@/components/ui/shadcn';
 
@@ -62,6 +62,16 @@ export function EventDatesField({
 }) {
   const update = (index: number, key: keyof EventDateRow, next: string) =>
     onChange(value.map((row, at) => (at === index ? { ...row, [key]: next } : row)));
+  const openPicker = (id: string) => {
+    const input = document.getElementById(id);
+    if (!(input instanceof HTMLInputElement)) return;
+    input.focus();
+    try {
+      input.showPicker?.();
+    } catch {
+      // Native typing remains available when the browser refuses programmatic pickers.
+    }
+  };
 
   return (
     <div className="grid gap-3">
@@ -82,7 +92,7 @@ export function EventDatesField({
         return (
           <fieldset
             aria-labelledby={`dates-${index}-legend`}
-            className="min-w-0 rounded-xl border-[1.5px] border-border px-3.5 pt-3 pb-3.5"
+            className="min-w-0 rounded-xl border border-line bg-background/40 p-4"
             key={index}
           >
             <div className="mb-2 flex items-center justify-between gap-3">
@@ -111,7 +121,7 @@ export function EventDatesField({
                 const hint = key === 'endTime' && endHint ? hintId : undefined;
                 return (
                   <div className="min-w-0" key={key}>
-                    <div className="mb-1.5 flex items-center justify-between gap-2 font-sans text-xs">
+                    <div className="mb-2 flex items-center justify-between gap-2 font-sans text-sm">
                       <label className="font-extrabold text-card-foreground" htmlFor={id}>
                         {label}
                       </label>
@@ -119,24 +129,46 @@ export function EventDatesField({
                         <span className="font-bold text-muted-foreground">Opcional</span>
                       ) : null}
                     </div>
-                    <Input
-                      aria-describedby={
-                        [rowErrors[key] && `${id}-error`, hint].filter(Boolean).join(' ') ||
-                        undefined
-                      }
-                      aria-invalid={Boolean(rowErrors[key])}
-                      id={id}
-                      onBlur={onBlur}
-                      onChange={(event) => update(index, key, event.target.value)}
-                      type={type}
-                      value={row[key]}
-                    />
+                    <div className="flex min-w-0 items-center gap-2">
+                      <Input
+                        aria-describedby={
+                          [rowErrors[key] && `${id}-error`, hint].filter(Boolean).join(' ') ||
+                          undefined
+                        }
+                        aria-invalid={Boolean(rowErrors[key])}
+                        id={id}
+                        className="min-w-0 flex-1 rounded-xl border-[1.5px] border-foreground bg-card px-3 [&::-webkit-calendar-picker-indicator]:hidden"
+                        onBlur={onBlur}
+                        onChange={(event) => update(index, key, event.target.value)}
+                        type={type}
+                        value={row[key]}
+                      />
+                      <Button
+                        aria-label={`${key === 'date' ? 'Elegir día' : key === 'startTime' ? 'Elegir hora de inicio' : 'Elegir hora de fin'} de la fecha ${number}`}
+                        className="shrink-0"
+                        onClick={() => openPicker(id)}
+                        size="icon"
+                        type="button"
+                        variant="outline"
+                      >
+                        {key === 'date' ? (
+                          <CalendarDays aria-hidden="true" className="size-5 text-link" />
+                        ) : (
+                          <Clock aria-hidden="true" className="size-5 text-link" />
+                        )}
+                      </Button>
+                    </div>
+                    {key === 'date' && row.date ? (
+                      <p className="mt-2 text-sm font-semibold text-secondary-foreground">
+                        {longDayLabel(row.date)}
+                      </p>
+                    ) : null}
                   </div>
                 );
               })}
             </div>
             {endHint ? (
-              <p className="mt-2 font-sans text-xs font-bold text-secondary-foreground" id={hintId}>
+              <p className="mt-2 font-sans text-sm font-bold text-secondary-foreground" id={hintId}>
                 {endHint}
               </p>
             ) : null}
@@ -164,7 +196,7 @@ export function EventDatesField({
           Agregar otra fecha
         </Button>
       ) : (
-        <p className="font-sans text-xs font-semibold text-muted-foreground">
+        <p className="font-sans text-sm font-semibold text-muted-foreground">
           Llegaste al máximo de 10 fechas.
         </p>
       )}

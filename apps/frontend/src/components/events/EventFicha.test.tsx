@@ -104,6 +104,21 @@ function deferred<T>() {
   return { promise, resolve };
 }
 
+it('places date and actions before the description and never invents a map', async () => {
+  await open(ficha());
+  const actions = screen.getByRole('region', { name: 'Acciones del evento' });
+  const description = screen.getByText('Tres horas para resolver problemas en equipos de tres.');
+  expect(
+    actions.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  expect(within(actions).getByRole('link', { name: /Inscribirme/ })).toHaveAttribute(
+    'href',
+    'https://forms.example.com/jornada',
+  );
+  expect(screen.getByRole('region', { name: 'Dónde' })).toHaveTextContent('Aula 15');
+  expect(screen.queryByRole('img', { name: /mapa/i })).not.toBeInTheDocument();
+});
+
 const fichaUrl = () => `${window.location.origin}/eventos/event-1?date=date-2`;
 
 beforeEach(() => {

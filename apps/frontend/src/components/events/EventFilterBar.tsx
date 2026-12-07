@@ -1,10 +1,11 @@
 'use client';
 
 import { CalendarDays, ChevronDown, List, Plus } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useId, useState } from 'react';
 
-import { Button, PageTitle } from '@/components/ui/shadcn';
+import { Button } from '@/components/ui/shadcn';
 import { cn } from '@/components/ui/shadcn/utils';
 import { loginHrefForReturnPath } from '@/lib/auth-return-path';
 import {
@@ -28,13 +29,13 @@ const timeLabels: Record<EventListingTime, string> = {
 
 const pildora = (active: boolean) =>
   cn(
-    'inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full border-[1.5px] border-foreground px-3.5 font-sans text-[0.8125rem] font-extrabold outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+    'inline-flex min-h-11 touch-manipulation items-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-foreground px-4 font-sans text-sm font-extrabold outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
     active ? 'bg-foreground text-background' : 'bg-card text-foreground hover:bg-secondary',
   );
 
 const tab = (active: boolean) =>
   cn(
-    'inline-flex min-h-11 items-center gap-1.5 border-b-[2.5px] px-0.5 font-sans text-[0.8125rem] font-extrabold outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring',
+    'inline-flex min-h-11 items-center gap-1.5 border-b-[2.5px] px-0.5 font-sans text-sm font-extrabold outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring',
     active
       ? 'border-primary text-primary'
       : 'border-transparent text-muted-foreground hover:text-foreground',
@@ -45,36 +46,51 @@ type Menu = 'tipo' | 'horario';
 /** The eventos header of the canvas `cabecera_eventos()`, shared by both views. */
 export function EventsHeader() {
   return (
-    <header>
-      <p className="font-sans text-xs font-extrabold uppercase tracking-[0.14em] text-primary">
-        Eventos · UNJu
-      </p>
-      <PageTitle
-        accent="facu"
-        className="mt-3 text-5xl leading-[0.92] tracking-[-0.058em] sm:text-[4.25rem]"
-        lead={
-          <>
+    <header className="grid grid-cols-[minmax(0,1fr)_144px] items-center gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(260px,38%)] sm:items-end sm:gap-8">
+      <div>
+        <p className="font-sans text-sm font-extrabold uppercase tracking-[0.12em] text-primary">
+          Eventos · UNJu
+        </p>
+        <h1 className="mt-3 text-balance font-sans text-[2.5rem] font-extrabold leading-[0.96] tracking-[-0.05em] sm:text-[4.25rem]">
+          <span className="sm:hidden">
+            Eventos
+            <span aria-hidden="true" className="text-orange">
+              .
+            </span>
+          </span>
+          <span className="hidden sm:inline">
             Lo que pasa
             <br />
-            en la
-          </>
-        }
-      />
-      <p className="mt-3.5 max-w-[540px] font-sans text-base font-medium leading-normal text-secondary-foreground sm:text-[1.03rem]">
-        Charlas, talleres, competencias, fechas de la facultad y lo que organizan los centros de
-        estudiantes.
-      </p>
-      <div className="mt-4 flex flex-wrap gap-2.5">
-        <Button asChild>
-          <Link href="/eventos/nuevo">
-            <Plus aria-hidden="true" className="size-4" />
-            Crear evento
-          </Link>
-        </Button>
-        <Button asChild variant="outline">
-          <Link href="/eventos/organizadores">Mis agrupaciones</Link>
-        </Button>
+            en la <span className="text-primary">facu</span>
+            <span aria-hidden="true" className="text-orange">
+              .
+            </span>
+          </span>
+        </h1>
+        <p className="mt-4 hidden max-w-[540px] font-sans text-base font-medium leading-relaxed text-secondary-foreground sm:block">
+          Charlas, talleres, competencias, fechas de la facultad y lo que organizan los centros de
+          estudiantes.
+        </p>
+        <div className="mt-5 hidden flex-wrap gap-3 sm:flex">
+          <Button asChild>
+            <Link href="/eventos/nuevo">
+              <Plus aria-hidden="true" className="size-4" />
+              Crear evento
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/eventos/organizadores">Mis agrupaciones</Link>
+          </Button>
+        </div>
       </div>
+      <Image
+        alt=""
+        className="h-auto w-full sm:pb-2"
+        height={404}
+        priority
+        src="/assets/ilustraciones/hero-campus.webp"
+        width={820}
+      />
     </header>
   );
 }
@@ -151,8 +167,55 @@ export function EventFilterBar({
 
   return (
     <>
-      <div className="mt-6 flex flex-wrap items-end justify-between gap-x-6 border-b-[1.5px] border-[#E4DCCB]">
-        <div aria-label="Mostrar" className="flex gap-5" role="group">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b-[1.5px] border-line pb-3">
+        <nav
+          aria-label="Vista de eventos"
+          className="grid w-full grid-cols-2 gap-1 rounded-xl border-[1.5px] border-foreground bg-card p-1 sm:w-auto"
+        >
+          {view === 'list' ? (
+            <span
+              aria-current="page"
+              className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-extrabold text-primary-foreground"
+            >
+              <List aria-hidden="true" className="size-4" />
+              Lista
+            </span>
+          ) : (
+            <Link
+              className="flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-extrabold outline-none hover:bg-secondary focus-visible:ring-[3px] focus-visible:ring-ring"
+              href={listingHref(filters)}
+            >
+              <List aria-hidden="true" className="size-4" />
+              Lista
+            </Link>
+          )}
+          {view === 'calendar' ? (
+            <span
+              aria-current="page"
+              className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-extrabold text-primary-foreground"
+            >
+              <CalendarDays aria-hidden="true" className="size-4" />
+              Mes
+            </span>
+          ) : (
+            <Link
+              aria-label="Calendario"
+              className="flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-extrabold outline-none hover:bg-secondary focus-visible:ring-[3px] focus-visible:ring-ring"
+              href={calendarHref(filters)}
+            >
+              <CalendarDays aria-hidden="true" className="size-4" />
+              Mes
+            </Link>
+          )}
+        </nav>
+      </div>
+
+      <div
+        aria-label="Filtros"
+        className="mt-3 flex min-w-0 flex-nowrap items-center gap-2 overflow-x-auto pb-2 sm:flex-wrap sm:overflow-visible"
+        role="group"
+      >
+        <div aria-label="Mostrar" className="flex shrink-0 gap-4" role="group">
           <button
             aria-pressed={!filters.interested}
             className={tab(!filters.interested)}
@@ -171,20 +234,6 @@ export function EventFilterBar({
             Me interesan
           </button>
         </div>
-        {view === 'list' ? (
-          <Link className={tab(false)} href={calendarHref(filters)}>
-            <CalendarDays aria-hidden="true" className="size-4" strokeWidth={2.2} />
-            Calendario
-          </Link>
-        ) : (
-          <Link className={tab(false)} href={listingHref(filters)}>
-            <List aria-hidden="true" className="size-4" strokeWidth={2.2} />
-            Lista
-          </Link>
-        )}
-      </div>
-
-      <div aria-label="Filtros" className="mt-3.5 flex flex-wrap gap-2" role="group">
         {hasFaculty ? (
           <button
             aria-pressed={filters.mine}
@@ -265,6 +314,12 @@ export function EventFilterBar({
         >
           Gratis
         </button>
+        <Link
+          className="inline-flex min-h-11 shrink-0 items-center text-sm font-bold text-link underline underline-offset-4 focus-visible:ring-[3px] focus-visible:ring-ring sm:hidden"
+          href="/eventos/organizadores"
+        >
+          Mis agrupaciones
+        </Link>
       </div>
 
       {menu === 'tipo' ? (
@@ -311,7 +366,7 @@ export function EventFilterBar({
               </button>
             ))}
           </div>
-          <p className="mt-2 font-sans text-xs font-semibold text-muted-foreground">
+          <p className="mt-2 font-sans text-sm font-semibold text-muted-foreground">
             Por la hora de inicio: mañana antes de las 13, tarde de 13 a 18:59 y noche desde las 19.
           </p>
         </div>

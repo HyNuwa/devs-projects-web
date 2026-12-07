@@ -16,6 +16,18 @@ const addButton = () => screen.queryByRole('button', { name: 'Agregar otra fecha
 afterEach(cleanup);
 
 describe('EventDatesField', () => {
+  it('keeps a labeled native input when programmatic pickers are unavailable', async () => {
+    const user = userEvent.setup();
+    render(<Harness initial={[{ date: '2026-12-12', startTime: '17:30', endTime: '' }]} />);
+    await user.click(screen.getByRole('button', { name: 'Elegir día de la fecha 1' }));
+    expect(within(fecha(1)).getByLabelText('Día')).toHaveFocus();
+    expect(within(fecha(1)).getByLabelText('Día')).toHaveAttribute('type', 'date');
+    expect(screen.getByText('Sábado 12 de diciembre')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Elegir hora de inicio de la fecha 1' }));
+    expect(within(fecha(1)).getByLabelText('Empieza')).toHaveFocus();
+    expect(within(fecha(1)).getByLabelText('Empieza')).toHaveAttribute('type', 'time');
+  });
+
   it('starts with one fecha that cannot be removed', () => {
     render(<Harness />);
 

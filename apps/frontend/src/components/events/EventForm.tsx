@@ -2,13 +2,17 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Check, Eye, LoaderCircle } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { type ComponentProps, useEffect, useMemo, useState } from 'react';
 import { Controller, type FieldErrors, useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
 import { ChoiceLabel } from '@/components/community/CommunityFormPrimitives';
-import { FormField, FormSection } from '@/components/experiences/forms/FormSection';
+import {
+  FormField as SharedFormField,
+  FormSection as SharedFormSection,
+} from '@/components/experiences/forms/FormSection';
 import { RestrictionNotice } from '@/components/moderation/RestrictionNotice';
 import { Button, Input } from '@/components/ui/shadcn';
 import { cn } from '@/components/ui/shadcn/utils';
@@ -45,6 +49,20 @@ const MAX_PRICE_NOTE = 80;
 const MAX_CAPACITY = 2147483647;
 const CONFIRMATION =
   'Es un evento real y relacionado con la vida universitaria. No es publicidad de un negocio.';
+
+/** Keep event metadata readable without changing the shared experience forms. */
+function FormSection({ className, ...props }: ComponentProps<typeof SharedFormSection>) {
+  return (
+    <SharedFormSection
+      {...props}
+      className={cn('[&>div>span]:text-sm [&>div>h2>span]:text-sm', className)}
+    />
+  );
+}
+
+function FormField({ className, ...props }: ComponentProps<typeof SharedFormField>) {
+  return <SharedFormField {...props} className={cn('[&_span]:text-sm [&_p]:text-sm', className)} />;
+}
 
 const oneOf = (values: readonly string[], message: string) =>
   z.string().refine((value) => values.includes(value), message);
@@ -450,7 +468,7 @@ export function EventForm({
                     {...register('title')}
                   />
                   <span
-                    className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 font-sans text-xs font-bold text-muted-foreground"
+                    className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 font-sans text-sm font-bold text-muted-foreground"
                     id="title-count"
                   >
                     {`${title.length} / ${MAX_TITLE}`}
@@ -478,7 +496,7 @@ export function EventForm({
                           {...register('category')}
                         />
                         <span
-                          className="inline-flex min-h-10 items-center gap-1.5 rounded-full border-[1.5px] border-border bg-card px-3 font-sans text-[0.8125rem] font-extrabold text-foreground transition-colors peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring"
+                          className="inline-flex min-h-11 touch-manipulation items-center gap-2 rounded-full border-[1.5px] border-foreground bg-card px-3 font-sans text-sm font-extrabold text-foreground transition-colors peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring"
                           style={
                             checked
                               ? { backgroundColor: tint, borderColor: ink, color: ink }
@@ -523,7 +541,7 @@ export function EventForm({
                     {...register('description')}
                   />
                   <span
-                    className="pointer-events-none absolute right-3.5 bottom-3 font-sans text-xs font-bold text-muted-foreground"
+                    className="pointer-events-none absolute right-3.5 bottom-3 font-sans text-sm font-bold text-muted-foreground"
                     id="description-count"
                   >
                     {`${description.length} / ${MAX_DESCRIPTION}`}
@@ -551,7 +569,7 @@ export function EventForm({
                 />
               )}
             />
-            <p className="mt-3 font-sans text-xs font-semibold text-muted-foreground">
+            <p className="mt-3 font-sans text-sm font-semibold text-muted-foreground">
               En hora de Jujuy. Cada fecha aparece en el calendario.
             </p>
             {datesError ? (
@@ -583,7 +601,13 @@ export function EventForm({
                           if (event.target.value === 'IN_PERSON') setValue('onlineUrl', '');
                         }}
                       />
-                      <ChoiceLabel checked={modality === option} className="w-full">
+                      <ChoiceLabel
+                        checked={modality === option}
+                        className={cn(
+                          'w-full rounded-xl',
+                          modality === option && 'border-foreground bg-secondary text-foreground',
+                        )}
+                      >
                         {eventModalityLabels[option]}
                       </ChoiceLabel>
                     </label>
@@ -706,7 +730,14 @@ export function EventForm({
                         value={option}
                         {...register('audience')}
                       />
-                      <ChoiceLabel checked={watched.audience === option} className="w-full">
+                      <ChoiceLabel
+                        checked={watched.audience === option}
+                        className={cn(
+                          'w-full rounded-xl',
+                          watched.audience === option &&
+                            'border-foreground bg-secondary text-foreground',
+                        )}
+                      >
                         {eventAudienceLabels[option]}
                       </ChoiceLabel>
                     </label>
@@ -792,7 +823,14 @@ export function EventForm({
                             if (event.target.value === 'FREE') setValue('priceNote', '');
                           }}
                         />
-                        <ChoiceLabel checked={watched.cost === option} className="w-full">
+                        <ChoiceLabel
+                          checked={watched.cost === option}
+                          className={cn(
+                            'w-full rounded-xl',
+                            watched.cost === option &&
+                              'border-foreground bg-secondary text-foreground',
+                          )}
+                        >
                           {label}
                         </ChoiceLabel>
                       </label>
@@ -834,18 +872,18 @@ export function EventForm({
                 <p className="font-sans text-sm font-extrabold text-card-foreground">
                   {author.name}
                 </p>
-                <p className="font-sans text-xs font-semibold text-muted-foreground">
+                <p className="font-sans text-sm font-semibold text-muted-foreground">
                   {`@${author.username}`}
                 </p>
               </div>
             </div>
-            <p className="mt-3 font-sans text-xs font-semibold text-muted-foreground">
+            <p className="mt-3 font-sans text-sm font-semibold text-muted-foreground">
               Los eventos se publican siempre con tu cuenta, nunca como anónimos.
             </p>
           </FormSection>
 
           <FormSection number={7} title="Publicación">
-            <p className="rounded-xl border-[1.5px] border-primary bg-secondary px-4 py-3 font-sans text-[0.8125rem] font-semibold leading-relaxed text-secondary-foreground">
+            <p className="rounded-xl border-[1.5px] border-primary bg-secondary px-4 py-3 font-sans text-sm font-semibold leading-relaxed text-secondary-foreground">
               Se publica al instante, salvo que necesite revisión previa. Que esté publicado no
               significa que sea correcto: si no cumple las{' '}
               <Link className="text-link underline underline-offset-4" href="/normas">
@@ -854,16 +892,19 @@ export function EventForm({
               , se puede reportar y moderación puede retirarlo.
             </p>
             <div className="mt-4">
-              <label className="flex cursor-pointer items-start gap-2.5" htmlFor="confirmed">
+              <label
+                className="flex min-h-11 cursor-pointer items-center gap-3"
+                htmlFor="confirmed"
+              >
                 <input
                   aria-describedby={describedBy('confirmed', Boolean(errors.confirmed))}
                   aria-invalid={Boolean(errors.confirmed)}
-                  className="mt-0.5 size-5 shrink-0 accent-primary"
+                  className="size-5 shrink-0 appearance-auto accent-primary"
                   id="confirmed"
                   type="checkbox"
                   {...register('confirmed')}
                 />
-                <span className="font-sans text-[0.8125rem] font-semibold leading-snug text-secondary-foreground">
+                <span className="font-sans text-sm font-semibold leading-snug text-secondary-foreground">
                   {CONFIRMATION}
                 </span>
               </label>
@@ -894,7 +935,7 @@ export function EventForm({
                 <p
                   aria-live="polite"
                   className={cn(
-                    'font-sans text-xs font-bold',
+                    'font-sans text-sm font-bold',
                     draftStatus === 'failed' ? 'text-destructive-ink' : 'text-muted-foreground',
                   )}
                   role="status"
@@ -922,7 +963,7 @@ export function EventForm({
       </form>
 
       <aside aria-label="Así se va a ver" className="grid gap-3.5 lg:sticky lg:top-6">
-        <p className="flex items-center gap-2 font-sans text-xs font-extrabold tracking-[0.14em] text-muted-foreground uppercase">
+        <p className="flex items-center gap-2 font-sans text-sm font-extrabold tracking-[0.14em] text-muted-foreground uppercase">
           <Eye aria-hidden="true" className="size-4" />
           Así se va a ver
         </p>
@@ -942,7 +983,7 @@ export function EventForm({
           <div className="mt-3 grid gap-1.5">
             {category ? (
               <span
-                className="inline-flex items-center gap-1.5 justify-self-start rounded-full px-2.5 py-0.5 font-sans text-[0.6875rem] font-extrabold"
+                className="inline-flex items-center gap-1.5 justify-self-start rounded-full px-2.5 py-0.5 font-sans text-sm font-extrabold"
                 style={{
                   backgroundColor: eventCategoryStyles[category].tint,
                   color: eventCategoryStyles[category].ink,
@@ -955,25 +996,25 @@ export function EventForm({
               {previewTitle}
             </h3>
             {firstStart && !Number.isNaN(firstStart.getTime()) ? (
-              <p className="font-sans text-xs font-bold text-secondary-foreground">
+              <p className="font-sans text-sm font-bold text-secondary-foreground">
                 {fechaLabel.format(firstStart)}
               </p>
             ) : null}
             {previewPlace ? (
-              <p className="font-sans text-xs font-semibold text-muted-foreground">
+              <p className="font-sans text-sm font-semibold text-muted-foreground">
                 {previewPlace}
               </p>
             ) : null}
-            <p className="font-sans text-xs font-bold text-muted-foreground">
+            <p className="font-sans text-sm font-bold text-muted-foreground">
               Nuevo · 0 interesados
             </p>
           </div>
         </article>
-        <div className="rounded-2xl border-[1.5px] border-foreground bg-card px-5 py-4">
+        <div className="relative overflow-hidden rounded-2xl border-[1.5px] border-foreground bg-card px-5 py-5">
           <h3 className="font-sans text-[1.0625rem] font-extrabold tracking-[-0.02em] text-card-foreground">
             Un buen evento…
           </h3>
-          <ul className="mt-3 grid gap-2 font-sans text-[0.8125rem] leading-snug font-medium text-secondary-foreground">
+          <ul className="relative z-10 mt-3 grid gap-3 pr-24 font-sans text-sm leading-snug font-medium text-secondary-foreground">
             {[
               'tiene un flyer que se lee en chiquito.',
               'dice para quién es.',
@@ -985,6 +1026,13 @@ export function EventForm({
               </li>
             ))}
           </ul>
+          <Image
+            alt=""
+            className="absolute -bottom-1 right-0 h-auto w-28"
+            height={298}
+            src="/assets/ilustraciones/gato-idea.webp"
+            width={300}
+          />
         </div>
       </aside>
     </div>
