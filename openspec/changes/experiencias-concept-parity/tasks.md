@@ -6,7 +6,7 @@
 ## 2. Verification and delivery
 - [x] 2.1 Observe focused RED/GREEN and run frontend unit tests, lint, typecheck, build and strict OpenSpec validation.
 - [x] 2.2 Capture before/after desktop and mobile comparisons and kero measurements, including empty, error and signed-out states; fix confirmed failures.
-- [ ] 2.3 Open one Spanish-body PR with off-repo assets, wait for green checks and mergeability; do not merge or archive.
+
 
 ## Verification evidence
 - Focused RED: missing segmented strip, missing writing-tips component and publish controls outside their section. Focused GREEN: 23/23 tests.
@@ -19,3 +19,8 @@
 - No helper workers were launched because the dispatch explicitly prohibited them. Verification ran directly with ignored local logs. Engram writes were denied because the host session is unregistered.
 - Delivery is one PR as explicitly requested; no merge or archive is authorized. PR readiness remains pending below.
 
+
+## Delivery
+- PR: https://github.com/HyNuwa/devs-projects-web/pull/225. Readiness is tracked by its live checks and mergeability, not by an implementation checkbox.
+- Initial candidate 418a889 passed all six CI jobs. The compact-summary follow-up has its own focused test evidence (32/32 summary/page/panel tests and 18/18 summary tests with the disclosure regression). Final CI remains the delivery gate.
+- Compact mobile figures reveal the remaining metrics through the approval tile, avoiding a separate row before the list while keeping the details available.

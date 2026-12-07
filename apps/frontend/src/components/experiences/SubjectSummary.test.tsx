@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { CourseResultsBreakdown, SubjectSummary } from '@/components/experiences/SubjectSummary';
@@ -23,6 +23,21 @@ function withExams(
 
 describe('SubjectSummary', () => {
   afterEach(cleanup);
+
+  it('opens the compact summary from its labelled approval tile', () => {
+    render(<SubjectSummary summary={fixture} />);
+    const disclosure = screen.getByRole('button', { name: 'Ver dificultad y datos del final' });
+    expect(disclosure).toHaveAttribute('aria-expanded', 'false');
+    const details = document.getElementById(disclosure.getAttribute('aria-controls')!);
+    expect(details).toHaveTextContent('Dificultad de la cursada');
+    expect(details).toHaveTextContent('El final');
+    expect(details).toHaveTextContent('Nota de promoción');
+    fireEvent.click(disclosure);
+    expect(screen.getByRole('button', { name: 'Ver menos' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+  });
 
   it('headlines the combined count and names both bodies honestly', () => {
     render(<SubjectSummary summary={fixture} />);

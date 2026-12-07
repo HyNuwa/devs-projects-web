@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 
 import type { SubjectExperiencesSummary } from '@/lib/experiences-client';
 import {
@@ -37,7 +38,13 @@ const answersLabel = (count: number) =>
  * The four-figure header, exported so the materia hub can reuse the exact same
  * presentation (openspec academic-community/experiences).
  */
-export function SummaryFigures({ summary }: { summary: SubjectExperiencesSummary }) {
+export function SummaryFigures({
+  summary,
+  disclosure,
+}: {
+  summary: SubjectExperiencesSummary;
+  disclosure?: React.ReactNode;
+}) {
   const { exams, reviews } = summary;
   const outcomes = exams.outcomes;
   return (
@@ -57,6 +64,7 @@ export function SummaryFigures({ summary }: { summary: SubjectExperiencesSummary
       />
       <Figure
         label="aprobaron"
+        action={disclosure}
         value={
           outcomes.answered > 0
             ? `${numberFormatter.format(outcomes.aprobado)} de ${numberFormatter.format(
@@ -165,14 +173,33 @@ export function SubjectSummary({ summary }: { summary: SubjectExperiencesSummary
           Resumen de {numberFormatter.format(total)} experiencias
         </h2>
         <div className="lg:mt-4">
-          <SummaryFigures summary={summary} />
+          <SummaryFigures
+            summary={summary}
+            disclosure={
+              <button
+                aria-controls={detailId}
+                aria-expanded={expanded}
+                aria-label={expanded ? 'Ver menos' : 'Ver dificultad y datos del final'}
+                className="absolute inset-0 rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring lg:hidden"
+                onClick={() => setExpanded(!expanded)}
+                type="button"
+              >
+                <ChevronDown
+                  aria-hidden="true"
+                  className={cn(
+                    'absolute bottom-3 right-3 size-4 text-link',
+                    expanded && 'rotate-180',
+                  )}
+                />
+              </button>
+            }
+          />
         </div>
       </header>
 
       <div className="grid gap-6 px-4 py-5 sm:px-6 lg:grid-cols-[1.4fr_1.2fr_1fr]">
         <div>
           <CourseResultsBreakdown results={reviews.results} />
-          <PromotionGradeLine grade={reviews.promotionGrade} />
         </div>
 
         <div className={cn('lg:contents', expanded ? 'contents' : 'hidden')} id={detailId}>
@@ -200,6 +227,7 @@ export function SubjectSummary({ summary }: { summary: SubjectExperiencesSummary
                 reviews.difficulty.unanswered === 1 ? 'no la indicó' : 'no la indicaron'
               }`}
             </p>
+            <PromotionGradeLine grade={reviews.promotionGrade} />
           </section>
 
           <section aria-label="El final" className="lg:border-l lg:border-line lg:pl-6">
@@ -265,15 +293,6 @@ export function SubjectSummary({ summary }: { summary: SubjectExperiencesSummary
           </section>
         </div>
       </div>
-      <button
-        aria-controls={detailId}
-        aria-expanded={expanded}
-        className="mx-4 mb-3 inline-flex min-h-11 items-center text-sm font-bold text-link underline-offset-4 hover:underline focus-visible:ring-[3px] focus-visible:ring-ring lg:hidden"
-        onClick={() => setExpanded(!expanded)}
-        type="button"
-      >
-        {expanded ? 'Ver menos' : 'Ver dificultad y datos del final'}
-      </button>
     </section>
   );
 }
@@ -322,12 +341,23 @@ export function TopExamTopics({ topics }: { topics: SummaryExams['topics'] }) {
   );
 }
 
-function Figure({ detail, label, value }: { detail?: string; label: string; value: string }) {
+function Figure({
+  detail,
+  label,
+  value,
+  action,
+}: {
+  detail?: string;
+  label: string;
+  value: string;
+  action?: React.ReactNode;
+}) {
   return (
-    <div className="min-w-0 rounded-xl border border-foreground bg-background p-3 sm:p-4">
+    <div className="relative min-w-0 rounded-xl border border-foreground bg-background p-3 sm:p-4">
       <p className="font-sans text-2xl font-extrabold sm:text-[1.75rem] leading-none tracking-[-0.03em] text-card-foreground">
         {value}
       </p>
+      {action}
       <p className="mt-1 font-sans text-xs font-semibold leading-tight text-muted-foreground sm:text-sm">
         {label}
         {detail ? ` · ${detail}` : ''}
