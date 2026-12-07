@@ -89,6 +89,7 @@ export function ExperienceTabs({
   examCount,
   state,
   subject,
+  onFiltersPassed,
 }: {
   code: string;
   /** Unfiltered per-type totals from the summary, when already known. */
@@ -96,9 +97,22 @@ export function ExperienceTabs({
   examCount?: number;
   state: SubjectExperiencesState;
   subject: SubjectHub;
+  /** The mobile writing action appears only after these controls have left the viewport. */
+  onFiltersPassed?: (passed: boolean) => void;
 }) {
   const router = useRouter();
   const tabRefs = useRef<Record<Tab, HTMLButtonElement | null>>({ finales: null, resenas: null });
+  const filtersRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!onFiltersPassed || !filtersRef.current || typeof IntersectionObserver === 'undefined')
+      return;
+    const observer = new IntersectionObserver(([entry]) => {
+      onFiltersPassed(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0);
+    });
+    observer.observe(filtersRef.current);
+    return () => observer.disconnect();
+  }, [onFiltersPassed]);
 
   const tab = state.tab;
   const requestKey = JSON.stringify({
@@ -204,7 +218,11 @@ export function ExperienceTabs({
         })}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2">
+      <div
+        className="mt-4 flex flex-wrap items-center gap-2"
+        ref={filtersRef}
+        data-slot="experience-filters"
+      >
         {tab === 'resenas' ? (
           <>
             <FilterSelect

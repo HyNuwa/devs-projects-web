@@ -2,11 +2,12 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { FolderOpen } from 'lucide-react';
 
 import { ExperienceTabs } from '@/components/experiences/ExperienceTabs';
 import { SubjectSummary } from '@/components/experiences/SubjectSummary';
+import { SubjectTitleText } from '@/components/experiences/SubjectTitleText';
 import { WriteExperienceMenu } from '@/components/experiences/WriteExperienceMenu';
 import {
   Breadcrumb,
@@ -21,6 +22,7 @@ import { placementEyebrow, trailPlacement } from '@/lib/subject-context';
 import { useSubjectExperiencesSummary } from '@/lib/use-subject-experiences-summary';
 import { useUbicacionStore } from '@/stores/ubicacionStore';
 import type { SubjectHub } from '@/types/subject';
+import { cn } from '@/components/ui/shadcn/utils';
 
 /**
  * The materia experiencias page (openspec academic-community/experiences):
@@ -32,10 +34,13 @@ export function SubjectExperiencesPage({ code, subject }: { code: string; subjec
   const myCareers = useUbicacionStore((store) => store.myCareers);
   const state = useMemo(() => parseSubjectExperiencesState(searchParams), [searchParams]);
   const { retry, state: summary } = useSubjectExperiencesSummary(code);
+  const [filtersPassed, setFiltersPassed] = useState(false);
 
   const trail = trailPlacement(subject.studyPlans, state.careerId, myCareers);
   const career = trail?.studyPlan.career ?? null;
   const eyebrow = placementEyebrow(trail);
+  const titleAccent = subject.name.split(' ').slice(1).join(' ');
+  const shortRomanTitle = /^\S+\s+[IVXLCDM]+$/.test(subject.name);
 
   const empty =
     summary.status === 'ready' &&
@@ -60,9 +65,12 @@ export function SubjectExperiencesPage({ code, subject }: { code: string; subjec
           ) : null}
           <PageTitle
             lead={subject.name.split(' ')[0]}
-            accent={subject.name.split(' ').slice(1).join(' ')}
-            breakBeforeAccent
-            className="mt-3 text-[clamp(2.5rem,5vw,4.375rem)] leading-[0.96] sm:text-[clamp(2.5rem,5vw,4.375rem)]"
+            accent={titleAccent ? <SubjectTitleText name={titleAccent} /> : undefined}
+            breakBeforeAccent={!shortRomanTitle}
+            className={cn(
+              'mt-3 text-[clamp(2.5rem,5vw,4.375rem)] leading-[0.96] sm:text-[clamp(2.5rem,5vw,4.375rem)]',
+              shortRomanTitle && 'whitespace-nowrap',
+            )}
           />
         </div>
         <div className="flex shrink-0 items-center gap-3">
@@ -75,7 +83,15 @@ export function SubjectExperiencesPage({ code, subject }: { code: string; subjec
               <span className="hidden lg:block">Ver recursos de la materia</span>
             </Link>
           </Button>
-          <div className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] right-4 z-30 rounded-xl shadow-pop lg:static lg:shadow-none">
+          <div
+            className={cn(
+              'right-4 z-30 lg:static lg:block lg:shadow-none',
+              filtersPassed && !empty
+                ? 'fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] rounded-xl shadow-pop'
+                : 'hidden',
+            )}
+            data-slot="experience-write-action"
+          >
             <WriteExperienceMenu code={code} />
           </div>
         </div>
@@ -99,7 +115,11 @@ export function SubjectExperiencesPage({ code, subject }: { code: string; subjec
             illustration="experiences"
             action={<WriteExperienceMenu code={code} label="Escribir la primera" />}
             description="Sé quien cuente primero cómo le fue en esta materia. Podés publicar como anónimo."
-            heading={`Nadie contó todavía cómo le fue en ${subject.name}`}
+            heading={
+              <>
+                Nadie contó todavía cómo le fue en <SubjectTitleText name={subject.name} />
+              </>
+            }
           />
         ) : (
           <SubjectSummary summary={summary.summary} />
@@ -112,6 +132,7 @@ export function SubjectExperiencesPage({ code, subject }: { code: string; subjec
             reviewCount={summary.status === 'ready' ? summary.summary.reviews.count : undefined}
             state={state}
             subject={subject}
+            onFiltersPassed={setFiltersPassed}
           />
         )}
       </div>

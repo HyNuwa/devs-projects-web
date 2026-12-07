@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, CalendarDays, Check, GraduationCap, LoaderCircle, Share2 } from 'lucide-react';
 
 import { AnonymousMark } from '@/components/experiences/AnonymousMark';
+import { SubjectTitleText } from '@/components/experiences/SubjectTitleText';
 import {
   SameContextSection,
   SubjectAccordingSection,
@@ -275,7 +276,7 @@ function CommunityDetailContent({
                 {sectionLabel}
               </p>
               <h1 className="mt-2 font-sans text-4xl font-extrabold tracking-[-0.04em] leading-[1.02] text-card-foreground sm:text-5xl">
-                {detail.subject.name}
+                <SubjectTitleText name={detail.subject.name} />
                 <span aria-hidden="true" className="text-orange">
                   .
                 </span>
@@ -310,7 +311,7 @@ function CommunityDetailContent({
           <DetailActions id={id} kind={kind} title={title} />
         </article>
 
-        <div className="grid content-start gap-4">
+        <div className="grid min-w-0 content-start gap-4">
           {detail.subject.code ? (
             <SubjectAccordingSection code={detail.subject.code} kind={sharedKind} />
           ) : null}

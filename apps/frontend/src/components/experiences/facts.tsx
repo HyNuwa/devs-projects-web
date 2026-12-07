@@ -29,7 +29,9 @@ import type {
   Shift,
 } from '@/types/subject';
 
-export type FactEntries = Array<[label: string, value: string | null | undefined]>;
+export type FactEntries = Array<
+  [label: string, value: string | null | undefined, tileValue?: string | null]
+>;
 
 export function formatCommunityDate(value: string) {
   const date = new Date(value);
@@ -64,7 +66,7 @@ export function CommunityFactList({
         className,
       )}
     >
-      {knownFacts.map(([label, value]) => (
+      {knownFacts.map(([label, value, tileValue]) => (
         <div
           className={
             tiles
@@ -83,7 +85,7 @@ export function CommunityFactList({
             {label}
           </dt>
           <dd className="font-sans text-sm font-bold leading-snug text-secondary-foreground">
-            {value}
+            {tiles ? (tileValue ?? value) : value}
           </dd>
         </div>
       ))}
@@ -151,7 +153,11 @@ const known = <T,>(value: Known<T>): value is T => value !== null && value !== u
 /** Reseña facts in detail order: ciclo, resultado (with its nota), situación, franja, dificultad, profesor. */
 export function courseReviewFacts(review: CourseReviewFactValues): FactEntries {
   return [
-    ['Año de cursada', review.academicYear ? `Cursada ${review.academicYear}` : null],
+    [
+      'Año de cursada',
+      review.academicYear ? `Cursada ${review.academicYear}` : null,
+      review.academicYear?.toString(),
+    ],
     [
       'Resultado de cursada',
       review.condition
@@ -165,7 +171,11 @@ export function courseReviewFacts(review: CourseReviewFactValues): FactEntries {
     // A stored reseña without franja reads «No informado»; a form not yet answered shows nothing.
     ['Franja horaria', review.shift === undefined ? null : shiftLabel(review.shift)],
     ['Dificultad', known(review.difficulty) ? difficultyLabel(review.difficulty) : null],
-    ['Profesor', review.professorName ? `Profesor: ${review.professorName}` : null],
+    [
+      'Profesor',
+      review.professorName ? `Profesor: ${review.professorName}` : null,
+      review.professorName,
+    ],
   ];
 }
 
@@ -177,22 +187,28 @@ export function examExperienceFacts(exam: ExamExperienceFactValues): FactEntries
   const examDate = exam.examDate ? formatCommunityDate(exam.examDate) : null;
   const studyHours =
     exam.estimatedStudyHours ?? estimateStudyHours(exam.prepLeadDays, exam.prepDailyMinutes);
+  const mesa = formatMesa(exam.boardSize, exam.durationMinutes);
+  const preparation = formatPreparation(exam.prepLeadDays, exam.prepDailyMinutes);
   return [
-    ['Año de final', exam.year ? `Final ${exam.year}` : null],
+    ['Año de final', exam.year ? `Final ${exam.year}` : null, exam.year?.toString()],
     ['Período', exam.session ? examPeriodLabel(exam.session) : null],
     ['Formato', exam.format ? examFormatLabel(exam.format) : null],
-    ['Fecha exacta', examDate ? `Fecha: ${examDate}` : null],
+    ['Fecha exacta', examDate ? `Fecha: ${examDate}` : null, examDate],
     ['Franja horaria', exam.shift ? shiftLabel(exam.shift) : null],
-    ['Profesor o examinador', exam.examinerName ? `Tomó: ${exam.examinerName}` : null],
+    [
+      'Profesor o examinador',
+      exam.examinerName ? `Tomó: ${exam.examinerName}` : null,
+      exam.examinerName,
+    ],
     [
       'Dificultad de teoría y de práctica',
       formatTheoryPractice(exam.difficultyTheory, exam.difficultyPractice),
     ],
     ['Dificultad', exam.difficulty ? difficultyLabel(exam.difficulty) : null],
     ['Resultado', exam.outcome ? examOutcomeLabel(exam.outcome) : null],
-    ['Nota', known(exam.grade) ? `Nota: ${exam.grade}` : null],
-    ['La mesa', formatMesa(exam.boardSize, exam.durationMinutes)],
-    ['Preparación', formatPreparation(exam.prepLeadDays, exam.prepDailyMinutes)],
+    ['Nota', known(exam.grade) ? `Nota: ${exam.grade}` : null, exam.grade?.toString()],
+    ['La mesa', mesa, mesa?.replace(/^Mesa de |^Tiempo del examen: /, '')],
+    ['Preparación', preparation, preparation?.replace(/^Preparación: /, '')],
     ['Estudio estimado', known(studyHours) ? formatStudyEstimate(studyHours) : null],
   ];
 }

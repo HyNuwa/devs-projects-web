@@ -81,6 +81,21 @@ describe('SameContextPanel', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Tarde · Ing. Quiroga')).toBeInTheDocument();
     expect(screen.getByText(/Misma profe/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Análisis Matemático II' }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Reportar' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Leer experiencia de user-r1' })).toHaveAttribute(
+      'href',
+      '/resenas/r1',
+    );
+    expect(screen.getByRole('link', { name: 'user-r1' })).toHaveAttribute(
+      'href',
+      '/usuarios/user-r1',
+    );
+    expect(
+      screen.getByRole('img', { name: 'Recomendación: 4 de 5 estrellas' }),
+    ).toBeInTheDocument();
   });
 
   it('names the shared session and format for exams', () => {
