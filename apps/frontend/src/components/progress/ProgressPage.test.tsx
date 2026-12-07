@@ -160,7 +160,7 @@ describe('ProgressPage («Tu progreso»)', () => {
     expect(unlock).not.toHaveTextContent(/llega pronto/);
     expect(within(unlock).getByRole('link', { name: /Personalizá tu perfil/ })).toHaveAttribute(
       'href',
-      '/profile/me#perfil-publico',
+      '/mi-espacio/configuracion#perfil-publico',
     );
   });
 

@@ -1,0 +1,33 @@
+## 1. Contract and regression coverage
+- [x] 1.1 Update the closed account-menu requirement and define personal-space composition.
+- [x] 1.2 Observe failing tests for menu destinations, public filters, badge filters and submission status counts.
+
+## 2. Personal-space implementation
+- [x] 2.1 Add shared Mi espacio navigation and real-data account summary.
+- [x] 2.2 Recompose settings, preserving edit/upload/customization/career operations.
+- [x] 2.3 Recompose public profiles with cards, tabs, scoped stats and subject summaries.
+- [x] 2.4 Recompose progress with lime cards, two columns and badge filters.
+- [x] 2.5 Add the private contributions page with filters, status counts and real side panels.
+- [x] 2.6 Record illustration provenance and compatibility navigation.
+
+## 3. Verification and delivery
+- [x] 3.1 Run focused tests, frontend suite, lint, typecheck, build and strict OpenSpec validation.
+- [x] 3.2 Capture before/after and concept comparisons at 1440x900 and 390x844; run kero including empty, error and signed-out states.
+External delivery remains owned by this worker: publish evidence to an orphan assets branch, open one Spanish-body PR, wait for green CI and mergeability, and do not merge.
+
+## Verification notes
+
+- RED: menu tests failed 7/18; type/status/public/badge filter regressions failed 3/29 before implementation.
+- Focused behavior checks: 59/59, plus account summary and settings checks 4/4. The expanded focused run passed 72/72; the subsequent legacy-anchor and profile check passed 11/11.
+- First frontend suite: 150/153 files, 1312/1321 tests passed under concurrent graph extraction and build; the failures were in unchanged event/review/exam form suites. Their bounded rerun with two workers passed 91/91. The final full-suite rerun passed 153/153 files and 1321/1321 tests with two workers.
+- Kero: 48 screen/state/viewport combinations; all static hard faults, small targets and overflow corrected. The account dropdown received an explicit focus outline after the native focus walker flagged it; the scoped confirmation passed at both sizes. Final totals: 0/2412 low text contrast, 0/28 low control contrast, zero small targets or overflow, 0/695 low hover/focus states and 0/10 missing focus indicators in the walker sample.
+- Engram writes are unavailable because this Codex host session is unregistered; no alternate identity was invented. Verification runs remain inline per the dispatch prohibition on helper workers.
+
+
+- Historical `/profile/me#mis-envios` now redirects to the dedicated contributions page (observed RED then GREEN); the public-editor deep link remains supported.
+- Candidate lint (zero warnings), typecheck, production build and strict OpenSpec validation passed. Next emitted its existing workspace-root inference warning.
+- Screenshot evidence is published separately on an orphan assets branch, not in the implementation tree. OpenSpec archive is deferred until after merge.
+
+- Badge-filter regression: the section observer used to mark earned badges seen even when Por ganar hid them; observed RED, then guarded the existing seen write by the active filter. This preserves the once-only animation for the first earned-group view.
+
+- The final post-fix regression set passed 39/39 across five files; lint, typecheck and production build passed again after the badge visibility guard.

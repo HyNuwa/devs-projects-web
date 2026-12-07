@@ -1,5 +1,6 @@
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import userEvent from '@testing-library/user-event';
 
 import type { MyBadges } from '@/lib/badges-client';
 
@@ -27,6 +28,20 @@ vi.mock('@lottiefiles/dotlottie-react', () => ({
 }));
 
 import { BadgesSection } from './BadgesSection';
+
+it('filters earned and pending badges while retaining the existing gem artwork', async () => {
+  const user = userEvent.setup();
+  render(<BadgesSection />);
+  await screen.findByRole('list', { name: 'Insignias ganadas' });
+  await user.click(screen.getByRole('button', { name: /^Ganadas/ }));
+  expect(screen.queryByRole('list', { name: 'Insignias por ganar' })).not.toBeInTheDocument();
+  expect(
+    screen.getByRole('list', { name: 'Insignias ganadas' }).querySelector('img'),
+  ).toHaveAttribute('src', expect.stringContaining('/gema/'));
+  await user.click(screen.getByRole('button', { name: /^Por ganar/ }));
+  expect(screen.queryByRole('list', { name: 'Insignias ganadas' })).not.toBeInTheDocument();
+  expect(screen.getByRole('list', { name: 'Insignias por ganar' })).toBeInTheDocument();
+});
 
 const badges: MyBadges = {
   earned: [
@@ -78,7 +93,10 @@ const badges: MyBadges = {
   ],
 };
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -94,6 +112,31 @@ beforeEach(() => {
 });
 
 describe('BadgesSection («Tu progreso»)', () => {
+  it('does not mark unseen earned badges while their group is filtered out', async () => {
+    let reveal = () => {};
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: IntersectionObserverCallback) {
+          reveal = () =>
+            callback(
+              [{ isIntersecting: true } as IntersectionObserverEntry],
+              {} as IntersectionObserver,
+            );
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const user = userEvent.setup();
+    render(<BadgesSection />);
+    await screen.findByRole('list', { name: 'Insignias ganadas' });
+    await user.click(screen.getByRole('button', { name: 'Por ganar' }));
+    await act(async () => reveal());
+    expect(mocks.seen).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Ganadas' }));
+    await waitFor(() => expect(mocks.seen).toHaveBeenCalledTimes(1));
+  });
   it('renders the static Anfitrión gem when it has just been earned', async () => {
     mocks.badges.mockResolvedValue({
       ...badges,

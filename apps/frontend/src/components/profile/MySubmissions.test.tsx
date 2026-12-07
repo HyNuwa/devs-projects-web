@@ -80,10 +80,21 @@ const item = async (name: RegExp) => {
 };
 
 describe('MySubmissions', () => {
-  it('is the «Mis envíos» section the account menu links to', async () => {
+  it('filters by real status and type counts without losing moderation controls', async () => {
+    const user = userEvent.setup();
+    render(<MySubmissions />);
+    await screen.findByRole('heading', { name: 'Final sin tachar' });
+    await user.click(screen.getByRole('button', { name: 'Rechazados 2' }));
+    expect(screen.queryByRole('heading', { name: /Experiencia de final/ })).not.toBeInTheDocument();
+    expect(screen.getByText('Tapá los DNI y volvé a enviarlo.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Materiales 1' }));
+    expect(screen.queryByRole('heading', { name: /Reseña de cursada/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reenviar a revisión' })).toBeInTheDocument();
+  });
+  it('retains the historical submissions anchor', async () => {
     render(<MySubmissions />);
 
-    const heading = screen.getByRole('heading', { level: 2, name: 'Mis envíos' });
+    const heading = screen.getByRole('heading', { level: 2, name: 'Publicaciones' });
     expect(heading.closest('section')).toHaveAttribute('id', 'mis-envios');
     await waitFor(() => expect(mocks.get).toHaveBeenCalledWith('/me/submissions'));
   });

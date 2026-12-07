@@ -85,6 +85,18 @@ afterEach(() => {
 });
 
 describe('PublicProfilePage (/usuarios/[username])', () => {
+  it('filters loaded public cards and scopes statistics instead of inventing totals', async () => {
+    const user = userEvent.setup();
+    render(<PublicProfilePage username="vale" />);
+    const list = await screen.findByRole('region', { name: 'Aportes' });
+    await within(list).findByRole('button', { name: /Resumen de Álgebra/ });
+    await user.click(within(list).getByRole('button', { name: /Materiales/ }));
+    expect(within(list).queryByRole('link', { name: /Física I/ })).not.toBeInTheDocument();
+    expect(within(list).getByRole('button', { name: /Resumen de Álgebra/ })).toBeInTheDocument();
+    expect(screen.getByText('Aportes cargados')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Donde más aporta' })).toBeInTheDocument();
+    expect(screen.getAllByText(/Entre los aportes cargados/)[0]).toBeInTheDocument();
+  });
   beforeEach(() => {
     reducedMotion(false);
     vi.mocked(getPublicProfile).mockReset().mockResolvedValue(profile());
@@ -113,7 +125,13 @@ describe('PublicProfilePage (/usuarios/[username])', () => {
     expect(screen.getByText('Miembro desde marzo de 2026')).toBeInTheDocument();
     expect(screen.getByText('Salvavidas', { selector: '[data-title]' })).toBeInTheDocument();
     const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
-    expect(headings).toEqual(['Insignias destacadas', 'Aportes fijados', 'Insignias', 'Aportes']);
+    expect(headings).toEqual([
+      'Aportes fijados',
+      'Aportes',
+      'Insignias destacadas',
+      'Insignias',
+      'Donde más aporta',
+    ]);
     expect(
       within(screen.getByRole('region', { name: 'Insignias destacadas' })).getByText(
         'Trotamaterias',

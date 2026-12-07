@@ -1,6 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import { FileText, GraduationCap, ArrowUpRight } from 'lucide-react';
+import { spaceControl } from '@/components/profile/SpaceTabs';
+import { useAuthStore } from '@/stores/authStore';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
 import { MaterialPreviewDialog } from '@/components/discovery/MaterialPreviewDialog';
@@ -98,6 +101,9 @@ export function PublicProfilePage({ username }: { username: string }) {
     loading: true,
     failed: false,
   });
+  const viewer = useAuthStore((store) => store.user);
+  const [filter, setFilter] = useState<'all' | 'materials' | 'experiences'>('all');
+  const [shareMessage, setShareMessage] = useState('');
   const [preview, setPreview] = useState<ContributionItem | null>(null);
   const reducedMotion = usePrefersReducedMotion();
 
@@ -158,6 +164,21 @@ export function PublicProfilePage({ username }: { username: string }) {
   }
 
   const { profile } = state;
+  const materials = contributions.items.filter((item) => item.type === 'MATERIAL');
+  const experiences = contributions.items.filter((item) => item.type !== 'MATERIAL');
+  const visible =
+    filter === 'materials'
+      ? materials
+      : filter === 'experiences'
+        ? experiences
+        : contributions.items;
+  const subjects = new Map<string, { name: string; code: string | null; count: number }>();
+  for (const item of contributions.items) {
+    const key = item.subject.code ?? item.subject.name;
+    const previous = subjects.get(key);
+    subjects.set(key, { ...item.subject, count: (previous?.count ?? 0) + 1 });
+  }
+  const topSubjects = [...subjects.values()].sort((a, b) => b.count - a.count).slice(0, 5);
   const { customization } = profile;
   const name = profile.displayName || profile.username;
   const animated = isAnimatedCat(profile.avatarCat) && !reducedMotion;
@@ -190,9 +211,15 @@ export function PublicProfilePage({ username }: { username: string }) {
         />
       ) : null}
 
-      <div className="mx-auto grid w-full max-w-5xl gap-8 px-4 pb-16 pt-6 sm:px-6">
+      <div className="mx-auto grid w-full max-w-[1440px] gap-6 px-4 pb-16 pt-6 sm:px-8 xl:px-16">
         <header className="overflow-hidden rounded-2xl border-[1.5px] border-foreground shadow-pop">
-          <div className={cn('relative h-32 sm:h-44', styles.accentRule)}>
+          <div
+            className={cn(
+              'relative bg-secondary',
+              customization.banner ? 'h-24 sm:h-40' : 'h-16',
+              styles.accentRule,
+            )}
+          >
             {customization.banner ? (
               // eslint-disable-next-line @next/next/no-img-element -- local banner art
               <img
@@ -223,10 +250,13 @@ export function PublicProfilePage({ username }: { username: string }) {
               width={112}
             />
             <div className="min-w-0 flex-1 sm:pb-1">
-              <h1 className="truncate text-3xl font-extrabold tracking-[-0.04em] sm:text-4xl">
+              <h1 className="break-words text-3xl font-extrabold tracking-[-0.04em] sm:text-4xl">
                 {name}
+                <span aria-hidden="true" className="text-orange">
+                  .
+                </span>
               </h1>
-              <p className={cn('text-sm text-muted-foreground', styles.muted)}>
+              <p className={cn('text-sm break-words text-muted-foreground', styles.muted)}>
                 @{profile.username}
               </p>
               {profile.title ? (
@@ -253,72 +283,213 @@ export function PublicProfilePage({ username }: { username: string }) {
           ) : null}
         </header>
 
-        {profile.featured.length > 0 ? (
-          <Section title="Insignias destacadas">
-            <ul className="grid gap-3 sm:grid-cols-3">
-              {profile.featured.map((badge) => (
-                <li key={badge.slug}>
-                  <BadgeCard badge={badge} size={72} />
-                </li>
-              ))}
-            </ul>
-          </Section>
-        ) : null}
-
-        {profile.pinned.length > 0 ? (
-          <Section title="Aportes fijados">
-            <ul className="grid gap-3">
-              {profile.pinned.map((entry) => (
-                <li key={`${entry.type}:${entry.id}`}>
-                  <ContributionRow item={entry} onPreview={setPreview} />
-                </li>
-              ))}
-            </ul>
-          </Section>
-        ) : null}
-
-        {profile.badges.length > 0 ? (
-          <Section title="Insignias">
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {profile.badges.map((badge) => (
-                <li key={`${badge.slug}:${badge.edition}`}>
-                  <BadgeCard badge={badge} size={48} />
-                </li>
-              ))}
-            </ul>
-          </Section>
-        ) : null}
-
-        <Section title="Aportes">
-          {contributions.failed ? (
-            <p className="text-sm font-semibold text-destructive-ink" role="alert">
-              No pudimos cargar sus aportes.
-            </p>
-          ) : null}
-          {contributions.items.length === 0 && !contributions.loading && !contributions.failed ? (
-            <p className={cn('text-sm text-muted-foreground', styles.muted)}>
-              Todavía no hay aportes publicados con su nombre.
-            </p>
-          ) : (
-            <ul className="grid gap-3">
-              {contributions.items.map((entry) => (
-                <li key={`${entry.type}:${entry.id}`}>
-                  <ContributionRow item={entry} onPreview={setPreview} />
-                </li>
-              ))}
-            </ul>
-          )}
-          {contributions.hasMore ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+          <p className={styles.muted}>
+            Perfil público · Las experiencias anónimas no aparecen ni se cuentan.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            {viewer?.username === username ? (
+              <Link className={spaceControl} href="/mi-espacio/configuracion">
+                Editar perfil
+              </Link>
+            ) : null}
             <button
-              className="mt-4 min-h-11 rounded-lg border-[1.5px] border-foreground px-4 text-sm font-bold disabled:opacity-60"
-              disabled={contributions.loading}
-              onClick={loadMore}
+              className={spaceControl}
               type="button"
+              onClick={() => {
+                void navigator.clipboard
+                  .writeText(window.location.href)
+                  .then(() => setShareMessage('Enlace copiado.'))
+                  .catch(() =>
+                    setShareMessage(
+                      'No pudimos copiar el enlace. Podés copiar la dirección del navegador.',
+                    ),
+                  );
+              }}
             >
-              Ver más aportes
+              Compartir perfil
             </button>
-          ) : null}
-        </Section>
+          </div>
+          {shareMessage ? <p role="status">{shareMessage}</p> : null}
+        </div>
+        {!contributions.failed && !contributions.loading ? (
+          <dl
+            aria-label="Resumen de aportes cargados"
+            className="grid grid-cols-2 gap-3 sm:grid-cols-4"
+          >
+            {(
+              [
+                ['Aportes cargados', contributions.items.length],
+                ['Materiales cargados', materials.length],
+                ['Experiencias cargadas', experiences.length],
+                ['Materias en estos aportes', subjects.size],
+              ] as const
+            ).map(([label, value]) => (
+              <div
+                key={label}
+                className={cn(
+                  'rounded-xl border-[1.5px] border-foreground p-4 text-center',
+                  styles.surface,
+                )}
+              >
+                <dd className="text-3xl font-extrabold">{value}</dd>
+                <dt className={cn('mt-1 text-sm font-semibold', styles.muted)}>{label}</dt>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="grid min-w-0 gap-8">
+            {profile.pinned.length > 0 ? (
+              <Section title="Aportes fijados">
+                <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  {profile.pinned.map((entry) => (
+                    <li key={`${entry.type}:${entry.id}`}>
+                      <ContributionRow item={entry} onPreview={setPreview} />
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            ) : null}
+
+            <Section title="Aportes">
+              <div aria-label="Tipo de aporte público" className="flex flex-wrap gap-2">
+                {(
+                  [
+                    ['all', 'Todos'],
+                    ['materials', 'Materiales'],
+                    ['experiences', 'Experiencias'],
+                  ] as const
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={filter === id}
+                    onClick={() => setFilter(id)}
+                    className={cn(
+                      spaceControl,
+                      filter === id && 'bg-primary text-primary-foreground',
+                    )}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <p className={cn('text-sm', styles.muted)}>
+                Entre los aportes cargados.{' '}
+                {contributions.failed
+                  ? 'No se pudieron cargar todos los aportes.'
+                  : contributions.hasMore
+                    ? 'Hay más aportes por cargar.'
+                    : contributions.loading
+                      ? 'Cargando aportes…'
+                      : 'Ya se cargaron todos los aportes públicos.'}
+              </p>
+
+              {contributions.failed ? (
+                <p className="text-sm font-semibold text-destructive-ink" role="alert">
+                  No pudimos cargar sus aportes.
+                </p>
+              ) : null}
+              {contributions.items.length === 0 &&
+              !contributions.loading &&
+              !contributions.failed ? (
+                <p className={cn('text-sm break-words text-muted-foreground', styles.muted)}>
+                  Todavía no hay aportes publicados con su nombre.
+                </p>
+              ) : (
+                <ul className="grid gap-4 sm:grid-cols-2">
+                  {visible.map((entry) => (
+                    <li key={`${entry.type}:${entry.id}`}>
+                      <ContributionRow item={entry} onPreview={setPreview} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {contributions.hasMore ? (
+                <button
+                  className="mt-4 min-h-11 rounded-lg border-[1.5px] border-foreground px-4 text-sm font-bold disabled:opacity-60"
+                  disabled={contributions.loading}
+                  onClick={loadMore}
+                  type="button"
+                >
+                  Ver más aportes
+                </button>
+              ) : null}
+              {visible.length === 0 && contributions.items.length > 0 ? (
+                <p className={cn('text-sm', styles.muted)}>
+                  No hay aportes de este tipo entre los cargados.
+                </p>
+              ) : null}
+            </Section>
+          </div>
+          <aside className="grid min-w-0 gap-6">
+            {profile.featured.length > 0 ? (
+              <Section title="Insignias destacadas">
+                <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  {profile.featured.map((badge) => (
+                    <li key={badge.slug}>
+                      <BadgeCard badge={badge} size={72} />
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            ) : null}
+
+            {profile.badges.length > 0 ? (
+              <Section title="Insignias">
+                <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  {profile.badges.map((badge) => (
+                    <li key={`${badge.slug}:${badge.edition}`}>
+                      <BadgeCard badge={badge} size={48} />
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            ) : null}
+
+            <Section title="Donde más aporta">
+              <p className={cn('text-sm', styles.muted)}>
+                Entre los aportes cargados, por materia.
+              </p>
+              {topSubjects.length ? (
+                <ul className="divide-y divide-line">
+                  {topSubjects.map((subject) => (
+                    <li
+                      key={subject.code ?? subject.name}
+                      className="flex items-center justify-between gap-4 py-3"
+                    >
+                      <span className="min-w-0 text-sm font-bold">{subject.name}</span>
+                      <span className={cn('shrink-0 text-sm', styles.muted)}>
+                        {subject.count} aportes
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className={cn('text-sm', styles.muted)}>Todavía no hay materias para mostrar.</p>
+              )}
+            </Section>
+            <div
+              className={cn(
+                'flex items-center gap-4 rounded-2xl border-[1.5px] border-dashed border-foreground p-5',
+                styles.surface,
+              )}
+            >
+              <p className="text-sm">
+                Compartir también es hacer facultad. Cada aporte ayuda a alguien más.
+              </p>
+              {/* eslint-disable-next-line @next/next/no-img-element -- owner-authorized local artwork */}
+              <img
+                alt=""
+                src="/assets/ilustraciones/gato-trofeo.webp"
+                width={240}
+                height={216}
+                className="h-auto w-24 shrink-0"
+              />
+            </div>
+          </aside>
+        </div>
       </div>
     </div>
   );
@@ -327,7 +498,13 @@ export function PublicProfilePage({ username }: { username: string }) {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   const id = `perfil-${title.toLowerCase().replace(/\s+/g, '-')}`;
   return (
-    <section aria-labelledby={id} className="grid gap-3">
+    <section
+      aria-labelledby={id}
+      className={cn(
+        'grid min-w-0 gap-3 rounded-2xl border-[1.5px] border-foreground p-5',
+        styles.surface,
+      )}
+    >
       <h2 className="text-xl font-extrabold tracking-[-0.03em]" id={id}>
         {title}
       </h2>
@@ -341,7 +518,7 @@ function BadgeCard({ badge, size }: { badge: PublicBadge; size: number }) {
   return (
     <div
       className={cn(
-        'flex h-full items-center gap-3 rounded-xl border-[1.5px] border-border p-3 text-sm',
+        'flex h-full min-w-0 flex-col items-center gap-3 rounded-xl border-[1.5px] border-border p-3 text-center text-sm',
         styles.surface,
       )}
     >
@@ -370,17 +547,27 @@ function ContributionRow({
   item: ContributionItem;
   onPreview: (item: ContributionItem) => void;
 }) {
+  const Icon = item.type === 'MATERIAL' ? FileText : GraduationCap;
   const body = (
     <>
-      <span className="block font-extrabold">{item.title}</span>
-      <span className={cn('text-muted-foreground', styles.muted)}>
-        {TYPE_LABEL[item.type]}
-        {item.type === 'MATERIAL' ? ` · ${item.subject.name}` : ''}
+      <span className="flex items-center justify-between gap-3">
+        <span className="rounded-md bg-secondary px-2 py-1 text-sm font-bold text-foreground">
+          {TYPE_LABEL[item.type]}
+        </span>
+        <Icon aria-hidden="true" className="size-5" />
+      </span>
+      <span className="mt-4 block text-lg font-extrabold leading-tight">{item.title}</span>
+      <span className={cn('mt-2 block text-sm', styles.muted)}>{item.subject.name}</span>
+      {item.type === 'MATERIAL' && item.academicYear ? (
+        <span className={cn('mt-1 block text-sm', styles.muted)}>Ciclo {item.academicYear}</span>
+      ) : null}
+      <span className="mt-5 flex items-center gap-2 text-sm font-bold">
+        Ver aporte <ArrowUpRight aria-hidden="true" className="size-4" />
       </span>
     </>
   );
   const className = cn(
-    'block min-h-11 w-full rounded-xl border-[1.5px] border-border p-4 text-left text-sm hover:border-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring',
+    'block h-full min-h-48 w-full rounded-xl border-[1.5px] border-foreground p-5 text-left text-sm hover:border-link focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring',
     styles.surface,
   );
   if (item.type === 'MATERIAL') {

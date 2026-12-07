@@ -15,6 +15,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 import { Button, EmptyState, ErrorState, FieldError, LoadingState } from '@/components/ui/shadcn';
+import { spaceControl } from './SpaceTabs';
 import { cn } from '@/components/ui/shadcn/utils';
 import { getApiError } from '@/lib/apiHelpers';
 import {
@@ -186,7 +187,7 @@ function ResubmitMaterial({ id, onDone }: { id: string; onDone: () => void }) {
       </Button>
       <FieldError className="sm:col-span-2">{error}</FieldError>
       {restrictionMessage ? (
-        <p className="text-xs font-semibold text-destructive-ink sm:col-span-2">
+        <p className="text-sm font-semibold text-destructive-ink sm:col-span-2">
           {restrictionMessage}
         </p>
       ) : null}
@@ -313,7 +314,7 @@ function SubmissionItem({
     <li className="grid gap-3 rounded-xl border-[1.5px] border-border bg-card p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">
+          <p className="text-sm font-bold uppercase tracking-[0.12em] text-muted-foreground">
             {TYPE_LABEL[submission.type]}
             {submission.subject ? ` · ${submission.subject.name}` : null}
           </p>
@@ -329,7 +330,7 @@ function SubmissionItem({
         </div>
         <span
           className={cn(
-            'inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 text-xs font-extrabold',
+            'inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 text-sm font-extrabold',
             status.tone,
           )}
         >
@@ -360,7 +361,7 @@ function SubmissionItem({
           {reason.text}
         </blockquote>
       ) : null}
-      <p className="text-xs text-muted-foreground">Actualizado el {date}</p>
+      <p className="text-sm text-muted-foreground">Actualizado el {date}</p>
 
       {submission.status === 'REMOVED' && submission.retiro ? (
         submission.retiro.appeal ? (
@@ -415,6 +416,8 @@ type LoadState =
 export function MySubmissions() {
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   const [reloadKey, setReloadKey] = useState(0);
+  const [typeFilter, setTypeFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
   const reload = () => {
     setState({ status: 'loading' });
     setReloadKey((key) => key + 1);
@@ -434,17 +437,87 @@ export function MySubmissions() {
     };
   }, [reloadKey]);
 
+  const all = state.status === 'ready' ? state.submissions : [];
+  const types = [
+    { id: 'all', label: 'Todos', accepts: () => true },
+    {
+      id: 'materials',
+      label: 'Materiales',
+      accepts: (item: Submission) => item.type === 'MATERIAL',
+    },
+    {
+      id: 'experiences',
+      label: 'Experiencias',
+      accepts: (item: Submission) =>
+        item.type === 'COURSE_REVIEW' || item.type === 'EXAM_EXPERIENCE',
+    },
+    {
+      id: 'classifieds',
+      label: 'Clasificados',
+      accepts: (item: Submission) => item.type === 'CLASSIFIED',
+    },
+    { id: 'events', label: 'Eventos', accepts: (item: Submission) => item.type === 'EVENT' },
+  ];
+  const typed = all.filter(types.find((type) => type.id === typeFilter)!.accepts);
+  const filtered = typed.filter((item) => statusFilter === 'all' || item.status === statusFilter);
+  const statuses = [
+    ['all', 'Todos los estados'],
+    ['PUBLISHED', 'Publicados'],
+    ['PENDING_REVIEW', 'En revisión previa'],
+    ['REJECTED', 'Rechazados'],
+    ['HIDDEN', 'Ocultos'],
+    ['REMOVED', 'Retirados'],
+  ] as const;
+  const experiences = all.filter(
+    (item) => item.type === 'COURSE_REVIEW' || item.type === 'EXAM_EXPERIENCE',
+  );
+
   return (
     <>
       <section className="grid gap-4 font-sans" id="mis-envios">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-[-0.03em]">Mis envíos</h2>
+          <h2 className="text-2xl font-extrabold tracking-[-0.03em]">Publicaciones</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Lo que compartiste se publica al instante. Acá ves qué pasó con cada aporte.
+            Acá ves qué pasó con cada aporte. Publicado no significa aprobado ni garantiza su
+            corrección.
           </p>
         </div>
 
         <MyCorrectionSuggestions />
+        {state.status === 'ready' ? (
+          <>
+            <div aria-label="Tipo de aporte" className="flex flex-wrap gap-2">
+              {types.map((type) => (
+                <button
+                  key={type.id}
+                  type="button"
+                  className={cn(
+                    spaceControl,
+                    typeFilter === type.id && 'bg-primary text-primary-foreground',
+                  )}
+                  aria-pressed={typeFilter === type.id}
+                  onClick={() => setTypeFilter(type.id)}
+                >
+                  {type.label} <span>{all.filter(type.accepts).length}</span>
+                </button>
+              ))}
+            </div>
+            <div aria-label="Estado de publicación" className="flex flex-wrap gap-2">
+              {statuses.map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={cn(spaceControl, statusFilter === id && 'bg-secondary')}
+                  aria-pressed={statusFilter === id}
+                  onClick={() => setStatusFilter(id)}
+                >
+                  {label}{' '}
+                  <span>{typed.filter((item) => id === 'all' || item.status === id).length}</span>
+                </button>
+              ))}
+            </div>
+          </>
+        ) : null}
 
         {state.status === 'loading' ? <LoadingState heading="Cargando tus envíos" /> : null}
         {state.status === 'error' ? (
@@ -472,15 +545,73 @@ export function MySubmissions() {
           />
         ) : null}
         {state.status === 'ready' && state.submissions.length > 0 ? (
-          <ul className="grid gap-3">
-            {state.submissions.map((submission) => (
-              <SubmissionItem
-                key={`${submission.type}-${submission.id}`}
-                onChanged={reload}
-                submission={submission}
-              />
-            ))}
-          </ul>
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <div className="min-w-0">
+              {filtered.length === 0 ? (
+                <p className="rounded-xl border-[1.5px] border-foreground bg-card p-6 text-sm">
+                  No hay aportes con estos filtros.
+                </p>
+              ) : null}
+              <ul className="grid gap-4">
+                {filtered.map((submission) => (
+                  <SubmissionItem
+                    key={`${submission.type}-${submission.id}`}
+                    onChanged={reload}
+                    submission={submission}
+                  />
+                ))}
+              </ul>
+            </div>
+            <aside className="grid min-w-0 gap-4">
+              {(
+                [
+                  ['CLASSIFIED', 'Mis avisos de Clasificados'],
+                  ['EVENT', 'Mis eventos'],
+                ] as const
+              ).map(([type, title]) => (
+                <section
+                  key={type}
+                  className="rounded-2xl border-[1.5px] border-foreground bg-card p-5"
+                >
+                  <h3 className="text-lg font-extrabold">{title}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {all.filter((item) => item.type === type).length} en total
+                  </p>
+                  <ul className="mt-3 grid gap-3">
+                    {all
+                      .filter((item) => item.type === type)
+                      .slice(0, 3)
+                      .map((item) => (
+                        <li key={item.id} className="border-t border-line pt-3">
+                          <p className="text-sm font-bold">{item.title}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {STATUS[item.status].label}
+                          </p>
+                        </li>
+                      ))}
+                  </ul>
+                </section>
+              ))}
+              <section className="rounded-2xl border-[1.5px] border-foreground bg-card p-5">
+                <h3 className="text-lg font-extrabold">Mis experiencias</h3>
+                <p className="mt-3 text-sm text-muted-foreground">
+                  {experiences.filter((item) => !item.isAnonymous).length} con nombre ·{' '}
+                  {experiences.filter((item) => item.isAnonymous).length} anónimas
+                </p>
+                <p className="mt-2 text-sm">
+                  Las anónimas solo aparecen acá. Nadie más puede ver que son tuyas.
+                </p>
+                {/* eslint-disable-next-line @next/next/no-img-element -- owner-authorized local illustration */}
+                <img
+                  alt=""
+                  src="/assets/ilustraciones/gato-trofeo.webp"
+                  width={240}
+                  height={216}
+                  className="mx-auto mt-4 h-auto w-32"
+                />
+              </section>
+            </aside>
+          </div>
         ) : null}
       </section>
       <MySanctions />

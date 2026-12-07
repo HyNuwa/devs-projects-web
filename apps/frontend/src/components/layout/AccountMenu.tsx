@@ -17,6 +17,8 @@ import { useAuthStore } from '@/stores/authStore';
 import type { User } from '@/types/auth';
 
 import { accountMenuItems, avatarSrc } from './account';
+import { AccountSummary } from './AccountSummary';
+import styles from './AccountMenu.module.css';
 
 type AccountMenuProps = {
   user: User;
@@ -76,9 +78,14 @@ export function AccountMenu({ user, variant }: AccountMenuProps) {
         <DropdownMenuTrigger asChild>
           <AvatarPill user={user} variant={variant} />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" aria-label="Tu cuenta">
+        <DropdownMenuContent
+          align="end"
+          aria-label="Tu cuenta"
+          className="w-[330px] max-w-[calc(100vw-2rem)] rounded-2xl p-2 shadow-pop"
+        >
+          <AccountSummary user={user} />
           {links.map(({ href, icon: Icon, id, label }) => (
-            <DropdownMenuItem asChild key={id}>
+            <DropdownMenuItem asChild key={id} className={styles.menuItem}>
               <Link href={href!}>
                 <Icon aria-hidden="true" />
                 {label}
@@ -88,7 +95,7 @@ export function AccountMenu({ user, variant }: AccountMenuProps) {
           {signOut ? (
             <>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={handleSignOut}>
+              <DropdownMenuItem onSelect={handleSignOut} className={styles.menuItem}>
                 <signOut.icon aria-hidden="true" />
                 {signOut.label}
               </DropdownMenuItem>
@@ -124,6 +131,7 @@ export function AccountMenu({ user, variant }: AccountMenuProps) {
               <X aria-hidden="true" className="size-5" />
             </Dialog.Close>
           </header>
+          <AccountSummary user={user} />
           <nav aria-label="Tu cuenta">
             <ul className="grid gap-1">
               {links.map(({ href, icon: Icon, id, label }) => (

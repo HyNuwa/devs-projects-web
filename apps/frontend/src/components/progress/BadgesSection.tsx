@@ -4,6 +4,7 @@ import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { ErrorState, LoadingState } from '@/components/ui/shadcn';
+import { spaceControl } from '@/components/profile/SpaceTabs';
 import { cn } from '@/components/ui/shadcn/utils';
 import { getApiError } from '@/lib/apiHelpers';
 import { editionLabel, gemPath, MONTHS, TIER_LABEL } from '@/lib/badge-labels';
@@ -109,7 +110,7 @@ function Gem({
 
 function Chip({ children }: { children: React.ReactNode }) {
   return (
-    <span className="rounded-full bg-muted px-2 py-0.5 text-[0.7rem] font-extrabold text-foreground">
+    <span className="rounded-full bg-muted px-2 py-0.5 text-sm font-extrabold text-foreground">
       {children}
     </span>
   );
@@ -122,6 +123,7 @@ type State =
 
 /** The Insignias of «Tu progreso» (openspec reputation/badges). */
 export function BadgesSection() {
+  const [filter, setFilter] = useState<'all' | 'earned' | 'pending'>('all');
   const [state, setState] = useState<State>({ status: 'loading' });
   const reducedMotion = usePrefersReducedMotion();
   const markedSeen = useRef(false);
@@ -145,7 +147,7 @@ export function BadgesSection() {
   // Newly earned insignias animate once, when the section comes into view; only
   // those are marked seen (another could have been earned since this read).
   useEffect(() => {
-    if (state.status !== 'ready' || !inView || markedSeen.current) return;
+    if (state.status !== 'ready' || !inView || filter === 'pending' || markedSeen.current) return;
     const unseen = state.badges.earned.filter((badge) => !badge.seen);
     if (unseen.length > 0) {
       markedSeen.current = true;
@@ -153,7 +155,7 @@ export function BadgesSection() {
         () => undefined,
       );
     }
-  }, [state, inView]);
+  }, [state, inView, filter]);
 
   if (state.status === 'loading') return <LoadingState heading="Cargando tus insignias" />;
   if (state.status === 'error') {
@@ -163,11 +165,7 @@ export function BadgesSection() {
   const animates = (badge: EarnedBadge) => !badge.seen && !reducedMotion && inView;
 
   return (
-    <section
-      aria-labelledby="progress-badges"
-      ref={sectionRef}
-      className="rounded-2xl border-[1.5px] border-foreground bg-card p-5"
-    >
+    <section aria-labelledby="progress-badges" ref={sectionRef} className="min-w-0">
       <h2 className="text-lg font-extrabold tracking-[-0.02em]" id="progress-badges">
         Insignias
       </h2>
@@ -175,102 +173,134 @@ export function BadgesSection() {
         Reconocen logros concretos. No dan puntos y lo anónimo no cuenta.
       </p>
 
-      {closest.length > 0 ? (
-        <>
-          <h3 className="mt-5 text-sm font-extrabold" id="badges-closest">
-            Las más cercanas
-          </h3>
-          <ul aria-labelledby="badges-closest" className="mt-2 grid gap-3 sm:grid-cols-3">
-            {closest.map((badge) => {
-              const percent = Math.round((badge.current / badge.target) * 100);
-              return (
-                <li className="flex items-center gap-3" key={badge.slug}>
-                  <Gem animate={false} muted size={48} slug={badge.slug} />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-extrabold">
-                      {badge.name}
-                      {badge.tier ? ` · ${TIER[badge.tier]}` : ''}
-                    </p>
-                    <div
-                      aria-label={`${badge.name}: ${badge.current} de ${badge.target}`}
-                      aria-valuemax={100}
-                      aria-valuemin={0}
-                      aria-valuenow={percent}
-                      className="mt-1 h-2 overflow-hidden rounded-full border border-foreground bg-muted"
-                      role="progressbar"
-                    >
-                      <div className="h-full bg-primary" style={{ width: `${percent}%` }} />
-                    </div>
-                    <p className="mt-1 text-xs font-semibold text-muted-foreground">
-                      {badge.missing}
-                    </p>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </>
-      ) : null}
-
-      <h3 className="mt-5 text-sm font-extrabold" id="badges-earned">
-        Ganadas
-      </h3>
-      {earned.length === 0 ? (
-        <p className="mt-2 text-sm text-muted-foreground">
-          Todavía no ganaste insignias. La primera llega con tu primer material publicado.
-        </p>
-      ) : (
-        <ul
-          aria-label="Insignias ganadas"
-          className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6"
-        >
-          {earned.map((badge) => (
-            <li
-              className="flex flex-col items-center gap-1.5 rounded-xl border-[1.5px] border-foreground p-3 text-center"
-              key={`${badge.slug}-${badge.edition}`}
-            >
-              <Gem animate={animates(badge)} size={72} slug={badge.slug} />
-              <p className="text-sm font-extrabold leading-tight">{badge.name}</p>
-              <div className="flex flex-wrap justify-center gap-1">
-                <Chip>{RARITY[badge.rarity]}</Chip>
-                {badge.tier ? <Chip>{TIER[badge.tier]}</Chip> : null}
-                {editionLabel(badge.edition) ? <Chip>{editionLabel(badge.edition)}</Chip> : null}
-              </div>
-              <p className="text-[0.7rem] font-bold text-success-ink">
-                Ganada · {monthYear(badge.earnedAt)}
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {pending.length > 0 ? (
-        <>
-          <h3 className="mt-5 text-sm font-extrabold" id="badges-pending">
-            Por ganar
-          </h3>
-          <ul
-            aria-label="Insignias por ganar"
-            className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6"
+      <div aria-label="Filtrar insignias" className="mt-4 flex flex-wrap gap-2">
+        {(
+          [
+            ['all', 'Todas'],
+            ['earned', 'Ganadas'],
+            ['pending', 'Por ganar'],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={filter === id}
+            className={cn(spaceControl, filter === id && 'bg-primary text-primary-foreground')}
+            onClick={() => setFilter(id)}
           >
-            {pending.map((badge) => (
-              <li
-                className="flex flex-col items-center gap-1.5 rounded-xl border-[1.5px] border-dashed border-line p-3 text-center"
-                key={badge.slug}
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="rounded-2xl border-[1.5px] border-foreground bg-card p-5 xl:col-start-2 xl:row-start-1">
+          {closest.length > 0 ? (
+            <>
+              <h3 className="mt-5 text-sm font-extrabold" id="badges-closest">
+                Las más cercanas
+              </h3>
+              <ul
+                aria-labelledby="badges-closest"
+                className="mt-2 grid gap-5 sm:grid-cols-3 xl:grid-cols-1"
               >
-                <Gem animate={false} muted size={56} slug={badge.slug} />
-                <p className="text-sm font-bold leading-tight text-muted-foreground">
-                  {badge.name}
+                {closest.map((badge) => {
+                  const percent = Math.round((badge.current / badge.target) * 100);
+                  return (
+                    <li className="flex items-center gap-3" key={badge.slug}>
+                      <Gem animate={false} muted size={48} slug={badge.slug} />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-extrabold">
+                          {badge.name}
+                          {badge.tier ? ` · ${TIER[badge.tier]}` : ''}
+                        </p>
+                        <div
+                          aria-label={`${badge.name}: ${badge.current} de ${badge.target}`}
+                          aria-valuemax={100}
+                          aria-valuemin={0}
+                          aria-valuenow={percent}
+                          className="mt-1 h-2 overflow-hidden rounded-full border border-foreground bg-muted"
+                          role="progressbar"
+                        >
+                          <div className="h-full bg-primary" style={{ width: `${percent}%` }} />
+                        </div>
+                        <p className="mt-1 text-sm font-semibold text-muted-foreground">
+                          {badge.missing}
+                        </p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          ) : null}
+        </div>
+        <div className="min-w-0 xl:col-start-1 xl:row-start-1">
+          {filter !== 'pending' ? (
+            <>
+              <h3 className="mt-5 text-sm font-extrabold" id="badges-earned">
+                Ganadas
+              </h3>
+              {earned.length === 0 ? (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Todavía no ganaste insignias. La primera llega con tu primer material publicado.
                 </p>
-                <Chip>{RARITY[badge.rarity]}</Chip>
-                <p className="text-[0.7rem] leading-snug text-muted-foreground">
-                  {badge.description}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : null}
+              ) : (
+                <ul
+                  aria-label="Insignias ganadas"
+                  className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
+                >
+                  {earned.map((badge) => (
+                    <li
+                      className="flex flex-col items-center gap-1.5 rounded-xl border-[1.5px] border-foreground bg-card p-3 text-center"
+                      key={`${badge.slug}-${badge.edition}`}
+                    >
+                      <Gem animate={animates(badge)} size={72} slug={badge.slug} />
+                      <p className="text-sm font-extrabold leading-tight">{badge.name}</p>
+                      <div className="flex flex-wrap justify-center gap-1">
+                        <Chip>{RARITY[badge.rarity]}</Chip>
+                        {badge.tier ? <Chip>{TIER[badge.tier]}</Chip> : null}
+                        {editionLabel(badge.edition) ? (
+                          <Chip>{editionLabel(badge.edition)}</Chip>
+                        ) : null}
+                      </div>
+                      <p className="text-sm font-bold text-success-ink">
+                        Ganada · {monthYear(badge.earnedAt)}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          ) : null}
+          {filter !== 'earned' && pending.length > 0 ? (
+            <>
+              <h3 className="mt-5 text-sm font-extrabold" id="badges-pending">
+                Por ganar
+              </h3>
+              <ul
+                aria-label="Insignias por ganar"
+                className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
+              >
+                {pending.map((badge) => (
+                  <li
+                    className="flex flex-col items-center gap-1.5 rounded-xl border-[1.5px] border-dashed border-line bg-card p-3 text-center"
+                    key={badge.slug}
+                  >
+                    <Gem animate={false} muted size={56} slug={badge.slug} />
+                    <p className="text-sm font-bold leading-tight text-muted-foreground">
+                      {badge.name}
+                    </p>
+                    <Chip>{RARITY[badge.rarity]}</Chip>
+                    <p className="text-sm leading-snug text-muted-foreground">
+                      {badge.description}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+        </div>
+      </div>
     </section>
   );
 }

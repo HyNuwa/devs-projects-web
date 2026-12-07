@@ -39,3 +39,12 @@ Owner permission above also covers these decoded concept illustrations, acquired
 ## Events concept parity (2026-12-07)
 
 `eventos-concept-parity` reuses the already registered, owner-authorized `hero-campus.webp` (820x404) on `/eventos` and `/eventos/calendario`, including compact mobile heroes, and `gato-idea.webp` (300x298) in event form tips. These are the same unmodified derivatives recorded above; no new artwork, crop or rights source is introduced. The source artboards are `EventosListado.dc.html`, `EventosMes.dc.html` and `CrearEvento.dc.html` in the owner's concept export.
+
+## Mi espacio concept parity (2026-12-07)
+
+Owner-confirmed artwork from the UI concept export, used on settings and contributions at desktop and mobile widths. Lossless RGBA WebP conversion at original dimensions; no crop or retouch. The owner confirmed these illustrations are theirs. No third-party attribution is known to be required. The `insignia-*.svg` concept art was inspected but not imported: the approved gem badge system remains unchanged.
+
+| File | Size (px) | Source | Source SHA-256 | Bytes |
+|---|---|---|---|---|
+| `gato-engranaje.webp` | 460x437 | owner concept / `gato-engranaje.png` | `7a7e5dc3295e0b761edc18eb762026f123ae7ffaefd5bd2910e73e28d52a7cd9` | 126384 |
+| `gato-trofeo.webp` | 240x216 | owner concept / `gato-trofeo.png` | `351f51aff8a36b693f18d6419f8eb1454f4b76601060181f3ede6a29ab79dd15` | 8022 |

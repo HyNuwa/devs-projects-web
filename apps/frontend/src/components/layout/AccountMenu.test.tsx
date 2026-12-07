@@ -62,13 +62,14 @@ describe('AccountMenu on desktop', () => {
     expect(items.map((item) => item.textContent)).toEqual([
       'Mi perfil',
       'Tu progreso',
-      'Mis envíos',
+      'Mis aportes',
+      'Configuración',
       'Cerrar sesión',
     ]);
     expect(items[0]).toHaveFocus();
-    expect(items[0]).toHaveAttribute('href', '/profile/me');
+    expect(items[0]).toHaveAttribute('href', '/usuarios/max');
     expect(items[1]).toHaveAttribute('href', '/mi-espacio/progreso');
-    expect(items[2]).toHaveAttribute('href', '/profile/me#mis-envios');
+    expect(items[2]).toHaveAttribute('href', '/mi-espacio/aportes');
 
     await user.keyboard('{ArrowDown}');
     expect(items[1]).toHaveFocus();
@@ -125,7 +126,7 @@ describe('AccountMenu on mobile', () => {
       within(sheet)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Mi perfil', 'Tu progreso', 'Mis envíos', 'Moderación']);
+    ).toEqual(['Mi perfil', 'Tu progreso', 'Mis aportes', 'Configuración', 'Moderación']);
     expect(within(sheet).getByRole('button', { name: 'Cerrar sesión' })).toBeInTheDocument();
 
     await user.click(within(sheet).getByRole('button', { name: 'Cerrar' }));

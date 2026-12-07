@@ -10,28 +10,37 @@ import {
   isAnimatedCat,
 } from './account';
 
-const labelsFor = (role: Role) => accountMenuItems({ role }).map(({ label }) => label);
+const labelsFor = (role: Role) =>
+  accountMenuItems({ role, username: 'max' }).map(({ label }) => label);
 
 describe('accountMenuItems', () => {
   it('gives students their profile, progress, submissions and sign-out', () => {
-    expect(labelsFor('USER')).toEqual(['Mi perfil', 'Tu progreso', 'Mis envíos', 'Cerrar sesión']);
+    expect(labelsFor('USER')).toEqual([
+      'Mi perfil',
+      'Tu progreso',
+      'Mis aportes',
+      'Configuración',
+      'Cerrar sesión',
+    ]);
   });
 
   it.each(['MODERATOR', 'ADMIN', 'SUPERADMIN'] as const)('adds Moderación for %s', (role) => {
     expect(labelsFor(role)).toEqual([
       'Mi perfil',
       'Tu progreso',
-      'Mis envíos',
+      'Mis aportes',
+      'Configuración',
       'Moderación',
       'Cerrar sesión',
     ]);
   });
 
   it('links each entry to its page and marks sign-out as an action', () => {
-    expect(accountMenuItems({ role: 'ADMIN' })).toEqual([
-      expect.objectContaining({ label: 'Mi perfil', href: '/profile/me' }),
+    expect(accountMenuItems({ role: 'ADMIN', username: 'max' })).toEqual([
+      expect.objectContaining({ label: 'Mi perfil', href: '/usuarios/max' }),
       expect.objectContaining({ label: 'Tu progreso', href: '/mi-espacio/progreso' }),
-      expect.objectContaining({ label: 'Mis envíos', href: '/profile/me#mis-envios' }),
+      expect.objectContaining({ label: 'Mis aportes', href: '/mi-espacio/aportes' }),
+      expect.objectContaining({ label: 'Configuración', href: '/mi-espacio/configuracion' }),
       expect.objectContaining({ label: 'Moderación', href: '/admin' }),
       expect.objectContaining({ label: 'Cerrar sesión', action: 'logout' }),
     ]);
