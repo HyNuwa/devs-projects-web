@@ -29,3 +29,10 @@
 - Evidence lives only on orphan branch pr-assets/discovery-followup-20261206, commit 89b7e1446ecd34f2a11f59bea378e08f3c055344: concept/before/after comparisons, viewport/full-page captures and raw kero/geometry JSON. Product source contains no screenshots.
 - Graphify and CodeGraph refreshed. Manual diff review confirms the existing form submission and shared recovery paths remain unchanged; only visibility of the obstructing mobile publish shortcut changes while filters are expanded.
 - Risk: none — presentation/accessibility only; no public API, security, persisted format, concurrency or dependency changes. Rollback: revert this cohesive follow-up without migrations or unrelated recovery.
+
+## CI follow-up
+
+- Initial CI passed lint/typecheck, unit, backend e2e, migrations and build. UI e2e exposed an outdated selector: the desktop note-overlap test selected the newly added hidden mobile image first, so its sibling note lookup returned null instead of measuring the visible desktop artwork.
+- Updated the existing test to select the visible artwork and added deterministic browser regressions for both compact mobile heroes/search bounds and the desktop catalog-error filter baseline. No product code or screenshot bytes changed in this correction.
+- Local `e2e run tests/layout-defects.e2e.ts --retries 0`: 5/5 tests pass, 65.86s including isolated app startup, using the private `_e2e` database. The original desktop note separation remains asserted, not skipped.
+- Final native assessment and CI/review/mergeability evidence are retained on PR #221; do not merge or archive this change in this PR.
