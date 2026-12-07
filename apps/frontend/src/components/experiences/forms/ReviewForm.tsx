@@ -525,8 +525,17 @@ export function ReviewForm() {
         <p className="font-sans text-xs font-extrabold uppercase tracking-[0.14em] text-primary">
           Tu experiencia
         </p>
-        <h1 className="mt-3 font-sans text-5xl font-extrabold leading-[0.92] tracking-[-0.05em] text-foreground sm:text-6xl">
-          {isEditing ? 'Actualizá tu experiencia.' : 'Contá cómo te fue.'}
+        <h1 className="mt-3 font-sans text-4xl font-extrabold leading-[0.98] tracking-[-0.04em] text-foreground sm:text-6xl">
+          {isEditing ? (
+            'Actualizá tu experiencia.'
+          ) : (
+            <>
+              Contá cómo <span className="text-link">te fue</span>
+              <span aria-hidden="true" className="text-orange">
+                .
+              </span>
+            </>
+          )}
         </h1>
         <p className="mt-4 max-w-[60ch] font-sans text-base font-medium leading-relaxed text-secondary-foreground">
           Te lleva tres minutos y le ahorra un cuatrimestre de dudas a alguien.
@@ -646,14 +655,14 @@ export function ReviewForm() {
                 >
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {SHIFTS.map((option) => (
-                      <label className="cursor-pointer" key={option}>
+                      <label className="inline-flex cursor-pointer" key={option}>
                         <input
                           className="peer sr-only"
                           type="radio"
                           value={option}
                           {...register('shift')}
                         />
-                        <ChoiceLabel checked={watched.shift === option} className="w-full">
+                        <ChoiceLabel soft checked={watched.shift === option} className="w-full">
                           {shiftLabels[option]}
                         </ChoiceLabel>
                       </label>
@@ -669,16 +678,16 @@ export function ReviewForm() {
                   label="Situación de cursada"
                   requirement="required"
                 >
-                  <div className="grid gap-2 sm:grid-cols-2">
+                  <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
                     {ATTEMPTS.map((option) => (
-                      <label className="cursor-pointer" key={option}>
+                      <label className="inline-flex cursor-pointer" key={option}>
                         <input
                           className="peer sr-only"
                           type="radio"
                           value={option}
                           {...register('attempt')}
                         />
-                        <ChoiceLabel checked={watched.attempt === option} className="w-full">
+                        <ChoiceLabel soft checked={watched.attempt === option} className="w-full">
                           {courseAttemptLabels[option]}
                         </ChoiceLabel>
                       </label>
@@ -699,7 +708,7 @@ export function ReviewForm() {
                 >
                   <div className="grid grid-cols-3 gap-2">
                     {CONDITIONS.map((option) => (
-                      <label className="cursor-pointer" key={option}>
+                      <label className="inline-flex cursor-pointer" key={option}>
                         <input
                           className="peer sr-only"
                           type="radio"
@@ -710,7 +719,7 @@ export function ReviewForm() {
                             setValue('promotionGrade', null);
                           }}
                         />
-                        <ChoiceLabel checked={condition === option} className="w-full">
+                        <ChoiceLabel soft checked={condition === option} className="w-full">
                           {courseConditionLabels[option]}
                         </ChoiceLabel>
                       </label>
@@ -760,14 +769,18 @@ export function ReviewForm() {
                 >
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
                     {DIFFICULTIES.map((option) => (
-                      <label className="cursor-pointer" key={option}>
+                      <label className="inline-flex cursor-pointer" key={option}>
                         <input
                           className="peer sr-only"
                           type="radio"
                           value={option}
                           {...register('difficulty')}
                         />
-                        <ChoiceLabel checked={watched.difficulty === option} className="w-full">
+                        <ChoiceLabel
+                          soft
+                          checked={watched.difficulty === option}
+                          className="w-full"
+                        >
                           {communityDifficultyLabels[option]}
                         </ChoiceLabel>
                       </label>
@@ -793,7 +806,7 @@ export function ReviewForm() {
                 >
                   <div className="flex flex-wrap items-center gap-1.5">
                     {[1, 2, 3, 4, 5].map((star) => (
-                      <label className="cursor-pointer" key={star}>
+                      <label className="inline-flex cursor-pointer" key={star}>
                         <input
                           aria-label={`${star} ${star === 1 ? 'estrella' : 'estrellas'}`}
                           className="peer sr-only"

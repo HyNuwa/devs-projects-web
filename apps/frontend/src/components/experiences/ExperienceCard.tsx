@@ -113,10 +113,12 @@ export function ExperienceCard({
   className,
   entry,
   now,
+  subjectHeading = true,
 }: {
   className?: string;
   entry: ExperienceCardEntry;
   now: Date;
+  subjectHeading?: boolean;
 }) {
   const item = entry.kind === 'review' ? entry.review : entry.exam;
   const typeLabel = entry.kind === 'review' ? 'Reseña de cursada' : 'Experiencia de final';
@@ -129,7 +131,7 @@ export function ExperienceCard({
   return (
     <article
       className={cn(
-        'flex flex-col gap-3 rounded-xl border-[1.5px] border-foreground bg-card p-5',
+        'flex flex-col gap-3 rounded-xl border-[1.5px] border-foreground bg-card p-4 sm:p-5',
         className,
       )}
     >
@@ -153,7 +155,7 @@ export function ExperienceCard({
         <div className="min-w-0">
           <AuthorLink
             author={author}
-            className="block max-w-full truncate text-sm font-extrabold text-card-foreground"
+            className="inline-flex min-h-11 max-w-full items-center truncate text-sm font-extrabold text-card-foreground"
           />
           <p className="text-xs font-semibold text-muted-foreground">
             {typeLabel} · {formatRelativeTime(item.createdAt, now)}
@@ -169,14 +171,16 @@ export function ExperienceCard({
         ) : null}
       </header>
 
-      <h3 className="font-sans text-[1.0625rem] font-extrabold leading-snug tracking-[-0.02em] text-card-foreground">
-        <Link
-          className="inline-flex min-h-11 items-center outline-none transition-colors hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-          href={item.subject.href}
-        >
-          {item.subject.name}
-        </Link>
-      </h3>
+      {subjectHeading ? (
+        <h3 className="font-sans text-[1.0625rem] font-extrabold leading-snug tracking-[-0.02em] text-card-foreground">
+          <Link
+            className="inline-flex min-h-11 items-center outline-none transition-colors hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            href={item.subject.href}
+          >
+            {item.subject.name}
+          </Link>
+        </h3>
+      ) : null}
 
       <div>
         <p className="font-sans text-xs font-extrabold uppercase tracking-[0.14em] text-muted-foreground">

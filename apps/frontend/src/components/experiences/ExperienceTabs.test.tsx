@@ -118,6 +118,20 @@ function pushedState() {
 }
 
 describe('ExperienceTabs', () => {
+  it('changes the mobile chip filter without losing the other tab state', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getCourseReviewDiscovery).mockResolvedValue(reviewPage([review()], 1));
+    render(
+      <ExperienceTabs code="06" state={stateOf({ exams: { year: 2025 } })} subject={subject} />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Filtrar: Franja' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Tarde' }));
+
+    expect(pushedState().reviews.shift).toBe('TARDE');
+    expect(pushedState().exams.year).toBe(2025);
+    expect(screen.queryByRole('menuitem')).not.toBeInTheDocument();
+  });
   it('illustrates an empty materia and offers a subject-scoped first contribution', async () => {
     vi.mocked(getCourseReviewDiscovery).mockResolvedValue(reviewPage([], 0));
     const { container } = render(<ExperienceTabs code="06" state={stateOf()} subject={subject} />);

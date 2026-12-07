@@ -192,7 +192,7 @@ describe('CommunityDetailPage', () => {
     expect(screen.getByText('Anónimo')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Anónimo' })).not.toBeInTheDocument();
     expect(screen.getByText(reviewComment)).toBeInTheDocument();
-    expect(screen.getByText('Profesor: Ing. Laura Quiroga')).toBeInTheDocument();
+    expect(screen.getByText('Ing. Laura Quiroga')).toBeInTheDocument();
     expect(screen.getByText('Editada · 1 sept 2026')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ver materia' })).toHaveAttribute(
       'href',
@@ -221,7 +221,7 @@ describe('CommunityDetailPage', () => {
     expect(await screen.findByText(experienceComment)).toBeInTheDocument();
     expect(getExamExperienceDetail).toHaveBeenCalledWith('exam-1');
     expect(screen.getByText('Anónimo')).toBeInTheDocument();
-    expect(screen.getByText('Final 2026')).toBeInTheDocument();
+    expect(screen.getByText('2026')).toBeInTheDocument();
     expect(screen.queryByText(/Nota:/)).not.toBeInTheDocument();
   });
 
@@ -352,6 +352,10 @@ describe('CommunityDetailPage', () => {
     const user = userEvent.setup();
     render(<CommunityDetailPage id="review-1" kind="course-review" />);
     await screen.findByText(reviewComment);
+    expect(screen.queryByText('Acciones')).not.toBeInTheDocument();
+    const article = screen.getByRole('article');
+    expect(within(article).getByText('Año de cursada').tagName).toBe('DT');
+    expect(within(article).getByRole('button', { name: 'Compartir' })).toBeInTheDocument();
 
     await user.click(await screen.findByRole('button', { name: /escribir/i }));
     expect(await screen.findByRole('menuitem', { name: 'Reseña de cursada' })).toHaveAttribute(
@@ -395,7 +399,7 @@ describe('CommunityDetailPage', () => {
   it('shows a grade of 0 honestly and omits an absent one', async () => {
     vi.mocked(getExamExperienceDetail).mockResolvedValue(experience({ grade: 0 }));
     render(<CommunityDetailPage id="exam-1" kind="exam-experience" />);
-    expect(await screen.findByText('Nota: 0')).toBeInTheDocument();
+    expect(await screen.findByText('0', { selector: 'dd' })).toBeInTheDocument();
 
     cleanup();
     vi.mocked(getExamExperienceDetail).mockResolvedValue(experience());
@@ -408,12 +412,12 @@ describe('CommunityDetailPage', () => {
     vi.mocked(getExamExperienceDetail).mockResolvedValue(newFinal());
     render(<CommunityDetailPage id="exam-1" kind="exam-experience" />);
 
-    expect(await screen.findByText('Mesa de 3 profesores · 3 horas')).toBeInTheDocument();
+    expect(await screen.findByText('3 profesores · 3 horas')).toBeInTheDocument();
     expect(screen.getByText('Teoría 4/5 · Práctica 3/5')).toBeInTheDocument();
-    expect(screen.getByText('Preparación: 3 semanas, 1 h por día')).toBeInTheDocument();
+    expect(screen.getByText('3 semanas, 1 h por día')).toBeInTheDocument();
     expect(screen.getByText('Unas 21 horas de estudio en total')).toBeInTheDocument();
     expect(screen.getByText('Aprobado')).toBeInTheDocument();
-    expect(screen.getByText('Nota: 8')).toBeInTheDocument();
+    expect(screen.getByText('8', { selector: 'dd' })).toBeInTheDocument();
 
     const topics = screen.getByRole('list', { name: 'Temas que tomaron' });
     expect(
@@ -438,8 +442,8 @@ describe('CommunityDetailPage', () => {
     );
     render(<CommunityDetailPage id="exam-1" kind="exam-experience" />);
 
-    expect(await screen.findByText('Preparación: 3 semanas')).toBeInTheDocument();
-    expect(screen.getByText('Tiempo del examen: 3 horas')).toBeInTheDocument();
+    expect(await screen.findByText('3 semanas')).toBeInTheDocument();
+    expect(screen.getByText('3 horas')).toBeInTheDocument();
     expect(screen.queryByText(/de estudio en total/)).not.toBeInTheDocument();
     expect(screen.queryByRole('list', { name: 'Temas que tomaron' })).not.toBeInTheDocument();
   });
@@ -448,7 +452,7 @@ describe('CommunityDetailPage', () => {
     vi.mocked(getExamExperienceDetail).mockResolvedValue(experience());
     render(<CommunityDetailPage id="exam-1" kind="exam-experience" />);
 
-    expect(await screen.findByText(/^Fecha: /)).toBeInTheDocument();
+    expect(await screen.findByText(/^\d{1,2} jul 2026$/, { selector: 'dd' })).toBeInTheDocument();
     expect(screen.getByText('Tarde')).toBeInTheDocument();
     expect(screen.getByText('Alta')).toBeInTheDocument();
     expect(

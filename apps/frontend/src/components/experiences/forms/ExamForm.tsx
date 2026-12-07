@@ -287,7 +287,7 @@ function CenteredMessage({ children }: { children: React.ReactNode }) {
 const selectClass =
   'min-h-11 w-full rounded-[10px] border-[1.5px] border-foreground bg-card px-3 font-sans text-sm font-bold text-card-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring';
 const smallNumberClass =
-  'h-10 w-16 rounded-[10px] border-[1.5px] border-foreground bg-card text-center font-sans text-base font-extrabold text-card-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring aria-[invalid=true]:border-destructive';
+  'h-11 w-16 rounded-[10px] border-[1.5px] border-foreground bg-card text-center font-sans text-base font-extrabold text-card-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring aria-[invalid=true]:border-destructive';
 
 /** One 1–5 scale (teoría or práctica), «fácil» to «difícil», clearable on its own. */
 function DifficultyScale({
@@ -314,7 +314,7 @@ function DifficultyScale({
       </span>
       <span className="flex gap-1.5">
         {SCALE.map((option) => (
-          <label className="cursor-pointer" key={option}>
+          <label className="inline-flex cursor-pointer" key={option}>
             <input
               aria-label={option}
               className="peer sr-only"
@@ -322,7 +322,7 @@ function DifficultyScale({
               value={option}
               {...register(name)}
             />
-            <ChoiceLabel checked={selected === option} className="min-w-10 px-2">
+            <ChoiceLabel soft checked={selected === option} className="min-w-11 px-2">
               {option}
             </ChoiceLabel>
           </label>
@@ -613,8 +613,17 @@ export function ExamForm() {
         <p className="font-sans text-xs font-extrabold uppercase tracking-[0.14em] text-primary">
           Tu experiencia
         </p>
-        <h1 className="mt-3 font-sans text-5xl font-extrabold leading-[0.92] tracking-[-0.05em] text-foreground sm:text-6xl">
-          {isEditing ? 'Actualizá tu experiencia.' : 'Contá cómo te fue.'}
+        <h1 className="mt-3 font-sans text-4xl font-extrabold leading-[0.98] tracking-[-0.04em] text-foreground sm:text-6xl">
+          {isEditing ? (
+            'Actualizá tu experiencia.'
+          ) : (
+            <>
+              Contá cómo <span className="text-link">te fue</span>
+              <span aria-hidden="true" className="text-orange">
+                .
+              </span>
+            </>
+          )}
         </h1>
         <p className="mt-4 max-w-[60ch] font-sans text-base font-medium leading-relaxed text-secondary-foreground">
           Te lleva tres minutos y le ahorra un cuatrimestre de dudas a alguien.
@@ -719,14 +728,14 @@ export function ExamForm() {
                 >
                   <div className="grid grid-cols-3 gap-2">
                     {FORMATS.map((option) => (
-                      <label className="cursor-pointer" key={option}>
+                      <label className="inline-flex cursor-pointer" key={option}>
                         <input
                           className="peer sr-only"
                           type="radio"
                           value={option}
                           {...register('format')}
                         />
-                        <ChoiceLabel checked={watched.format === option} className="w-full">
+                        <ChoiceLabel soft checked={watched.format === option} className="w-full">
                           {examFormatLabels[option]}
                         </ChoiceLabel>
                       </label>
@@ -849,7 +858,7 @@ export function ExamForm() {
                   >
                     <div className="grid gap-2 sm:grid-cols-3">
                       {OUTCOMES.map((option) => (
-                        <label className="cursor-pointer" key={option}>
+                        <label className="inline-flex cursor-pointer" key={option}>
                           <input
                             className="peer sr-only"
                             type="radio"
@@ -862,7 +871,7 @@ export function ExamForm() {
                               }
                             }}
                           />
-                          <ChoiceLabel checked={outcome === option} className="w-full">
+                          <ChoiceLabel soft checked={outcome === option} className="w-full">
                             {examOutcomeLabels[option]}
                           </ChoiceLabel>
                         </label>

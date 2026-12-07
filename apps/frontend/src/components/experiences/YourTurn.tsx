@@ -4,7 +4,13 @@ import { PenLine } from 'lucide-react';
 import { Button } from '@/components/ui/shadcn';
 
 /** The pink «TU TURNO» aside card inviting to write an experiencia. */
-export function YourTurn() {
+export function YourTurn({
+  href = '/experiencias/escribir',
+  action,
+}: {
+  href?: string;
+  action?: React.ReactNode;
+}) {
   return (
     <aside className="relative flex min-h-[15rem] flex-col overflow-hidden rounded-2xl border-[1.5px] border-foreground bg-[#FECDDD] p-5">
       <p className="font-sans text-sm font-extrabold uppercase tracking-[0.16em] text-destructive-ink">
@@ -17,12 +23,14 @@ export function YourTurn() {
         Contá cómo te fue. Podés publicar como anónimo.
       </p>
       <div className="mt-auto pt-4">
-        <Button asChild size="sm">
-          <Link href="/experiencias/escribir">
-            <PenLine aria-hidden="true" className="size-4" strokeWidth={2} />
-            Escribir experiencia
-          </Link>
-        </Button>
+        {action ?? (
+          <Button asChild size="sm">
+            <Link href={href}>
+              <PenLine aria-hidden="true" className="size-4" strokeWidth={2} />
+              Escribir experiencia
+            </Link>
+          </Button>
+        )}
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element -- decorative canvas illustration */}
       <img

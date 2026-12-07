@@ -1,3 +1,8 @@
+'use client';
+
+import { useId, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+
 import type { SubjectExperiencesSummary } from '@/lib/experiences-client';
 import {
   communityDifficultyLabels,
@@ -33,7 +38,13 @@ const answersLabel = (count: number) =>
  * The four-figure header, exported so the materia hub can reuse the exact same
  * presentation (openspec academic-community/experiences).
  */
-export function SummaryFigures({ summary }: { summary: SubjectExperiencesSummary }) {
+export function SummaryFigures({
+  summary,
+  disclosure,
+}: {
+  summary: SubjectExperiencesSummary;
+  disclosure?: React.ReactNode;
+}) {
   const { exams, reviews } = summary;
   const outcomes = exams.outcomes;
   return (
@@ -53,6 +64,7 @@ export function SummaryFigures({ summary }: { summary: SubjectExperiencesSummary
       />
       <Figure
         label="aprobaron"
+        action={disclosure}
         value={
           outcomes.answered > 0
             ? `${numberFormatter.format(outcomes.aprobado)} de ${numberFormatter.format(
@@ -82,16 +94,31 @@ export function CourseResultsBreakdown({ results }: { results: SummaryResults })
           Todavía nadie contó cómo le fue al terminar la cursada.
         </p>
       ) : results.percents ? (
-        <ul className="mt-2 grid gap-1.5" role="list">
-          {rows.map((row) => (
-            <ResultBar
-              key={row.label}
-              count={row.count}
-              label={row.label}
-              percent={row.percent ?? 0}
-            />
-          ))}
-        </ul>
+        <div className="mt-4">
+          <div
+            aria-hidden="true"
+            className="flex h-6 overflow-hidden rounded-sm"
+            data-outcome-segments=""
+          >
+            {rows.map((row, index) => (
+              <span
+                key={row.label}
+                className={['bg-[#0A3FC7]', 'bg-[#4A7BE9]', 'bg-[#90AEF1]'][index]}
+                style={{ width: `${row.percent ?? 0}%` }}
+              />
+            ))}
+          </div>
+          <ul className="mt-3 grid grid-cols-3 gap-3" role="list">
+            {rows.map((row) => (
+              <ResultBar
+                key={row.label}
+                count={row.count}
+                label={row.label}
+                percent={row.percent ?? 0}
+              />
+            ))}
+          </ul>
+        </div>
       ) : (
         <div className="mt-2">
           <p className="font-sans text-sm font-extrabold text-card-foreground">
@@ -130,6 +157,8 @@ export function CourseResultsBreakdown({ results }: { results: SummaryResults })
  * into a fabricated number here.
  */
 export function SubjectSummary({ summary }: { summary: SubjectExperiencesSummary }) {
+  const [expanded, setExpanded] = useState(false);
+  const detailId = useId();
   const { exams, reviews } = summary;
   const total = reviews.count + exams.count;
   const outcomes = exams.outcomes;
@@ -139,110 +168,130 @@ export function SubjectSummary({ summary }: { summary: SubjectExperiencesSummary
       aria-label={`Resumen de experiencias de ${summary.subject.name}`}
       className="overflow-hidden rounded-xl border-[1.5px] border-foreground bg-card"
     >
-      <header className="border-b-[1.5px] border-line px-5 pb-4 pt-5 sm:px-6">
-        <p className="font-sans text-xs font-extrabold uppercase tracking-[0.18em] text-primary">
-          Cómo les fue
-        </p>
-        <h2 className="mt-1.5 font-sans text-2xl font-extrabold tracking-[-0.02em] text-card-foreground">
+      <header className="px-4 pt-4 sm:px-6 sm:pt-6">
+        <h2 className="max-lg:sr-only font-sans text-2xl font-extrabold tracking-[-0.02em] text-card-foreground">
           Resumen de {numberFormatter.format(total)} experiencias
         </h2>
-        <div className="mt-4">
-          <SummaryFigures summary={summary} />
+        <div className="lg:mt-4">
+          <SummaryFigures
+            summary={summary}
+            disclosure={
+              <button
+                aria-controls={detailId}
+                aria-expanded={expanded}
+                aria-label={expanded ? 'Ver menos' : 'Ver dificultad y datos del final'}
+                className="absolute inset-0 rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring lg:hidden"
+                onClick={() => setExpanded(!expanded)}
+                type="button"
+              >
+                <ChevronDown
+                  aria-hidden="true"
+                  className={cn(
+                    'absolute bottom-3 right-3 size-4 text-link',
+                    expanded && 'rotate-180',
+                  )}
+                />
+              </button>
+            }
+          />
         </div>
       </header>
 
-      <div className="grid gap-6 px-5 py-5 sm:px-6 lg:grid-cols-3">
+      <div className="grid gap-6 px-4 py-5 sm:px-6 lg:grid-cols-[1.4fr_1.2fr_1fr]">
         <div>
           <CourseResultsBreakdown results={reviews.results} />
-          <PromotionGradeLine grade={reviews.promotionGrade} />
         </div>
 
-        <section aria-label="Dificultad de la cursada">
-          <h3 className="font-sans text-sm font-extrabold text-card-foreground">
-            Dificultad de la cursada
-          </h3>
-          <ul className="mt-2 grid gap-1.5" role="list">
-            {difficultyOrder.map((level) => (
-              <CountBar
-                count={reviews.difficulty.counts[level]}
-                highlight={reviews.difficulty.top === level}
-                key={level}
-                label={communityDifficultyLabels[level]}
-                max={reviews.difficulty.answered}
-              />
-            ))}
-          </ul>
-          <p className="mt-2 font-sans text-xs font-semibold text-muted-foreground">
-            {reviews.difficulty.top
-              ? `La más elegida: ${difficultyLabel(reviews.difficulty.top)}`
-              : 'Todavía no hay suficientes respuestas para nombrar una.'}
-            {` · ${numberFormatter.format(reviews.difficulty.unanswered)} ${
-              reviews.difficulty.unanswered === 1 ? 'no la indicó' : 'no la indicaron'
-            }`}
-          </p>
-        </section>
+        <div className={cn('lg:contents', expanded ? 'contents' : 'hidden')} id={detailId}>
+          <section aria-label="Dificultad de la cursada">
+            <h3 className="font-sans text-sm font-extrabold text-card-foreground">
+              Dificultad de la cursada
+            </h3>
+            <ul className="mt-4 grid h-36 grid-cols-5 items-end gap-2" role="list">
+              {difficultyOrder.map((level) => (
+                <CountBar
+                  count={reviews.difficulty.counts[level]}
+                  highlight={reviews.difficulty.top === level}
+                  key={level}
+                  label={communityDifficultyLabels[level]}
+                  max={Math.max(1, ...Object.values(reviews.difficulty.counts))}
+                  vertical
+                />
+              ))}
+            </ul>
+            <p className="mt-2 font-sans text-xs font-semibold text-muted-foreground">
+              {reviews.difficulty.top
+                ? `La más elegida: ${difficultyLabel(reviews.difficulty.top)}`
+                : 'Todavía no hay suficientes respuestas para nombrar una.'}
+              {` · ${numberFormatter.format(reviews.difficulty.unanswered)} ${
+                reviews.difficulty.unanswered === 1 ? 'no la indicó' : 'no la indicaron'
+              }`}
+            </p>
+            <PromotionGradeLine grade={reviews.promotionGrade} />
+          </section>
 
-        <section aria-label="El final">
-          <h3 className="font-sans text-sm font-extrabold text-card-foreground">El final</h3>
-          <ul className="mt-2 grid gap-1.5" role="list">
-            {formatOrder.map((format) => (
-              <CountBar
-                count={exams.formats.counts[format]}
-                highlight={exams.formats.top === format}
-                key={format}
-                label={examFormatLabel(format)}
-                max={exams.count}
-              />
-            ))}
-          </ul>
+          <section aria-label="El final" className="lg:border-l lg:border-line lg:pl-6">
+            <h3 className="font-sans text-sm font-extrabold text-card-foreground">El final</h3>
+            <ul className="mt-2 flex flex-wrap gap-2" role="list">
+              {formatOrder.map((format) => (
+                <CountBar
+                  count={exams.formats.counts[format]}
+                  highlight={exams.formats.top === format}
+                  key={format}
+                  label={examFormatLabel(format)}
+                  max={exams.count}
+                />
+              ))}
+            </ul>
 
-          <dl className="mt-4 grid gap-2 font-sans text-sm font-semibold text-card-foreground">
-            <SummaryMetric
-              label="Aprobación"
-              value={
-                outcomes.answered > 0
-                  ? `aprobaron ${numberFormatter.format(outcomes.aprobado)} de ${numberFormatter.format(outcomes.answered)}`
-                  : 'sin datos declarados'
-              }
-            />
-            {outcomes.undeclared > 0 ? (
+            <dl className="mt-4 grid gap-2 font-sans text-sm font-semibold text-card-foreground">
               <SummaryMetric
-                label="Sin declarar"
-                value={`${numberFormatter.format(outcomes.undeclared)} sin resultado declarado`}
+                label="Aprobación"
+                value={
+                  outcomes.answered > 0
+                    ? `aprobaron ${numberFormatter.format(outcomes.aprobado)} de ${numberFormatter.format(outcomes.answered)}`
+                    : 'sin datos declarados'
+                }
               />
-            ) : null}
-            <SummaryMetric
-              label="Teoría"
-              value={
-                exams.theory.average !== null
-                  ? `${decimalFormatter.format(exams.theory.average)}/5 · ${answersLabel(exams.theory.count)}`
-                  : `${answersLabel(exams.theory.count)}`
-              }
-            />
-            <SummaryMetric
-              label="Práctica"
-              value={
-                exams.practice.average !== null
-                  ? `${decimalFormatter.format(exams.practice.average)}/5 · ${answersLabel(exams.practice.count)}`
-                  : `${answersLabel(exams.practice.count)}`
-              }
-            />
-            {exams.topSession ? null : (
-              <SummaryMetric label="Mesa más comentada" value="sin suficientes respuestas" />
-            )}
-            <SummaryMetric
-              label="Nota promedio"
-              value={
-                exams.grade.average !== null
-                  ? `${decimalFormatter.format(exams.grade.average)} · ${numberFormatter.format(exams.grade.count)} notas`
-                  : `${numberFormatter.format(exams.grade.count)} notas`
-              }
-            />
-            <TypicalPreparation preparation={exams.preparation} />
-          </dl>
-          <TopSessionLine topSession={exams.topSession} />
-          <TopExamTopics topics={exams.topics} />
-        </section>
+              {outcomes.undeclared > 0 ? (
+                <SummaryMetric
+                  label="Sin declarar"
+                  value={`${numberFormatter.format(outcomes.undeclared)} sin resultado declarado`}
+                />
+              ) : null}
+              <SummaryMetric
+                label="Teoría"
+                value={
+                  exams.theory.average !== null
+                    ? `${decimalFormatter.format(exams.theory.average)}/5 · ${answersLabel(exams.theory.count)}`
+                    : `${answersLabel(exams.theory.count)}`
+                }
+              />
+              <SummaryMetric
+                label="Práctica"
+                value={
+                  exams.practice.average !== null
+                    ? `${decimalFormatter.format(exams.practice.average)}/5 · ${answersLabel(exams.practice.count)}`
+                    : `${answersLabel(exams.practice.count)}`
+                }
+              />
+              {exams.topSession ? null : (
+                <SummaryMetric label="Mesa más comentada" value="sin suficientes respuestas" />
+              )}
+              <SummaryMetric
+                label="Nota promedio"
+                value={
+                  exams.grade.average !== null
+                    ? `${decimalFormatter.format(exams.grade.average)} · ${numberFormatter.format(exams.grade.count)} notas`
+                    : `${numberFormatter.format(exams.grade.count)} notas`
+                }
+              />
+              <TypicalPreparation preparation={exams.preparation} />
+            </dl>
+            <TopSessionLine topSession={exams.topSession} />
+            <TopExamTopics topics={exams.topics} />
+          </section>
+        </div>
       </div>
     </section>
   );
@@ -292,13 +341,24 @@ export function TopExamTopics({ topics }: { topics: SummaryExams['topics'] }) {
   );
 }
 
-function Figure({ detail, label, value }: { detail?: string; label: string; value: string }) {
+function Figure({
+  detail,
+  label,
+  value,
+  action,
+}: {
+  detail?: string;
+  label: string;
+  value: string;
+  action?: React.ReactNode;
+}) {
   return (
-    <div className="min-w-0">
-      <p className="font-sans text-[1.75rem] font-extrabold leading-none tracking-[-0.03em] text-card-foreground">
+    <div className="relative min-w-0 rounded-xl border border-foreground bg-background p-3 sm:p-4">
+      <p className="font-sans text-2xl font-extrabold sm:text-[1.75rem] leading-none tracking-[-0.03em] text-card-foreground">
         {value}
       </p>
-      <p className="mt-1 font-sans text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground">
+      {action}
+      <p className="mt-1 font-sans text-xs font-semibold leading-tight text-muted-foreground sm:text-sm">
         {label}
         {detail ? ` · ${detail}` : ''}
       </p>
@@ -308,19 +368,19 @@ function Figure({ detail, label, value }: { detail?: string; label: string; valu
 
 function ResultBar({ count, label, percent }: { count: number; label: string; percent: number }) {
   return (
-    <li className="grid grid-cols-[5.5rem_1fr_3.5rem] items-center gap-2">
-      <span className="truncate font-sans text-xs font-semibold text-card-foreground">{label}</span>
+    <li className="min-w-0">
+      <span className="font-sans text-sm font-bold text-card-foreground">{label}</span>
       <span
         aria-label={`${label}: ${percent}%`}
         aria-valuemax={100}
         aria-valuemin={0}
         aria-valuenow={percent}
-        className="h-2 rounded-full bg-muted"
+        className="sr-only"
         role="meter"
       >
         <span className="block h-2 rounded-full bg-primary" style={{ width: `${percent}%` }} />
       </span>
-      <span className="text-right font-sans text-xs font-semibold text-card-foreground">
+      <span className="mt-1 block font-sans text-lg font-extrabold text-card-foreground">
         {percent}% · {numberFormatter.format(count)}
       </span>
     </li>
@@ -332,20 +392,29 @@ function CountBar({
   highlight,
   label,
   max,
+  vertical = false,
 }: {
   count: number;
   highlight: boolean;
   label: string;
   max: number;
+  vertical?: boolean;
 }) {
   // Zero stays a real zero: widths are only diagram proportions, never
   // fabricated percentages, and the meter always reports a valid range.
   const width = max > 0 ? Math.round((count / max) * 100) : 0;
   return (
-    <li className="grid grid-cols-[6rem_1fr_2rem] items-center gap-2">
+    <li
+      className={
+        vertical
+          ? 'flex h-full min-w-0 flex-col items-center justify-end gap-2'
+          : 'flex items-center justify-between gap-3 rounded-md bg-muted px-3 py-2'
+      }
+    >
       <span
         className={cn(
-          'truncate font-sans text-xs font-semibold',
+          'whitespace-nowrap font-sans text-sm font-semibold',
+          vertical && 'order-3 text-xs',
           highlight ? 'text-card-foreground' : 'text-muted-foreground',
         )}
       >
@@ -356,15 +425,19 @@ function CountBar({
         aria-valuemax={Math.max(max, 1)}
         aria-valuemin={0}
         aria-valuenow={count}
-        className="h-2 rounded-full bg-muted"
+        className={
+          vertical
+            ? 'order-2 flex w-full flex-1 items-end justify-center border-b border-line'
+            : 'sr-only'
+        }
         role="meter"
       >
         <span
-          className={cn('block h-2 rounded-full', highlight ? 'bg-primary' : 'bg-primary/45')}
-          style={{ width: `${width}%` }}
+          className={cn('block w-6 rounded-t-sm', highlight ? 'bg-primary' : 'bg-link')}
+          style={{ height: `${width}%`, width: `${count === 0 ? 0 : 100}%`, maxWidth: '1.5rem' }}
         />
       </span>
-      <span className="text-right font-sans text-xs font-bold text-card-foreground">
+      <span className="order-1 font-sans text-sm font-bold text-card-foreground">
         {numberFormatter.format(count)}
       </span>
     </li>

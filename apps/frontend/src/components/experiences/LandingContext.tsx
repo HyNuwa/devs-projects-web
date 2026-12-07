@@ -15,7 +15,7 @@ export type LandingKind = 'resenas' | 'finales' | null;
 
 const chipClassName = (active: boolean) =>
   cn(
-    'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[10px] border-[1.5px] border-foreground px-3.5 font-sans text-[0.8125rem] font-extrabold outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+    'inline-flex min-h-11 min-w-11 shrink-0 items-center gap-1.5 rounded-[10px] border-[1.5px] border-foreground px-3.5 font-sans text-sm font-extrabold outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
     active ? 'bg-primary text-primary-foreground' : 'bg-card text-foreground',
   );
 
@@ -31,7 +31,7 @@ function ChipRow({ label, children }: { label: string; children: React.ReactNode
       <span className="w-14 shrink-0 font-sans text-xs font-extrabold uppercase tracking-[0.14em] text-muted-foreground">
         {label}
       </span>
-      <div className="flex min-w-0 gap-2 overflow-x-auto pb-1">{children}</div>
+      <div className="flex min-w-0 flex-wrap gap-2">{children}</div>
     </div>
   );
 }
@@ -84,7 +84,7 @@ export function LandingContext({
         </span>
         {ubicacion ? (
           <>
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-muted px-2.5 py-1.5 font-sans text-[0.8125rem] font-bold text-foreground">
+            <span className="inline-flex items-center gap-1.5 min-w-0 text-sm font-sans text-sm font-bold text-foreground">
               <Building2 aria-hidden="true" className="size-4 text-primary" strokeWidth={2} />
               {ubicacion.universityShortName} · {ubicacion.facultyShortName}
             </span>
@@ -94,7 +94,7 @@ export function LandingContext({
               </span>
             ) : null}
             <button
-              className="font-sans text-xs font-bold text-link underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
+              className="inline-flex min-h-11 items-center font-sans text-sm font-bold text-link underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
               onClick={() => setSelectorOpen(true)}
               type="button"
             >
@@ -175,11 +175,7 @@ export function LandingContext({
         </div>
       ) : null}
 
-      <div
-        className="mt-4 flex gap-2 overflow-x-auto pb-1"
-        role="group"
-        aria-label="Tipo de experiencia"
-      >
+      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Tipo de experiencia">
         {typeSegments.map((segment) => (
           <button
             aria-pressed={state.kind === segment.kind}

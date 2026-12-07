@@ -79,6 +79,14 @@ describe('SubjectExperiencesPage', () => {
 
   afterEach(cleanup);
 
+  it('does not force a Roman numeral onto its own line in a two-word subject title', async () => {
+    render(<SubjectExperiencesPage code="06" subject={{ ...subject, name: 'Física II' }} />);
+    const title = screen.getByRole('heading', { name: 'Física II' });
+    expect(title.querySelector('br')).toBeNull();
+    expect(title).toHaveClass('whitespace-nowrap');
+    await waitFor(() => expect(getSubjectExperiencesSummary).toHaveBeenCalled());
+  });
+
   it('renders the trail, eyebrow, name and the writing menu links', async () => {
     const user = userEvent.setup();
     render(<SubjectExperiencesPage code="06" subject={subject} />);

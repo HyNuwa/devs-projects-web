@@ -5,7 +5,16 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
 import { ExperienceCard } from '@/components/experiences/ExperienceCard';
-import { Button, EmptyState, ErrorState } from '@/components/ui/shadcn';
+import {
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  EmptyState,
+  ErrorState,
+} from '@/components/ui/shadcn';
+import { ChevronDown } from 'lucide-react';
 import { cn } from '@/components/ui/shadcn/utils';
 import {
   courseAttempts,
@@ -80,6 +89,7 @@ export function ExperienceTabs({
   examCount,
   state,
   subject,
+  onFiltersPassed,
 }: {
   code: string;
   /** Unfiltered per-type totals from the summary, when already known. */
@@ -87,9 +97,22 @@ export function ExperienceTabs({
   examCount?: number;
   state: SubjectExperiencesState;
   subject: SubjectHub;
+  /** The mobile writing action appears only after these controls have left the viewport. */
+  onFiltersPassed?: (passed: boolean) => void;
 }) {
   const router = useRouter();
   const tabRefs = useRef<Record<Tab, HTMLButtonElement | null>>({ finales: null, resenas: null });
+  const filtersRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!onFiltersPassed || !filtersRef.current || typeof IntersectionObserver === 'undefined')
+      return;
+    const observer = new IntersectionObserver(([entry]) => {
+      onFiltersPassed(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0);
+    });
+    observer.observe(filtersRef.current);
+    return () => observer.disconnect();
+  }, [onFiltersPassed]);
 
   const tab = state.tab;
   const requestKey = JSON.stringify({
@@ -174,7 +197,7 @@ export function ExperienceTabs({
               className={cn(
                 'min-h-11 rounded-lg border-[1.5px] px-4 font-sans text-sm font-extrabold transition-colors',
                 tab === kind
-                  ? 'border-foreground bg-foreground text-background'
+                  ? 'border-foreground bg-primary text-primary-foreground'
                   : 'border-foreground bg-card text-card-foreground hover:bg-muted',
               )}
               id={tabIds[kind].tab}
@@ -195,7 +218,11 @@ export function ExperienceTabs({
         })}
       </div>
 
-      <div className="mt-4 flex flex-nowrap items-center gap-2 overflow-x-auto pb-1">
+      <div
+        className="mt-4 flex flex-wrap items-center gap-2"
+        ref={filtersRef}
+        data-slot="experience-filters"
+      >
         {tab === 'resenas' ? (
           <>
             <FilterSelect
@@ -520,13 +547,16 @@ function ExperienceList({
           }
         />
       ) : null}
-      {list.items.map((entry) => (
-        <ExperienceCard
-          entry={entry}
-          key={entry.kind === 'review' ? `r-${entry.review.id}` : `e-${entry.exam.id}`}
-          now={now}
-        />
-      ))}
+      <div className="grid items-stretch gap-4 lg:grid-cols-2">
+        {list.items.map((entry) => (
+          <ExperienceCard
+            entry={entry}
+            subjectHeading={false}
+            key={entry.kind === 'review' ? `r-${entry.review.id}` : `e-${entry.exam.id}`}
+            now={now}
+          />
+        ))}
+      </div>
       {!busy && !failed && list.items.length === 0 ? (
         <EmptyState
           illustration="experiences"
@@ -572,19 +602,53 @@ function FilterSelect({
   value: string;
 }) {
   return (
-    <select
-      aria-label={ariaLabel}
-      className={chipSelect}
-      onChange={(event) => onChange(event.target.value)}
-      value={value}
-    >
-      {placeholder === undefined ? null : <option value="">{placeholder}: todos</option>}
-      {options.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </select>
+    <>
+      <select
+        aria-label={ariaLabel}
+        className={cn(chipSelect, 'hidden lg:block')}
+        onChange={(event) => onChange(event.target.value)}
+        value={value}
+      >
+        {placeholder === undefined ? null : <option value="">{placeholder}: todos</option>}
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            aria-label={`Filtrar: ${ariaLabel}`}
+            className="max-w-full gap-2 lg:hidden"
+            variant="outline"
+          >
+            <span className="max-w-44 truncate">
+              {options.find((option) => option.value === value)?.label ?? placeholder ?? ariaLabel}
+            </span>
+            <ChevronDown aria-hidden="true" className="size-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          align="start"
+          aria-label={`Opciones: ${ariaLabel}`}
+          className="max-h-64 overflow-y-auto"
+        >
+          {(placeholder === undefined
+            ? options
+            : [{ label: `${placeholder}: todos`, value: '' }, ...options]
+          ).map((option) => (
+            <DropdownMenuItem
+              className="min-h-11"
+              key={option.value}
+              onSelect={() => onChange(option.value)}
+            >
+              {option.label}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </>
   );
 }
 
