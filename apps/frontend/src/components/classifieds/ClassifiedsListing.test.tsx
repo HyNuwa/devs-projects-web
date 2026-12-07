@@ -66,6 +66,21 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
+it('associates reserved catalog feedback with the control while loading and after recovery', async () => {
+  const resolve = delayCatalogs();
+  const { container } = render(<ClassifiedsListing />);
+  for (const name of ['facultyId', 'subjectId']) {
+    const select = container.querySelector(`select[name="${name}"]`)!;
+    expect(select).toHaveAttribute('aria-describedby', `classifieds-${name}-feedback`);
+    expect(container.querySelector(`#classifieds-${name}-feedback`)).toHaveClass('min-h-5');
+  }
+  expect(screen.getByText('Cargando facultades…')).toBeInTheDocument();
+  await resolve();
+  expect(screen.queryByText('Cargando facultades…')).not.toBeInTheDocument();
+  expect(container.querySelector('#classifieds-facultyId-feedback')).toBeEmptyDOMElement();
+  expect(container.querySelector('#classifieds-facultyId-feedback')).toHaveClass('min-h-5');
+});
+
 it('gives a filtered empty a primary filter reset and a real secondary publishing action', async () => {
   mockEmptyResponses();
   render(<ClassifiedsListing />);
@@ -390,6 +405,26 @@ function mockNotices(items: Record<string, unknown>[]) {
     throw new Error(`Unexpected request: ${path}`);
   });
 }
+
+it('keeps the floating publish shortcut out of expanded filters and restores it when closed', async () => {
+  nav.params = new URLSearchParams();
+  mockNotices([
+    {
+      ...baseNotice,
+      id: 'book',
+      title: 'Libro de Cálculo',
+      intent: 'SELL',
+      createdAt: hoursAgo(2),
+    },
+  ]);
+  render(<ClassifiedsListing />);
+  const shortcut = await screen.findByRole('link', { name: 'Publicar' });
+  expect(shortcut).toHaveAttribute('href', '/auth/login?redirect=%2Fclasificados%2Fnuevo');
+  await userEvent.click(screen.getByRole('button', { name: 'Filtros' }));
+  expect(screen.queryByRole('link', { name: 'Publicar' })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Filtros' }));
+  expect(screen.getByRole('link', { name: 'Publicar' })).toBeInTheDocument();
+});
 
 it('links each category chip to the URL with only that filter changed and no offset', () => {
   mockEmptyResponses();

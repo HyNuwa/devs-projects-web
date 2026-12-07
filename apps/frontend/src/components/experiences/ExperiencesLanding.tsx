@@ -213,6 +213,20 @@ function LandingContent({ state }: { state: ExperiencesLandingState }) {
               Reseñas de cursada y experiencias de final escritas por estudiantes. Buscá tu materia
               y mirá cómo les fue a otros en tu mismo contexto.
             </p>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none mt-4 flex justify-center lg:hidden"
+              data-slot="mobile-discovery-hero"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- existing concept illustration */}
+              <img
+                alt=""
+                className="h-28 w-auto max-w-full object-contain"
+                height={476}
+                src="/assets/hero-experiencias.png"
+                width={807}
+              />
+            </div>
             <div className="mt-7 max-w-[41.25rem]">
               <SubjectSearch
                 facultyId={ubicacion?.facultyId}

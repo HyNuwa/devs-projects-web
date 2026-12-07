@@ -83,6 +83,21 @@ describe('ExperienceCard', () => {
 
   afterEach(cleanup);
 
+  it('keeps the subject destination a full touch target with visible keyboard focus', () => {
+    const entry = review();
+    render(<ExperienceCard entry={{ kind: 'review', review: entry }} now={now} />);
+    expect(screen.getByRole('link', { name: entry.subject.name })).toHaveClass(
+      'inline-flex',
+      'min-h-11',
+      'items-center',
+      'focus-visible:ring-[3px]',
+    );
+    expect(screen.getByRole('link', { name: entry.subject.name })).toHaveAttribute(
+      'href',
+      entry.subject.href,
+    );
+  });
+
   it('renders a named reseña with avatar, context, resultado, stars and actions', async () => {
     const user = userEvent.setup();
     const { container } = render(

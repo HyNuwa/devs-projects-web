@@ -144,9 +144,9 @@ export function ErrorState({
       icon={
         kind === 'server' ? (
           <Illustration
-            className="h-32 w-32 object-contain"
+            className="h-36 w-36 object-contain sm:h-52 sm:w-52"
             name="gatoDesenchufado"
-            sizes="128px"
+            sizes="(min-width: 640px) 208px, 144px"
           />
         ) : kind === 'permission' ? (
           <ShieldAlert className="size-12 text-link" />
