@@ -19,7 +19,7 @@
 - [x] 4.2 Present native date/time inputs as single select-like fields with readable values, one icon and accessible native/keyboard fallback.
 - [x] 4.3 Make the mobile featured item compact and reserve a non-overlapping action area for list and detail without hiding the shared footer.
 - [x] 4.4 Capture actual 390x844 top/middle/bottom viewports for list and detail, including geometry checks against the BottomBar.
-- [ ] 4.5 Re-run regression checks and kero, update the existing orphan assets branch and Spanish PR body, and wait for green mergeable CI without merging.
+- [x] 4.5 Re-run regression checks and kero, update the existing orphan assets branch and Spanish PR body, and wait for green mergeable CI without merging.
 
 ### Review request
 
@@ -31,8 +31,10 @@ The coordinator requested: “The side card lacks the concept's \"DÓNDE\" block
 - GREEN: 235 event tests passed before the two keyboard/picker and two scroll regressions were added; final focused runs passed 65 form tests and 72 listing/detail/dock tests. Browser checks passed native keyboard editing, denied-picker fallback, native target height, route-entry scroll, the interest hash target and restoration of normal scrolling on Home.
 - Mobile viewport captures: six actual 390x844 images at top/middle/bottom, with paired pre-review captures. Featured height is 185px, versus 703.98px before review. Content ends at y=688, dock occupies 688–760, raised upload begins at 762 and BottomBar at 783. The footer remains reachable; no shared shell markup changed.
 - Kero: all 30 screen/state combinations completed, zero hard failures, 0/1700 low text contrast (9 over-image texts excluded), 0/51 low control contrast, 0/177 missing focus, 0/1301 low state contrast, no small targets, JavaScript errors or reduced-motion failures. The unchanged shell location chip accounts for 30 12px warnings; native-field presentation is additionally verified in-browser.
-- Lint, TypeScript, strict OpenSpec and graphify update passed. The first full frontend run passed 1302 tests but timed out one untouched ExamForm scenario at its existing 10s limit; the complete final candidate is being re-run with three workers after stopping browser/server/graph workloads. No unrelated test or timeout configuration was modified.
-- Assets updated by fast-forward on the existing orphan branch, commit d3d5586344ee3041fa721f64e25c6d6915ddc671, 80 images including viewport review comparisons. Source/CI closure remains pending.
+- Lint, TypeScript, strict OpenSpec and graphify update passed. The first full frontend run passed 1302 tests but timed out one untouched ExamForm scenario at its existing 10s limit; the final complete run with three workers passed 148 suites and 1305 tests (638.05s), followed by a successful production build. No unrelated test or timeout configuration was modified.
+- Assets updated by fast-forward on the existing orphan branch, commit d3d5586344ee3041fa721f64e25c6d6915ddc671, 80 images including viewport review comparisons. The Spanish PR body links concept/main/current images, the six viewport pairs and identical-input form pairs, with audit denominators and measurement limitations.
+- Source commit 21be17e passed all six checks in run 47752247324 and PR #223 was MERGEABLE/CLEAN. The first ui-e2e attempt failed an immediate focus-restoration assertion in the unchanged material-upload dialog; one bounded re-run on the same source commit passed. No unrelated code or test was changed. This documentation-only closure is checked again before handoff, with no merge, approval, rebase or force-push.
+- Owned frontend/backend listeners (45280/45281) and the isolated PostgreSQL cluster (55487) were stopped. The pre-existing untracked .atl directory remains untouched. OpenSpec archive remains deferred until after merge.
 
 ### Original verification log
 
