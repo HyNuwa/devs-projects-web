@@ -1,6 +1,10 @@
-import { CalendarDays, Clock, Plus, X } from 'lucide-react';
+'use client';
+
+import { ChevronDown, Plus, X } from 'lucide-react';
+import { useState } from 'react';
 
 import { Button, Input } from '@/components/ui/shadcn';
+import { cn } from '@/components/ui/shadcn/utils';
 
 import { longDayLabel } from './calendar-month';
 
@@ -35,6 +39,86 @@ const FIELDS = [
   { key: 'endTime', label: 'Termina', type: 'time' },
 ] as const satisfies readonly { key: keyof EventDateRow; label: string; type: string }[];
 
+/** The date is a calendar day, never converted through the browser's local timezone. */
+function dateDisplayValue(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return 'Elegí una fecha';
+  const date = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value)
+    return 'Elegí una fecha';
+  return `${longDayLabel(value)} de ${value.slice(0, 4)}`;
+}
+
+/** One real input owns focus, validation and the native picker beneath its readable face. */
+function NativeDateTimeField({
+  describedBy,
+  displayValue,
+  id,
+  invalid,
+  onBlur,
+  onChange,
+  type,
+  value,
+}: {
+  describedBy?: string;
+  displayValue: string;
+  id: string;
+  invalid: boolean;
+  onBlur?: () => void;
+  onChange: (value: string) => void;
+  type: 'date' | 'time';
+  value: string;
+}) {
+  const [nativeFallback, setNativeFallback] = useState(false);
+  return (
+    <div
+      className={cn(
+        'relative min-w-0 rounded-xl border-[1.5px] border-foreground bg-card focus-within:ring-[3px] focus-within:ring-ring',
+        invalid && 'border-destructive',
+      )}
+    >
+      <Input
+        aria-describedby={describedBy}
+        aria-invalid={invalid}
+        className={cn(
+          'peer absolute inset-0 z-10 size-full rounded-xl border-0 bg-card px-3 text-sm text-card-foreground opacity-0 focus-visible:opacity-100 focus-visible:ring-0 disabled:opacity-0',
+          nativeFallback && 'opacity-100 disabled:opacity-50',
+        )}
+        id={id}
+        onBlur={onBlur}
+        onChange={(event) => onChange(event.target.value)}
+        onClick={(event) => {
+          const input = event.currentTarget;
+          input.focus();
+          if (typeof input.showPicker !== 'function') {
+            setNativeFallback(true);
+            return;
+          }
+          try {
+            input.showPicker();
+            event.preventDefault();
+          } catch {
+            setNativeFallback(true);
+          }
+        }}
+        type={type}
+        value={value}
+      />
+      <div
+        aria-hidden="true"
+        className={cn(
+          'pointer-events-none flex min-h-12 items-center gap-3 px-3 py-3 peer-focus-visible:invisible peer-disabled:opacity-50',
+          nativeFallback && 'invisible',
+        )}
+      >
+        <span className="min-w-0 flex-1 text-sm font-bold leading-snug text-card-foreground">
+          {displayValue}
+        </span>
+        <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-link" />
+      </div>
+    </div>
+  );
+}
+
 /**
  * The fechas of an evento (openspec events/publishing «What an evento holds»):
  * 1 to 10, each with a day, a start and an optional end on the Jujuy clock. An
@@ -62,16 +146,6 @@ export function EventDatesField({
 }) {
   const update = (index: number, key: keyof EventDateRow, next: string) =>
     onChange(value.map((row, at) => (at === index ? { ...row, [key]: next } : row)));
-  const openPicker = (id: string) => {
-    const input = document.getElementById(id);
-    if (!(input instanceof HTMLInputElement)) return;
-    input.focus();
-    try {
-      input.showPicker?.();
-    } catch {
-      // Native typing remains available when the browser refuses programmatic pickers.
-    }
-  };
 
   return (
     <div className="grid gap-3">
@@ -129,40 +203,23 @@ export function EventDatesField({
                         <span className="font-bold text-muted-foreground">Opcional</span>
                       ) : null}
                     </div>
-                    <div className="flex min-w-0 items-center gap-2">
-                      <Input
-                        aria-describedby={
-                          [rowErrors[key] && `${id}-error`, hint].filter(Boolean).join(' ') ||
-                          undefined
-                        }
-                        aria-invalid={Boolean(rowErrors[key])}
-                        id={id}
-                        className="min-w-0 flex-1 rounded-xl border-[1.5px] border-foreground bg-card px-3 [&::-webkit-calendar-picker-indicator]:hidden"
-                        onBlur={onBlur}
-                        onChange={(event) => update(index, key, event.target.value)}
-                        type={type}
-                        value={row[key]}
-                      />
-                      <Button
-                        aria-label={`${key === 'date' ? 'Elegir día' : key === 'startTime' ? 'Elegir hora de inicio' : 'Elegir hora de fin'} de la fecha ${number}`}
-                        className="shrink-0"
-                        onClick={() => openPicker(id)}
-                        size="icon"
-                        type="button"
-                        variant="outline"
-                      >
-                        {key === 'date' ? (
-                          <CalendarDays aria-hidden="true" className="size-5 text-link" />
-                        ) : (
-                          <Clock aria-hidden="true" className="size-5 text-link" />
-                        )}
-                      </Button>
-                    </div>
-                    {key === 'date' && row.date ? (
-                      <p className="mt-2 text-sm font-semibold text-secondary-foreground">
-                        {longDayLabel(row.date)}
-                      </p>
-                    ) : null}
+                    <NativeDateTimeField
+                      describedBy={
+                        [rowErrors[key] && `${id}-error`, hint].filter(Boolean).join(' ') ||
+                        undefined
+                      }
+                      displayValue={
+                        key === 'date'
+                          ? dateDisplayValue(row.date)
+                          : row[key] || (key === 'endTime' ? 'Sin hora de fin' : 'Elegí la hora')
+                      }
+                      id={id}
+                      invalid={Boolean(rowErrors[key])}
+                      onBlur={onBlur}
+                      onChange={(next) => update(index, key, next)}
+                      type={type}
+                      value={row[key]}
+                    />
                   </div>
                 );
               })}

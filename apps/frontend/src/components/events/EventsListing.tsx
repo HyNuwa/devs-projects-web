@@ -13,6 +13,7 @@ import { monthTitle } from './calendar-month';
 import { jujuyDateParts } from '@/lib/events-client';
 import { EventFilterBar, EventsHeader, SignInForList } from './EventFilterBar';
 import { FeaturedEvent } from './FeaturedEvent';
+import { EventMobileDock } from './EventMobileDock';
 import { hasListingFilters, listingHref, NO_LISTING_FILTERS } from './listing-filters';
 import { useEventFilters } from './use-event-filters';
 
@@ -140,7 +141,7 @@ export function EventsListing() {
   }
 
   return (
-    <div className="page-container py-8 sm:py-10">
+    <div className="page-container pt-8 pb-24 sm:py-10">
       <EventsHeader />
 
       <EventFilterBar
@@ -240,15 +241,14 @@ export function EventsListing() {
           </section>
         )}
       </div>
-      <Button
-        asChild
-        className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] right-4 z-30 rounded-full shadow-pop sm:hidden"
-      >
-        <Link href="/eventos/nuevo">
-          <Plus aria-hidden="true" className="size-4" />
-          Crear evento
-        </Link>
-      </Button>
+      <EventMobileDock mode="list">
+        <Button asChild className="rounded-full shadow-pop">
+          <Link href="/eventos/nuevo">
+            <Plus aria-hidden="true" className="size-4" />
+            Crear evento
+          </Link>
+        </Button>
+      </EventMobileDock>
     </div>
   );
 }

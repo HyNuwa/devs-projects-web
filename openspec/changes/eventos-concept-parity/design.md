@@ -24,4 +24,12 @@ The shared event form also renders editing; existing edit and validation tests m
 
 ## Verification
 
+### Review correction
+
+Use three balanced real-data tiles and a dedicated sidebar location block. Date and time are separate lines, with no punctuation-only leading separator. Native date/time inputs remain the sole keyboard controls beneath a readable select-like presentation; keyboard editing or a refused/unsupported picker reveals the native input.
+
+Mobile fixed actions need a reserved viewport area, not just document bottom padding. Add an opt-in event dock whose scoped CSS constrains the existing shell containing the header, main and footer to a protected dynamic-viewport scrollport. No shared shell markup changes are needed; only a mounted event dock at its mobile breakpoint activates these rules. Other routes retain their existing layout. The dock reserves the BottomBar's raised upload target as well as its row and safe area. Verify other-route geometry and actual 390x844 top/middle/bottom viewports.
+
+Client navigation resets document scrolling, not this opt-in scrollport. A stable dock mount ref resets the event route's scroll and honors the existing `#event-actions` interest link. It must not reset scrolling when interest state changes. Cover both rules with component regressions and a real-browser list-to-detail transition.
+
 Existing React/Vitest component seams cover listing requests, month navigation, interest, following, publishing and editing. Add deterministic tests before each behavioral addition; run frontend lint, typecheck, unit suite and production build. Use an isolated PostgreSQL 18 cluster and unused app ports for real-data before/after screenshots and kero-audit at 1440x900 and 390x844, including empty/error/signed-out states. Keep the change open until CI is green and the PR is mergeable; never merge it.

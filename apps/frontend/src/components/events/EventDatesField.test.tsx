@@ -1,7 +1,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { EMPTY_EVENT_DATE, type EventDateRow, EventDatesField } from './EventDatesField';
 
@@ -16,14 +16,39 @@ const addButton = () => screen.queryByRole('button', { name: 'Agregar otra fecha
 afterEach(cleanup);
 
 describe('EventDatesField', () => {
+  it('keeps one keyboard stop for each date and time field', async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    for (const label of ['Día', 'Empieza', 'Termina']) {
+      await user.tab();
+      expect(within(fecha(1)).getByLabelText(label)).toHaveFocus();
+    }
+  });
+
+  it('preserves native focus and values when the browser refuses a picker', async () => {
+    const user = userEvent.setup();
+    render(<Harness initial={[{ date: '2026-12-12', startTime: '17:30', endTime: '' }]} />);
+    const input = within(fecha(1)).getByLabelText('Día');
+    const picker = vi.fn(() => {
+      throw new DOMException('Not available', 'NotAllowedError');
+    });
+    Object.defineProperty(input, 'showPicker', { value: picker });
+    await user.click(input);
+    expect(picker).toHaveBeenCalledOnce();
+    expect(input).toHaveFocus();
+    expect(input).toHaveValue('2026-12-12');
+    expect(input).toHaveAttribute('type', 'date');
+  });
+
   it('keeps a labeled native input when programmatic pickers are unavailable', async () => {
     const user = userEvent.setup();
     render(<Harness initial={[{ date: '2026-12-12', startTime: '17:30', endTime: '' }]} />);
-    await user.click(screen.getByRole('button', { name: 'Elegir día de la fecha 1' }));
+    await user.click(within(fecha(1)).getByLabelText('Día'));
     expect(within(fecha(1)).getByLabelText('Día')).toHaveFocus();
     expect(within(fecha(1)).getByLabelText('Día')).toHaveAttribute('type', 'date');
-    expect(screen.getByText('Sábado 12 de diciembre')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Elegir hora de inicio de la fecha 1' }));
+    expect(screen.getByText('Sábado 12 de diciembre de 2026')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Elegir (día|hora)/ })).not.toBeInTheDocument();
+    await user.click(within(fecha(1)).getByLabelText('Empieza'));
     expect(within(fecha(1)).getByLabelText('Empieza')).toHaveFocus();
     expect(within(fecha(1)).getByLabelText('Empieza')).toHaveAttribute('type', 'time');
   });

@@ -40,6 +40,7 @@ import type { EventFecha, EventFicha as Ficha } from '@/types/events';
 import { dayLabel, longDayLabel } from './calendar-month';
 import { TipoPill } from './EventCard';
 import { EventCover } from './EventCover';
+import { EventMobileDock } from './EventMobileDock';
 import { eventModalityLabels } from './event-labels';
 
 type FichaState =
@@ -69,6 +70,15 @@ function fechaLabel({ endsAt, startsAt }: EventFecha) {
   return end.date === start.date
     ? `${label} a ${end.time}`
     : `${label} al ${dayLabel(end.date)} · ${end.time}`;
+}
+
+function fechaTimeLabel({ endsAt, startsAt }: EventFecha) {
+  const start = jujuyDateParts(startsAt);
+  if (!endsAt) return start.time;
+  const end = jujuyDateParts(endsAt);
+  return end.date === start.date
+    ? `${start.time} a ${end.time}`
+    : `${start.time} al ${longDayLabel(end.date).toLowerCase()} a las ${end.time}`;
 }
 
 /** This ficha with its fecha, as a link, a sign-in return path or a share. */
@@ -253,7 +263,7 @@ function FichaActions({ ficha, returnPath }: { ficha: Ficha; returnPath: string 
   return (
     <div className="grid gap-3">
       {offersInterest || (ficha.registrationUrl && !ficha.isPast) ? (
-        <div className="fixed inset-x-0 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-30 grid grid-cols-2 gap-2 border-t-[1.5px] border-foreground bg-card p-3 min-[900px]:static min-[900px]:border-0 min-[900px]:p-0">
+        <EventMobileDock mode="detail" className="grid grid-cols-2 gap-2">
           {offersInterest ? (
             viewer ? (
               <ToggleButton
@@ -278,7 +288,7 @@ function FichaActions({ ficha, returnPath }: { ficha: Ficha; returnPath: string 
               </a>
             </Button>
           ) : null}
-        </div>
+        </EventMobileDock>
       ) : null}
       {ficha.registrationUrl && !ficha.isPast ? (
         <p className="hidden font-sans text-sm text-muted-foreground min-[900px]:block">
@@ -330,6 +340,18 @@ function FichaActions({ ficha, returnPath }: { ficha: Ficha; returnPath: string 
           </p>
         ) : null}
       </div>
+      <section
+        aria-label="Ubicación del evento"
+        className="hidden gap-2 border-t border-line pt-4 min-[900px]:grid"
+      >
+        <h3 className={eyebrow}>Dónde</h3>
+        <p className="text-base font-extrabold">
+          {ficha.place ? `${ficha.faculty.shortName} · ${ficha.place}` : 'Modalidad virtual'}
+        </p>
+        <p className="text-sm text-muted-foreground">
+          {ficha.faculty.name} · {ficha.faculty.universityName}
+        </p>
+      </section>
       {viewer?.isAuthor ? null : (
         <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3">
           <ReportDialog
@@ -392,7 +414,7 @@ function FichaContent({ dateId, ficha }: { dateId?: string; ficha: Ficha }) {
   const lastWord = words.pop();
 
   return (
-    <section className="page-container grid gap-6 pb-36 pt-0 sm:pt-8 min-[900px]:pb-12">
+    <section className="page-container grid gap-6 pb-12 pt-0 sm:pt-8">
       <div className="hidden sm:block">
         <Breadcrumb items={[{ href: '/eventos', label: 'Eventos' }, { label: ficha.title }]} />
       </div>
@@ -430,14 +452,25 @@ function FichaContent({ dateId, ficha }: { dateId?: string; ficha: Ficha }) {
             </h2>
             {shownFecha ? (
               <p className="text-balance font-sans text-2xl font-extrabold leading-tight tracking-[-0.04em]">
-                <time dateTime={shownFecha.startsAt}>{fechaLabel(shownFecha)}</time>
+                <time dateTime={shownFecha.startsAt}>
+                  <span className="block">
+                    {longDayLabel(jujuyDateParts(shownFecha.startsAt).date)}
+                  </span>{' '}
+                  <span className="mt-1 block text-xl">{fechaTimeLabel(shownFecha)}</span>
+                </time>
               </p>
             ) : null}
           </section>
           <FichaActions ficha={ficha} returnPath={returnPath} />
         </section>
         <article className="grid min-w-0 gap-7 min-[900px]:col-start-1">
-          <div className="hidden grid-cols-2 gap-3 min-[900px]:grid" aria-label="Datos del evento">
+          <div
+            className={cn(
+              'hidden gap-3 min-[900px]:grid',
+              shownFecha ? 'grid-cols-3' : 'grid-cols-2',
+            )}
+            aria-label="Datos del evento"
+          >
             <div className="flex gap-3 rounded-xl border border-line bg-card/60 p-4">
               <Video aria-hidden="true" className="size-5 shrink-0 text-link" />
               <div>
@@ -455,11 +488,13 @@ function FichaContent({ dateId, ficha }: { dateId?: string; ficha: Ficha }) {
               </div>
             </div>
             {shownFecha ? (
-              <div className="col-span-2 flex gap-3 rounded-xl border border-line bg-card/60 p-4">
+              <div className="flex gap-3 rounded-xl border border-line bg-card/60 p-4">
                 <Clock aria-hidden="true" className="size-5 shrink-0 text-link" />
                 <div>
                   <p className="text-sm font-bold">Horario</p>
-                  <p className="mt-1 text-sm text-secondary-foreground">{fechaLabel(shownFecha)}</p>
+                  <p className="mt-1 text-sm text-secondary-foreground">
+                    {fechaTimeLabel(shownFecha)}
+                  </p>
                 </div>
               </div>
             ) : null}
