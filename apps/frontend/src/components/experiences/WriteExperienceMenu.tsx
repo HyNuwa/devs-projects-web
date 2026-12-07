@@ -26,9 +26,16 @@ export function WriteExperienceMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button>
+        <Button aria-label={label}>
           <PenLine aria-hidden="true" />
-          {label}
+          {label === 'Escribir experiencia' ? (
+            <>
+              <span className="lg:hidden">Escribir</span>
+              <span className="hidden lg:inline">{label}</span>
+            </>
+          ) : (
+            label
+          )}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" aria-label="Escribir experiencia">

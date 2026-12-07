@@ -61,7 +61,12 @@ describe('SubjectSummary', () => {
   });
 
   it('breaks down the result with API percents, each with its count', () => {
-    render(<SubjectSummary summary={fixture} />);
+    const { container } = render(<SubjectSummary summary={fixture} />);
+
+    const segments = container.querySelector('[data-outcome-segments]');
+    expect(segments).toBeInTheDocument();
+    expect(segments?.children).toHaveLength(3);
+    expect((segments?.children[0] as HTMLElement).style.width).toBe('38%');
 
     const cursada = screen.getByRole('heading', { name: 'Cómo terminó la cursada' });
     expect(cursada).toBeInTheDocument();

@@ -44,9 +44,11 @@ export function formatCommunityDate(value: string) {
 export function CommunityFactList({
   className,
   facts,
+  tiles = false,
 }: {
   className?: string;
   facts: FactEntries;
+  tiles?: boolean;
 }) {
   const knownFacts = facts.filter(([, value]) => value);
 
@@ -55,11 +57,32 @@ export function CommunityFactList({
   }
 
   return (
-    <dl className={cn('mt-5 flex flex-wrap gap-2', className)}>
+    <dl
+      className={cn(
+        'mt-5 gap-2',
+        tiles ? 'grid grid-cols-2 lg:grid-cols-3' : 'flex flex-wrap',
+        className,
+      )}
+    >
       {knownFacts.map(([label, value]) => (
-        <div className="rounded-full border border-border bg-secondary px-3 py-1.5" key={label}>
-          <dt className="sr-only">{label}</dt>
-          <dd className="font-sans text-xs font-bold leading-tight text-secondary-foreground">
+        <div
+          className={
+            tiles
+              ? 'min-w-0 rounded-xl border border-line bg-background p-3'
+              : 'rounded-md bg-muted px-3 py-1.5'
+          }
+          key={label}
+        >
+          <dt
+            className={
+              tiles
+                ? 'mb-1 text-xs font-bold uppercase tracking-wide text-muted-foreground'
+                : 'sr-only'
+            }
+          >
+            {label}
+          </dt>
+          <dd className="font-sans text-sm font-bold leading-snug text-secondary-foreground">
             {value}
           </dd>
         </div>

@@ -36,7 +36,7 @@ export function PublicationSection({
   const anonymousId = `${anonymousField.name}-switch`;
   return (
     <>
-      <FormSection number={number} title="Publicación">
+      <FormSection className="max-lg:contents" number={number} title="Publicación">
         <label
           className={cn(
             'flex items-start gap-3.5 rounded-xl border-[1.5px] border-foreground bg-secondary px-4 py-3.5',
@@ -90,26 +90,25 @@ export function PublicationSection({
           </Link>
           , moderación puede retirarla.
         </p>
+        <div
+          className="sticky bottom-0 z-30 mt-4 flex items-center justify-end gap-3 rounded-xl border-[1.5px] border-foreground bg-card p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:static lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0"
+          data-publish-bar=""
+        >
+          <Button asChild className="hidden sm:inline-flex" variant="outline">
+            <Link href={cancelHref} onClick={onCancel}>
+              Cancelar
+            </Link>
+          </Button>
+          <Button className="w-full sm:w-auto" disabled={isSubmitting} type="submit">
+            {isSubmitting ? (
+              <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+            ) : (
+              <Check aria-hidden="true" className="size-4" />
+            )}
+            {isSubmitting ? 'Guardando…' : submitLabel}
+          </Button>
+        </div>
       </FormSection>
-
-      <div
-        className="sticky bottom-0 z-30 flex items-center justify-end gap-3 border-t-[1.5px] border-foreground bg-card px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:static lg:border-t-0 lg:bg-transparent lg:p-0"
-        data-publish-bar=""
-      >
-        <Button asChild className="hidden sm:inline-flex" variant="outline">
-          <Link href={cancelHref} onClick={onCancel}>
-            Cancelar
-          </Link>
-        </Button>
-        <Button className="w-full sm:w-auto" disabled={isSubmitting} type="submit">
-          {isSubmitting ? (
-            <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
-          ) : (
-            <Check aria-hidden="true" className="size-4" />
-          )}
-          {isSubmitting ? 'Guardando…' : submitLabel}
-        </Button>
-      </div>
     </>
   );
 }

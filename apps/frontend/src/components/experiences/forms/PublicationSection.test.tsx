@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useForm } from 'react-hook-form';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -75,6 +75,12 @@ describe('PublicationSection', () => {
     const user = userEvent.setup();
     const onCancel = vi.fn();
     render(<Harness onCancel={onCancel} />);
+
+    expect(
+      within(screen.getByRole('region', { name: 'Publicación' })).getByRole('button', {
+        name: 'Publicar reseña',
+      }),
+    ).toBeInTheDocument();
 
     expect(screen.getByRole('button', { name: 'Publicar reseña' })).toHaveAttribute(
       'type',

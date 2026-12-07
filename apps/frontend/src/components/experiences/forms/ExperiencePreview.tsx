@@ -2,6 +2,7 @@ import { Eye } from 'lucide-react';
 import { useId } from 'react';
 
 import { AnonymousMark } from '@/components/experiences/AnonymousMark';
+import { WritingTips } from '@/components/experiences/forms/WritingTips';
 import {
   CommunityFactList,
   type CourseReviewFactValues,
@@ -104,6 +105,7 @@ export function ExperiencePreview(props: ExperiencePreviewProps) {
           {comment ? comment : 'Tu relato aparece acá.'}
         </p>
       </article>
+      <WritingTips kind={kind} />
     </aside>
   );
 }

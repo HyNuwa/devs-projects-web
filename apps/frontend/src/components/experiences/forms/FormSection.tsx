@@ -7,11 +7,11 @@ export type Requirement = 'required' | 'optional';
 /** «Obligatorio» / «Opcional», as the canvas tags every field and optional section. */
 export function RequirementTag({ requirement }: { requirement: Requirement }) {
   return requirement === 'required' ? (
-    <span className="font-sans text-[0.6875rem] font-extrabold uppercase tracking-[0.04em] text-destructive-ink">
+    <span className="font-sans text-xs font-extrabold uppercase tracking-[0.04em] text-destructive-ink">
       Obligatorio
     </span>
   ) : (
-    <span className="font-sans text-[0.6875rem] font-bold text-muted-foreground">Opcional</span>
+    <span className="font-sans text-xs font-bold text-muted-foreground">Opcional</span>
   );
 }
 

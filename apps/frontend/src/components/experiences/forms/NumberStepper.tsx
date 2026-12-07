@@ -45,7 +45,7 @@ export function NumberStepper({
   const current = value ?? null;
   const clamp = (next: number) => Math.min(max, Math.max(min, next));
   const buttonClass =
-    'grid h-10 w-9 place-items-center text-card-foreground hover:bg-muted disabled:text-muted-foreground disabled:hover:bg-transparent focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none';
+    'grid h-11 w-11 place-items-center text-card-foreground hover:bg-muted disabled:text-muted-foreground disabled:hover:bg-transparent focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none';
   const decrease = () => {
     if (current === null) return onChange(start ?? min);
     if (clearBelowMin && current <= min) return onChange(null);
@@ -68,7 +68,7 @@ export function NumberStepper({
           <output
             aria-describedby={describedBy}
             aria-live="polite"
-            className="flex h-10 min-w-20 items-center justify-center px-2 font-sans text-[0.95rem] font-extrabold whitespace-nowrap text-card-foreground"
+            className="flex h-11 min-w-20 items-center justify-center px-2 font-sans text-[0.95rem] font-extrabold whitespace-nowrap text-card-foreground"
             id={id}
           >
             {current === null ? '—' : formatValue(current)}
@@ -77,7 +77,7 @@ export function NumberStepper({
           <input
             aria-describedby={describedBy}
             aria-invalid={invalid}
-            className="h-10 w-14 [appearance:textfield] bg-transparent text-center font-sans text-[1.0625rem] font-extrabold text-card-foreground outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+            className="h-11 w-14 border-x-[1.5px] border-foreground [appearance:textfield] bg-card text-center font-sans text-[1.0625rem] font-extrabold text-card-foreground outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             id={id}
             inputMode="numeric"
             onBlur={onBlur}

@@ -12,6 +12,7 @@ import {
   SameContextSection,
   SubjectAccordingSection,
 } from '@/components/experiences/DetailExperiencePanels';
+import { YourTurn } from '@/components/experiences/YourTurn';
 import { WriteExperienceMenu } from '@/components/experiences/WriteExperienceMenu';
 import {
   CommunityFactList,
@@ -56,6 +57,7 @@ function DetailFacts({ detail, kind }: { detail: CommunityDetail; kind: Communit
     const review = detail as DiscoveryCourseReviewDetail;
     return (
       <CommunityFactList
+        tiles
         facts={courseReviewFacts({
           ...review,
           professorName: review.professor?.name ?? review.professorName,
@@ -68,6 +70,7 @@ function DetailFacts({ detail, kind }: { detail: CommunityDetail; kind: Communit
   return (
     <>
       <CommunityFactList
+        tiles
         facts={examExperienceFacts({
           ...experience,
           examinerName: experience.professor?.name ?? experience.examinerName,
@@ -102,12 +105,10 @@ function usePublishedNotice() {
 }
 
 function DetailActions({
-  code,
   id,
   kind,
   title,
 }: {
-  code: string | null;
   id: string;
   kind: CommunityDetailKind;
   title: string;
@@ -142,10 +143,7 @@ function DetailActions({
   };
 
   return (
-    <aside className="grid content-start gap-3 border border-border bg-card p-4 min-[820px]:sticky min-[820px]:top-24">
-      <p className="font-sans text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground">
-        Acciones
-      </p>
+    <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-4">
       <Button onClick={share} variant="outline">
         <Share2 aria-hidden="true" className="size-4" strokeWidth={1.8} />
         Compartir
@@ -156,17 +154,10 @@ function DetailActions({
         targetId={id}
         targetType={kind === 'course-review' ? 'COURSE_REVIEW' : 'EXAM_EXPERIENCE'}
       />
-      {code ? (
-        <WriteExperienceMenu code={code} />
-      ) : (
-        <Button asChild variant="outline">
-          <Link href="/experiencias/escribir">Escribir experiencia</Link>
-        </Button>
-      )}
       <p aria-live="polite" className="min-h-5 font-sans text-sm text-muted-foreground">
         {shareFeedback ?? reportFeedback}
       </p>
-    </aside>
+    </div>
   );
 }
 
@@ -176,7 +167,7 @@ function UnavailableDetail({ id, kind }: { id: string; kind: CommunityDetailKind
 
   return (
     <section className="mx-auto grid w-full max-w-3xl gap-5 px-3 py-12 sm:px-6 sm:py-16">
-      <div className="border border-border bg-card p-6 text-center sm:p-8">
+      <div className="rounded-2xl border-[1.5px] border-foreground bg-card p-6 text-center sm:p-8">
         <h1 className="font-sans text-3xl font-bold text-card-foreground">
           Esta publicación no está disponible
         </h1>
@@ -233,8 +224,8 @@ function CommunityDetailContent({
         </span>
       </nav>
 
-      <div className="grid gap-6 min-[820px]:grid-cols-[minmax(0,1fr)_16rem] min-[820px]:items-start">
-        <article className="min-w-0 border border-border bg-card p-5 sm:p-8">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_23.75rem] lg:items-start">
+        <article className="min-w-0 rounded-2xl border-[1.5px] border-foreground bg-card p-5 shadow-pop-lg sm:p-8">
           {published ? (
             <div
               aria-label="Publicada"
@@ -245,26 +236,7 @@ function CommunityDetailContent({
               Publicada
             </div>
           ) : null}
-          <div className="flex flex-wrap items-start justify-between gap-5">
-            <div className="min-w-0">
-              <p className="font-sans text-xs font-bold uppercase tracking-[0.08em] text-primary">
-                {sectionLabel}
-              </p>
-              <h1 className="mt-2 font-sans text-4xl font-bold leading-[0.95] text-card-foreground sm:text-5xl">
-                {detail.subject.name}
-              </h1>
-              <Link
-                className="mt-4 inline-flex min-h-11 items-center gap-2 font-sans text-sm font-bold text-primary underline-offset-4 hover:underline focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                href={detail.subject.href}
-              >
-                <GraduationCap aria-hidden="true" className="size-4" strokeWidth={1.8} />
-                Ver materia
-              </Link>
-            </div>
-            {review ? <StarRecommendation value={review.recommendation} /> : null}
-          </div>
-
-          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-border py-4 font-sans text-sm text-secondary-foreground">
+          <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 py-0 font-sans text-sm text-secondary-foreground">
             <span className="inline-flex items-center gap-2">
               {detail.author.id ? (
                 // eslint-disable-next-line @next/next/no-img-element -- 32px avatar from an arbitrary host or /avatars
@@ -297,17 +269,36 @@ function CommunityDetailContent({
             {edited ? <Chip tone="neutral">Editada · {edited}</Chip> : null}
           </div>
 
+          <div className="flex flex-wrap items-start justify-between gap-5">
+            <div className="min-w-0">
+              <p className="font-sans text-xs font-bold uppercase tracking-[0.08em] text-primary">
+                {sectionLabel}
+              </p>
+              <h1 className="mt-2 font-sans text-4xl font-extrabold tracking-[-0.04em] leading-[1.02] text-card-foreground sm:text-5xl">
+                {detail.subject.name}
+                <span aria-hidden="true" className="text-orange">
+                  .
+                </span>
+              </h1>
+              <Link
+                className="mt-4 inline-flex min-h-11 items-center gap-2 font-sans text-sm font-bold text-primary underline-offset-4 hover:underline focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                href={detail.subject.href}
+              >
+                <GraduationCap aria-hidden="true" className="size-4" strokeWidth={1.8} />
+                Ver materia
+              </Link>
+            </div>
+            {review ? <StarRecommendation value={review.recommendation} /> : null}
+          </div>
+
           <DetailFacts detail={detail} kind={kind} />
 
           <section aria-labelledby="community-narrative" className="mt-8 max-w-[75ch]">
-            <h2
-              className="font-sans text-2xl font-bold text-card-foreground"
-              id="community-narrative"
-            >
+            <h2 className="sr-only" id="community-narrative">
               Relato completo
             </h2>
             {detail.comment ? (
-              <p className="mt-4 whitespace-pre-wrap font-sans text-lg leading-relaxed text-foreground">
+              <p className="mt-4 whitespace-pre-wrap font-sans text-base leading-[1.8] text-foreground">
                 {detail.comment}
               </p>
             ) : (
@@ -316,16 +307,26 @@ function CommunityDetailContent({
               </p>
             )}
           </section>
+          <DetailActions id={id} kind={kind} title={title} />
         </article>
 
         <div className="grid content-start gap-4">
-          <DetailActions code={detail.subject.code} id={id} kind={kind} title={title} />
           {detail.subject.code ? (
             <SubjectAccordingSection code={detail.subject.code} kind={sharedKind} />
           ) : null}
+          <SameContextSection code={detail.subject.code} id={id} kind={sharedKind} />
+          <YourTurn
+            action={
+              detail.subject.code ? <WriteExperienceMenu code={detail.subject.code} /> : undefined
+            }
+            href={
+              detail.subject.code
+                ? `/materias/${encodeURIComponent(detail.subject.code)}/${isReview ? 'resenar' : 'final'}`
+                : '/experiencias/escribir'
+            }
+          />
         </div>
       </div>
-      <SameContextSection code={detail.subject.code} id={id} kind={sharedKind} />
       <CommunityEntryManagement id={id} kind={kind} subjectHref={detail.subject.href} />
     </section>
   );
@@ -388,7 +389,7 @@ export function CommunityDetailPage({
       <section className="mx-auto grid w-full max-w-3xl gap-5 px-3 py-12 sm:px-6 sm:py-16">
         <div
           aria-live="assertive"
-          className="border border-destructive bg-card p-6 text-center"
+          className="rounded-2xl border-[1.5px] border-destructive bg-card p-6 text-center"
           role="alert"
         >
           <h1 className="font-sans text-3xl font-bold text-card-foreground">

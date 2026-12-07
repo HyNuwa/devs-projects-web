@@ -3,12 +3,19 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useMemo } from 'react';
-import { ChevronRight, FolderOpen } from 'lucide-react';
+import { FolderOpen } from 'lucide-react';
 
 import { ExperienceTabs } from '@/components/experiences/ExperienceTabs';
 import { SubjectSummary } from '@/components/experiences/SubjectSummary';
 import { WriteExperienceMenu } from '@/components/experiences/WriteExperienceMenu';
-import { Button, EmptyState, ErrorState, LoadingState } from '@/components/ui/shadcn';
+import {
+  Breadcrumb,
+  Button,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  PageTitle,
+} from '@/components/ui/shadcn';
 import { parseSubjectExperiencesState } from '@/lib/subject-experiences-state';
 import { placementEyebrow, trailPlacement } from '@/lib/subject-context';
 import { useSubjectExperiencesSummary } from '@/lib/use-subject-experiences-summary';
@@ -37,50 +44,44 @@ export function SubjectExperiencesPage({ code, subject }: { code: string; subjec
 
   return (
     <div className="page-container pb-12 pt-6">
-      <nav
-        aria-label="Ruta"
-        className="flex flex-wrap items-center gap-1.5 font-sans text-sm font-semibold text-muted-foreground"
-      >
-        <Link className="text-primary underline-offset-4 hover:underline" href="/experiencias">
-          Experiencias
-        </Link>
-        {career ? (
-          <>
-            <ChevronRight aria-hidden="true" className="size-3.5" />
-            <span>{career.name}</span>
-          </>
-        ) : null}
-        <ChevronRight aria-hidden="true" className="size-3.5" />
-        <span aria-current="page" className="text-foreground">
-          {subject.name}
-        </span>
-      </nav>
-
-      <header className="mt-5 flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
+      <div className="hidden lg:block">
+        <Breadcrumb
+          items={[
+            { href: '/experiencias', label: 'Experiencias' },
+            ...(career ? [{ label: career.name }] : []),
+            { label: subject.name },
+          ]}
+        />
+      </div>
+      <header className="mt-5 flex items-end justify-between gap-3 lg:mt-6 lg:flex-wrap lg:gap-6">
+        <div className="min-w-0 flex-1">
           {eyebrow ? (
-            <p className="font-sans text-xs font-extrabold uppercase tracking-[0.18em] text-primary">
-              {`Experiencias · ${eyebrow}`}
-            </p>
+            <p className="truncate text-xs font-extrabold uppercase tracking-[0.12em] text-primary lg:text-sm">{`Experiencias · ${eyebrow}`}</p>
           ) : null}
-          <h1 className="mt-1 max-w-[22ch] font-sans text-[clamp(2.5rem,5vw,4.375rem)] font-extrabold leading-[0.96] tracking-[-0.03em] text-foreground">
-            {subject.name}
-          </h1>
-          <div className="mt-3">
-            <Button asChild variant="outline">
-              <Link href={`/materias/${encodeURIComponent(code)}`}>
-                <FolderOpen aria-hidden="true" />
-                Ver recursos de la materia
-              </Link>
-            </Button>
-          </div>
+          <PageTitle
+            lead={subject.name.split(' ')[0]}
+            accent={subject.name.split(' ').slice(1).join(' ')}
+            breakBeforeAccent
+            className="mt-3 text-[clamp(2.5rem,5vw,4.375rem)] leading-[0.96] sm:text-[clamp(2.5rem,5vw,4.375rem)]"
+          />
         </div>
-        <div className="shrink-0">
-          <WriteExperienceMenu code={code} />
+        <div className="flex shrink-0 items-center gap-3">
+          <Button asChild variant="outline">
+            <Link
+              aria-label="Ver recursos de la materia"
+              href={`/materias/${encodeURIComponent(code)}`}
+            >
+              <FolderOpen aria-hidden="true" />
+              <span className="hidden lg:block">Ver recursos de la materia</span>
+            </Link>
+          </Button>
+          <div className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] right-4 z-30 rounded-xl shadow-pop lg:static lg:shadow-none">
+            <WriteExperienceMenu code={code} />
+          </div>
         </div>
       </header>
 
-      <div className="mt-8 grid gap-8">
+      <div className="mt-5 grid gap-5 lg:mt-8 lg:gap-8">
         {summary.status === 'loading' ? (
           <LoadingState description="Cargando el resumen de la materia." />
         ) : summary.status === 'error' ? (

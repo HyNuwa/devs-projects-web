@@ -107,7 +107,7 @@ export function TopicsInput({
               <span className="min-w-0 break-words">{topic}</span>
               <button
                 aria-label={`Quitar ${topic}`}
-                className="grid size-6 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
+                className="grid size-11 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
                 onClick={() => remove(topic)}
                 type="button"
               >
@@ -119,7 +119,7 @@ export function TopicsInput({
         <input
           aria-describedby={inputDescription || undefined}
           aria-label="Agregar un tema"
-          className="min-h-8 min-w-[12rem] flex-1 bg-transparent font-sans text-sm text-foreground outline-none placeholder:text-muted-foreground"
+          className="min-h-11 min-w-[12rem] flex-1 rounded-md border-[1.5px] border-foreground bg-card px-2 font-sans text-sm text-foreground outline-none placeholder:text-muted-foreground"
           id={id}
           maxLength={MAX_TOPIC_LENGTH * 2}
           onChange={(event) => {
@@ -161,7 +161,7 @@ export function TopicsInput({
           {available.map((topic) => (
             <button
               aria-label={`Agregar ${topic}`}
-              className="inline-flex min-h-8 items-center gap-1 rounded-lg border-[1.5px] border-dashed border-border bg-card px-2.5 font-sans text-[0.8125rem] font-bold text-secondary-foreground hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
+              className="inline-flex min-h-11 items-center gap-1 rounded-lg border-[1.5px] border-dashed border-border bg-card px-2.5 font-sans text-[0.8125rem] font-bold text-secondary-foreground hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
               key={topic}
               onClick={() => {
                 add(topic);

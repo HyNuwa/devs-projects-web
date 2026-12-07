@@ -66,7 +66,7 @@ export function SameContextPanel(props: SameContextPanelProps) {
       )}
       {props.code ? (
         <Link
-          className="mt-4 inline-flex font-sans text-sm font-bold text-primary underline-offset-4 hover:underline"
+          className="mt-4 inline-flex min-h-11 items-center font-sans text-sm font-bold text-primary underline-offset-4 hover:underline"
           href={`/experiencias/${encodeURIComponent(props.code)}`}
         >
           Ver todas las experiencias

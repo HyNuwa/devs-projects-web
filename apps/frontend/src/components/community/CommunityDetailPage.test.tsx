@@ -352,6 +352,10 @@ describe('CommunityDetailPage', () => {
     const user = userEvent.setup();
     render(<CommunityDetailPage id="review-1" kind="course-review" />);
     await screen.findByText(reviewComment);
+    expect(screen.queryByText('Acciones')).not.toBeInTheDocument();
+    const article = screen.getByRole('article');
+    expect(within(article).getByText('Año de cursada').tagName).toBe('DT');
+    expect(within(article).getByRole('button', { name: 'Compartir' })).toBeInTheDocument();
 
     await user.click(await screen.findByRole('button', { name: /escribir/i }));
     expect(await screen.findByRole('menuitem', { name: 'Reseña de cursada' })).toHaveAttribute(
