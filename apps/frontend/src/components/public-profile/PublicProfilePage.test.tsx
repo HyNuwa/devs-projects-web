@@ -10,6 +10,11 @@ import {
 } from '@/lib/profile-client';
 
 import { PublicProfilePage } from './PublicProfilePage';
+const viewer = vi.hoisted(() => ({ username: null as string | null }));
+vi.mock('@/stores/authStore', () => ({
+  useAuthStore: (select: (state: unknown) => unknown) =>
+    select({ user: viewer.username ? { username: viewer.username } : null }),
+}));
 
 vi.mock('@/lib/profile-client', () => ({
   getPublicProfile: vi.fn(),
@@ -37,6 +42,7 @@ const item = (type: ContributionItem['type'], id: string, title: string): Contri
   createdAt: '2026-05-01T00:00:00.000Z',
   fileType: type === 'MATERIAL' ? 'pdf' : null,
   academicYear: type === 'MATERIAL' ? 2025 : null,
+  resourceType: type === 'MATERIAL' ? 'RESUMEN' : null,
 });
 
 function profile(overrides: Partial<PublicProfile> = {}): PublicProfile {
@@ -85,6 +91,29 @@ afterEach(() => {
 });
 
 describe('PublicProfilePage (/usuarios/[username])', () => {
+  it('composes a credential with in-card statistics and an owner-only preview bar', async () => {
+    viewer.username = 'vale';
+    render(<PublicProfilePage username="vale" />);
+    const credential = await screen.findByRole('region', { name: 'Credencial DevsProject' });
+    expect(credential.querySelectorAll('dt')).toHaveLength(4);
+    expect(within(credential).getByText('Aportes cargados')).toBeInTheDocument();
+    expect(screen.getByText('Así ven tu perfil los demás.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Editar perfil' })).toHaveAttribute(
+      'href',
+      '/mi-espacio/configuracion',
+    );
+    expect(within(credential).getByText(/@vale · Miembro desde/)).toBeInTheDocument();
+  });
+  it('keeps the owner bar private and renders real type chips and counted tabs', async () => {
+    render(<PublicProfilePage username="vale" />);
+    const list = await screen.findByRole('region', { name: 'Aportes' });
+    await within(list).findByRole('button', { name: /Resumen de Álgebra/ });
+    expect(screen.queryByText('Así ven tu perfil los demás.')).not.toBeInTheDocument();
+    expect(within(list).getByRole('button', { name: 'Materiales 1' })).toBeInTheDocument();
+    expect(within(list).getByRole('button', { name: 'Experiencias 1' })).toBeInTheDocument();
+    expect(within(list).getByText('Resumen')).toHaveClass('bg-pastel-lime');
+    expect(within(list).getAllByText('Ver').length).toBeGreaterThan(0);
+  });
   it('filters loaded public cards and scopes statistics instead of inventing totals', async () => {
     const user = userEvent.setup();
     render(<PublicProfilePage username="vale" />);
@@ -98,6 +127,7 @@ describe('PublicProfilePage (/usuarios/[username])', () => {
     expect(screen.getAllByText(/Entre los aportes cargados/)[0]).toBeInTheDocument();
   });
   beforeEach(() => {
+    viewer.username = null;
     reducedMotion(false);
     vi.mocked(getPublicProfile).mockReset().mockResolvedValue(profile());
     vi.mocked(getProfileContributions)
@@ -122,7 +152,7 @@ describe('PublicProfilePage (/usuarios/[username])', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Vale' })).toBeInTheDocument();
     expect(screen.getByText('Nv. 5 · Siete vidas')).toBeInTheDocument();
-    expect(screen.getByText('Miembro desde marzo de 2026')).toBeInTheDocument();
+    expect(screen.getByText('@vale · Miembro desde marzo de 2026')).toBeInTheDocument();
     expect(screen.getByText('Salvavidas', { selector: '[data-title]' })).toBeInTheDocument();
     const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
     expect(headings).toEqual([

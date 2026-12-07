@@ -7,7 +7,12 @@ import type { PrismaService } from '../src/prisma/prisma.service';
 import { createE2eApp, createSubject, createUser } from './support/e2e-app';
 
 type Page = {
-  items: { type: string; id: string; title: string }[];
+  items: {
+    type: string;
+    id: string;
+    title: string;
+    resourceType?: string | null;
+  }[];
   page: number;
   hasMore: boolean;
 };
@@ -106,6 +111,12 @@ describe('public profile contributions (e2e)', () => {
       'MATERIAL',
     ]);
     expect(body.hasMore).toBe(false);
+    expect(
+      body.items.find((item) => item.type === 'MATERIAL')?.resourceType,
+    ).toBe('APUNTE');
+    expect(
+      body.items.find((item) => item.type === 'COURSE_REVIEW')?.resourceType,
+    ).toBeNull();
   });
 
   it('pages by 20, so 25 contributions leave the 5 oldest on page 2', async () => {

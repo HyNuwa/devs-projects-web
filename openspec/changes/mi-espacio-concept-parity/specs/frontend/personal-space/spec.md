@@ -8,7 +8,7 @@ The frontend SHALL provide settings, progress and contributions pages using only
 - **THEN** they can edit their existing account details and access public appearance, studies and requests without scrolling through unrelated sections
 
 ### Requirement: Private contributions overview
-The frontend SHALL provide `/mi-espacio/aportes` with contribution cards, type and status filters, counts derived from the submissions response, and contextual side panels derived from the same response. Existing reasons, resubmission, appeal and management actions SHALL remain available. Publishing SHALL NOT be labelled approval.
+The frontend SHALL provide `/mi-espacio/aportes` with type tabs, per-status count tiles, and rows with type icon, subject/date, explicit available actions and moderation reasons; all counts derive from the submissions response, and contextual side panels derived from the same response. Existing reasons, resubmission, appeal and management actions SHALL remain available. Publishing SHALL NOT be labelled approval.
 
 #### Scenario: Student filters contributions
 - **WHEN** the student selects a status or content type

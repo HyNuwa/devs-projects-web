@@ -17,3 +17,11 @@ Recompose each surface at 1440 and 390 pixels, using cream, navy outlines, blue 
 ## Risks / Trade-offs
 
 Scoped public counts are less comprehensive than aggregate backend totals but honest and avoid expanding the public API or exposing private activity. Browser evidence uses a disposable PostgreSQL 18 cluster on a new port; never the existing local instance. No helper workers are launched per dispatch instruction, including for verification.
+
+## PR review composition
+
+The public header is one credential card: optional banner contained inside it, avatar/level chip, identity and bio, and compact 2x2 statistics. Only the owner sees the preview/edit/share bar. Mobile uses a 72px avatar in the grid, never a negative-margin overlap. Faculty is omitted because the existing public API supplies no faculty field; no declared study data is consulted.
+
+Existing material resourceType is forwarded as optional additive metadata by the public contribution/pinned-item and private submission read models. This reuses the established materialTypeStyle and resourceTypeLabel instead of guessing type from a title or issuing per-card requests. Publication/anonymity/ownership filters remain unchanged. Private rows show only real available actions: public Ver, existing event/classified edits, rejected-item resubmission and eligible appeals; no new material-edit or cancellation capability is invented.
+
+Before evidence comes from an isolated archive of origin/main, not a mixed worktree with only the menu swapped. The main baseline runs on its own frontend port against the same disposable fixture API.

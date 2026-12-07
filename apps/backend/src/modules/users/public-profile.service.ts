@@ -87,25 +87,26 @@ export class PublicProfileService {
         subjectName: string;
         createdAt: Date;
         fileType: string | null;
+        resourceType: string | null;
         academicYear: number | null;
       }[]
     >(Prisma.sql`
       SELECT * FROM (
         SELECT 'MATERIAL' AS "type", m."id", m."title", s."code" AS "subjectCode",
                s."name" AS "subjectName", m."created_at" AS "createdAt",
-               m."file_type" AS "fileType", m."academic_year" AS "academicYear"
+               m."file_type" AS "fileType", m."academic_year" AS "academicYear", m."resource_type"::text AS "resourceType"
         FROM "materials" m JOIN "subjects" s ON s."id" = m."subject_id"
         WHERE m."author_id" = ${user.id}::uuid
           AND m."publication_status" = 'PUBLISHED' AND m."is_deleted" = false
         UNION ALL
         SELECT 'COURSE_REVIEW', r."id", s."name", s."code", s."name", r."created_at",
-               NULL, NULL
+               NULL, NULL, NULL
         FROM "course_reviews" r JOIN "subjects" s ON s."id" = r."subject_id"
         WHERE r."user_id" = ${user.id}::uuid
           AND r."publication_status" = 'PUBLISHED' AND r."is_anonymous" = false
         UNION ALL
         SELECT 'EXAM_EXPERIENCE', e."id", s."name", s."code", s."name", e."created_at",
-               NULL, NULL
+               NULL, NULL, NULL
         FROM "exam_experiences" e JOIN "subjects" s ON s."id" = e."subject_id"
         WHERE e."user_id" = ${user.id}::uuid
           AND e."publication_status" = 'PUBLISHED' AND e."is_anonymous" = false
@@ -121,6 +122,7 @@ export class PublicProfileService {
         subject: { code: row.subjectCode, name: row.subjectName },
         createdAt: row.createdAt,
         fileType: row.fileType,
+        resourceType: row.resourceType,
         academicYear: row.academicYear,
       }));
     return { items, page, hasMore: rows.length > CONTRIBUTIONS_PAGE_SIZE };

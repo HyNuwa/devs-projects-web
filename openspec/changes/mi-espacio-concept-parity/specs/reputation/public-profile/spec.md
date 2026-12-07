@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Public profile page
-The system SHALL serve a perfil público at `/usuarios/<username>` that anyone can open without signing in. It SHALL show a header with the banner, the avatar with its frame, the display name or username, the título, the nivel as «Nv. N · Nombre» and «Miembro desde» with month and year. Below the header it SHALL show the aportes fijados above the contributions in the main column, with insignias destacadas, every public insignia with grado and edición, and the subject summary in the secondary column. Narrow screens SHALL stack the columns without losing content. A username that does not exist SHALL show a not-found page. The page SHALL apply the account's background, accent color and theme.
+The system SHALL serve a perfil público at `/usuarios/<username>` that anyone can open without signing in. It SHALL show a header with the banner, the avatar with its frame, the display name or username, the título, the nivel as «Nv. N · Nombre» and «Miembro desde» with month and year. The header SHALL be one credential card containing identity, bio, compact avatar with level chip and a compact 2x2 grid of loaded-contribution statistics; an optional banner remains inside the credential. Only its owner SHALL see the preview/edit/share bar above it. Mobile avatars SHALL not overlap the banner. Below the credential it SHALL show the aportes fijados above the contributions in the main column, with insignias destacadas, every public insignia with grado and edición, and the subject summary in the secondary column. Narrow screens SHALL stack the columns without losing content. A username that does not exist SHALL show a not-found page. The page SHALL apply the account's background, accent color and theme.
 
 #### Scenario: Visitor opens a profile
 - **WHEN** a visitor without a session opens `/usuarios/vale` for an account at nivel 5 with a banner and two insignias destacadas
@@ -14,7 +14,7 @@ The system SHALL serve a perfil público at `/usuarios/<username>` that anyone c
 ## ADDED Requirements
 
 ### Requirement: Public contribution composition
-The public profile SHALL display contributions as cards with type filters, scoped statistics and a subject summary in a two-column desktop layout. Summaries derived from a loaded page SHALL explicitly say they cover loaded contributions, not a total. Existing banner, frame, featured badges, pinned items, pagination and privacy exclusions SHALL remain.
+The public profile SHALL display contributions as cards with counted type filters, scoped statistics and a subject summary in a two-column desktop layout. Summaries derived from a loaded page SHALL explicitly say they cover loaded contributions, not a total. Existing banner, frame, featured badges, pinned items, pagination and privacy exclusions SHALL remain.
 
 #### Scenario: Visitor filters loaded contributions
 - **WHEN** a visitor selects Materiales or Experiencias
@@ -23,3 +23,7 @@ The public profile SHALL display contributions as cards with type filters, scope
 #### Scenario: More contributions exist
 - **WHEN** the public contributions response has more pages
 - **THEN** the profile offers loading more and identifies the statistics as covering only loaded contributions
+
+#### Scenario: Existing material category
+- **WHEN** a published material has a resource category
+- **THEN** the contribution and pinned-card APIs include that existing category, and the card reuses the subject/discovery category chip and icon with a Ver action

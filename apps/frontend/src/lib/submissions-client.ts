@@ -8,6 +8,8 @@ export type Submission = {
   type: ModerationTargetType | 'EVENT';
   id: string;
   title: string;
+  /** Existing public material category; absent for older API responses. */
+  resourceType?: string | null;
   /** Null for eventos, which belong to a facultad rather than a materia. */
   subject: { id: string; code: string | null; name: string } | null;
   isAnonymous: boolean;

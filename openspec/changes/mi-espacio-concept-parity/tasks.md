@@ -31,3 +31,20 @@ External delivery remains owned by this worker: publish evidence to an orphan as
 - Badge-filter regression: the section observer used to mark earned badges seen even when Por ganar hid them; observed RED, then guarded the existing seen write by the active filter. This preserves the once-only animation for the first earned-group view.
 
 - The final post-fix regression set passed 39/39 across five files; lint, typecheck and production build passed again after the badge visibility guard.
+
+## PR review follow-up
+- [x] R1 Recompose normal/custom public profiles as one credential, with an owner-only preview bar, compact avatar/level chip and a 2x2 in-card stat grid; preserve C7.
+- [x] R2 Add counted contribution tabs, existing material category styling, explicit Ver actions and circular compact badge grids.
+- [x] R3 Replace private status chips with count tiles and submission rows with type icon, subject/date, actual actions and moderation reason.
+- [x] R4 Recapture every before image from an isolated origin/main snapshot, including MenuAvatar on the main homepage, and exact 390x844 Perfil/Mis aportes viewports.
+- [x] R5 Re-run kero and local checks, and append the refreshed evidence on the existing assets branch.
+
+External delivery gate: update PR 227 and confirm green CI plus mergeability before reporting completion; never merge.
+
+### Follow-up verification evidence
+
+- Deterministic RED: credential/row tests and the missing material resourceType failed before implementation. Final focused frontend checks passed 24/24. Backend integration checks passed 33/33 and SubmissionsService unit checks passed 3/3.
+- The first full frontend run found two accessible labels without a separator between status and count; explicit accessible labels fixed both. The final full suite passed 153/153 files and 1326/1326 tests (535.51s, two workers). Final frontend lint, typecheck and production build passed; backend lint/typecheck/build and strict OpenSpec validation passed.
+- Current Kero review: 20 combinations at 1440x900 / 390x844, including visitor, empty, error and signed-out private states. Results: 0/1498 low text contrast, 0/11 low control contrast, 0/418 low hover/focus states, 0/32 missing focus indicators; no small targets or overflow. The borderless corrected-file input was fixed and confirmed. Non-hard warnings remain in the report rather than being claimed as zero.
+- Every before image came from the complete frontend archived at origin/main 7d7058c3d732c1e59bb63ad9e9182122848f9b87; MenuAvatar was opened on its homepage. Exact 390x844 Perfil, customized Perfil and Mis aportes viewport PNGs supplement separate full-page captures. Evidence was appended without force-push at pr-assets/mi-espacio-concept-parity, commit 3c9dad921e47989de8a6e81bcda2ea0a655b6620.
+- All three app servers and the disposable PostgreSQL 18 cluster were stopped. Scratch deletion was rejected before execution; the exact path and dependency-junction warning are retained in the local delivery report for the coordinator. No cleanup workaround was attempted.

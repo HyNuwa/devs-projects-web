@@ -10,6 +10,7 @@ import { isUpcomingFecha } from '../events/event-rules';
 import { canAppeal } from '../moderation/sanction-rules';
 
 export type Submission = {
+  resourceType?: string | null;
   type: ModerationTargetType;
   id: string;
   title: string;
@@ -66,7 +67,12 @@ export class SubmissionsService {
       await Promise.all([
         this.prisma.material.findMany({
           where: { authorId: userId, isDeleted: false },
-          select: { id: true, title: true, ...statusSelect },
+          select: {
+            id: true,
+            title: true,
+            resourceType: true,
+            ...statusSelect,
+          },
         }),
         this.prisma.courseReview.findMany({
           where: { userId },
@@ -214,6 +220,7 @@ export class SubmissionsService {
       id: entry.id,
       title,
       subject: entry.subject,
+      ...('resourceType' in entry ? { resourceType: entry.resourceType } : {}),
       isAnonymous,
       status: entry.publicationStatus,
       reason: entry.authorFacingReason,
