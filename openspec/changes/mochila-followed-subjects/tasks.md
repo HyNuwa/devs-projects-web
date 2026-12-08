@@ -5,7 +5,7 @@
 - [x] 1.3 Implement authenticated follow/unfollow/view and paginated derived counts; verify owner isolation, visibility, idempotence and monotonic visit time through HTTP.
 - [x] 1.4 Implement Mochila followed-subject tiles and the materia-page toggle with honest states; verify rendered controls and existing dashboard/navigation regressions.
 - [x] 1.5 Run lint, typechecks, unit/integration tests, builds and strict OpenSpec validation; update graph data and inspect kero-audited before/after captures for both screens and viewports.
-- [ ] 1.6 Open PR2 against PR #235's branch with Spanish body and orphan assets, disclose the authorized novelty-clock fallback, and observe green CI plus mergeability without merging.
+- [x] 1.6 Open PR2 against PR #235's branch with Spanish body and orphan assets, disclose the authorized novelty-clock fallback, and observe green CI plus mergeability without merging.
 
 ## Product decision
 
@@ -33,3 +33,9 @@ Schema verification found no first-public timestamp in Material/CourseReview/Exa
 - Root cause: the private-space control used 44px/14px tokens while the adjacent shared large Buttons used 48px/16px. All follow states now reuse the actual shared Button with size=lg and variant=outline, including signed-out/loading/retry.
 - Observed RED: both followed and signed-out size expectations failed (2 failed, 4 passed). GREEN: all 37 focused dashboard/subject/menu regressions pass; lint, typecheck, production build and graph updates pass. At 1440px, real browser measurements prove all three controls are 48px high with 16px text in both follow states. All state captures were refreshed, preserving 28/28 zero-hard measurements and contrast denominators 1959 texts/52 controls.
 - Initial source head d5af36d had all six checks green in workflow_dispatch run 48168198835 and was mergeable; the aligned candidate requires its own fresh run before continuing. Stacked PRs do not automatically trigger this repository CI because pull_request.branches only contains main; use its existing workflow_dispatch, without editing CI.
+
+## PR2 readiness evidence
+
+- PR https://github.com/HyNuwa/devs-projects-web/pull/236 targets the preceding #235 branch. Aligned source commit 9ad61c5 passed all six CI jobs in workflow_dispatch run 48169573652 and was MERGEABLE/CLEAN. No merge or approval was performed.
+- Coordinator-requested alignment is measured at 1440px in both states: follow, review and upload actions are all 48px high with 16px text. Refreshed immutable assets: 812c7e77c8b079668e896c169a40d224530a5b8d.
+- Native assessment of the aligned range returned medium/under_budget, review_due=false; no review transaction or approval was created.
