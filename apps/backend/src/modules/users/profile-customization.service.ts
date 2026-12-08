@@ -44,6 +44,7 @@ export type PublicBadge = {
 };
 
 export type ContributionItem = {
+  helpfulCount?: number;
   resourceType?: string | null;
   type: PinType;
   id: string;
@@ -168,6 +169,7 @@ export class ProfileCustomizationService {
           createdAt: true,
           fileType: true,
           resourceType: true,
+          _count: { select: { helpfulness: true } },
           academicYear: true,
           subject: subjectSelect,
         },
@@ -201,6 +203,7 @@ export class ProfileCustomizationService {
         createdAt: row.createdAt,
         fileType: row.fileType,
         resourceType: row.resourceType,
+        helpfulCount: row._count.helpfulness,
         academicYear: row.academicYear,
       });
     }

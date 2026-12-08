@@ -37,6 +37,7 @@ export type PublicBadge = {
 };
 
 export type ContributionItem = ProfilePin & {
+  helpfulCount?: number;
   title: string;
   /** Existing public material category; absent for older API responses. */
   resourceType?: string | null;
@@ -79,6 +80,8 @@ export type PublicProfile = {
   featured: PublicBadge[];
   badges: PublicBadge[];
   pinned: ContributionItem[];
+  helpfulnessTotal?: number;
+  contributionCounts?: { materials: number; experiences: number };
 };
 
 export type ContributionsPage = { items: ContributionItem[]; page: number; hasMore: boolean };
