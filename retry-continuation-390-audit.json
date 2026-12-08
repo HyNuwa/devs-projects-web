@@ -71,11 +71,7 @@
   "offScale": [],
   "overImage": 0,
   "overflowing": [],
-  "primaryActions": [
-    "Continuar",
-    "Continuar",
-    "Continuar"
-  ],
+  "primaryActions": [],
   "scrollX": false,
   "smallTargets": [],
   "smallText": [
@@ -141,7 +137,7 @@
       }
     ],
     "scale": "multiples of 4",
-    "total": 301
+    "total": 305
   },
   "texts": 96,
   "touch": true,
