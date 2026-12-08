@@ -69,6 +69,7 @@ describe('material upload dialog', () => {
   it('uses the catalog fallback after a login return without an initiating link', async () => {
     render(<MaterialUploadDialog intercepted fallbackBackground={<p>Catalog background</p>} />);
     expect(screen.getByText('Catalog background')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Cerrar' })).toHaveFocus());
     await userEvent.setup().keyboard('{Escape}');
     expect(mocks.replace).toHaveBeenCalledWith('/universidades');
   });
@@ -94,8 +95,11 @@ describe('material upload dialog', () => {
     render(<Harness />);
     const trigger = screen.getByRole('link', { name: 'Subir' });
     await user.click(trigger);
+    const dialog = await screen.findByRole('dialog', { name: 'Subir material' });
+    expect(dialog).toHaveAttribute('data-state', 'open');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Cerrar' })).toHaveFocus());
     await user.keyboard('{Shift>}{Tab}{/Shift}');
-    expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement);
+    expect(dialog).toContainElement(document.activeElement as HTMLElement);
     await user.keyboard('{Escape}');
     await waitFor(() => expect(trigger).toHaveFocus());
   });

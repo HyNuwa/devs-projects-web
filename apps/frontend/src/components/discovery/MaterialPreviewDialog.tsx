@@ -657,10 +657,17 @@ export function MaterialPreviewDialog({
                 className="mt-1 text-sm text-muted-foreground"
                 id="material-preview-description"
               >
-                {material?.subject.name ?? subjectName} ·{' '}
-                {(material?.fileType ?? file.fileType).toUpperCase().replace('APPLICATION/', '')} ·{' '}
-                {material?.academicYear ?? file.academicYear ?? 'Ciclo no informado'}
-                {material?.professor?.name ? ` · ${material.professor.name}` : ''}
+                {[
+                  (material?.subject?.name ?? subjectName).trim(),
+                  (material?.fileType ?? file.fileType)
+                    .toUpperCase()
+                    .replace('APPLICATION/', '')
+                    .trim(),
+                  material?.academicYear ?? file.academicYear ?? 'Ciclo no informado',
+                  material?.professor?.name.trim(),
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
               </Dialog.Description>
             </div>
             <div

@@ -64,6 +64,17 @@ function nextThirtyFirst() {
 }
 const preview = () => screen.getByRole('complementary', { name: 'Así se va a ver' });
 
+it('uses the shared styled faculty select without changing its value or keyboard semantics', async () => {
+  const user = userEvent.setup();
+  renderForm();
+  const faculty = screen.getByRole('combobox', { name: /Facultad/ });
+  expect(faculty).toHaveAttribute('data-slot', 'select');
+  expect(faculty).toHaveClass('appearance-none', 'min-h-11', 'focus-visible:ring-[3px]');
+  await user.selectOptions(faculty, FI.id);
+  expect(faculty).toHaveValue(FI.id);
+  expect(faculty).toHaveFocus();
+});
+
 beforeEach(() => {
   onSubmit.mockReset();
   onSubmit.mockResolvedValue(undefined);
