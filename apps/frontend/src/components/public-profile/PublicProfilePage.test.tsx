@@ -129,7 +129,7 @@ describe('PublicProfilePage (/usuarios/[username])', () => {
       });
     render(<PublicProfilePage username="vale" />);
     const credential = await screen.findByRole('region', { name: 'Credencial DevsProject' });
-    expect(within(credential).getByText('CREDENCIAL DEVSPROJECT')).toBeInTheDocument();
+    expect(within(credential).getByRole('heading', { level: 1, name: 'Vale' })).toBeVisible();
     expect(within(credential).getByText('7 veces «Me sirvió»')).toBeInTheDocument();
     expect(credential.querySelector('dl')).not.toBeInTheDocument();
     const list = screen.getByRole('region', { name: 'Aportes' });
@@ -225,6 +225,7 @@ describe('PublicProfilePage (/usuarios/[username])', () => {
     render(<PublicProfilePage username="vale" />);
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Vale' })).toBeInTheDocument();
+    expect(screen.queryByText('CREDENCIAL DEVSPROJECT')).not.toBeInTheDocument();
     expect(screen.getByText('Siete vidas').parentElement).toHaveTextContent('Nv. 5 · Siete vidas');
     expect(screen.getByText('@vale · Miembro desde marzo de 2026')).toBeInTheDocument();
     expect(screen.getByText('Salvavidas', { selector: '[data-title]' })).toBeInTheDocument();

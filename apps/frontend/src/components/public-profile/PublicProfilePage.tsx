@@ -287,14 +287,6 @@ export function PublicProfilePage({ username }: { username: string }) {
               </p>
             ) : null}
             <div className={styles.credentialIdentity}>
-              <p
-                className={cn(
-                  'mb-2 text-sm font-extrabold tracking-[0.12em]',
-                  styles.credentialEyebrow,
-                )}
-              >
-                CREDENCIAL DEVSPROJECT
-              </p>
               <h1 className="break-words text-3xl leading-none font-extrabold tracking-[-0.04em] sm:text-5xl">
                 {name}
                 <span aria-hidden="true" className="text-orange">

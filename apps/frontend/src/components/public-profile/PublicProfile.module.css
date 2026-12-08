@@ -176,6 +176,7 @@
   grid-column: 2;
   grid-row: 1;
   min-width: 0;
+  align-self: center;
 }
 .credentialPersonal {
   grid-column: 2;
@@ -190,12 +191,6 @@
   justify-content: flex-end;
   align-content: start;
   gap: 12px;
-}
-.credentialEyebrow {
-  color: var(--link);
-}
-.theme-faro .credentialEyebrow {
-  color: var(--dp-surface);
 }
 @media (max-width: 1000px) {
   .credentialBody {

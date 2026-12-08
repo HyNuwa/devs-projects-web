@@ -15,6 +15,7 @@ Match the composition at 1440 and 390, preserve the complete rules, and provide 
 - FAQ filters locally across questions and answers, normalizing accents/case; native details/summary preserve keyboard interaction. No network fetch means no artificial loading/error state. Empty results provide a clear reset. Related links replace the unsupported contact promise and legal link.
 - Footer gains FAQ through an explicit app-shell delta. Account menu remains untouched.
 - Move the level chip out of the 112px portrait column on mobile into a deliberate full-width row. Long names wrap naturally; the level-five label fits in one line at 390px with 14px text.
+- Owner feedback on PR #229 supersedes the earlier credential eyebrow: remove the label and center the remaining identity block vertically alongside the avatar, without changing the rest of the header. The public-profile delta preserves the full approved composition from Mi espacio while removing only that label; archive this delta after the Mi espacio archive (#228).
 
 ## Risks / Trade-offs
 

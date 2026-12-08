@@ -17,6 +17,7 @@ Help screens 54–56 do not match the owner's concept and frequently asked quest
 
 ### Modified Capabilities
 - `frontend/app-shell`: add the FAQ destination to the allowed footer links; account menu unchanged.
+- `reputation/public-profile`: preserve the approved credential composition without the eyebrow label, following explicit owner feedback on PR #229.
 
 ## Impact
 

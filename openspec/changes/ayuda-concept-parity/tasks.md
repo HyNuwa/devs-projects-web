@@ -29,3 +29,16 @@
 - Browser sessions and all servers started for this task are stopped. The isolated source snapshot and local API fixture never accessed a database or real credentials. The graphify refresh was attempted but did not complete; no pre-existing graphify-out graph was present in this worktree.
 
 Risk: none. No authentication, privacy behavior, persisted data, backend contract, dependency or deployment changes.
+
+## Owner feedback — PR #229
+
+Owner: "le quitaria eso de credencial devs". Remove the public-profile eyebrow only, retain all other content, and verify avatar/identity alignment at 1440 and 390×844. The earlier Mi espacio delta explicitly requires this label, so this change carries the narrowly revised full public-profile requirement; archive it after #228 rather than modifying that separate archive PR.
+
+- [x] R1 Remove the eyebrow, update the regression assertion and verify RED → GREEN plus desktop/mobile alignment.
+- [x] R2 Append updated profile captures to the existing orphan asset branch without force-push, update profile evidence, restore the fixture environment and stop servers.
+
+R1 evidence: observed RED, then 13/13 profile tests GREEN; lint, typecheck, production build and strict spec validation pass. Identity/avatar vertical-center delta is 0px at 1440 and 1px at 390×844; the level chip remains one line at 14px. Kero has zero hard faults, text contrast 0/38 and 0/37, and control contrast 0/1 at each width. No other profile content changed.
+
+R2 evidence: orphan branch fast-forward `ad0864371d46e473a675258b834a1f1e41b0d34d` → `91000100d82490624b8084383a1999d4ce9720df`, with 12 appended R2 files and all prior evidence retained. The fixture-created `apps/frontend/.env.local` is restored to its original absent state. New temporary files are under the plain system-temp directory `ayuda-label-r2`; no junctions were created. Browser and both fixture/frontend servers are stopped.
+
+Delivery gate: wait for the latest source head to have green CI and be mergeable, without merging. Its final immutable CI receipt and current capture links are recorded in the PR body after checks finish, rather than committing a self-invalidating CI-status update.
