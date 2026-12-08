@@ -1,0 +1,6171 @@
+{
+  "baseline": "7d7058c3d732c1e59bb63ad9e9182122848f9b87",
+  "reports": [
+    {
+      "name": "Perfil",
+      "width": 1440,
+      "url": "http://localhost:3229/usuarios/user",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 100,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [
+        "Max.",
+        "Aportes",
+        "Insignias",
+        "Donde más aporta"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 12,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 1
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 6,
+            "uses": 38
+          },
+          {
+            "value": 10,
+            "uses": 12
+          },
+          {
+            "value": 14,
+            "uses": 12
+          },
+          {
+            "value": 3,
+            "uses": 5
+          }
+        ],
+        "distinct": 13,
+        "total": 294,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Desarrollo Sistemático de Progra",
+            "chars": 15,
+            "lines": 3
+          },
+          {
+            "text": "Teoría de la Información y la Co",
+            "chars": 13,
+            "lines": 4
+          },
+          {
+            "text": "Compartir también es hacer facul",
+            "chars": 23,
+            "lines": 3
+          }
+        ],
+        "blocks": 3,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Materiales 8"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "geometry": {
+        "avatar": {
+          "x": 101,
+          "y": 327,
+          "width": 120,
+          "height": 120,
+          "top": 327,
+          "right": 221,
+          "bottom": 447,
+          "left": 101
+        },
+        "cover": {
+          "x": 65,
+          "y": 171,
+          "width": 1310,
+          "height": 132,
+          "top": 171,
+          "right": 1375,
+          "bottom": 303,
+          "left": 65
+        },
+        "credentialCounters": 0,
+        "cards": [
+          {
+            "card": {
+              "x": 64,
+              "y": 728,
+              "width": 305.328125,
+              "height": 226,
+              "top": 728,
+              "right": 369.328125,
+              "bottom": 954,
+              "left": 64
+            },
+            "chip": {
+              "x": 81,
+              "y": 745,
+              "width": 271.328125,
+              "height": 32,
+              "top": 745,
+              "right": 352.328125,
+              "bottom": 777,
+              "left": 81
+            },
+            "title": {
+              "x": 81,
+              "y": 785,
+              "width": 271.328125,
+              "height": 20,
+              "top": 785,
+              "right": 352.328125,
+              "bottom": 805,
+              "left": 81
+            },
+            "meta": {
+              "x": 81,
+              "y": 813,
+              "width": 271.328125,
+              "height": 44,
+              "top": 813,
+              "right": 352.328125,
+              "bottom": 857,
+              "left": 81
+            },
+            "action": {
+              "x": 81,
+              "y": 893,
+              "width": 271.328125,
+              "height": 44,
+              "top": 893,
+              "right": 352.328125,
+              "bottom": 937,
+              "left": 81
+            }
+          },
+          {
+            "card": {
+              "x": 385.328125,
+              "y": 728,
+              "width": 305.328125,
+              "height": 226,
+              "top": 728,
+              "right": 690.65625,
+              "bottom": 954,
+              "left": 385.328125
+            },
+            "chip": {
+              "x": 402.328125,
+              "y": 745,
+              "width": 271.328125,
+              "height": 32,
+              "top": 745,
+              "right": 673.65625,
+              "bottom": 777,
+              "left": 402.328125
+            },
+            "title": {
+              "x": 402.328125,
+              "y": 785,
+              "width": 271.328125,
+              "height": 20,
+              "top": 785,
+              "right": 673.65625,
+              "bottom": 805,
+              "left": 402.328125
+            },
+            "meta": {
+              "x": 402.328125,
+              "y": 813,
+              "width": 271.328125,
+              "height": 44,
+              "top": 813,
+              "right": 673.65625,
+              "bottom": 857,
+              "left": 402.328125
+            },
+            "action": {
+              "x": 402.328125,
+              "y": 893,
+              "width": 271.328125,
+              "height": 44,
+              "top": 893,
+              "right": 673.65625,
+              "bottom": 937,
+              "left": 402.328125
+            }
+          },
+          {
+            "card": {
+              "x": 706.65625,
+              "y": 728,
+              "width": 305.34375,
+              "height": 226,
+              "top": 728,
+              "right": 1012,
+              "bottom": 954,
+              "left": 706.65625
+            },
+            "chip": {
+              "x": 723.65625,
+              "y": 745,
+              "width": 271.34375,
+              "height": 32,
+              "top": 745,
+              "right": 995,
+              "bottom": 777,
+              "left": 723.65625
+            },
+            "title": {
+              "x": 723.65625,
+              "y": 785,
+              "width": 271.34375,
+              "height": 20,
+              "top": 785,
+              "right": 995,
+              "bottom": 805,
+              "left": 723.65625
+            },
+            "meta": {
+              "x": 723.65625,
+              "y": 813,
+              "width": 271.34375,
+              "height": 44,
+              "top": 813,
+              "right": 995,
+              "bottom": 857,
+              "left": 723.65625
+            },
+            "action": {
+              "x": 723.65625,
+              "y": 893,
+              "width": 271.34375,
+              "height": 44,
+              "top": 893,
+              "right": 995,
+              "bottom": 937,
+              "left": 723.65625
+            }
+          },
+          {
+            "card": {
+              "x": 64,
+              "y": 970,
+              "width": 305.328125,
+              "height": 246,
+              "top": 970,
+              "right": 369.328125,
+              "bottom": 1216,
+              "left": 64
+            },
+            "chip": {
+              "x": 81,
+              "y": 987,
+              "width": 271.328125,
+              "height": 32,
+              "top": 987,
+              "right": 352.328125,
+              "bottom": 1019,
+              "left": 81
+            },
+            "title": {
+              "x": 81,
+              "y": 1027,
+              "width": 271.328125,
+              "height": 40,
+              "top": 1027,
+              "right": 352.328125,
+              "bottom": 1067,
+              "left": 81
+            },
+            "meta": {
+              "x": 81,
+              "y": 1075,
+              "width": 271.328125,
+              "height": 44,
+              "top": 1075,
+              "right": 352.328125,
+              "bottom": 1119,
+              "left": 81
+            },
+            "action": {
+              "x": 81,
+              "y": 1155,
+              "width": 271.328125,
+              "height": 44,
+              "top": 1155,
+              "right": 352.328125,
+              "bottom": 1199,
+              "left": 81
+            }
+          },
+          {
+            "card": {
+              "x": 385.328125,
+              "y": 970,
+              "width": 305.328125,
+              "height": 246,
+              "top": 970,
+              "right": 690.65625,
+              "bottom": 1216,
+              "left": 385.328125
+            },
+            "chip": {
+              "x": 402.328125,
+              "y": 987,
+              "width": 271.328125,
+              "height": 32,
+              "top": 987,
+              "right": 673.65625,
+              "bottom": 1019,
+              "left": 402.328125
+            },
+            "title": {
+              "x": 402.328125,
+              "y": 1027,
+              "width": 271.328125,
+              "height": 40,
+              "top": 1027,
+              "right": 673.65625,
+              "bottom": 1067,
+              "left": 402.328125
+            },
+            "meta": {
+              "x": 402.328125,
+              "y": 1075,
+              "width": 271.328125,
+              "height": 44,
+              "top": 1075,
+              "right": 673.65625,
+              "bottom": 1119,
+              "left": 402.328125
+            },
+            "action": {
+              "x": 402.328125,
+              "y": 1155,
+              "width": 271.328125,
+              "height": 44,
+              "top": 1155,
+              "right": 673.65625,
+              "bottom": 1199,
+              "left": 402.328125
+            }
+          },
+          {
+            "card": {
+              "x": 706.65625,
+              "y": 970,
+              "width": 305.34375,
+              "height": 246,
+              "top": 970,
+              "right": 1012,
+              "bottom": 1216,
+              "left": 706.65625
+            },
+            "chip": {
+              "x": 723.65625,
+              "y": 987,
+              "width": 271.34375,
+              "height": 32,
+              "top": 987,
+              "right": 995,
+              "bottom": 1019,
+              "left": 723.65625
+            },
+            "title": {
+              "x": 723.65625,
+              "y": 1027,
+              "width": 271.34375,
+              "height": 40,
+              "top": 1027,
+              "right": 995,
+              "bottom": 1067,
+              "left": 723.65625
+            },
+            "meta": {
+              "x": 723.65625,
+              "y": 1075,
+              "width": 271.34375,
+              "height": 44,
+              "top": 1075,
+              "right": 995,
+              "bottom": 1119,
+              "left": 723.65625
+            },
+            "action": {
+              "x": 723.65625,
+              "y": 1155,
+              "width": 271.34375,
+              "height": 44,
+              "top": 1155,
+              "right": 995,
+              "bottom": 1199,
+              "left": 723.65625
+            }
+          }
+        ]
+      },
+      "focus": {
+        "walked": 3,
+        "missing": []
+      },
+      "stateContrast": {
+        "low": [],
+        "measured": 73,
+        "controls": 37
+      },
+      "moving": 0,
+      "pageExceptions": []
+    },
+    {
+      "name": "Perfil-visitor",
+      "width": 1440,
+      "url": "http://localhost:3229/usuarios/user",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 96,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [
+        "Max.",
+        "Aportes",
+        "Insignias",
+        "Donde más aporta"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 10,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 6,
+            "uses": 38
+          },
+          {
+            "value": 10,
+            "uses": 12
+          },
+          {
+            "value": 14,
+            "uses": 12
+          },
+          {
+            "value": 3,
+            "uses": 5
+          }
+        ],
+        "distinct": 13,
+        "total": 276,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Desarrollo Sistemático de Progra",
+            "chars": 15,
+            "lines": 3
+          },
+          {
+            "text": "Teoría de la Información y la Co",
+            "chars": 13,
+            "lines": 4
+          },
+          {
+            "text": "Compartir también es hacer facul",
+            "chars": 23,
+            "lines": 3
+          }
+        ],
+        "blocks": 3,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Materiales 8"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "geometry": {
+        "avatar": {
+          "x": 101,
+          "y": 249,
+          "width": 120,
+          "height": 120,
+          "top": 249,
+          "right": 221,
+          "bottom": 369,
+          "left": 101
+        },
+        "cover": {
+          "x": 65,
+          "y": 93,
+          "width": 1310,
+          "height": 132,
+          "top": 93,
+          "right": 1375,
+          "bottom": 225,
+          "left": 65
+        },
+        "credentialCounters": 0,
+        "cards": [
+          {
+            "card": {
+              "x": 64,
+              "y": 650,
+              "width": 305.328125,
+              "height": 226,
+              "top": 650,
+              "right": 369.328125,
+              "bottom": 876,
+              "left": 64
+            },
+            "chip": {
+              "x": 81,
+              "y": 667,
+              "width": 271.328125,
+              "height": 32,
+              "top": 667,
+              "right": 352.328125,
+              "bottom": 699,
+              "left": 81
+            },
+            "title": {
+              "x": 81,
+              "y": 707,
+              "width": 271.328125,
+              "height": 20,
+              "top": 707,
+              "right": 352.328125,
+              "bottom": 727,
+              "left": 81
+            },
+            "meta": {
+              "x": 81,
+              "y": 735,
+              "width": 271.328125,
+              "height": 44,
+              "top": 735,
+              "right": 352.328125,
+              "bottom": 779,
+              "left": 81
+            },
+            "action": {
+              "x": 81,
+              "y": 815,
+              "width": 271.328125,
+              "height": 44,
+              "top": 815,
+              "right": 352.328125,
+              "bottom": 859,
+              "left": 81
+            }
+          },
+          {
+            "card": {
+              "x": 385.328125,
+              "y": 650,
+              "width": 305.328125,
+              "height": 226,
+              "top": 650,
+              "right": 690.65625,
+              "bottom": 876,
+              "left": 385.328125
+            },
+            "chip": {
+              "x": 402.328125,
+              "y": 667,
+              "width": 271.328125,
+              "height": 32,
+              "top": 667,
+              "right": 673.65625,
+              "bottom": 699,
+              "left": 402.328125
+            },
+            "title": {
+              "x": 402.328125,
+              "y": 707,
+              "width": 271.328125,
+              "height": 20,
+              "top": 707,
+              "right": 673.65625,
+              "bottom": 727,
+              "left": 402.328125
+            },
+            "meta": {
+              "x": 402.328125,
+              "y": 735,
+              "width": 271.328125,
+              "height": 44,
+              "top": 735,
+              "right": 673.65625,
+              "bottom": 779,
+              "left": 402.328125
+            },
+            "action": {
+              "x": 402.328125,
+              "y": 815,
+              "width": 271.328125,
+              "height": 44,
+              "top": 815,
+              "right": 673.65625,
+              "bottom": 859,
+              "left": 402.328125
+            }
+          },
+          {
+            "card": {
+              "x": 706.65625,
+              "y": 650,
+              "width": 305.34375,
+              "height": 226,
+              "top": 650,
+              "right": 1012,
+              "bottom": 876,
+              "left": 706.65625
+            },
+            "chip": {
+              "x": 723.65625,
+              "y": 667,
+              "width": 271.34375,
+              "height": 32,
+              "top": 667,
+              "right": 995,
+              "bottom": 699,
+              "left": 723.65625
+            },
+            "title": {
+              "x": 723.65625,
+              "y": 707,
+              "width": 271.34375,
+              "height": 20,
+              "top": 707,
+              "right": 995,
+              "bottom": 727,
+              "left": 723.65625
+            },
+            "meta": {
+              "x": 723.65625,
+              "y": 735,
+              "width": 271.34375,
+              "height": 44,
+              "top": 735,
+              "right": 995,
+              "bottom": 779,
+              "left": 723.65625
+            },
+            "action": {
+              "x": 723.65625,
+              "y": 815,
+              "width": 271.34375,
+              "height": 44,
+              "top": 815,
+              "right": 995,
+              "bottom": 859,
+              "left": 723.65625
+            }
+          },
+          {
+            "card": {
+              "x": 64,
+              "y": 892,
+              "width": 305.328125,
+              "height": 246,
+              "top": 892,
+              "right": 369.328125,
+              "bottom": 1138,
+              "left": 64
+            },
+            "chip": {
+              "x": 81,
+              "y": 909,
+              "width": 271.328125,
+              "height": 32,
+              "top": 909,
+              "right": 352.328125,
+              "bottom": 941,
+              "left": 81
+            },
+            "title": {
+              "x": 81,
+              "y": 949,
+              "width": 271.328125,
+              "height": 40,
+              "top": 949,
+              "right": 352.328125,
+              "bottom": 989,
+              "left": 81
+            },
+            "meta": {
+              "x": 81,
+              "y": 997,
+              "width": 271.328125,
+              "height": 44,
+              "top": 997,
+              "right": 352.328125,
+              "bottom": 1041,
+              "left": 81
+            },
+            "action": {
+              "x": 81,
+              "y": 1077,
+              "width": 271.328125,
+              "height": 44,
+              "top": 1077,
+              "right": 352.328125,
+              "bottom": 1121,
+              "left": 81
+            }
+          },
+          {
+            "card": {
+              "x": 385.328125,
+              "y": 892,
+              "width": 305.328125,
+              "height": 246,
+              "top": 892,
+              "right": 690.65625,
+              "bottom": 1138,
+              "left": 385.328125
+            },
+            "chip": {
+              "x": 402.328125,
+              "y": 909,
+              "width": 271.328125,
+              "height": 32,
+              "top": 909,
+              "right": 673.65625,
+              "bottom": 941,
+              "left": 402.328125
+            },
+            "title": {
+              "x": 402.328125,
+              "y": 949,
+              "width": 271.328125,
+              "height": 40,
+              "top": 949,
+              "right": 673.65625,
+              "bottom": 989,
+              "left": 402.328125
+            },
+            "meta": {
+              "x": 402.328125,
+              "y": 997,
+              "width": 271.328125,
+              "height": 44,
+              "top": 997,
+              "right": 673.65625,
+              "bottom": 1041,
+              "left": 402.328125
+            },
+            "action": {
+              "x": 402.328125,
+              "y": 1077,
+              "width": 271.328125,
+              "height": 44,
+              "top": 1077,
+              "right": 673.65625,
+              "bottom": 1121,
+              "left": 402.328125
+            }
+          },
+          {
+            "card": {
+              "x": 706.65625,
+              "y": 892,
+              "width": 305.34375,
+              "height": 246,
+              "top": 892,
+              "right": 1012,
+              "bottom": 1138,
+              "left": 706.65625
+            },
+            "chip": {
+              "x": 723.65625,
+              "y": 909,
+              "width": 271.34375,
+              "height": 32,
+              "top": 909,
+              "right": 995,
+              "bottom": 941,
+              "left": 723.65625
+            },
+            "title": {
+              "x": 723.65625,
+              "y": 949,
+              "width": 271.34375,
+              "height": 40,
+              "top": 949,
+              "right": 995,
+              "bottom": 989,
+              "left": 723.65625
+            },
+            "meta": {
+              "x": 723.65625,
+              "y": 997,
+              "width": 271.34375,
+              "height": 44,
+              "top": 997,
+              "right": 995,
+              "bottom": 1041,
+              "left": 723.65625
+            },
+            "action": {
+              "x": 723.65625,
+              "y": 1077,
+              "width": 271.34375,
+              "height": 44,
+              "top": 1077,
+              "right": 995,
+              "bottom": 1121,
+              "left": 723.65625
+            }
+          }
+        ]
+      },
+      "focus": null,
+      "stateContrast": null,
+      "moving": null,
+      "pageExceptions": []
+    },
+    {
+      "name": "Perfil-empty",
+      "width": 1440,
+      "url": "http://localhost:3229/usuarios/e2e_ui_admin",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 36,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [
+        "e2e_ui_admin.",
+        "Aportes",
+        "Donde más aporta"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 3,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 6,
+            "uses": 2
+          }
+        ],
+        "distinct": 12,
+        "total": 106,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Compartir también es hacer facul",
+            "chars": 23,
+            "lines": 3
+          }
+        ],
+        "blocks": 1,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Materiales 0"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "geometry": {
+        "avatar": {
+          "x": 101,
+          "y": 249,
+          "width": 120,
+          "height": 120,
+          "top": 249,
+          "right": 221,
+          "bottom": 369,
+          "left": 101
+        },
+        "cover": {
+          "x": 65,
+          "y": 93,
+          "width": 1310,
+          "height": 132,
+          "top": 93,
+          "right": 1375,
+          "bottom": 225,
+          "left": 65
+        },
+        "credentialCounters": 0,
+        "cards": []
+      },
+      "focus": null,
+      "stateContrast": null,
+      "moving": null,
+      "pageExceptions": []
+    },
+    {
+      "name": "Perfil-error",
+      "width": 1440,
+      "url": "http://localhost:3229/usuarios/user",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 24,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 0,
+        "textOnly": 1,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 6,
+            "uses": 2
+          }
+        ],
+        "distinct": 12,
+        "total": 67,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "geometry": {
+        "cards": []
+      },
+      "focus": null,
+      "stateContrast": null,
+      "moving": null,
+      "pageExceptions": []
+    },
+    {
+      "name": "Perfil-experiences",
+      "width": 1440,
+      "url": "http://localhost:3229/usuarios/user",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 58,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [
+        "Max.",
+        "Aportes",
+        "Insignias",
+        "Donde más aporta"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 5,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 1
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 6,
+            "uses": 2
+          }
+        ],
+        "distinct": 12,
+        "total": 162,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Desarrollo Sistemático de Progra",
+            "chars": 15,
+            "lines": 3
+          },
+          {
+            "text": "Teoría de la Información y la Co",
+            "chars": 13,
+            "lines": 4
+          },
+          {
+            "text": "Compartir también es hacer facul",
+            "chars": 23,
+            "lines": 3
+          }
+        ],
+        "blocks": 3,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "geometry": {
+        "avatar": {
+          "x": 101,
+          "y": 327,
+          "width": 120,
+          "height": 120,
+          "top": 327,
+          "right": 221,
+          "bottom": 447,
+          "left": 101
+        },
+        "cover": {
+          "x": 65,
+          "y": 171,
+          "width": 1310,
+          "height": 132,
+          "top": 171,
+          "right": 1375,
+          "bottom": 303,
+          "left": 65
+        },
+        "credentialCounters": 0,
+        "cards": []
+      },
+      "focus": null,
+      "stateContrast": null,
+      "moving": null,
+      "pageExceptions": []
+    },
+    {
+      "name": "Materia",
+      "width": 1440,
+      "url": "http://localhost:3229/materias/06",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "06",
+          "px": 13
+        },
+        {
+          "text": "1.º año · 2.º cuatrimestre · 8 c",
+          "px": 12
+        },
+        {
+          "text": "La materia en números",
+          "px": 12
+        },
+        {
+          "text": "recursos",
+          "px": 12
+        },
+        {
+          "text": "reseñas de cursada",
+          "px": 12
+        },
+        {
+          "text": "experiencias de final",
+          "px": 12
+        },
+        {
+          "text": "recomendación",
+          "px": 12
+        },
+        {
+          "text": "aprobaron el final",
+          "px": 12
+        },
+        {
+          "text": "dificultad según reseñas",
+          "px": 12
+        },
+        {
+          "text": "Recursos",
+          "px": 12
+        },
+        {
+          "text": "Experiencias",
+          "px": 12
+        },
+        {
+          "text": "Tu reseña ayuda a la próxima cam",
+          "px": 13
+        },
+        {
+          "text": "Reseña de cursada",
+          "px": 13
+        },
+        {
+          "text": "Experiencia de final",
+          "px": 13
+        }
+      ],
+      "overImage": 0,
+      "texts": 93,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 4,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 20
+          },
+          {
+            "value": 14,
+            "uses": 20
+          },
+          {
+            "value": 6,
+            "uses": 18
+          },
+          {
+            "value": 18,
+            "uses": 12
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 30,
+            "uses": 1
+          },
+          {
+            "value": 2,
+            "uses": 1
+          }
+        ],
+        "distinct": 17,
+        "total": 284,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Subir material"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "geometry": {
+        "cards": [
+          {
+            "card": {
+              "x": 64,
+              "y": 875.53125,
+              "width": 470,
+              "height": 186,
+              "top": 875.53125,
+              "right": 534,
+              "bottom": 1061.53125,
+              "left": 64
+            },
+            "chip": {
+              "x": 81,
+              "y": 892.53125,
+              "width": 125.1875,
+              "height": 32,
+              "top": 892.53125,
+              "right": 206.1875,
+              "bottom": 924.53125,
+              "left": 81
+            },
+            "title": {
+              "x": 81,
+              "y": 936.53125,
+              "width": 436,
+              "height": 20,
+              "top": 936.53125,
+              "right": 517,
+              "bottom": 956.53125,
+              "left": 81
+            },
+            "action": {
+              "x": 341.21875,
+              "y": 1000.53125,
+              "width": 175.78125,
+              "height": 44,
+              "top": 1000.53125,
+              "right": 517,
+              "bottom": 1044.53125,
+              "left": 341.21875
+            }
+          },
+          {
+            "card": {
+              "x": 548,
+              "y": 875.53125,
+              "width": 470,
+              "height": 186,
+              "top": 875.53125,
+              "right": 1018,
+              "bottom": 1061.53125,
+              "left": 548
+            },
+            "chip": {
+              "x": 565,
+              "y": 892.53125,
+              "width": 109.296875,
+              "height": 32,
+              "top": 892.53125,
+              "right": 674.296875,
+              "bottom": 924.53125,
+              "left": 565
+            },
+            "title": {
+              "x": 565,
+              "y": 936.53125,
+              "width": 436,
+              "height": 20,
+              "top": 936.53125,
+              "right": 1001,
+              "bottom": 956.53125,
+              "left": 565
+            },
+            "action": {
+              "x": 825.21875,
+              "y": 1000.53125,
+              "width": 175.78125,
+              "height": 44,
+              "top": 1000.53125,
+              "right": 1001,
+              "bottom": 1044.53125,
+              "left": 825.21875
+            }
+          }
+        ]
+      },
+      "focus": {
+        "walked": 4,
+        "missing": []
+      },
+      "stateContrast": {
+        "low": [],
+        "measured": 79,
+        "controls": 40
+      },
+      "moving": 0,
+      "pageExceptions": []
+    },
+    {
+      "name": "Materia-empty",
+      "width": 1440,
+      "url": "http://localhost:3229/materias/03",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "03",
+          "px": 13
+        },
+        {
+          "text": "1.º año · 1.º cuatrimestre · 6 c",
+          "px": 12
+        },
+        {
+          "text": "La materia en números",
+          "px": 12
+        },
+        {
+          "text": "recursos",
+          "px": 12
+        },
+        {
+          "text": "reseñas de cursada",
+          "px": 12
+        },
+        {
+          "text": "experiencias de final",
+          "px": 12
+        },
+        {
+          "text": "recomendación",
+          "px": 12
+        },
+        {
+          "text": "aprobaron el final",
+          "px": 12
+        },
+        {
+          "text": "dificultad según reseñas",
+          "px": 12
+        },
+        {
+          "text": "Recursos",
+          "px": 12
+        },
+        {
+          "text": "Experiencias",
+          "px": 12
+        },
+        {
+          "text": "Tu reseña ayuda a la próxima cam",
+          "px": 13
+        },
+        {
+          "text": "Reseña de cursada",
+          "px": 13
+        },
+        {
+          "text": "Experiencia de final",
+          "px": 13
+        }
+      ],
+      "overImage": 0,
+      "texts": 76,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 2,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 18
+          },
+          {
+            "value": 14,
+            "uses": 14
+          },
+          {
+            "value": 18,
+            "uses": 12
+          },
+          {
+            "value": 6,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 30,
+            "uses": 1
+          },
+          {
+            "value": 2,
+            "uses": 1
+          }
+        ],
+        "distinct": 17,
+        "total": 241,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Subir material"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "geometry": {
+        "cards": []
+      },
+      "focus": null,
+      "stateContrast": null,
+      "moving": null,
+      "pageExceptions": []
+    },
+    {
+      "name": "Materia-error",
+      "width": 1440,
+      "url": "http://localhost:3229/materias/06",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "06",
+          "px": 13
+        },
+        {
+          "text": "1.º año · 2.º cuatrimestre · 8 c",
+          "px": 12
+        },
+        {
+          "text": "La materia en números",
+          "px": 12
+        },
+        {
+          "text": "recursos",
+          "px": 12
+        },
+        {
+          "text": "reseñas de cursada",
+          "px": 12
+        },
+        {
+          "text": "experiencias de final",
+          "px": 12
+        },
+        {
+          "text": "recomendación",
+          "px": 12
+        },
+        {
+          "text": "aprobaron el final",
+          "px": 12
+        },
+        {
+          "text": "dificultad según reseñas",
+          "px": 12
+        },
+        {
+          "text": "Recursos",
+          "px": 12
+        },
+        {
+          "text": "Experiencias",
+          "px": 12
+        },
+        {
+          "text": "Tu reseña ayuda a la próxima cam",
+          "px": 13
+        },
+        {
+          "text": "Reseña de cursada",
+          "px": 13
+        },
+        {
+          "text": "Experiencia de final",
+          "px": 13
+        }
+      ],
+      "overImage": 0,
+      "texts": 79,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 5,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 18
+          },
+          {
+            "value": 14,
+            "uses": 14
+          },
+          {
+            "value": 18,
+            "uses": 12
+          },
+          {
+            "value": 6,
+            "uses": 6
+          },
+          {
+            "value": 3,
+            "uses": 5
+          },
+          {
+            "value": 30,
+            "uses": 1
+          },
+          {
+            "value": 2,
+            "uses": 1
+          }
+        ],
+        "distinct": 17,
+        "total": 255,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Subir material"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "geometry": {
+        "cards": []
+      },
+      "focus": null,
+      "stateContrast": null,
+      "moving": null,
+      "pageExceptions": []
+    },
+    {
+      "name": "Perfil",
+      "width": 390,
+      "url": "http://localhost:3229/usuarios/user",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 99,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Max, abrir menú de cuenta",
+        "Más recientesMás útiles",
+        "Desarrollo Sistemático de Progra",
+        "Ver",
+        "Teoría de la Información y la Co",
+        "Álgebra Lineal",
+        "Física Mecánica",
+        "Análisis Matemático II",
+        "Estructura de Datos",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [
+        "Max.",
+        "Aportes",
+        "Insignias",
+        "Donde más aporta"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 2,
+        "textOnly": 11,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 1
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 6,
+            "uses": 38
+          },
+          {
+            "value": 14,
+            "uses": 12
+          },
+          {
+            "value": 10,
+            "uses": 10
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 14,
+        "total": 297,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Así ven tu perfil los demás. Tus",
+            "chars": 18,
+            "lines": 4
+          },
+          {
+            "text": "Comparto apuntes y experiencias ",
+            "chars": 35,
+            "lines": 3
+          },
+          {
+            "text": "Teoría de la Información y la Co",
+            "chars": 13,
+            "lines": 4
+          },
+          {
+            "text": "Compartir también es hacer facul",
+            "chars": 23,
+            "lines": 3
+          }
+        ],
+        "blocks": 4,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "geometry": {
+        "avatar": {
+          "x": 49,
+          "y": 279,
+          "width": 80,
+          "height": 80,
+          "top": 279,
+          "right": 129,
+          "bottom": 359,
+          "left": 49
+        },
+        "cover": {
+          "x": 17,
+          "y": 179,
+          "width": 356,
+          "height": 80,
+          "top": 179,
+          "right": 373,
+          "bottom": 259,
+          "left": 17
+        },
+        "credentialCounters": 0,
+        "cards": [
+          {
+            "card": {
+              "x": 16,
+              "y": 872,
+              "width": 358,
+              "height": 226,
+              "top": 872,
+              "right": 374,
+              "bottom": 1098,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 889,
+              "width": 324,
+              "height": 32,
+              "top": 889,
+              "right": 357,
+              "bottom": 921,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 929,
+              "width": 324,
+              "height": 20,
+              "top": 929,
+              "right": 357,
+              "bottom": 949,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 957,
+              "width": 324,
+              "height": 44,
+              "top": 957,
+              "right": 357,
+              "bottom": 1001,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 1037,
+              "width": 324,
+              "height": 44,
+              "top": 1037,
+              "right": 357,
+              "bottom": 1081,
+              "left": 33
+            }
+          },
+          {
+            "card": {
+              "x": 16,
+              "y": 1114,
+              "width": 358,
+              "height": 226,
+              "top": 1114,
+              "right": 374,
+              "bottom": 1340,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 1131,
+              "width": 324,
+              "height": 32,
+              "top": 1131,
+              "right": 357,
+              "bottom": 1163,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 1171,
+              "width": 324,
+              "height": 20,
+              "top": 1171,
+              "right": 357,
+              "bottom": 1191,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 1199,
+              "width": 324,
+              "height": 44,
+              "top": 1199,
+              "right": 357,
+              "bottom": 1243,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 1279,
+              "width": 324,
+              "height": 44,
+              "top": 1279,
+              "right": 357,
+              "bottom": 1323,
+              "left": 33
+            }
+          },
+          {
+            "card": {
+              "x": 16,
+              "y": 1356,
+              "width": 358,
+              "height": 226,
+              "top": 1356,
+              "right": 374,
+              "bottom": 1582,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 1373,
+              "width": 324,
+              "height": 32,
+              "top": 1373,
+              "right": 357,
+              "bottom": 1405,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 1413,
+              "width": 324,
+              "height": 20,
+              "top": 1413,
+              "right": 357,
+              "bottom": 1433,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 1441,
+              "width": 324,
+              "height": 44,
+              "top": 1441,
+              "right": 357,
+              "bottom": 1485,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 1521,
+              "width": 324,
+              "height": 44,
+              "top": 1521,
+              "right": 357,
+              "bottom": 1565,
+              "left": 33
+            }
+          },
+          {
+            "card": {
+              "x": 16,
+              "y": 1598,
+              "width": 358,
+              "height": 226,
+              "top": 1598,
+              "right": 374,
+              "bottom": 1824,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 1615,
+              "width": 324,
+              "height": 32,
+              "top": 1615,
+              "right": 357,
+              "bottom": 1647,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 1655,
+              "width": 324,
+              "height": 20,
+              "top": 1655,
+              "right": 357,
+              "bottom": 1675,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 1683,
+              "width": 324,
+              "height": 44,
+              "top": 1683,
+              "right": 357,
+              "bottom": 1727,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 1763,
+              "width": 324,
+              "height": 44,
+              "top": 1763,
+              "right": 357,
+              "bottom": 1807,
+              "left": 33
+            }
+          },
+          {
+            "card": {
+              "x": 16,
+              "y": 1840,
+              "width": 358,
+              "height": 226,
+              "top": 1840,
+              "right": 374,
+              "bottom": 2066,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 1857,
+              "width": 324,
+              "height": 32,
+              "top": 1857,
+              "right": 357,
+              "bottom": 1889,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 1897,
+              "width": 324,
+              "height": 20,
+              "top": 1897,
+              "right": 357,
+              "bottom": 1917,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 1925,
+              "width": 324,
+              "height": 44,
+              "top": 1925,
+              "right": 357,
+              "bottom": 1969,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 2005,
+              "width": 324,
+              "height": 44,
+              "top": 2005,
+              "right": 357,
+              "bottom": 2049,
+              "left": 33
+            }
+          },
+          {
+            "card": {
+              "x": 16,
+              "y": 2082,
+              "width": 358,
+              "height": 226,
+              "top": 2082,
+              "right": 374,
+              "bottom": 2308,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 2099,
+              "width": 324,
+              "height": 32,
+              "top": 2099,
+              "right": 357,
+              "bottom": 2131,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 2139,
+              "width": 324,
+              "height": 20,
+              "top": 2139,
+              "right": 357,
+              "bottom": 2159,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 2167,
+              "width": 324,
+              "height": 44,
+              "top": 2167,
+              "right": 357,
+              "bottom": 2211,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 2247,
+              "width": 324,
+              "height": 44,
+              "top": 2247,
+              "right": 357,
+              "bottom": 2291,
+              "left": 33
+            }
+          }
+        ]
+      },
+      "focus": {
+        "walked": 12,
+        "missing": []
+      },
+      "stateContrast": {
+        "low": [],
+        "measured": 71,
+        "controls": 36
+      },
+      "moving": 0,
+      "pageExceptions": []
+    },
+    {
+      "name": "Perfil-visitor",
+      "width": 390,
+      "url": "http://localhost:3229/usuarios/user",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 96,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Ingresar",
+        "Más recientesMás útiles",
+        "Desarrollo Sistemático de Progra",
+        "Ver",
+        "Teoría de la Información y la Co",
+        "Álgebra Lineal",
+        "Física Mecánica",
+        "Análisis Matemático II",
+        "Estructura de Datos",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [
+        "Max.",
+        "Aportes",
+        "Insignias",
+        "Donde más aporta"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 10,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 6,
+            "uses": 38
+          },
+          {
+            "value": 14,
+            "uses": 12
+          },
+          {
+            "value": 10,
+            "uses": 10
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 14,
+        "total": 279,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Comparto apuntes y experiencias ",
+            "chars": 35,
+            "lines": 3
+          },
+          {
+            "text": "Teoría de la Información y la Co",
+            "chars": 13,
+            "lines": 4
+          },
+          {
+            "text": "Compartir también es hacer facul",
+            "chars": 23,
+            "lines": 3
+          }
+        ],
+        "blocks": 3,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "geometry": {
+        "avatar": {
+          "x": 49,
+          "y": 181,
+          "width": 80,
+          "height": 80,
+          "top": 181,
+          "right": 129,
+          "bottom": 261,
+          "left": 49
+        },
+        "cover": {
+          "x": 17,
+          "y": 81,
+          "width": 356,
+          "height": 80,
+          "top": 81,
+          "right": 373,
+          "bottom": 161,
+          "left": 17
+        },
+        "credentialCounters": 0,
+        "cards": [
+          {
+            "card": {
+              "x": 16,
+              "y": 714,
+              "width": 358,
+              "height": 226,
+              "top": 714,
+              "right": 374,
+              "bottom": 940,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 731,
+              "width": 324,
+              "height": 32,
+              "top": 731,
+              "right": 357,
+              "bottom": 763,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 771,
+              "width": 324,
+              "height": 20,
+              "top": 771,
+              "right": 357,
+              "bottom": 791,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 799,
+              "width": 324,
+              "height": 44,
+              "top": 799,
+              "right": 357,
+              "bottom": 843,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 879,
+              "width": 324,
+              "height": 44,
+              "top": 879,
+              "right": 357,
+              "bottom": 923,
+              "left": 33
+            }
+          },
+          {
+            "card": {
+              "x": 16,
+              "y": 956,
+              "width": 358,
+              "height": 226,
+              "top": 956,
+              "right": 374,
+              "bottom": 1182,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 973,
+              "width": 324,
+              "height": 32,
+              "top": 973,
+              "right": 357,
+              "bottom": 1005,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 1013,
+              "width": 324,
+              "height": 20,
+              "top": 1013,
+              "right": 357,
+              "bottom": 1033,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 1041,
+              "width": 324,
+              "height": 44,
+              "top": 1041,
+              "right": 357,
+              "bottom": 1085,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 1121,
+              "width": 324,
+              "height": 44,
+              "top": 1121,
+              "right": 357,
+              "bottom": 1165,
+              "left": 33
+            }
+          },
+          {
+            "card": {
+              "x": 16,
+              "y": 1198,
+              "width": 358,
+              "height": 226,
+              "top": 1198,
+              "right": 374,
+              "bottom": 1424,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 1215,
+              "width": 324,
+              "height": 32,
+              "top": 1215,
+              "right": 357,
+              "bottom": 1247,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 1255,
+              "width": 324,
+              "height": 20,
+              "top": 1255,
+              "right": 357,
+              "bottom": 1275,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 1283,
+              "width": 324,
+              "height": 44,
+              "top": 1283,
+              "right": 357,
+              "bottom": 1327,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 1363,
+              "width": 324,
+              "height": 44,
+              "top": 1363,
+              "right": 357,
+              "bottom": 1407,
+              "left": 33
+            }
+          },
+          {
+            "card": {
+              "x": 16,
+              "y": 1440,
+              "width": 358,
+              "height": 226,
+              "top": 1440,
+              "right": 374,
+              "bottom": 1666,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 1457,
+              "width": 324,
+              "height": 32,
+              "top": 1457,
+              "right": 357,
+              "bottom": 1489,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 1497,
+              "width": 324,
+              "height": 20,
+              "top": 1497,
+              "right": 357,
+              "bottom": 1517,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 1525,
+              "width": 324,
+              "height": 44,
+              "top": 1525,
+              "right": 357,
+              "bottom": 1569,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 1605,
+              "width": 324,
+              "height": 44,
+              "top": 1605,
+              "right": 357,
+              "bottom": 1649,
+              "left": 33
+            }
+          },
+          {
+            "card": {
+              "x": 16,
+              "y": 1682,
+              "width": 358,
+              "height": 226,
+              "top": 1682,
+              "right": 374,
+              "bottom": 1908,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 1699,
+              "width": 324,
+              "height": 32,
+              "top": 1699,
+              "right": 357,
+              "bottom": 1731,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 1739,
+              "width": 324,
+              "height": 20,
+              "top": 1739,
+              "right": 357,
+              "bottom": 1759,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 1767,
+              "width": 324,
+              "height": 44,
+              "top": 1767,
+              "right": 357,
+              "bottom": 1811,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 1847,
+              "width": 324,
+              "height": 44,
+              "top": 1847,
+              "right": 357,
+              "bottom": 1891,
+              "left": 33
+            }
+          },
+          {
+            "card": {
+              "x": 16,
+              "y": 1924,
+              "width": 358,
+              "height": 226,
+              "top": 1924,
+              "right": 374,
+              "bottom": 2150,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 1941,
+              "width": 324,
+              "height": 32,
+              "top": 1941,
+              "right": 357,
+              "bottom": 1973,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 1981,
+              "width": 324,
+              "height": 20,
+              "top": 1981,
+              "right": 357,
+              "bottom": 2001,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 2009,
+              "width": 324,
+              "height": 44,
+              "top": 2009,
+              "right": 357,
+              "bottom": 2053,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 2089,
+              "width": 324,
+              "height": 44,
+              "top": 2089,
+              "right": 357,
+              "bottom": 2133,
+              "left": 33
+            }
+          }
+        ]
+      },
+      "focus": null,
+      "stateContrast": null,
+      "moving": null,
+      "pageExceptions": []
+    },
+    {
+      "name": "Perfil-empty",
+      "width": 390,
+      "url": "http://localhost:3229/usuarios/e2e_ui_admin",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 36,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Ingresar",
+        "Más recientesMás útiles",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [
+        "e2e_ui_admin.",
+        "Aportes",
+        "Donde más aporta"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 3,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 4
+          },
+          {
+            "value": 6,
+            "uses": 2
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 13,
+        "total": 109,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Compartir también es hacer facul",
+            "chars": 23,
+            "lines": 3
+          }
+        ],
+        "blocks": 1,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "geometry": {
+        "avatar": {
+          "x": 49,
+          "y": 181,
+          "width": 80,
+          "height": 80,
+          "top": 181,
+          "right": 129,
+          "bottom": 261,
+          "left": 49
+        },
+        "cover": {
+          "x": 17,
+          "y": 81,
+          "width": 356,
+          "height": 80,
+          "top": 81,
+          "right": 373,
+          "bottom": 161,
+          "left": 17
+        },
+        "credentialCounters": 0,
+        "cards": []
+      },
+      "focus": null,
+      "stateContrast": null,
+      "moving": null,
+      "pageExceptions": []
+    },
+    {
+      "name": "Perfil-error",
+      "width": 390,
+      "url": "http://localhost:3229/usuarios/user",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 23,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Ingresar",
+        "Volver al inicio",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 0,
+        "textOnly": 1,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 4
+          },
+          {
+            "value": 6,
+            "uses": 2
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 12,
+        "total": 70,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [],
+        "blocks": 0,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "geometry": {
+        "cards": []
+      },
+      "focus": null,
+      "stateContrast": null,
+      "moving": null,
+      "pageExceptions": []
+    },
+    {
+      "name": "Perfil-experiences",
+      "width": 390,
+      "url": "http://localhost:3229/usuarios/user",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 57,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Max, abrir menú de cuenta",
+        "Más recientes",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [
+        "Max.",
+        "Aportes",
+        "Insignias",
+        "Donde más aporta"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 2,
+        "textOnly": 4,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 1
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 10,
+            "uses": 4
+          },
+          {
+            "value": 6,
+            "uses": 2
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 13,
+        "total": 165,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Así ven tu perfil los demás. Tus",
+            "chars": 18,
+            "lines": 4
+          },
+          {
+            "text": "Comparto apuntes y experiencias ",
+            "chars": 35,
+            "lines": 3
+          },
+          {
+            "text": "Teoría de la Información y la Co",
+            "chars": 13,
+            "lines": 4
+          },
+          {
+            "text": "Compartir también es hacer facul",
+            "chars": 23,
+            "lines": 3
+          }
+        ],
+        "blocks": 4,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "geometry": {
+        "avatar": {
+          "x": 49,
+          "y": 279,
+          "width": 80,
+          "height": 80,
+          "top": 279,
+          "right": 129,
+          "bottom": 359,
+          "left": 49
+        },
+        "cover": {
+          "x": 17,
+          "y": 179,
+          "width": 356,
+          "height": 80,
+          "top": 179,
+          "right": 373,
+          "bottom": 259,
+          "left": 17
+        },
+        "credentialCounters": 0,
+        "cards": []
+      },
+      "focus": null,
+      "stateContrast": null,
+      "moving": null,
+      "pageExceptions": []
+    },
+    {
+      "name": "Materia",
+      "width": 390,
+      "url": "http://localhost:3229/materias/06",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "06",
+          "px": 13
+        },
+        {
+          "text": "1.º año · 2.º cuatrimestre · 8 c",
+          "px": 12
+        },
+        {
+          "text": "La materia en números",
+          "px": 12
+        },
+        {
+          "text": "recursos",
+          "px": 12
+        },
+        {
+          "text": "reseñas de cursada",
+          "px": 12
+        },
+        {
+          "text": "experiencias de final",
+          "px": 12
+        },
+        {
+          "text": "recomendación",
+          "px": 12
+        },
+        {
+          "text": "aprobaron el final",
+          "px": 12
+        },
+        {
+          "text": "dificultad según reseñas",
+          "px": 12
+        },
+        {
+          "text": "Recursos",
+          "px": 12
+        },
+        {
+          "text": "Experiencias",
+          "px": 12
+        },
+        {
+          "text": "Tu reseña ayuda a la próxima cam",
+          "px": 13
+        },
+        {
+          "text": "Reseña de cursada",
+          "px": 13
+        },
+        {
+          "text": "Experiencia de final",
+          "px": 13
+        }
+      ],
+      "overImage": 0,
+      "texts": 89,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Ingresar",
+        "Universidades",
+        "Escribir reseña",
+        "Subir material",
+        "Ver experiencias",
+        "Parciales1",
+        "Finales0",
+        "Apuntes0",
+        "Resúmenes1",
+        "Trabajos prácticos0",
+        "Guías de ejercicios0",
+        "Buscar en Análisis Matemático II",
+        "Parcial 1, resumen, final…",
+        "Parcial 1 resuelto de integrales",
+        "Resumen de seriesResumen",
+        "Ver",
+        "Reseña de cursada",
+        "Experiencia de final",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 4,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 14,
+            "uses": 20
+          },
+          {
+            "value": 6,
+            "uses": 17
+          },
+          {
+            "value": 10,
+            "uses": 14
+          },
+          {
+            "value": 18,
+            "uses": 11
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 2,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 17,
+        "total": 275,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Todo lo que la comunidad compart",
+            "chars": 35,
+            "lines": 3
+          }
+        ],
+        "blocks": 1,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "geometry": {
+        "cards": [
+          {
+            "card": {
+              "x": 16,
+              "y": 1230.6875,
+              "width": 358,
+              "height": 186,
+              "top": 1230.6875,
+              "right": 374,
+              "bottom": 1416.6875,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 1247.6875,
+              "width": 125.1875,
+              "height": 32,
+              "top": 1247.6875,
+              "right": 158.1875,
+              "bottom": 1279.6875,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 1291.6875,
+              "width": 324,
+              "height": 20,
+              "top": 1291.6875,
+              "right": 357,
+              "bottom": 1311.6875,
+              "left": 33
+            },
+            "action": {
+              "x": 181.21875,
+              "y": 1355.6875,
+              "width": 175.78125,
+              "height": 44,
+              "top": 1355.6875,
+              "right": 357,
+              "bottom": 1399.6875,
+              "left": 181.21875
+            }
+          },
+          {
+            "card": {
+              "x": 16,
+              "y": 1430.6875,
+              "width": 358,
+              "height": 186,
+              "top": 1430.6875,
+              "right": 374,
+              "bottom": 1616.6875,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 1447.6875,
+              "width": 109.296875,
+              "height": 32,
+              "top": 1447.6875,
+              "right": 142.296875,
+              "bottom": 1479.6875,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 1491.6875,
+              "width": 324,
+              "height": 20,
+              "top": 1491.6875,
+              "right": 357,
+              "bottom": 1511.6875,
+              "left": 33
+            },
+            "action": {
+              "x": 181.21875,
+              "y": 1555.6875,
+              "width": 175.78125,
+              "height": 44,
+              "top": 1555.6875,
+              "right": 357,
+              "bottom": 1599.6875,
+              "left": 181.21875
+            }
+          }
+        ]
+      },
+      "focus": {
+        "walked": 6,
+        "missing": []
+      },
+      "stateContrast": {
+        "low": [],
+        "measured": 70,
+        "controls": 36
+      },
+      "moving": 0,
+      "pageExceptions": []
+    },
+    {
+      "name": "Materia-empty",
+      "width": 390,
+      "url": "http://localhost:3229/materias/03",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "03",
+          "px": 13
+        },
+        {
+          "text": "1.º año · 1.º cuatrimestre · 6 c",
+          "px": 12
+        },
+        {
+          "text": "La materia en números",
+          "px": 12
+        },
+        {
+          "text": "recursos",
+          "px": 12
+        },
+        {
+          "text": "reseñas de cursada",
+          "px": 12
+        },
+        {
+          "text": "experiencias de final",
+          "px": 12
+        },
+        {
+          "text": "recomendación",
+          "px": 12
+        },
+        {
+          "text": "aprobaron el final",
+          "px": 12
+        },
+        {
+          "text": "dificultad según reseñas",
+          "px": 12
+        },
+        {
+          "text": "Recursos",
+          "px": 12
+        },
+        {
+          "text": "Experiencias",
+          "px": 12
+        },
+        {
+          "text": "Tu reseña ayuda a la próxima cam",
+          "px": 13
+        },
+        {
+          "text": "Reseña de cursada",
+          "px": 13
+        },
+        {
+          "text": "Experiencia de final",
+          "px": 13
+        }
+      ],
+      "overImage": 0,
+      "texts": 72,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Ingresar",
+        "Universidades",
+        "Escribir reseña",
+        "Subir material",
+        "Ver experiencias",
+        "Parciales0",
+        "Finales0",
+        "Apuntes0",
+        "Resúmenes0",
+        "Trabajos prácticos0",
+        "Guías de ejercicios0",
+        "Buscar en Organización de comput",
+        "Parcial 1, resumen, final…",
+        "Reseña de cursada",
+        "Experiencia de final",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 2,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 14,
+            "uses": 14
+          },
+          {
+            "value": 10,
+            "uses": 12
+          },
+          {
+            "value": 18,
+            "uses": 11
+          },
+          {
+            "value": 6,
+            "uses": 5
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 2,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 17,
+        "total": 233,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Todo lo que la comunidad compart",
+            "chars": 35,
+            "lines": 3
+          }
+        ],
+        "blocks": 1,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "geometry": {
+        "cards": []
+      },
+      "focus": null,
+      "stateContrast": null,
+      "moving": null,
+      "pageExceptions": []
+    },
+    {
+      "name": "Materia-error",
+      "width": 390,
+      "url": "http://localhost:3229/materias/06",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        },
+        {
+          "text": "06",
+          "px": 13
+        },
+        {
+          "text": "1.º año · 2.º cuatrimestre · 8 c",
+          "px": 12
+        },
+        {
+          "text": "La materia en números",
+          "px": 12
+        },
+        {
+          "text": "recursos",
+          "px": 12
+        },
+        {
+          "text": "reseñas de cursada",
+          "px": 12
+        },
+        {
+          "text": "experiencias de final",
+          "px": 12
+        },
+        {
+          "text": "recomendación",
+          "px": 12
+        },
+        {
+          "text": "aprobaron el final",
+          "px": 12
+        },
+        {
+          "text": "dificultad según reseñas",
+          "px": 12
+        },
+        {
+          "text": "Recursos",
+          "px": 12
+        },
+        {
+          "text": "Experiencias",
+          "px": 12
+        },
+        {
+          "text": "Tu reseña ayuda a la próxima cam",
+          "px": 13
+        },
+        {
+          "text": "Reseña de cursada",
+          "px": 13
+        },
+        {
+          "text": "Experiencia de final",
+          "px": 13
+        }
+      ],
+      "overImage": 0,
+      "texts": 75,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Ingresar",
+        "Universidades",
+        "Escribir reseña",
+        "Subir material",
+        "Ver experiencias",
+        "Parciales",
+        "Finales",
+        "Apuntes",
+        "Resúmenes",
+        "Trabajos prácticos",
+        "Guías de ejercicios",
+        "Buscar en Análisis Matemático II",
+        "Parcial 1, resumen, final…",
+        "Parcial 1 resuelto de integrales",
+        "Resumen de seriesResumen",
+        "Reintentar",
+        "Reseña de cursada",
+        "Experiencia de final",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 5,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 14,
+            "uses": 14
+          },
+          {
+            "value": 10,
+            "uses": 12
+          },
+          {
+            "value": 18,
+            "uses": 11
+          },
+          {
+            "value": 6,
+            "uses": 5
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 2,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 17,
+        "total": 246,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Todo lo que la comunidad compart",
+            "chars": 35,
+            "lines": 3
+          }
+        ],
+        "blocks": 1,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "geometry": {
+        "cards": []
+      },
+      "focus": null,
+      "stateContrast": null,
+      "moving": null,
+      "pageExceptions": []
+    },
+    {
+      "name": "PerfilPersonalizado",
+      "width": 1440,
+      "url": "http://localhost:3229/usuarios/user",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 127,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [
+        "Max.",
+        "Aportes fijados",
+        "Aportes",
+        "Insignias destacadas",
+        "Insignias",
+        "Donde más aporta"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 15,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 1
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 6,
+            "uses": 56
+          },
+          {
+            "value": 14,
+            "uses": 18
+          },
+          {
+            "value": 10,
+            "uses": 15
+          },
+          {
+            "value": 3,
+            "uses": 5
+          }
+        ],
+        "distinct": 13,
+        "total": 375,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Desarrollo Sistemático de Progra",
+            "chars": 15,
+            "lines": 3
+          },
+          {
+            "text": "Teoría de la Información y la Co",
+            "chars": 13,
+            "lines": 4
+          },
+          {
+            "text": "Compartir también es hacer facul",
+            "chars": 23,
+            "lines": 3
+          }
+        ],
+        "blocks": 3,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "geometry": {
+        "avatar": {
+          "x": 101,
+          "y": 327,
+          "width": 120,
+          "height": 120,
+          "top": 327,
+          "right": 221,
+          "bottom": 447,
+          "left": 101
+        },
+        "cover": {
+          "x": 65,
+          "y": 171,
+          "width": 1310,
+          "height": 132,
+          "top": 171,
+          "right": 1375,
+          "bottom": 303,
+          "left": 65
+        },
+        "credentialCounters": 0,
+        "cards": [
+          {
+            "card": {
+              "x": 64,
+              "y": 632,
+              "width": 308,
+              "height": 226,
+              "top": 632,
+              "right": 372,
+              "bottom": 858,
+              "left": 64
+            },
+            "chip": {
+              "x": 81,
+              "y": 649,
+              "width": 274,
+              "height": 32,
+              "top": 649,
+              "right": 355,
+              "bottom": 681,
+              "left": 81
+            },
+            "title": {
+              "x": 81,
+              "y": 689,
+              "width": 274,
+              "height": 20,
+              "top": 689,
+              "right": 355,
+              "bottom": 709,
+              "left": 81
+            },
+            "meta": {
+              "x": 81,
+              "y": 717,
+              "width": 274,
+              "height": 44,
+              "top": 717,
+              "right": 355,
+              "bottom": 761,
+              "left": 81
+            },
+            "action": {
+              "x": 81,
+              "y": 797,
+              "width": 274,
+              "height": 44,
+              "top": 797,
+              "right": 355,
+              "bottom": 841,
+              "left": 81
+            }
+          },
+          {
+            "card": {
+              "x": 384,
+              "y": 632,
+              "width": 308,
+              "height": 226,
+              "top": 632,
+              "right": 692,
+              "bottom": 858,
+              "left": 384
+            },
+            "chip": {
+              "x": 401,
+              "y": 649,
+              "width": 274,
+              "height": 32,
+              "top": 649,
+              "right": 675,
+              "bottom": 681,
+              "left": 401
+            },
+            "title": {
+              "x": 401,
+              "y": 689,
+              "width": 274,
+              "height": 20,
+              "top": 689,
+              "right": 675,
+              "bottom": 709,
+              "left": 401
+            },
+            "meta": {
+              "x": 401,
+              "y": 717,
+              "width": 274,
+              "height": 44,
+              "top": 717,
+              "right": 675,
+              "bottom": 761,
+              "left": 401
+            },
+            "action": {
+              "x": 401,
+              "y": 797,
+              "width": 274,
+              "height": 44,
+              "top": 797,
+              "right": 675,
+              "bottom": 841,
+              "left": 401
+            }
+          },
+          {
+            "card": {
+              "x": 704,
+              "y": 632,
+              "width": 308,
+              "height": 226,
+              "top": 632,
+              "right": 1012,
+              "bottom": 858,
+              "left": 704
+            },
+            "chip": {
+              "x": 721,
+              "y": 649,
+              "width": 274,
+              "height": 32,
+              "top": 649,
+              "right": 995,
+              "bottom": 681,
+              "left": 721
+            },
+            "title": {
+              "x": 721,
+              "y": 689,
+              "width": 274,
+              "height": 20,
+              "top": 689,
+              "right": 995,
+              "bottom": 709,
+              "left": 721
+            },
+            "meta": {
+              "x": 721,
+              "y": 717,
+              "width": 274,
+              "height": 44,
+              "top": 717,
+              "right": 995,
+              "bottom": 761,
+              "left": 721
+            },
+            "action": {
+              "x": 721,
+              "y": 797,
+              "width": 274,
+              "height": 44,
+              "top": 797,
+              "right": 995,
+              "bottom": 841,
+              "left": 721
+            }
+          },
+          {
+            "card": {
+              "x": 64,
+              "y": 1030,
+              "width": 305.328125,
+              "height": 226,
+              "top": 1030,
+              "right": 369.328125,
+              "bottom": 1256,
+              "left": 64
+            },
+            "chip": {
+              "x": 81,
+              "y": 1047,
+              "width": 271.328125,
+              "height": 32,
+              "top": 1047,
+              "right": 352.328125,
+              "bottom": 1079,
+              "left": 81
+            },
+            "title": {
+              "x": 81,
+              "y": 1087,
+              "width": 271.328125,
+              "height": 20,
+              "top": 1087,
+              "right": 352.328125,
+              "bottom": 1107,
+              "left": 81
+            },
+            "meta": {
+              "x": 81,
+              "y": 1115,
+              "width": 271.328125,
+              "height": 44,
+              "top": 1115,
+              "right": 352.328125,
+              "bottom": 1159,
+              "left": 81
+            },
+            "action": {
+              "x": 81,
+              "y": 1195,
+              "width": 271.328125,
+              "height": 44,
+              "top": 1195,
+              "right": 352.328125,
+              "bottom": 1239,
+              "left": 81
+            }
+          },
+          {
+            "card": {
+              "x": 385.328125,
+              "y": 1030,
+              "width": 305.328125,
+              "height": 226,
+              "top": 1030,
+              "right": 690.65625,
+              "bottom": 1256,
+              "left": 385.328125
+            },
+            "chip": {
+              "x": 402.328125,
+              "y": 1047,
+              "width": 271.328125,
+              "height": 32,
+              "top": 1047,
+              "right": 673.65625,
+              "bottom": 1079,
+              "left": 402.328125
+            },
+            "title": {
+              "x": 402.328125,
+              "y": 1087,
+              "width": 271.328125,
+              "height": 20,
+              "top": 1087,
+              "right": 673.65625,
+              "bottom": 1107,
+              "left": 402.328125
+            },
+            "meta": {
+              "x": 402.328125,
+              "y": 1115,
+              "width": 271.328125,
+              "height": 44,
+              "top": 1115,
+              "right": 673.65625,
+              "bottom": 1159,
+              "left": 402.328125
+            },
+            "action": {
+              "x": 402.328125,
+              "y": 1195,
+              "width": 271.328125,
+              "height": 44,
+              "top": 1195,
+              "right": 673.65625,
+              "bottom": 1239,
+              "left": 402.328125
+            }
+          },
+          {
+            "card": {
+              "x": 706.65625,
+              "y": 1030,
+              "width": 305.34375,
+              "height": 226,
+              "top": 1030,
+              "right": 1012,
+              "bottom": 1256,
+              "left": 706.65625
+            },
+            "chip": {
+              "x": 723.65625,
+              "y": 1047,
+              "width": 271.34375,
+              "height": 32,
+              "top": 1047,
+              "right": 995,
+              "bottom": 1079,
+              "left": 723.65625
+            },
+            "title": {
+              "x": 723.65625,
+              "y": 1087,
+              "width": 271.34375,
+              "height": 20,
+              "top": 1087,
+              "right": 995,
+              "bottom": 1107,
+              "left": 723.65625
+            },
+            "meta": {
+              "x": 723.65625,
+              "y": 1115,
+              "width": 271.34375,
+              "height": 44,
+              "top": 1115,
+              "right": 995,
+              "bottom": 1159,
+              "left": 723.65625
+            },
+            "action": {
+              "x": 723.65625,
+              "y": 1195,
+              "width": 271.34375,
+              "height": 44,
+              "top": 1195,
+              "right": 995,
+              "bottom": 1239,
+              "left": 723.65625
+            }
+          },
+          {
+            "card": {
+              "x": 64,
+              "y": 1272,
+              "width": 305.328125,
+              "height": 246,
+              "top": 1272,
+              "right": 369.328125,
+              "bottom": 1518,
+              "left": 64
+            },
+            "chip": {
+              "x": 81,
+              "y": 1289,
+              "width": 271.328125,
+              "height": 32,
+              "top": 1289,
+              "right": 352.328125,
+              "bottom": 1321,
+              "left": 81
+            },
+            "title": {
+              "x": 81,
+              "y": 1329,
+              "width": 271.328125,
+              "height": 40,
+              "top": 1329,
+              "right": 352.328125,
+              "bottom": 1369,
+              "left": 81
+            },
+            "meta": {
+              "x": 81,
+              "y": 1377,
+              "width": 271.328125,
+              "height": 44,
+              "top": 1377,
+              "right": 352.328125,
+              "bottom": 1421,
+              "left": 81
+            },
+            "action": {
+              "x": 81,
+              "y": 1457,
+              "width": 271.328125,
+              "height": 44,
+              "top": 1457,
+              "right": 352.328125,
+              "bottom": 1501,
+              "left": 81
+            }
+          },
+          {
+            "card": {
+              "x": 385.328125,
+              "y": 1272,
+              "width": 305.328125,
+              "height": 246,
+              "top": 1272,
+              "right": 690.65625,
+              "bottom": 1518,
+              "left": 385.328125
+            },
+            "chip": {
+              "x": 402.328125,
+              "y": 1289,
+              "width": 271.328125,
+              "height": 32,
+              "top": 1289,
+              "right": 673.65625,
+              "bottom": 1321,
+              "left": 402.328125
+            },
+            "title": {
+              "x": 402.328125,
+              "y": 1329,
+              "width": 271.328125,
+              "height": 40,
+              "top": 1329,
+              "right": 673.65625,
+              "bottom": 1369,
+              "left": 402.328125
+            },
+            "meta": {
+              "x": 402.328125,
+              "y": 1377,
+              "width": 271.328125,
+              "height": 44,
+              "top": 1377,
+              "right": 673.65625,
+              "bottom": 1421,
+              "left": 402.328125
+            },
+            "action": {
+              "x": 402.328125,
+              "y": 1457,
+              "width": 271.328125,
+              "height": 44,
+              "top": 1457,
+              "right": 673.65625,
+              "bottom": 1501,
+              "left": 402.328125
+            }
+          },
+          {
+            "card": {
+              "x": 706.65625,
+              "y": 1272,
+              "width": 305.34375,
+              "height": 246,
+              "top": 1272,
+              "right": 1012,
+              "bottom": 1518,
+              "left": 706.65625
+            },
+            "chip": {
+              "x": 723.65625,
+              "y": 1289,
+              "width": 271.34375,
+              "height": 32,
+              "top": 1289,
+              "right": 995,
+              "bottom": 1321,
+              "left": 723.65625
+            },
+            "title": {
+              "x": 723.65625,
+              "y": 1329,
+              "width": 271.34375,
+              "height": 40,
+              "top": 1329,
+              "right": 995,
+              "bottom": 1369,
+              "left": 723.65625
+            },
+            "meta": {
+              "x": 723.65625,
+              "y": 1377,
+              "width": 271.34375,
+              "height": 44,
+              "top": 1377,
+              "right": 995,
+              "bottom": 1421,
+              "left": 723.65625
+            },
+            "action": {
+              "x": 723.65625,
+              "y": 1457,
+              "width": 271.34375,
+              "height": 44,
+              "top": 1457,
+              "right": 995,
+              "bottom": 1501,
+              "left": 723.65625
+            }
+          }
+        ]
+      },
+      "focus": {
+        "walked": 3,
+        "missing": []
+      },
+      "stateContrast": {
+        "low": [],
+        "measured": 79,
+        "controls": 40
+      },
+      "moving": 0,
+      "pageExceptions": []
+    },
+    {
+      "name": "PerfilPersonalizado-visitor",
+      "width": 1440,
+      "url": "http://localhost:3229/usuarios/user",
+      "viewport": "1440x900",
+      "minText": 14,
+      "touch": false,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 123,
+      "smallTargets": [],
+      "noTouchAction": [],
+      "offScale": [],
+      "unbalanced": [
+        "Max.",
+        "Aportes fijados",
+        "Aportes",
+        "Insignias destacadas",
+        "Insignias",
+        "Donde más aporta"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 13,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 6,
+            "uses": 56
+          },
+          {
+            "value": 14,
+            "uses": 18
+          },
+          {
+            "value": 10,
+            "uses": 15
+          },
+          {
+            "value": 3,
+            "uses": 5
+          }
+        ],
+        "distinct": 13,
+        "total": 357,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Desarrollo Sistemático de Progra",
+            "chars": 15,
+            "lines": 3
+          },
+          {
+            "text": "Teoría de la Información y la Co",
+            "chars": 13,
+            "lines": 4
+          },
+          {
+            "text": "Compartir también es hacer facul",
+            "chars": 23,
+            "lines": 3
+          }
+        ],
+        "blocks": 3,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [
+        "Subir material",
+        "Materiales 8"
+      ],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "geometry": {
+        "avatar": {
+          "x": 101,
+          "y": 249,
+          "width": 120,
+          "height": 120,
+          "top": 249,
+          "right": 221,
+          "bottom": 369,
+          "left": 101
+        },
+        "cover": {
+          "x": 65,
+          "y": 93,
+          "width": 1310,
+          "height": 132,
+          "top": 93,
+          "right": 1375,
+          "bottom": 225,
+          "left": 65
+        },
+        "credentialCounters": 0,
+        "cards": [
+          {
+            "card": {
+              "x": 64,
+              "y": 554,
+              "width": 308,
+              "height": 226,
+              "top": 554,
+              "right": 372,
+              "bottom": 780,
+              "left": 64
+            },
+            "chip": {
+              "x": 81,
+              "y": 571,
+              "width": 274,
+              "height": 32,
+              "top": 571,
+              "right": 355,
+              "bottom": 603,
+              "left": 81
+            },
+            "title": {
+              "x": 81,
+              "y": 611,
+              "width": 274,
+              "height": 20,
+              "top": 611,
+              "right": 355,
+              "bottom": 631,
+              "left": 81
+            },
+            "meta": {
+              "x": 81,
+              "y": 639,
+              "width": 274,
+              "height": 44,
+              "top": 639,
+              "right": 355,
+              "bottom": 683,
+              "left": 81
+            },
+            "action": {
+              "x": 81,
+              "y": 719,
+              "width": 274,
+              "height": 44,
+              "top": 719,
+              "right": 355,
+              "bottom": 763,
+              "left": 81
+            }
+          },
+          {
+            "card": {
+              "x": 384,
+              "y": 554,
+              "width": 308,
+              "height": 226,
+              "top": 554,
+              "right": 692,
+              "bottom": 780,
+              "left": 384
+            },
+            "chip": {
+              "x": 401,
+              "y": 571,
+              "width": 274,
+              "height": 32,
+              "top": 571,
+              "right": 675,
+              "bottom": 603,
+              "left": 401
+            },
+            "title": {
+              "x": 401,
+              "y": 611,
+              "width": 274,
+              "height": 20,
+              "top": 611,
+              "right": 675,
+              "bottom": 631,
+              "left": 401
+            },
+            "meta": {
+              "x": 401,
+              "y": 639,
+              "width": 274,
+              "height": 44,
+              "top": 639,
+              "right": 675,
+              "bottom": 683,
+              "left": 401
+            },
+            "action": {
+              "x": 401,
+              "y": 719,
+              "width": 274,
+              "height": 44,
+              "top": 719,
+              "right": 675,
+              "bottom": 763,
+              "left": 401
+            }
+          },
+          {
+            "card": {
+              "x": 704,
+              "y": 554,
+              "width": 308,
+              "height": 226,
+              "top": 554,
+              "right": 1012,
+              "bottom": 780,
+              "left": 704
+            },
+            "chip": {
+              "x": 721,
+              "y": 571,
+              "width": 274,
+              "height": 32,
+              "top": 571,
+              "right": 995,
+              "bottom": 603,
+              "left": 721
+            },
+            "title": {
+              "x": 721,
+              "y": 611,
+              "width": 274,
+              "height": 20,
+              "top": 611,
+              "right": 995,
+              "bottom": 631,
+              "left": 721
+            },
+            "meta": {
+              "x": 721,
+              "y": 639,
+              "width": 274,
+              "height": 44,
+              "top": 639,
+              "right": 995,
+              "bottom": 683,
+              "left": 721
+            },
+            "action": {
+              "x": 721,
+              "y": 719,
+              "width": 274,
+              "height": 44,
+              "top": 719,
+              "right": 995,
+              "bottom": 763,
+              "left": 721
+            }
+          },
+          {
+            "card": {
+              "x": 64,
+              "y": 952,
+              "width": 305.328125,
+              "height": 226,
+              "top": 952,
+              "right": 369.328125,
+              "bottom": 1178,
+              "left": 64
+            },
+            "chip": {
+              "x": 81,
+              "y": 969,
+              "width": 271.328125,
+              "height": 32,
+              "top": 969,
+              "right": 352.328125,
+              "bottom": 1001,
+              "left": 81
+            },
+            "title": {
+              "x": 81,
+              "y": 1009,
+              "width": 271.328125,
+              "height": 20,
+              "top": 1009,
+              "right": 352.328125,
+              "bottom": 1029,
+              "left": 81
+            },
+            "meta": {
+              "x": 81,
+              "y": 1037,
+              "width": 271.328125,
+              "height": 44,
+              "top": 1037,
+              "right": 352.328125,
+              "bottom": 1081,
+              "left": 81
+            },
+            "action": {
+              "x": 81,
+              "y": 1117,
+              "width": 271.328125,
+              "height": 44,
+              "top": 1117,
+              "right": 352.328125,
+              "bottom": 1161,
+              "left": 81
+            }
+          },
+          {
+            "card": {
+              "x": 385.328125,
+              "y": 952,
+              "width": 305.328125,
+              "height": 226,
+              "top": 952,
+              "right": 690.65625,
+              "bottom": 1178,
+              "left": 385.328125
+            },
+            "chip": {
+              "x": 402.328125,
+              "y": 969,
+              "width": 271.328125,
+              "height": 32,
+              "top": 969,
+              "right": 673.65625,
+              "bottom": 1001,
+              "left": 402.328125
+            },
+            "title": {
+              "x": 402.328125,
+              "y": 1009,
+              "width": 271.328125,
+              "height": 20,
+              "top": 1009,
+              "right": 673.65625,
+              "bottom": 1029,
+              "left": 402.328125
+            },
+            "meta": {
+              "x": 402.328125,
+              "y": 1037,
+              "width": 271.328125,
+              "height": 44,
+              "top": 1037,
+              "right": 673.65625,
+              "bottom": 1081,
+              "left": 402.328125
+            },
+            "action": {
+              "x": 402.328125,
+              "y": 1117,
+              "width": 271.328125,
+              "height": 44,
+              "top": 1117,
+              "right": 673.65625,
+              "bottom": 1161,
+              "left": 402.328125
+            }
+          },
+          {
+            "card": {
+              "x": 706.65625,
+              "y": 952,
+              "width": 305.34375,
+              "height": 226,
+              "top": 952,
+              "right": 1012,
+              "bottom": 1178,
+              "left": 706.65625
+            },
+            "chip": {
+              "x": 723.65625,
+              "y": 969,
+              "width": 271.34375,
+              "height": 32,
+              "top": 969,
+              "right": 995,
+              "bottom": 1001,
+              "left": 723.65625
+            },
+            "title": {
+              "x": 723.65625,
+              "y": 1009,
+              "width": 271.34375,
+              "height": 20,
+              "top": 1009,
+              "right": 995,
+              "bottom": 1029,
+              "left": 723.65625
+            },
+            "meta": {
+              "x": 723.65625,
+              "y": 1037,
+              "width": 271.34375,
+              "height": 44,
+              "top": 1037,
+              "right": 995,
+              "bottom": 1081,
+              "left": 723.65625
+            },
+            "action": {
+              "x": 723.65625,
+              "y": 1117,
+              "width": 271.34375,
+              "height": 44,
+              "top": 1117,
+              "right": 995,
+              "bottom": 1161,
+              "left": 723.65625
+            }
+          },
+          {
+            "card": {
+              "x": 64,
+              "y": 1194,
+              "width": 305.328125,
+              "height": 246,
+              "top": 1194,
+              "right": 369.328125,
+              "bottom": 1440,
+              "left": 64
+            },
+            "chip": {
+              "x": 81,
+              "y": 1211,
+              "width": 271.328125,
+              "height": 32,
+              "top": 1211,
+              "right": 352.328125,
+              "bottom": 1243,
+              "left": 81
+            },
+            "title": {
+              "x": 81,
+              "y": 1251,
+              "width": 271.328125,
+              "height": 40,
+              "top": 1251,
+              "right": 352.328125,
+              "bottom": 1291,
+              "left": 81
+            },
+            "meta": {
+              "x": 81,
+              "y": 1299,
+              "width": 271.328125,
+              "height": 44,
+              "top": 1299,
+              "right": 352.328125,
+              "bottom": 1343,
+              "left": 81
+            },
+            "action": {
+              "x": 81,
+              "y": 1379,
+              "width": 271.328125,
+              "height": 44,
+              "top": 1379,
+              "right": 352.328125,
+              "bottom": 1423,
+              "left": 81
+            }
+          },
+          {
+            "card": {
+              "x": 385.328125,
+              "y": 1194,
+              "width": 305.328125,
+              "height": 246,
+              "top": 1194,
+              "right": 690.65625,
+              "bottom": 1440,
+              "left": 385.328125
+            },
+            "chip": {
+              "x": 402.328125,
+              "y": 1211,
+              "width": 271.328125,
+              "height": 32,
+              "top": 1211,
+              "right": 673.65625,
+              "bottom": 1243,
+              "left": 402.328125
+            },
+            "title": {
+              "x": 402.328125,
+              "y": 1251,
+              "width": 271.328125,
+              "height": 40,
+              "top": 1251,
+              "right": 673.65625,
+              "bottom": 1291,
+              "left": 402.328125
+            },
+            "meta": {
+              "x": 402.328125,
+              "y": 1299,
+              "width": 271.328125,
+              "height": 44,
+              "top": 1299,
+              "right": 673.65625,
+              "bottom": 1343,
+              "left": 402.328125
+            },
+            "action": {
+              "x": 402.328125,
+              "y": 1379,
+              "width": 271.328125,
+              "height": 44,
+              "top": 1379,
+              "right": 673.65625,
+              "bottom": 1423,
+              "left": 402.328125
+            }
+          },
+          {
+            "card": {
+              "x": 706.65625,
+              "y": 1194,
+              "width": 305.34375,
+              "height": 246,
+              "top": 1194,
+              "right": 1012,
+              "bottom": 1440,
+              "left": 706.65625
+            },
+            "chip": {
+              "x": 723.65625,
+              "y": 1211,
+              "width": 271.34375,
+              "height": 32,
+              "top": 1211,
+              "right": 995,
+              "bottom": 1243,
+              "left": 723.65625
+            },
+            "title": {
+              "x": 723.65625,
+              "y": 1251,
+              "width": 271.34375,
+              "height": 40,
+              "top": 1251,
+              "right": 995,
+              "bottom": 1291,
+              "left": 723.65625
+            },
+            "meta": {
+              "x": 723.65625,
+              "y": 1299,
+              "width": 271.34375,
+              "height": 44,
+              "top": 1299,
+              "right": 995,
+              "bottom": 1343,
+              "left": 723.65625
+            },
+            "action": {
+              "x": 723.65625,
+              "y": 1379,
+              "width": 271.34375,
+              "height": 44,
+              "top": 1379,
+              "right": 995,
+              "bottom": 1423,
+              "left": 723.65625
+            }
+          }
+        ]
+      },
+      "focus": null,
+      "stateContrast": null,
+      "moving": null,
+      "pageExceptions": []
+    },
+    {
+      "name": "PerfilPersonalizado",
+      "width": 390,
+      "url": "http://localhost:3229/usuarios/user",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 126,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Max, abrir menú de cuenta",
+        "Desarrollo Sistemático de Progra",
+        "Ver",
+        "Teoría de la Información y la Co",
+        "Álgebra Lineal",
+        "Más recientesMás útiles",
+        "Física Mecánica",
+        "Análisis Matemático II",
+        "Estructura de Datos",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [
+        "Max.",
+        "Aportes fijados",
+        "Aportes",
+        "Insignias destacadas",
+        "Insignias",
+        "Donde más aporta"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 2,
+        "textOnly": 14,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 1
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 6,
+            "uses": 56
+          },
+          {
+            "value": 14,
+            "uses": 18
+          },
+          {
+            "value": 10,
+            "uses": 13
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 14,
+        "total": 378,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Así ven tu perfil los demás. Tus",
+            "chars": 18,
+            "lines": 4
+          },
+          {
+            "text": "Comparto apuntes y experiencias ",
+            "chars": 35,
+            "lines": 3
+          },
+          {
+            "text": "Teoría de la Información y la Co",
+            "chars": 13,
+            "lines": 4
+          },
+          {
+            "text": "Compartir también es hacer facul",
+            "chars": 23,
+            "lines": 3
+          }
+        ],
+        "blocks": 4,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "geometry": {
+        "avatar": {
+          "x": 49,
+          "y": 279,
+          "width": 80,
+          "height": 80,
+          "top": 279,
+          "right": 129,
+          "bottom": 359,
+          "left": 49
+        },
+        "cover": {
+          "x": 17,
+          "y": 179,
+          "width": 356,
+          "height": 80,
+          "top": 179,
+          "right": 373,
+          "bottom": 259,
+          "left": 17
+        },
+        "credentialCounters": 0,
+        "cards": [
+          {
+            "card": {
+              "x": 16,
+              "y": 700,
+              "width": 358,
+              "height": 226,
+              "top": 700,
+              "right": 374,
+              "bottom": 926,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 717,
+              "width": 324,
+              "height": 32,
+              "top": 717,
+              "right": 357,
+              "bottom": 749,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 757,
+              "width": 324,
+              "height": 20,
+              "top": 757,
+              "right": 357,
+              "bottom": 777,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 785,
+              "width": 324,
+              "height": 44,
+              "top": 785,
+              "right": 357,
+              "bottom": 829,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 865,
+              "width": 324,
+              "height": 44,
+              "top": 865,
+              "right": 357,
+              "bottom": 909,
+              "left": 33
+            }
+          },
+          {
+            "card": {
+              "x": 16,
+              "y": 938,
+              "width": 358,
+              "height": 226,
+              "top": 938,
+              "right": 374,
+              "bottom": 1164,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 955,
+              "width": 324,
+              "height": 32,
+              "top": 955,
+              "right": 357,
+              "bottom": 987,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 995,
+              "width": 324,
+              "height": 20,
+              "top": 995,
+              "right": 357,
+              "bottom": 1015,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 1023,
+              "width": 324,
+              "height": 44,
+              "top": 1023,
+              "right": 357,
+              "bottom": 1067,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 1103,
+              "width": 324,
+              "height": 44,
+              "top": 1103,
+              "right": 357,
+              "bottom": 1147,
+              "left": 33
+            }
+          },
+          {
+            "card": {
+              "x": 16,
+              "y": 1176,
+              "width": 358,
+              "height": 226,
+              "top": 1176,
+              "right": 374,
+              "bottom": 1402,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 1193,
+              "width": 324,
+              "height": 32,
+              "top": 1193,
+              "right": 357,
+              "bottom": 1225,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 1233,
+              "width": 324,
+              "height": 20,
+              "top": 1233,
+              "right": 357,
+              "bottom": 1253,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 1261,
+              "width": 324,
+              "height": 44,
+              "top": 1261,
+              "right": 357,
+              "bottom": 1305,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 1341,
+              "width": 324,
+              "height": 44,
+              "top": 1341,
+              "right": 357,
+              "bottom": 1385,
+              "left": 33
+            }
+          },
+          {
+            "card": {
+              "x": 16,
+              "y": 1650,
+              "width": 358,
+              "height": 226,
+              "top": 1650,
+              "right": 374,
+              "bottom": 1876,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 1667,
+              "width": 324,
+              "height": 32,
+              "top": 1667,
+              "right": 357,
+              "bottom": 1699,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 1707,
+              "width": 324,
+              "height": 20,
+              "top": 1707,
+              "right": 357,
+              "bottom": 1727,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 1735,
+              "width": 324,
+              "height": 44,
+              "top": 1735,
+              "right": 357,
+              "bottom": 1779,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 1815,
+              "width": 324,
+              "height": 44,
+              "top": 1815,
+              "right": 357,
+              "bottom": 1859,
+              "left": 33
+            }
+          },
+          {
+            "card": {
+              "x": 16,
+              "y": 1892,
+              "width": 358,
+              "height": 226,
+              "top": 1892,
+              "right": 374,
+              "bottom": 2118,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 1909,
+              "width": 324,
+              "height": 32,
+              "top": 1909,
+              "right": 357,
+              "bottom": 1941,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 1949,
+              "width": 324,
+              "height": 20,
+              "top": 1949,
+              "right": 357,
+              "bottom": 1969,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 1977,
+              "width": 324,
+              "height": 44,
+              "top": 1977,
+              "right": 357,
+              "bottom": 2021,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 2057,
+              "width": 324,
+              "height": 44,
+              "top": 2057,
+              "right": 357,
+              "bottom": 2101,
+              "left": 33
+            }
+          },
+          {
+            "card": {
+              "x": 16,
+              "y": 2134,
+              "width": 358,
+              "height": 226,
+              "top": 2134,
+              "right": 374,
+              "bottom": 2360,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 2151,
+              "width": 324,
+              "height": 32,
+              "top": 2151,
+              "right": 357,
+              "bottom": 2183,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 2191,
+              "width": 324,
+              "height": 20,
+              "top": 2191,
+              "right": 357,
+              "bottom": 2211,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 2219,
+              "width": 324,
+              "height": 44,
+              "top": 2219,
+              "right": 357,
+              "bottom": 2263,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 2299,
+              "width": 324,
+              "height": 44,
+              "top": 2299,
+              "right": 357,
+              "bottom": 2343,
+              "left": 33
+            }
+          },
+          {
+            "card": {
+              "x": 16,
+              "y": 2376,
+              "width": 358,
+              "height": 226,
+              "top": 2376,
+              "right": 374,
+              "bottom": 2602,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 2393,
+              "width": 324,
+              "height": 32,
+              "top": 2393,
+              "right": 357,
+              "bottom": 2425,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 2433,
+              "width": 324,
+              "height": 20,
+              "top": 2433,
+              "right": 357,
+              "bottom": 2453,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 2461,
+              "width": 324,
+              "height": 44,
+              "top": 2461,
+              "right": 357,
+              "bottom": 2505,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 2541,
+              "width": 324,
+              "height": 44,
+              "top": 2541,
+              "right": 357,
+              "bottom": 2585,
+              "left": 33
+            }
+          },
+          {
+            "card": {
+              "x": 16,
+              "y": 2618,
+              "width": 358,
+              "height": 226,
+              "top": 2618,
+              "right": 374,
+              "bottom": 2844,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 2635,
+              "width": 324,
+              "height": 32,
+              "top": 2635,
+              "right": 357,
+              "bottom": 2667,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 2675,
+              "width": 324,
+              "height": 20,
+              "top": 2675,
+              "right": 357,
+              "bottom": 2695,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 2703,
+              "width": 324,
+              "height": 44,
+              "top": 2703,
+              "right": 357,
+              "bottom": 2747,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 2783,
+              "width": 324,
+              "height": 44,
+              "top": 2783,
+              "right": 357,
+              "bottom": 2827,
+              "left": 33
+            }
+          },
+          {
+            "card": {
+              "x": 16,
+              "y": 2860,
+              "width": 358,
+              "height": 226,
+              "top": 2860,
+              "right": 374,
+              "bottom": 3086,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 2877,
+              "width": 324,
+              "height": 32,
+              "top": 2877,
+              "right": 357,
+              "bottom": 2909,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 2917,
+              "width": 324,
+              "height": 20,
+              "top": 2917,
+              "right": 357,
+              "bottom": 2937,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 2945,
+              "width": 324,
+              "height": 44,
+              "top": 2945,
+              "right": 357,
+              "bottom": 2989,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 3025,
+              "width": 324,
+              "height": 44,
+              "top": 3025,
+              "right": 357,
+              "bottom": 3069,
+              "left": 33
+            }
+          }
+        ]
+      },
+      "focus": {
+        "walked": 9,
+        "missing": []
+      },
+      "stateContrast": {
+        "low": [],
+        "measured": 79,
+        "controls": 40
+      },
+      "moving": 0,
+      "pageExceptions": []
+    },
+    {
+      "name": "PerfilPersonalizado-visitor",
+      "width": 390,
+      "url": "http://localhost:3229/usuarios/user",
+      "viewport": "390x844",
+      "minText": 14,
+      "touch": true,
+      "hard": [],
+      "lowContrast": [],
+      "borderline": [],
+      "smallText": [
+        {
+          "text": "Elegí",
+          "px": 12
+        }
+      ],
+      "overImage": 0,
+      "texts": 123,
+      "smallTargets": [],
+      "noTouchAction": [
+        "Saltar al contenido principal",
+        "DevsProject✦",
+        "Elegí",
+        "Buscar",
+        "Ingresar",
+        "Desarrollo Sistemático de Progra",
+        "Ver",
+        "Teoría de la Información y la Co",
+        "Álgebra Lineal",
+        "Más recientesMás útiles",
+        "Física Mecánica",
+        "Análisis Matemático II",
+        "Estructura de Datos",
+        "DevsProject",
+        "Inicio",
+        "Materias",
+        "Experiencias",
+        "Eventos",
+        "Clasificados",
+        "Subir material",
+        "Normas",
+        "Subir"
+      ],
+      "offScale": [],
+      "unbalanced": [
+        "Max.",
+        "Aportes fijados",
+        "Aportes",
+        "Insignias destacadas",
+        "Insignias",
+        "Donde más aporta"
+      ],
+      "overflowing": [],
+      "zoomLocked": false,
+      "scrollX": false,
+      "controlContrast": {
+        "low": [],
+        "measured": 1,
+        "textOnly": 13,
+        "native": 0,
+        "overImage": 0
+      },
+      "nestedRadii": {
+        "off": [],
+        "pairs": 0
+      },
+      "spacingScale": {
+        "off": [
+          {
+            "value": 6,
+            "uses": 56
+          },
+          {
+            "value": 14,
+            "uses": 18
+          },
+          {
+            "value": 10,
+            "uses": 13
+          },
+          {
+            "value": 62,
+            "uses": 1
+          },
+          {
+            "value": 22,
+            "uses": 1
+          }
+        ],
+        "distinct": 14,
+        "total": 360,
+        "scale": "multiples of 4"
+      },
+      "lineLength": {
+        "long": [],
+        "short": [
+          {
+            "text": "Comparto apuntes y experiencias ",
+            "chars": 35,
+            "lines": 3
+          },
+          {
+            "text": "Teoría de la Información y la Co",
+            "chars": 13,
+            "lines": 4
+          },
+          {
+            "text": "Compartir también es hacer facul",
+            "chars": 23,
+            "lines": 3
+          }
+        ],
+        "blocks": 3,
+        "min": 45,
+        "max": 80
+      },
+      "primaryActions": [],
+      "notMeasured": [
+        "focus: needs real Tab presses to compare focused and idle",
+        "stateContrast: needs forced hover and focus on each control",
+        "moving: needs a reload with prefers-reduced-motion: reduce",
+        "consoleErrors: needs to listen from page load",
+        "screenshots and other viewports: need to drive the browser"
+      ],
+      "geometry": {
+        "avatar": {
+          "x": 49,
+          "y": 181,
+          "width": 80,
+          "height": 80,
+          "top": 181,
+          "right": 129,
+          "bottom": 261,
+          "left": 49
+        },
+        "cover": {
+          "x": 17,
+          "y": 81,
+          "width": 356,
+          "height": 80,
+          "top": 81,
+          "right": 373,
+          "bottom": 161,
+          "left": 17
+        },
+        "credentialCounters": 0,
+        "cards": [
+          {
+            "card": {
+              "x": 16,
+              "y": 542,
+              "width": 358,
+              "height": 226,
+              "top": 542,
+              "right": 374,
+              "bottom": 768,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 559,
+              "width": 324,
+              "height": 32,
+              "top": 559,
+              "right": 357,
+              "bottom": 591,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 599,
+              "width": 324,
+              "height": 20,
+              "top": 599,
+              "right": 357,
+              "bottom": 619,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 627,
+              "width": 324,
+              "height": 44,
+              "top": 627,
+              "right": 357,
+              "bottom": 671,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 707,
+              "width": 324,
+              "height": 44,
+              "top": 707,
+              "right": 357,
+              "bottom": 751,
+              "left": 33
+            }
+          },
+          {
+            "card": {
+              "x": 16,
+              "y": 780,
+              "width": 358,
+              "height": 226,
+              "top": 780,
+              "right": 374,
+              "bottom": 1006,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 797,
+              "width": 324,
+              "height": 32,
+              "top": 797,
+              "right": 357,
+              "bottom": 829,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 837,
+              "width": 324,
+              "height": 20,
+              "top": 837,
+              "right": 357,
+              "bottom": 857,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 865,
+              "width": 324,
+              "height": 44,
+              "top": 865,
+              "right": 357,
+              "bottom": 909,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 945,
+              "width": 324,
+              "height": 44,
+              "top": 945,
+              "right": 357,
+              "bottom": 989,
+              "left": 33
+            }
+          },
+          {
+            "card": {
+              "x": 16,
+              "y": 1018,
+              "width": 358,
+              "height": 226,
+              "top": 1018,
+              "right": 374,
+              "bottom": 1244,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 1035,
+              "width": 324,
+              "height": 32,
+              "top": 1035,
+              "right": 357,
+              "bottom": 1067,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 1075,
+              "width": 324,
+              "height": 20,
+              "top": 1075,
+              "right": 357,
+              "bottom": 1095,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 1103,
+              "width": 324,
+              "height": 44,
+              "top": 1103,
+              "right": 357,
+              "bottom": 1147,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 1183,
+              "width": 324,
+              "height": 44,
+              "top": 1183,
+              "right": 357,
+              "bottom": 1227,
+              "left": 33
+            }
+          },
+          {
+            "card": {
+              "x": 16,
+              "y": 1492,
+              "width": 358,
+              "height": 226,
+              "top": 1492,
+              "right": 374,
+              "bottom": 1718,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 1509,
+              "width": 324,
+              "height": 32,
+              "top": 1509,
+              "right": 357,
+              "bottom": 1541,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 1549,
+              "width": 324,
+              "height": 20,
+              "top": 1549,
+              "right": 357,
+              "bottom": 1569,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 1577,
+              "width": 324,
+              "height": 44,
+              "top": 1577,
+              "right": 357,
+              "bottom": 1621,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 1657,
+              "width": 324,
+              "height": 44,
+              "top": 1657,
+              "right": 357,
+              "bottom": 1701,
+              "left": 33
+            }
+          },
+          {
+            "card": {
+              "x": 16,
+              "y": 1734,
+              "width": 358,
+              "height": 226,
+              "top": 1734,
+              "right": 374,
+              "bottom": 1960,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 1751,
+              "width": 324,
+              "height": 32,
+              "top": 1751,
+              "right": 357,
+              "bottom": 1783,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 1791,
+              "width": 324,
+              "height": 20,
+              "top": 1791,
+              "right": 357,
+              "bottom": 1811,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 1819,
+              "width": 324,
+              "height": 44,
+              "top": 1819,
+              "right": 357,
+              "bottom": 1863,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 1899,
+              "width": 324,
+              "height": 44,
+              "top": 1899,
+              "right": 357,
+              "bottom": 1943,
+              "left": 33
+            }
+          },
+          {
+            "card": {
+              "x": 16,
+              "y": 1976,
+              "width": 358,
+              "height": 226,
+              "top": 1976,
+              "right": 374,
+              "bottom": 2202,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 1993,
+              "width": 324,
+              "height": 32,
+              "top": 1993,
+              "right": 357,
+              "bottom": 2025,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 2033,
+              "width": 324,
+              "height": 20,
+              "top": 2033,
+              "right": 357,
+              "bottom": 2053,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 2061,
+              "width": 324,
+              "height": 44,
+              "top": 2061,
+              "right": 357,
+              "bottom": 2105,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 2141,
+              "width": 324,
+              "height": 44,
+              "top": 2141,
+              "right": 357,
+              "bottom": 2185,
+              "left": 33
+            }
+          },
+          {
+            "card": {
+              "x": 16,
+              "y": 2218,
+              "width": 358,
+              "height": 226,
+              "top": 2218,
+              "right": 374,
+              "bottom": 2444,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 2235,
+              "width": 324,
+              "height": 32,
+              "top": 2235,
+              "right": 357,
+              "bottom": 2267,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 2275,
+              "width": 324,
+              "height": 20,
+              "top": 2275,
+              "right": 357,
+              "bottom": 2295,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 2303,
+              "width": 324,
+              "height": 44,
+              "top": 2303,
+              "right": 357,
+              "bottom": 2347,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 2383,
+              "width": 324,
+              "height": 44,
+              "top": 2383,
+              "right": 357,
+              "bottom": 2427,
+              "left": 33
+            }
+          },
+          {
+            "card": {
+              "x": 16,
+              "y": 2460,
+              "width": 358,
+              "height": 226,
+              "top": 2460,
+              "right": 374,
+              "bottom": 2686,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 2477,
+              "width": 324,
+              "height": 32,
+              "top": 2477,
+              "right": 357,
+              "bottom": 2509,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 2517,
+              "width": 324,
+              "height": 20,
+              "top": 2517,
+              "right": 357,
+              "bottom": 2537,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 2545,
+              "width": 324,
+              "height": 44,
+              "top": 2545,
+              "right": 357,
+              "bottom": 2589,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 2625,
+              "width": 324,
+              "height": 44,
+              "top": 2625,
+              "right": 357,
+              "bottom": 2669,
+              "left": 33
+            }
+          },
+          {
+            "card": {
+              "x": 16,
+              "y": 2702,
+              "width": 358,
+              "height": 226,
+              "top": 2702,
+              "right": 374,
+              "bottom": 2928,
+              "left": 16
+            },
+            "chip": {
+              "x": 33,
+              "y": 2719,
+              "width": 324,
+              "height": 32,
+              "top": 2719,
+              "right": 357,
+              "bottom": 2751,
+              "left": 33
+            },
+            "title": {
+              "x": 33,
+              "y": 2759,
+              "width": 324,
+              "height": 20,
+              "top": 2759,
+              "right": 357,
+              "bottom": 2779,
+              "left": 33
+            },
+            "meta": {
+              "x": 33,
+              "y": 2787,
+              "width": 324,
+              "height": 44,
+              "top": 2787,
+              "right": 357,
+              "bottom": 2831,
+              "left": 33
+            },
+            "action": {
+              "x": 33,
+              "y": 2867,
+              "width": 324,
+              "height": 44,
+              "top": 2867,
+              "right": 357,
+              "bottom": 2911,
+              "left": 33
+            }
+          }
+        ]
+      },
+      "focus": null,
+      "stateContrast": null,
+      "moving": null,
+      "pageExceptions": []
+    }
+  ]
+}
