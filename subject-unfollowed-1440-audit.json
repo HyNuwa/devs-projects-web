@@ -1,0 +1,140 @@
+{
+  "borderline": [],
+  "controlContrast": {
+    "low": [],
+    "measured": 1,
+    "native": 0,
+    "overImage": 0,
+    "textOnly": 4
+  },
+  "hard": [],
+  "lineLength": {
+    "blocks": 0,
+    "long": [],
+    "max": 80,
+    "min": 45,
+    "short": []
+  },
+  "lowContrast": [],
+  "minText": 14,
+  "nestedRadii": {
+    "off": [],
+    "pairs": 1
+  },
+  "noTouchAction": [],
+  "notMeasured": [
+    "focus: needs real Tab presses to compare focused and idle",
+    "stateContrast: needs forced hover and focus on each control",
+    "moving: needs a reload with prefers-reduced-motion: reduce",
+    "consoleErrors: needs to listen from page load",
+    "screenshots and other viewports: need to drive the browser"
+  ],
+  "offScale": [],
+  "overImage": 0,
+  "overflowing": [],
+  "primaryActions": [
+    "Subir material",
+    "Subir material"
+  ],
+  "scrollX": false,
+  "smallTargets": [],
+  "smallText": [
+    {
+      "px": 12,
+      "text": "Elegí"
+    },
+    {
+      "px": 13,
+      "text": "MOCHILA-QA"
+    },
+    {
+      "px": 12,
+      "text": "La materia en números"
+    },
+    {
+      "px": 12,
+      "text": "recursos"
+    },
+    {
+      "px": 12,
+      "text": "reseñas de cursada"
+    },
+    {
+      "px": 12,
+      "text": "experiencias de final"
+    },
+    {
+      "px": 12,
+      "text": "recomendación"
+    },
+    {
+      "px": 12,
+      "text": "aprobaron el final"
+    },
+    {
+      "px": 12,
+      "text": "dificultad según reseñas"
+    },
+    {
+      "px": 12,
+      "text": "Recursos"
+    },
+    {
+      "px": 12,
+      "text": "Experiencias"
+    },
+    {
+      "px": 13,
+      "text": "Tu reseña ayuda a la próxima cam"
+    },
+    {
+      "px": 13,
+      "text": "Reseña de cursada"
+    },
+    {
+      "px": 13,
+      "text": "Experiencia de final"
+    }
+  ],
+  "spacingScale": {
+    "distinct": 17,
+    "off": [
+      {
+        "uses": 20,
+        "value": 10
+      },
+      {
+        "uses": 20,
+        "value": 14
+      },
+      {
+        "uses": 18,
+        "value": 6
+      },
+      {
+        "uses": 12,
+        "value": 18
+      },
+      {
+        "uses": 5,
+        "value": 3
+      },
+      {
+        "uses": 1,
+        "value": 30
+      },
+      {
+        "uses": 1,
+        "value": 2
+      }
+    ],
+    "scale": "multiples of 4",
+    "total": 259
+  },
+  "texts": 81,
+  "touch": false,
+  "unbalanced": [],
+  "url": "http://localhost:3210/materias/MOCHILA-QA",
+  "viewport": "1425x900",
+  "zoomLocked": false
+}

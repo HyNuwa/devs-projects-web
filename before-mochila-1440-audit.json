@@ -1,0 +1,75 @@
+{
+  "borderline": [],
+  "controlContrast": {
+    "low": [],
+    "measured": 2,
+    "native": 0,
+    "overImage": 0,
+    "textOnly": 4
+  },
+  "hard": [],
+  "lineLength": {
+    "blocks": 1,
+    "long": [],
+    "max": 80,
+    "min": 45,
+    "short": [
+      {
+        "chars": 14,
+        "lines": 3,
+        "text": "Guía de conteo resueltaEn revisi"
+      }
+    ]
+  },
+  "lowContrast": [],
+  "minText": 14,
+  "nestedRadii": {
+    "off": [],
+    "pairs": 6
+  },
+  "noTouchAction": [],
+  "notMeasured": [
+    "focus: needs real Tab presses to compare focused and idle",
+    "stateContrast: needs forced hover and focus on each control",
+    "moving: needs a reload with prefers-reduced-motion: reduce",
+    "consoleErrors: needs to listen from page load",
+    "screenshots and other viewports: need to drive the browser"
+  ],
+  "offScale": [],
+  "overImage": 0,
+  "overflowing": [],
+  "primaryActions": [],
+  "scrollX": false,
+  "smallTargets": [],
+  "smallText": [
+    {
+      "px": 12,
+      "text": "Elegí"
+    }
+  ],
+  "spacingScale": {
+    "distinct": 12,
+    "off": [
+      {
+        "uses": 6,
+        "value": 10
+      },
+      {
+        "uses": 5,
+        "value": 3
+      },
+      {
+        "uses": 2,
+        "value": 6
+      }
+    ],
+    "scale": "multiples of 4",
+    "total": 200
+  },
+  "texts": 66,
+  "touch": false,
+  "unbalanced": [],
+  "url": "http://localhost:3210/mi-espacio/mochila",
+  "viewport": "1425x900",
+  "zoomLocked": false
+}

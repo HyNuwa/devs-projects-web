@@ -1,0 +1,192 @@
+{
+  "borderline": [],
+  "controlContrast": {
+    "low": [],
+    "measured": 2,
+    "native": 0,
+    "overImage": 0,
+    "textOnly": 3
+  },
+  "hard": [],
+  "lineLength": {
+    "blocks": 1,
+    "long": [],
+    "max": 80,
+    "min": 45,
+    "short": [
+      {
+        "chars": 35,
+        "lines": 3,
+        "text": "Todo lo que la comunidad compart"
+      }
+    ]
+  },
+  "lowContrast": [],
+  "minText": 14,
+  "nestedRadii": {
+    "off": [],
+    "pairs": 1
+  },
+  "noTouchAction": [
+    "Saltar al contenido principal",
+    "DevsProject✦",
+    "Elegí",
+    "Buscar",
+    "Max, abrir menú de cuenta",
+    "Universidades",
+    "Escribir reseña",
+    "Subir material",
+    "Ver experiencias",
+    "Parciales1",
+    "Finales0",
+    "Apuntes0",
+    "Resúmenes1",
+    "Trabajos prácticos0",
+    "Guías de ejercicios0",
+    "Buscar en Matemática Discreta",
+    "Parcial 1, resumen, final…",
+    "Ver",
+    "Reseña de cursada",
+    "Experiencia de final",
+    "DevsProject",
+    "Inicio",
+    "Materias",
+    "Experiencias",
+    "Eventos",
+    "Clasificados",
+    "Normas",
+    "Preguntas frecuentes"
+  ],
+  "notMeasured": [
+    "focus: needs real Tab presses to compare focused and idle",
+    "stateContrast: needs forced hover and focus on each control",
+    "moving: needs a reload with prefers-reduced-motion: reduce",
+    "consoleErrors: needs to listen from page load",
+    "screenshots and other viewports: need to drive the browser"
+  ],
+  "offScale": [],
+  "overImage": 0,
+  "overflowing": [],
+  "primaryActions": [],
+  "scrollX": false,
+  "smallTargets": [],
+  "smallText": [
+    {
+      "px": 12,
+      "text": "Elegí"
+    },
+    {
+      "px": 13,
+      "text": "MOCHILA-QA"
+    },
+    {
+      "px": 12,
+      "text": "La materia en números"
+    },
+    {
+      "px": 12,
+      "text": "recursos"
+    },
+    {
+      "px": 12,
+      "text": "reseñas de cursada"
+    },
+    {
+      "px": 12,
+      "text": "experiencias de final"
+    },
+    {
+      "px": 12,
+      "text": "recomendación"
+    },
+    {
+      "px": 12,
+      "text": "aprobaron el final"
+    },
+    {
+      "px": 12,
+      "text": "dificultad según reseñas"
+    },
+    {
+      "px": 12,
+      "text": "Recursos"
+    },
+    {
+      "px": 12,
+      "text": "Experiencias"
+    },
+    {
+      "px": 13,
+      "text": "Tu reseña ayuda a la próxima cam"
+    },
+    {
+      "px": 13,
+      "text": "Reseña de cursada"
+    },
+    {
+      "px": 13,
+      "text": "Experiencia de final"
+    },
+    {
+      "px": 12,
+      "text": "Inicio"
+    },
+    {
+      "px": 12,
+      "text": "Materias"
+    },
+    {
+      "px": 12,
+      "text": "Subir"
+    },
+    {
+      "px": 12,
+      "text": "Experiencias"
+    },
+    {
+      "px": 12,
+      "text": "Clasificados"
+    }
+  ],
+  "spacingScale": {
+    "distinct": 17,
+    "off": [
+      {
+        "uses": 20,
+        "value": 14
+      },
+      {
+        "uses": 17,
+        "value": 6
+      },
+      {
+        "uses": 14,
+        "value": 10
+      },
+      {
+        "uses": 11,
+        "value": 18
+      },
+      {
+        "uses": 1,
+        "value": 62
+      },
+      {
+        "uses": 1,
+        "value": 2
+      },
+      {
+        "uses": 1,
+        "value": 22
+      }
+    ],
+    "scale": "multiples of 4",
+    "total": 261
+  },
+  "texts": 78,
+  "touch": true,
+  "unbalanced": [],
+  "url": "http://localhost:3210/materias/MOCHILA-QA",
+  "viewport": "390x844",
+  "zoomLocked": false
+}
