@@ -4,7 +4,7 @@
 - [x] 1.2 Add the reversible relation and cleanup trigger; prove PostgreSQL 18 up/down/up, removal/deletion cleanup and preservation of existing rows.
 - [x] 1.3 Implement authenticated record/read, serialized distinct retention and public visibility; prove owner isolation, reopening, concurrent cap/pruning, latest-three order and cleanup through HTTP.
 - [x] 1.4 Integrate nonblocking signed-in tracking in both viewers and the shared-card continuation section; prove closed/anonymous/failed reads do not track, default card actions remain unchanged and continuation/retry work.
-- [ ] 1.5 Run lint, typechecks, unit/integration suites, builds, strict OpenSpec validation and graph updates; inspect measured 1440x900/390x844 before/after states with honest audit denominators.
+- [x] 1.5 Run lint, typechecks, unit/integration suites, builds, strict OpenSpec validation and graph updates; inspect measured 1440x900/390x844 before/after states with honest audit denominators.
 - [ ] 1.6 Open PR3 against #236 with Spanish body and orphan assets; observe all six CI jobs green on its exact head and mergeability, without merging or archiving.
 
 ## Confirmed retention policy
@@ -37,3 +37,11 @@
 - Final frontend full suite: 1381/1381 across 160 files; focused final regressions: 67/67 across seven files, including metadata-unavailable counters and close-time refresh-error focus.
 - Backend: Jest 336/336, Vitest 512/512, HTTP regression 17/17, migration regression 6/6 on disposable PostgreSQL 18.1.
 - Both package lint/typecheck/build checks pass after the typed HTTP test-body correction; strict OpenSpec validation and asset verification pass. Final capture batch and final graph refresh remain pending before PR creation.
+
+## Final capture and target proof
+
+- 28 final state/viewport measurements: zero hard findings, zero low text contrast out of 1656 measured texts, zero low control contrast out of 62 measured controls, zero small targets and zero horizontal overflow. Six before measurements are preserved separately, including the two full-reader baseline failures.
+- Baseline full reader had six low-contrast controls in each viewport and small targets; the final reader uses 44px navigation/submit actions and single asChild links instead of nested buttons. A nested-control expectation was observed RED, then all 67 focused regressions, lint, typecheck and production build passed. The full 1381-test suite passed before this final scoped target/markup correction; CI will verify the final exact head.
+- Actual full-page and modal opens were each observed becoming the newest history row; Continuar reordered the real server list; Escape restored focus to the retained trigger; a real close-time read failure focused Retry, and retry restored the list without invented zeroes.
+- Immutable orphan assets: pr-assets/mochila-pr3 at 50754d9c514330e2b488da3fbf33817d8a6a42e7, 36 captures/concepts plus 34 audit JSONs. Only selected final/baseline states were uploaded; transient readiness captures were excluded.
+- Final Graphify update passed and verbose CodeGraph sync returned zero with an up-to-date index. CI/PR creation remains the last task.

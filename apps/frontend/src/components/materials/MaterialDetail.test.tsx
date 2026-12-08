@@ -143,11 +143,15 @@ describe('MaterialDetail management controls', () => {
     renderDetail();
     await screen.findByRole('heading', { name: material.title });
     expect(recordMaterialOpen).not.toHaveBeenCalled();
+    expect(screen.getByRole('link', { name: 'Iniciar sesión' }).querySelector('button')).toBeNull();
     cleanup();
     useAuthStore.setState({ isLoading: false, user: baseUser });
     vi.mocked(api.get).mockRejectedValue(new Error('unavailable'));
     renderDetail();
     await screen.findByText('Material no encontrado');
+    expect(
+      screen.getByRole('link', { name: 'Volver a materiales' }).querySelector('button'),
+    ).toBeNull();
     expect(recordMaterialOpen).not.toHaveBeenCalled();
   });
 });

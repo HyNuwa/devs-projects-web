@@ -30,6 +30,7 @@ import { Subject } from '@/types/subject';
 import { useAuthStore } from '@/stores/authStore';
 import { useRecordMaterialOpen } from '@/hooks/use-record-material-open';
 import { Button, Input, Modal, useToast } from '@/components/ui';
+import { Button as ActionButton } from '@/components/ui/shadcn';
 import styles from './MaterialDetail.module.css';
 
 const RATINGS_LIMIT = 10;
@@ -327,11 +328,12 @@ export function MaterialDetail() {
             <FileText size={40} className={styles.stateIcon} />
             <h2 className={styles.stateTitle}>Material no encontrado</h2>
             <p className={styles.stateText}>{error ?? 'El material no existe o fue eliminado.'}</p>
-            <Link href="/materiales" className={styles.backLink}>
-              <Button variant="primary" leftIcon={<ArrowLeft size={16} />}>
+            <ActionButton asChild>
+              <Link href="/materiales">
+                <ArrowLeft aria-hidden="true" size={16} />
                 Volver a materiales
-              </Button>
-            </Link>
+              </Link>
+            </ActionButton>
           </div>
         </div>
       </div>
@@ -454,11 +456,9 @@ export function MaterialDetail() {
               <p className={styles.loginText}>
                 Inicia sesión para valorar este material y ayudar a la comunidad.
               </p>
-              <Link href="/auth/login" className={styles.backLink}>
-                <Button variant="primary" size="sm">
-                  Iniciar sesión
-                </Button>
-              </Link>
+              <ActionButton asChild>
+                <Link href="/auth/login">Iniciar sesión</Link>
+              </ActionButton>
             </div>
           )}
         </section>

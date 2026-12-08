@@ -22,6 +22,14 @@
   font-weight: 500;
   transition: color 0.2s ease;
   align-self: flex-start;
+  min-height: 44px;
+  border-radius: var(--dp-radius-sm);
+  touch-action: manipulation;
+}
+
+.backLink:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
 }
 
 .backLink:hover {
@@ -318,6 +326,18 @@
 
 .ratingSubmit {
   display: flex;
+}
+
+.ratingSubmit button {
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 0.875rem;
+  touch-action: manipulation;
+}
+
+.ratingSubmit button:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
 }
 
 .loginPrompt {
