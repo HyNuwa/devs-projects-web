@@ -8,6 +8,7 @@ import { getMySubmissions } from '@/lib/submissions-client';
 import { listEvents } from '@/lib/events-client';
 import { setMaterialSaved } from '@/lib/material-viewer-client';
 
+vi.mock('./FollowedSubjects', () => ({ FollowedSubjects: () => <h2>Materias que sigo</h2> }));
 vi.mock('@/lib/mochila-client', () => ({ getSavedMaterials: vi.fn() }));
 vi.mock('@/lib/progress-client', () => ({ getMyProgress: vi.fn() }));
 vi.mock('@/lib/submissions-client', () => ({ getMySubmissions: vi.fn() }));

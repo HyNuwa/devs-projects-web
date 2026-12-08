@@ -135,6 +135,7 @@ model User {
   materialRatings         MaterialRating[]
   materialHelpfulness     MaterialHelpfulness[]
   savedMaterials          SavedMaterial[]
+  followedSubjects        SubjectFollow[]
   guides                  Guide[]
   courseReviews           CourseReview[]           @relation("CourseReviewAuthor")
   examExperiences         ExamExperience[]         @relation("ExamExperienceAuthor")
@@ -301,10 +302,26 @@ model Subject {
   courseReviews   CourseReview[]
   examExperiences ExamExperience[]
   classifiedSubjects ClassifiedSubject[]
+    followers SubjectFollow[]
 
   @@index([searchKey])
   @@index([facultyId])
   @@map("subjects")
+}
+
+model SubjectFollow {
+  userId       String   @map("user_id") @db.Uuid
+  subjectId    String   @map("subject_id") @db.Uuid
+  followedAt   DateTime @default(now()) @map("followed_at")
+  lastViewedAt DateTime @default(now()) @map("last_viewed_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@id([userId, subjectId])
+  @@index([userId, followedAt])
+  @@index([subjectId])
+  @@map("subject_follows")
 }
 
 model StudyPlanSubject {

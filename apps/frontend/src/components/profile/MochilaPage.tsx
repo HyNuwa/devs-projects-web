@@ -1,12 +1,14 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { LockKeyhole } from 'lucide-react';
 
 import { AuthGuard } from '@/components/auth/AuthGuard';
-import { EmptyState, LoadingState, PageTitle } from '@/components/ui/shadcn';
+import { EmptyState, PageTitle } from '@/components/ui/shadcn';
+import { ReadState, usePrivateRead, type Remote } from './private-space-read';
+import { FollowedSubjects } from './FollowedSubjects';
 import { SavedMaterialRow } from './SavedMaterialRow';
 import { getSavedMaterials } from '@/lib/mochila-client';
 import { setMaterialSaved } from '@/lib/material-viewer-client';
@@ -17,34 +19,6 @@ import { useAuthStore } from '@/stores/authStore';
 import { SpaceTabs, spaceControl } from './SpaceTabs';
 import styles from './MochilaPage.module.css';
 
-type Remote<T> = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: T };
-
-function usePrivateRead<T>(read: () => Promise<T>) {
-  const [attempt, setAttempt] = useState(0);
-  const [state, setState] = useState<Remote<T>>({ status: 'loading' });
-  useEffect(() => {
-    let active = true;
-    void read().then(
-      (data) => {
-        if (active) setState({ status: 'ready', data });
-      },
-      () => {
-        if (active) setState({ status: 'error' });
-      },
-    );
-    return () => {
-      active = false;
-    };
-  }, [read, attempt]);
-  return {
-    state,
-    retry: () => {
-      setState({ status: 'loading' });
-      setAttempt((value) => value + 1);
-    },
-  };
-}
-
 const readSaved = () => getSavedMaterials();
 const readEvents = () => listEvents(new URLSearchParams({ interested: 'true' }));
 const statusLabels: Record<PublicationStatus, string> = {
@@ -54,36 +28,6 @@ const statusLabels: Record<PublicationStatus, string> = {
   HIDDEN: 'Oculto mientras se revisa',
   REMOVED: 'Retirado',
 };
-
-function ReadState<T>({
-  read,
-  name,
-  children,
-}: {
-  read: ReturnType<typeof usePrivateRead<T>>;
-  name: string;
-  children: (data: T) => ReactNode;
-}) {
-  if (read.state.status === 'loading') return <LoadingState heading={`Cargando ${name}`} />;
-  if (read.state.status === 'error')
-    return (
-      <div
-        className="grid gap-3 rounded-xl border-[1.5px] border-foreground bg-card p-4"
-        role="alert"
-      >
-        <p>No pudimos cargar {name}.</p>
-        <button
-          className={spaceControl}
-          onClick={read.retry}
-          type="button"
-          aria-label={`Reintentar ${name}`}
-        >
-          Reintentar
-        </button>
-      </div>
-    );
-  return children(read.state.data);
-}
 
 function SavedMaterials() {
   const [viewedAt] = useState(Date.now);
@@ -272,6 +216,7 @@ function Dashboard({ name }: { name: string }) {
           priority
         />
       </header>
+      <FollowedSubjects />
       <div className={styles.columns}>
         <div className="min-w-0">
           <SavedMaterials />
