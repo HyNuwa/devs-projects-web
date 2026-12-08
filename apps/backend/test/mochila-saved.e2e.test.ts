@@ -88,6 +88,10 @@ describe('private Mochila saved materials (PostgreSQL)', () => {
     ).toEqual(['Saved 1']);
     expect(first.body.data[0]).not.toHaveProperty('userId');
     expect(first.body.data[0]).not.toHaveProperty('savedBy');
+    expect(first.body.data[0]).toHaveProperty(
+      'savedAt',
+      '2026-12-02T12:00:00.000Z',
+    );
     const second = await http()
       .get('/api/v1/materials/saved?page=2&limit=1')
       .set('Authorization', bearer(app, owner))

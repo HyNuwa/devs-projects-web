@@ -115,7 +115,10 @@ export class MaterialsController {
   @ApiOperation({
     summary: 'Listar mis materiales guardados, solo los visibles',
   })
-  @ApiResponse({ status: 200, description: 'Página privada con data y meta' })
+  @ApiResponse({
+    status: 200,
+    description: 'Página privada con data (materiales y savedAt) y meta',
+  })
   @ApiResponse({ status: 401, description: 'Sesión requerida' })
   findSaved(
     @Request() req: { user: { id: string } },

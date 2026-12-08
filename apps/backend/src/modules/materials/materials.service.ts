@@ -504,12 +504,18 @@ export class MaterialsService {
           orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
           skip: (page - 1) * limit,
           take: limit,
-          select: { material: { select: publicMaterialSelect } },
+          select: {
+            createdAt: true,
+            material: { select: publicMaterialSelect },
+          },
         }),
         tx.savedMaterial.count({ where }),
       ]);
       return {
-        data: rows.map(({ material }) => toPublicMaterial(material)),
+        data: rows.map(({ material, createdAt }) => ({
+          ...toPublicMaterial(material),
+          savedAt: createdAt,
+        })),
         meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
       };
     });

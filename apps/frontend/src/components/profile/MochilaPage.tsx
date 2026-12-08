@@ -7,8 +7,9 @@ import { LockKeyhole } from 'lucide-react';
 
 import { AuthGuard } from '@/components/auth/AuthGuard';
 import { EmptyState, LoadingState, PageTitle } from '@/components/ui/shadcn';
-import { MaterialCard } from '@/components/subjects/subject-hub-parts';
+import { SavedMaterialRow } from './SavedMaterialRow';
 import { getSavedMaterials } from '@/lib/mochila-client';
+import { setMaterialSaved } from '@/lib/material-viewer-client';
 import { getMyProgress } from '@/lib/progress-client';
 import { getMySubmissions, type PublicationStatus } from '@/lib/submissions-client';
 import { jujuyEntryLabel, listEvents } from '@/lib/events-client';
@@ -85,27 +86,79 @@ function ReadState<T>({
 }
 
 function SavedMaterials() {
+  const [viewedAt] = useState(Date.now);
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(6);
+  const [removing, setRemoving] = useState<string | null>(null);
+  const [removeError, setRemoveError] = useState(false);
   const read = usePrivateRead(readSaved);
   const [later, setLater] = useState<Remote<Awaited<ReturnType<typeof getSavedMaterials>>> | null>(
     null,
   );
   const current = later ?? read.state;
-  const loadPage = async (next: number) => {
+  const loadPage = async (next: number, limit = pageSize) => {
     setLater({ status: 'loading' });
     try {
-      const data = await getSavedMaterials(next);
-      setPage(next);
-      setLater({ status: 'ready', data });
+      const data = await getSavedMaterials(next, limit);
+      const target = Math.max(1, Math.min(next, data.meta.totalPages));
+      const actual = target === next ? data : await getSavedMaterials(target, limit);
+      setPage(target);
+      setPageSize(limit);
+      setLater({ status: 'ready', data: actual });
     } catch {
       setLater({ status: 'error' });
     }
   };
+  const remove = async (id: string) => {
+    setRemoving(id);
+    setRemoveError(false);
+    try {
+      await setMaterialSaved(id, false);
+      await loadPage(page);
+    } catch {
+      setRemoveError(true);
+    } finally {
+      setRemoving(null);
+    }
+  };
   return (
-    <section aria-labelledby="saved-title">
-      <h2 id="saved-title" className={styles.sectionTitle}>
-        Guardados
-      </h2>
+    <section aria-labelledby="saved-title" className={styles.savedPanel}>
+      <div className={styles.savedHeader}>
+        <h2 id="saved-title" className={styles.sectionTitle}>
+          Guardados
+        </h2>
+        {current.status === 'ready' ? (
+          <>
+            <div role="tablist" aria-label="Tipos de guardados">
+              <button
+                id="saved-resources-tab"
+                role="tab"
+                aria-selected="true"
+                aria-controls="saved-resources"
+                className={styles.savedTab}
+                type="button"
+              >
+                Recursos <span>{current.data.meta.total}</span>
+              </button>
+            </div>
+            {current.data.meta.total > 0 ? (
+              <button
+                className={styles.viewAll}
+                disabled={pageSize === 30}
+                onClick={() => void loadPage(1, 30)}
+                type="button"
+              >
+                {pageSize === 30 ? 'Vista completa' : `Ver los ${current.data.meta.total}`}
+              </button>
+            ) : null}
+          </>
+        ) : null}
+      </div>
+      {removeError ? (
+        <p className="mb-4 text-sm text-destructive-ink" role="alert">
+          No pudimos quitar el material. Sigue en Guardados; probá de nuevo.
+        </p>
+      ) : null}
       <ReadState
         name="Guardados"
         read={{
@@ -118,19 +171,27 @@ function SavedMaterials() {
       >
         {(data) =>
           data.meta.total === 0 ? (
-            <EmptyState
-              heading="Todavía no guardaste materiales"
-              description="0 materiales guardados. Guardá los recursos que quieras tener a mano mientras estudiás."
-            />
+            <div id="saved-resources" role="tabpanel" aria-labelledby="saved-resources-tab">
+              <EmptyState
+                heading="Todavía no guardaste materiales"
+                description="0 materiales guardados. Guardá los recursos que quieras tener a mano mientras estudiás."
+              />
+            </div>
           ) : (
             <>
-              <p className="mb-4 text-sm text-muted-foreground">
-                {data.meta.total} materiales guardados
-              </p>
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {data.data.map((material) => (
-                  <MaterialCard key={material.id} material={material} showSubject />
-                ))}
+              <p className="sr-only">{data.meta.total} materiales guardados</p>
+              <div id="saved-resources" role="tabpanel" aria-labelledby="saved-resources-tab">
+                <ul aria-label="Materiales guardados">
+                  {data.data.map((material) => (
+                    <SavedMaterialRow
+                      key={material.id}
+                      material={material}
+                      viewedAt={viewedAt}
+                      busy={removing !== null}
+                      onRemove={() => void remove(material.id)}
+                    />
+                  ))}
+                </ul>
               </div>
               {data.meta.totalPages > 1 ? (
                 <nav
@@ -175,15 +236,13 @@ function Dashboard({ name }: { name: string }) {
       <SpaceTabs active="mochila" className={styles.tabs} />
       <header className={styles.hero}>
         <div className={styles.greeting}>
-          <p className="mb-4 flex items-center gap-2 text-sm font-bold text-muted-foreground">
+          <p className={styles.eyebrow}>Mi mochila</p>
+          <PageTitle lead="Buenas," accent={name} className={styles.title} />
+          <p className={styles.privacy}>
             <LockKeyhole aria-hidden="true" className="size-4 shrink-0" />
             Tu mochila es privada: solo la ves vos
           </p>
-          <PageTitle lead="Buenas," accent={name} className={styles.title} />
-          <p className="mt-4 text-base text-muted-foreground">
-            Todo lo que necesitás para estudiar, a mano.
-          </p>
-          <div className="mt-5 flex flex-wrap gap-3">
+          <div className={styles.summary}>
             {progress.state.status === 'ready' ? (
               <span className={styles.level}>
                 Nv. {progress.state.data.level} · {progress.state.data.levelName}
@@ -208,7 +267,7 @@ function Dashboard({ name }: { name: string }) {
           src="/assets/ilustraciones/hero-mochila-abierta.webp"
           width={900}
           height={485}
-          sizes="(max-width: 640px) 280px, 550px"
+          sizes="(max-width: 767px) 110px, 550px"
           className={styles.illustration}
           priority
         />
