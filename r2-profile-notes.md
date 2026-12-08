@@ -1,0 +1,3 @@
+# Owner feedback on PR 229
+
+Removed only the CREDENCIAL DEVSPROJECT eyebrow and centered the identity block against the avatar. Same read-only synthetic profile as the original evidence; no database or real credentials. Full pages and exact 1440x900 / 390x844 viewport frames are separate. Identity/avatar vertical-center delta: 0px desktop, 1px mobile. Level chip remains a single 30px-high line with 14px type. Kero: zero hard faults; low text contrast 0/38 desktop and 0/37 mobile, low control contrast 0/1 at each width. Existing location label / brand-mark warnings remain unchanged. Body background grid disabled only while measuring. Old evidence is retained in the parent commit; this is a fast-forward append to the existing orphan branch. No junctions used.
