@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useAuthStore } from '@/stores/authStore';
 import { loginHrefForReturnPath } from '@/lib/auth-return-path';
 import { recordSubjectView, setSubjectFollowed } from '@/lib/subject-follows-client';
-import { spaceControl } from '@/components/profile/SpaceTabs';
+import { Button } from '@/components/ui/shadcn';
 import { usePrivateRead } from '@/components/profile/private-space-read';
 
 function OwnerFollow({ subjectId }: { subjectId: string }) {
@@ -16,15 +16,15 @@ function OwnerFollow({ subjectId }: { subjectId: string }) {
   const [error, setError] = useState(false);
   if (read.state.status === 'loading')
     return (
-      <button type="button" className={spaceControl} disabled>
+      <Button type="button" size="lg" variant="outline" disabled>
         Cargando seguimiento…
-      </button>
+      </Button>
     );
   if (read.state.status === 'error')
     return (
-      <button type="button" className={spaceControl} onClick={read.retry}>
+      <Button type="button" size="lg" variant="outline" onClick={read.retry}>
         Reintentar seguimiento
-      </button>
+      </Button>
     );
   const following = changed ?? read.state.data.following;
   const toggle = async () => {
@@ -40,15 +40,16 @@ function OwnerFollow({ subjectId }: { subjectId: string }) {
   };
   return (
     <div className="grid gap-2">
-      <button
+      <Button
         type="button"
-        className={spaceControl}
+        size="lg"
+        variant="outline"
         aria-pressed={following}
         disabled={working}
         onClick={() => void toggle()}
       >
         {following ? 'Dejar de seguir materia' : 'Seguir materia'}
-      </button>
+      </Button>
       {error ? (
         <p role="alert" className="max-w-56 text-sm text-destructive-ink">
           No pudimos cambiar el seguimiento. Probá de nuevo.
@@ -63,18 +64,17 @@ export function SubjectFollowControl({ subjectId, code }: { subjectId: string; c
   const loading = useAuthStore((state) => state.isLoading);
   if (loading)
     return (
-      <button type="button" className={spaceControl} disabled>
+      <Button type="button" size="lg" variant="outline" disabled>
         Cargando seguimiento…
-      </button>
+      </Button>
     );
   if (!user)
     return (
-      <Link
-        className={spaceControl}
-        href={loginHrefForReturnPath(`/materias/${encodeURIComponent(code)}`)}
-      >
-        Seguir materia
-      </Link>
+      <Button asChild size="lg" variant="outline">
+        <Link href={loginHrefForReturnPath(`/materias/${encodeURIComponent(code)}`)}>
+          Seguir materia
+        </Link>
+      </Button>
     );
   return <OwnerFollow key={`${user.id}:${subjectId}`} subjectId={subjectId} />;
 }

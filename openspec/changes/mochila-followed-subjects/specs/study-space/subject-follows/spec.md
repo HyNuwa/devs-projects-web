@@ -47,6 +47,11 @@ The follow list SHALL be bounded and paginated, use shared tokens and 44px inter
 - **WHEN** the list fails
 - **THEN** it offers retry without treating unavailable counts as zero
 
+#### Scenario: Aligned materia actions
+
+- **WHEN** the materia page renders either follow state or the signed-out follow link
+- **THEN** it uses the same shared large Button height and typography as the adjacent review and upload actions
+
 ### Requirement: Reversible private storage
 
 The relation SHALL cascade when its account or materia is deleted. Its migration SHALL support tested rollback and reapplication on disposable PostgreSQL 18 without modifying existing user or subject rows.

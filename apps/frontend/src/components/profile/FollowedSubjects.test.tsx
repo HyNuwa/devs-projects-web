@@ -75,6 +75,7 @@ it('offers sign-in to signed-out visitors without recording their visits', () =>
     'href',
     '/auth/login?redirect=%2Fmaterias%2FALG',
   );
+  expect(screen.getByRole('link', { name: 'Seguir materia' })).toHaveClass('min-h-12', 'text-base');
   expect(recordSubjectView).not.toHaveBeenCalled();
 });
 
@@ -82,10 +83,15 @@ it('records the signed-in visit and toggles only the owner’s follow state', as
   vi.mocked(recordSubjectView).mockResolvedValue({ following: true });
   vi.mocked(setSubjectFollowed).mockResolvedValue({ following: false });
   render(<SubjectFollowControl subjectId="s1" code="ALG" />);
-  await userEvent.click(await screen.findByRole('button', { name: 'Dejar de seguir materia' }));
+  const followed = await screen.findByRole('button', { name: 'Dejar de seguir materia' });
+  expect(followed).toHaveClass('min-h-12', 'text-base');
+  await userEvent.click(followed);
   expect(recordSubjectView).toHaveBeenCalledWith('s1');
   expect(setSubjectFollowed).toHaveBeenCalledWith('s1', false);
-  expect(await screen.findByRole('button', { name: 'Seguir materia' })).toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: 'Seguir materia' })).toHaveClass(
+    'min-h-12',
+    'text-base',
+  );
 });
 
 it('retries an unavailable private state instead of pretending the subject is not followed', async () => {
