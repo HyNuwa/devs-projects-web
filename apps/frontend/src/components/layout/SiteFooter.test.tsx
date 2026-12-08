@@ -33,6 +33,7 @@ describe('SiteFooter', () => {
       ['Clasificados', '/clasificados'],
       ['Subir material', '/materiales/nuevo'],
       ['Normas', '/normas'],
+      ['Preguntas frecuentes', '/ayuda/preguntas-frecuentes'],
     ]);
     expect(within(footer).queryByRole('link', { name: /Foro/ })).not.toBeInTheDocument();
   });

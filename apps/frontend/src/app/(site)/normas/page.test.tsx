@@ -10,10 +10,10 @@ describe('/normas', () => {
     render(<NormasPage />);
 
     expect(
-      screen.getByRole('heading', { level: 1, name: /Normas de la comunidad/ }),
+      screen.getByRole('heading', { level: 1, name: /Entre estudiantes, con cuidado/ }),
     ).toBeInTheDocument();
     for (const section of [
-      'Lo principal',
+      'Lo principal, en cuatro frases',
       'Materiales',
       'Reseñas y experiencias',
       'Eventos',

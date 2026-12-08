@@ -91,6 +91,19 @@ afterEach(() => {
 });
 
 describe('PublicProfilePage (/usuarios/[username])', () => {
+  it('places the readable level chip outside the narrow portrait column', async () => {
+    vi.mocked(getPublicProfile).mockResolvedValue(profile());
+    vi.mocked(getProfileContributions).mockResolvedValue({ items: [], page: 1, hasMore: false });
+    const { container } = render(<PublicProfilePage username="vale" />);
+    await screen.findByRole('heading', { name: 'Vale' });
+    const chip = container.querySelector('[data-level-chip]');
+    expect(chip).not.toBeNull();
+    expect(chip?.parentElement).toBe(
+      container.querySelector('[data-avatar]')?.parentElement?.parentElement,
+    );
+    expect(chip).toHaveTextContent('Nv. 5 · Siete vidas');
+  });
+
   it('shows only the real helpfulness total in personal info, and real shared material cards', async () => {
     vi.mocked(getPublicProfile).mockResolvedValue(
       profile({ helpfulnessTotal: 7, contributionCounts: { materials: 8, experiences: 1 } }),
@@ -116,7 +129,7 @@ describe('PublicProfilePage (/usuarios/[username])', () => {
       });
     render(<PublicProfilePage username="vale" />);
     const credential = await screen.findByRole('region', { name: 'Credencial DevsProject' });
-    expect(within(credential).getByText('CREDENCIAL DEVSPROJECT')).toBeInTheDocument();
+    expect(within(credential).getByRole('heading', { level: 1, name: 'Vale' })).toBeVisible();
     expect(within(credential).getByText('7 veces «Me sirvió»')).toBeInTheDocument();
     expect(credential.querySelector('dl')).not.toBeInTheDocument();
     const list = screen.getByRole('region', { name: 'Aportes' });
@@ -212,6 +225,7 @@ describe('PublicProfilePage (/usuarios/[username])', () => {
     render(<PublicProfilePage username="vale" />);
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Vale' })).toBeInTheDocument();
+    expect(screen.queryByText('CREDENCIAL DEVSPROJECT')).not.toBeInTheDocument();
     expect(screen.getByText('Siete vidas').parentElement).toHaveTextContent('Nv. 5 · Siete vidas');
     expect(screen.getByText('@vale · Miembro desde marzo de 2026')).toBeInTheDocument();
     expect(screen.getByText('Salvavidas', { selector: '[data-title]' })).toBeInTheDocument();

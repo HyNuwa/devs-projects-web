@@ -12,7 +12,7 @@ describe('/puntos', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: /Cómo funcionan los puntos/ }),
     ).toBeInTheDocument();
-    const table = screen.getByRole('table', { name: 'Qué suma' });
+    const list = screen.getByRole('list', { name: 'Qué suma' });
     for (const [action, points] of [
       ['Material publicado', '+10'],
       ['Reseña de cursada con nombre', '+5'],
@@ -21,8 +21,10 @@ describe('/puntos', () => {
       ['Primera huella', '+5'],
       ['Reporte confirmado', '+2'],
       ['Corrección aceptada', '+2'],
+      ['Evento publicado', '+5'],
+      ['Evento con 20 personas interesadas', '+5'],
     ]) {
-      const row = within(table).getByRole('row', { name: new RegExp(action) });
+      const row = within(list).getByRole('heading', { name: action }).closest('li');
       expect(row).toHaveTextContent(points);
     }
   });
@@ -32,10 +34,13 @@ describe('/puntos', () => {
 
     const levels = screen.getByRole('region', { name: 'Niveles' });
     expect(levels).not.toHaveTextContent(/va a desbloquear|Lo vas a ver/);
-    expect(levels).toHaveTextContent('Cada nivel desbloquea formas de personalizar tu perfil');
+    expect(levels).toHaveTextContent(
+      'El nivel máximo alcanzado desbloquea formas de personalizar tu perfil',
+    );
+    expect(levels).toHaveTextContent('conservás esas opciones');
     expect(within(levels).getByRole('link', { name: 'tu perfil' })).toHaveAttribute(
       'href',
-      '/profile/me#perfil-publico',
+      '/mi-espacio/configuracion#perfil-publico',
     );
   });
 
