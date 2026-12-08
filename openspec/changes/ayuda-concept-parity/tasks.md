@@ -9,9 +9,9 @@
 - [x] 2.4 Fix the public profile mobile chip; register illustration reuse.
 
 ## 3. Verify and deliver
-- [ ] 3.1 Run focused tests, full frontend unit suite, lint, typecheck, production build and strict spec validation.
-- [ ] 3.2 Inspect desktop/mobile screenshots and kero measurements, including applicable empty/error/signed-out states; publish evidence on an orphan asset branch.
-- [ ] 3.3 Open one Spanish-body PR, wait for green CI and mergeability, address findings, stop servers and report without merging.
+- [x] 3.1 Run focused tests, full frontend unit suite, lint, typecheck, production build and strict spec validation.
+- [x] 3.2 Inspect desktop/mobile screenshots and kero measurements, including applicable empty/error/signed-out states; publish evidence on an orphan asset branch.
+- [x] 3.3 Open one Spanish-body PR, wait for green CI and mergeability, address findings, stop servers and report without merging.
 
 ## Evidence
 
@@ -24,5 +24,8 @@
 - The default-concurrency full frontend unit run was stopped after host-contention timeouts; a bounded two-worker run and the remaining delivery evidence are tracked separately. A focused repro of an affected existing EventForm test passes without code changes.
 - No helper workers were launched, as required by the dispatch. Engram writes are unavailable because the host rejected the unregistered session; local OpenSpec artifacts retain recovery state.
 - Native committed-range assessment: medium, `review_due: false`, `under_budget`; the pre-existing untracked `.atl/` registry was explicitly excluded using the native inventory hash. No candidate review or helper was started.
+- Complete local unit run: 153 files passed, two failed only the three obsolete presentation assertions (1,334 passed, three failed); all 37 touched tests pass after updating those assertions. No local full-suite green result is claimed for the earlier run. CI run `47986929738` on corrected commit `bd6697b` passed all six jobs: lint-typecheck, unit, build, migrations, backend-e2e and ui-e2e. PR #229 was observed `MERGEABLE` / `CLEAN`, with no reviews requesting changes. This documentation-only closure is checked again by CI before handoff.
+- Evidence is on orphan branch `pr-assets/ayuda-slice10`, immutable commit `ad0864371d46e473a675258b834a1f1e41b0d34d`. Comparisons contain original concept, baseline and after; all eleven mobile viewport PNGs are exactly 390×844. FAQ empty results, profile missing/error, 120 focus checks and reduced motion are included. No screenshot is in the implementation branch.
+- Browser sessions and all servers started for this task are stopped. The isolated source snapshot and local API fixture never accessed a database or real credentials. The graphify refresh was attempted but did not complete; no pre-existing graphify-out graph was present in this worktree.
 
 Risk: none. No authentication, privacy behavior, persisted data, backend contract, dependency or deployment changes.
