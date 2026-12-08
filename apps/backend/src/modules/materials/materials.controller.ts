@@ -34,6 +34,7 @@ import { CreateMaterialDto } from './dto/create-material.dto';
 import { UpdateMaterialDto } from './dto/update-material.dto';
 import { RateMaterialDto } from './dto/rate-material.dto';
 import { MaterialsQueryDto } from './dto/materials-query.dto';
+import { SavedMaterialsQueryDto } from './dto/saved-materials-query.dto';
 import {
   MaterialHelpfulnessStateDto,
   MaterialResponseDto,
@@ -108,6 +109,19 @@ export class MaterialsController {
   @ApiResponse({ status: 200, type: [MaterialResponseDto] })
   async findAll(@Query() query: MaterialsQueryDto) {
     return this.materialsService.findAll(query);
+  }
+
+  @Get('saved')
+  @ApiOperation({
+    summary: 'Listar mis materiales guardados, solo los visibles',
+  })
+  @ApiResponse({ status: 200, description: 'Página privada con data y meta' })
+  @ApiResponse({ status: 401, description: 'Sesión requerida' })
+  findSaved(
+    @Request() req: { user: { id: string } },
+    @Query() query: SavedMaterialsQueryDto,
+  ) {
+    return this.materialsService.findSaved(req.user.id, query);
   }
 
   @Get(':id')

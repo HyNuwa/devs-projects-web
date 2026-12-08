@@ -16,6 +16,7 @@ const labelsFor = (role: Role) =>
 describe('accountMenuItems', () => {
   it('gives students their profile, progress, submissions and sign-out', () => {
     expect(labelsFor('USER')).toEqual([
+      'Mochila',
       'Mi perfil',
       'Tu progreso',
       'Mis aportes',
@@ -26,6 +27,7 @@ describe('accountMenuItems', () => {
 
   it.each(['MODERATOR', 'ADMIN', 'SUPERADMIN'] as const)('adds Moderación for %s', (role) => {
     expect(labelsFor(role)).toEqual([
+      'Mochila',
       'Mi perfil',
       'Tu progreso',
       'Mis aportes',
@@ -37,6 +39,7 @@ describe('accountMenuItems', () => {
 
   it('links each entry to its page and marks sign-out as an action', () => {
     expect(accountMenuItems({ role: 'ADMIN', username: 'max' })).toEqual([
+      expect.objectContaining({ label: 'Mochila', href: '/mi-espacio/mochila' }),
       expect.objectContaining({ label: 'Mi perfil', href: '/usuarios/max' }),
       expect.objectContaining({ label: 'Tu progreso', href: '/mi-espacio/progreso' }),
       expect.objectContaining({ label: 'Mis aportes', href: '/mi-espacio/aportes' }),

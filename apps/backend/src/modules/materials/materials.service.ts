@@ -16,6 +16,7 @@ import { CreateMaterialDto } from './dto/create-material.dto';
 import { UpdateMaterialDto } from './dto/update-material.dto';
 import { RateMaterialDto } from './dto/rate-material.dto';
 import { MaterialsQueryDto } from './dto/materials-query.dto';
+import { SavedMaterialsQueryDto } from './dto/saved-materials-query.dto';
 import { ContributionPoints } from '../ranking/contribution-points';
 import { HelpfulPoints } from '../ranking/helpful-points';
 import { PioneerBonus } from '../ranking/pioneer-bonus';
@@ -483,6 +484,35 @@ export class MaterialsService {
         totalPages: Math.ceil(total / limit),
       },
     };
+  }
+
+  async findSaved(
+    userId: string,
+    query: SavedMaterialsQueryDto,
+    now = new Date(),
+  ) {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 6;
+    const where = {
+      userId,
+      material: { isDeleted: false, ...publicVisibility(now) },
+    };
+    return this.prisma.$transaction(async (tx) => {
+      const [rows, total] = await Promise.all([
+        tx.savedMaterial.findMany({
+          where,
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+          skip: (page - 1) * limit,
+          take: limit,
+          select: { material: { select: publicMaterialSelect } },
+        }),
+        tx.savedMaterial.count({ where }),
+      ]);
+      return {
+        data: rows.map(({ material }) => toPublicMaterial(material)),
+        meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
+      };
+    });
   }
 
   async findById(id: string) {

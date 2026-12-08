@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { FileText, Settings, TrendingUp, UserRound } from 'lucide-react';
+import { Backpack, FileText, Settings, TrendingUp, UserRound } from 'lucide-react';
 
 import { cn } from '@/components/ui/shadcn/utils';
 import { useAuthStore } from '@/stores/authStore';
@@ -12,7 +12,7 @@ export const spaceControl =
 export function SpaceTabs({
   active,
 }: {
-  active: 'profile' | 'progress' | 'contributions' | 'settings';
+  active: 'mochila' | 'profile' | 'progress' | 'contributions' | 'settings';
 }) {
   const user = useAuthStore((state) => state.user);
   return (
@@ -23,6 +23,18 @@ export function SpaceTabs({
       <span className="hidden px-3 text-sm sm:block font-extrabold text-muted-foreground">
         MI ESPACIO
       </span>
+      <Link
+        aria-current={active === 'mochila' ? 'page' : undefined}
+        className={cn(
+          spaceControl,
+          'border-transparent',
+          active === 'mochila' && 'bg-primary text-primary-foreground',
+        )}
+        href="/mi-espacio/mochila"
+      >
+        <Backpack aria-hidden="true" className="size-4" />
+        Mochila
+      </Link>
       {user ? (
         <Link
           aria-current={active === 'profile' ? 'page' : undefined}
