@@ -8,9 +8,9 @@
 - [x] 2.3 Add history chips and only backend-supported concept filters, preserving scope and pagination.
 
 ## 3. Verify and deliver
-- [ ] 3.1 Run focused/full unit tests, lint, typecheck, build and strict spec validation.
+- [x] 3.1 Run focused/full unit tests, lint, typecheck, build and strict spec validation.
 - [x] 3.2 Inspect before/after desktop/mobile screenshots and kero states; publish only on orphan asset branch.
-- [ ] 3.3 Push one PR with Spanish body, wait for green CI and mergeability, stop servers and report without merging.
+- [x] 3.3 Push one PR with Spanish body, wait for green CI and mergeability, stop servers and report without merging.
 
 ## Evidence
 
@@ -26,5 +26,10 @@
 - Evidence: orphan `pr-assets/moderation-slice11`, immutable commit `149082ae2c915b0342c30b3f79b18993d72fb606`, 135 files, including original concepts, before/after viewport and full-page images, mobile detail viewports, ten comparison boards and kero/focus JSON. No images are in the implementation tree.
 - The browser, app servers and dedicated PostgreSQL instance are stopped. Source baseline captures were made by temporarily reading the four panels from the base commit and restoring the exact implementation files; no user files or existing database were touched.
 - History exclusions: no free-text search or actor picker because the backend accepts UUID filters but supplies no compatible search/actor lookup. Course shift/professor/condition are not invented because the moderation detail endpoint does not select them. Returned academic year, recommendation and anonymity state are shown.
+- Production frontend build succeeds (13.7 seconds compilation, all 45 static pages generated); existing Next workspace-root warning remains. Backend build and all migrations succeeded against the dedicated instance. `graphify update .` completed, rebuilding the ignored graph with 16,452 nodes and 32,792 edges.
+- The first full local run finished with 154 files passing and only the newly added header assertion failing while baseline bytes were temporarily loaded for captures (1,343/1,344 tests). Final focused checks pass; the complete suite is repeated on stable final bytes. No green result is claimed for the initial full run.
+- PR #231: https://github.com/HyNuwa/devs-projects-web/pull/231. The original `sm` breakpoint for the existing staff-role label was retained after self-review; this does not change either requested screenshot viewport. Its dedicated 11 tests and lint pass.
+- Final complete local run: **155/155 files, 1,344/1,344 tests pass**, 319.46 seconds (`.audit-logs/unit-final.log`). No files were swapped during this stable run. Lint, typecheck, production build, strict spec validation and the focused moderation suite pass.
+- CI run `47995557849` on `c24a2f013a272485025e7439f1f298a665ebc161`: all six jobs pass, GitHub reports `MERGEABLE / CLEAN`, and there are no reviews requesting changes. The final closure commit retains this evidence; its fresh CI result and mergeability are recorded in the PR body after completion rather than adding another self-invalidating status commit. No merge or approval was performed.
 
 Risk: none. Presentation-only changes; no authorization, anonymity policy, persisted format, dependency or shared API behavior changes.

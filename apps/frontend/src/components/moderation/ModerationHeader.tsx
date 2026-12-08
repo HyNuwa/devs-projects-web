@@ -152,7 +152,7 @@ export function ModerationHeader({
             ) : null}
           </Link>
         ))}
-        <span className="ml-auto hidden shrink-0 items-center gap-2 px-3 text-sm font-semibold xl:flex">
+        <span className="ml-auto hidden shrink-0 items-center gap-2 px-3 text-sm font-semibold sm:flex">
           <ShieldCheck aria-hidden="true" className="size-4" />
           {roleLabel}
         </span>
