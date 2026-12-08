@@ -11,14 +11,19 @@ export const spaceControl =
 
 export function SpaceTabs({
   active,
+  className,
 }: {
   active: 'mochila' | 'profile' | 'progress' | 'contributions' | 'settings';
+  className?: string;
 }) {
   const user = useAuthStore((state) => state.user);
   return (
     <nav
       aria-label="Mi espacio"
-      className="grid grid-cols-2 items-center gap-2 rounded-xl sm:flex sm:flex-wrap border-[1.5px] border-foreground bg-card p-2 font-sans"
+      className={cn(
+        'grid grid-cols-2 items-center gap-2 rounded-xl sm:flex sm:flex-wrap border-[1.5px] border-foreground bg-card p-2 font-sans',
+        className,
+      )}
     >
       <span className="hidden px-3 text-sm sm:block font-extrabold text-muted-foreground">
         MI ESPACIO

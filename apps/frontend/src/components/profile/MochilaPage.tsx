@@ -172,7 +172,7 @@ function Dashboard({ name }: { name: string }) {
   const events = usePrivateRead(readEvents);
   return (
     <article className={styles.page}>
-      <SpaceTabs active="mochila" />
+      <SpaceTabs active="mochila" className={styles.tabs} />
       <header className={styles.hero}>
         <div className={styles.greeting}>
           <p className="mb-4 flex items-center gap-2 text-sm font-bold text-muted-foreground">
