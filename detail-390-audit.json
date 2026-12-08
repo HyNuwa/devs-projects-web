@@ -1,0 +1,204 @@
+{
+  "borderline": [
+    {
+      "min": 4.5,
+      "px": 11.52,
+      "ratio": 4.51,
+      "text": "Matemática Discreta"
+    },
+    {
+      "min": 4.5,
+      "px": 17.6,
+      "ratio": 4.62,
+      "text": "Eliminar"
+    }
+  ],
+  "controlContrast": {
+    "low": [],
+    "measured": 7,
+    "native": 0,
+    "overImage": 0,
+    "textOnly": 5
+  },
+  "hard": [],
+  "lineLength": {
+    "blocks": 0,
+    "long": [],
+    "max": 80,
+    "min": 45,
+    "short": []
+  },
+  "lowContrast": [],
+  "minText": 14,
+  "nestedRadii": {
+    "off": [
+      {
+        "expected": 3,
+        "inner": 6,
+        "inset": 13,
+        "outer": 16,
+        "text": "PDF"
+      }
+    ],
+    "pairs": 2
+  },
+  "noTouchAction": [
+    "Saltar al contenido principal",
+    "DevsProject✦",
+    "Elegí",
+    "Buscar",
+    "Max, abrir menú de cuenta",
+    "Descargar",
+    "Editar",
+    "Eliminar",
+    "DevsProject",
+    "Inicio",
+    "Materias",
+    "Experiencias",
+    "Eventos",
+    "Clasificados",
+    "Subir material",
+    "Normas",
+    "Preguntas frecuentes"
+  ],
+  "notMeasured": [
+    "focus: needs real Tab presses to compare focused and idle",
+    "stateContrast: needs forced hover and focus on each control",
+    "moving: needs a reload with prefers-reduced-motion: reduce",
+    "consoleErrors: needs to listen from page load",
+    "screenshots and other viewports: need to drive the browser"
+  ],
+  "offScale": [],
+  "overImage": 4,
+  "overflowing": [],
+  "primaryActions": [],
+  "scrollX": false,
+  "smallTargets": [],
+  "smallText": [
+    {
+      "px": 12,
+      "text": "Elegí"
+    },
+    {
+      "px": 9.6,
+      "text": "PDF"
+    },
+    {
+      "px": 12.8,
+      "text": "1.0 KB"
+    },
+    {
+      "px": 12.8,
+      "text": "•"
+    },
+    {
+      "px": 12.8,
+      "text": "0 descargas"
+    },
+    {
+      "px": 11.52,
+      "text": "Matemática Discreta"
+    },
+    {
+      "px": 12.48,
+      "text": "8 de diciembre de 2026"
+    },
+    {
+      "px": 13.6,
+      "text": "0 valoraciones"
+    },
+    {
+      "px": 12,
+      "text": "Inicio"
+    },
+    {
+      "px": 12,
+      "text": "Materias"
+    },
+    {
+      "px": 12,
+      "text": "Subir"
+    },
+    {
+      "px": 12,
+      "text": "Experiencias"
+    },
+    {
+      "px": 12,
+      "text": "Clasificados"
+    }
+  ],
+  "spacingScale": {
+    "distinct": 24,
+    "off": [
+      {
+        "uses": 10,
+        "value": 9.6
+      },
+      {
+        "uses": 8,
+        "value": 12.8
+      },
+      {
+        "uses": 6,
+        "value": 4.8
+      },
+      {
+        "uses": 4,
+        "value": 10
+      },
+      {
+        "uses": 4,
+        "value": 6.4
+      },
+      {
+        "uses": 4,
+        "value": 2.4
+      },
+      {
+        "uses": 2,
+        "value": 6
+      },
+      {
+        "uses": 2,
+        "value": 5.6
+      },
+      {
+        "uses": 2,
+        "value": 11.2
+      },
+      {
+        "uses": 2,
+        "value": 14.4
+      },
+      {
+        "uses": 2,
+        "value": 17.6
+      },
+      {
+        "uses": 2,
+        "value": 19.2
+      },
+      {
+        "uses": 1,
+        "value": 62
+      },
+      {
+        "uses": 1,
+        "value": 22
+      }
+    ],
+    "scale": "multiples of 4",
+    "total": 176
+  },
+  "texts": 37,
+  "touch": true,
+  "unbalanced": [
+    "Resumen de relaciones",
+    "Valora este material",
+    "Valoraciones"
+  ],
+  "url": "http://localhost:3210/materiales/52a25a34-9040-4875-a6c5-21c9f867fe1e",
+  "viewport": "390x844",
+  "zoomLocked": false
+}

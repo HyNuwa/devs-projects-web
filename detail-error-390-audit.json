@@ -1,0 +1,111 @@
+{
+  "borderline": [],
+  "controlContrast": {
+    "low": [],
+    "measured": 1,
+    "native": 0,
+    "overImage": 0,
+    "textOnly": 1
+  },
+  "hard": [],
+  "lineLength": {
+    "blocks": 0,
+    "long": [],
+    "max": 80,
+    "min": 45,
+    "short": []
+  },
+  "lowContrast": [],
+  "minText": 14,
+  "nestedRadii": {
+    "off": [],
+    "pairs": 1
+  },
+  "noTouchAction": [
+    "Saltar al contenido principal",
+    "DevsProject✦",
+    "Elegí",
+    "Buscar",
+    "Max, abrir menú de cuenta",
+    "Volver a materiales",
+    "DevsProject",
+    "Inicio",
+    "Materias",
+    "Experiencias",
+    "Eventos",
+    "Clasificados",
+    "Subir material",
+    "Normas",
+    "Preguntas frecuentes"
+  ],
+  "notMeasured": [
+    "focus: needs real Tab presses to compare focused and idle",
+    "stateContrast: needs forced hover and focus on each control",
+    "moving: needs a reload with prefers-reduced-motion: reduce",
+    "consoleErrors: needs to listen from page load",
+    "screenshots and other viewports: need to drive the browser"
+  ],
+  "offScale": [],
+  "overImage": 0,
+  "overflowing": [],
+  "primaryActions": [],
+  "scrollX": false,
+  "smallTargets": [],
+  "smallText": [
+    {
+      "px": 12,
+      "text": "Elegí"
+    },
+    {
+      "px": 12,
+      "text": "Inicio"
+    },
+    {
+      "px": 12,
+      "text": "Materias"
+    },
+    {
+      "px": 12,
+      "text": "Subir"
+    },
+    {
+      "px": 12,
+      "text": "Experiencias"
+    },
+    {
+      "px": 12,
+      "text": "Clasificados"
+    }
+  ],
+  "spacingScale": {
+    "distinct": 14,
+    "off": [
+      {
+        "uses": 4,
+        "value": 10
+      },
+      {
+        "uses": 2,
+        "value": 6
+      },
+      {
+        "uses": 1,
+        "value": 62
+      },
+      {
+        "uses": 1,
+        "value": 22
+      }
+    ],
+    "scale": "multiples of 4",
+    "total": 74
+  },
+  "texts": 22,
+  "touch": true,
+  "unbalanced": [
+    "Material no encontrado"
+  ],
+  "url": "http://localhost:3210/materiales/52a25a34-9040-4875-a6c5-21c9f867fe1e",
+  "viewport": "390x844",
+  "zoomLocked": false
+}

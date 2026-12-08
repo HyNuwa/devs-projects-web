@@ -1,0 +1,115 @@
+{
+  "borderline": [],
+  "controlContrast": {
+    "low": [],
+    "measured": 1,
+    "native": 0,
+    "overImage": 0,
+    "textOnly": 4
+  },
+  "hard": [],
+  "lineLength": {
+    "blocks": 0,
+    "long": [],
+    "max": 80,
+    "min": 45,
+    "short": []
+  },
+  "lowContrast": [],
+  "minText": 14,
+  "nestedRadii": {
+    "off": [
+      {
+        "expected": 2,
+        "inner": 11,
+        "inset": 18,
+        "outer": 20,
+        "text": "Me sirvió"
+      },
+      {
+        "expected": 6,
+        "inner": 14,
+        "inset": 14,
+        "outer": 20,
+        "text": "Cerrar vista previa"
+      },
+      {
+        "expected": 2,
+        "inner": 11,
+        "inset": 18,
+        "outer": 20,
+        "text": "Reportar"
+      },
+      {
+        "expected": 8,
+        "inner": 11,
+        "inset": 16,
+        "outer": 24,
+        "text": "Reportar"
+      }
+    ],
+    "pairs": 5
+  },
+  "noTouchAction": [
+    "Saltar al contenido principal",
+    "DevsProject✦",
+    "Elegí",
+    "Buscar",
+    "Max, abrir menú de cuenta",
+    "Matemática Discreta",
+    "Continuar",
+    "Álgebra Lineal",
+    "DevsProject",
+    "Inicio",
+    "Materias",
+    "Experiencias",
+    "Eventos",
+    "Clasificados",
+    "Subir material",
+    "Normas",
+    "Preguntas frecuentes",
+    "Me sirvió",
+    "Guardado",
+    "Descargar",
+    "Cerrar vista previa",
+    "Reintentar",
+    "Descargar archivo",
+    "Reportar"
+  ],
+  "notMeasured": [
+    "focus: needs real Tab presses to compare focused and idle",
+    "stateContrast: needs forced hover and focus on each control",
+    "moving: needs a reload with prefers-reduced-motion: reduce",
+    "consoleErrors: needs to listen from page load",
+    "screenshots and other viewports: need to drive the browser"
+  ],
+  "offScale": [],
+  "overImage": 0,
+  "overflowing": [],
+  "primaryActions": [
+    "Descargar",
+    "Reintentar"
+  ],
+  "scrollX": false,
+  "smallTargets": [],
+  "smallText": [],
+  "spacingScale": {
+    "distinct": 7,
+    "off": [],
+    "scale": "multiples of 4",
+    "total": 81
+  },
+  "texts": 20,
+  "touch": true,
+  "unbalanced": [
+    "Materias que sigo",
+    "Continuar estudiando",
+    "Vista previa: Resumen de relacio",
+    "Comunidad",
+    "Valoraciones",
+    "Comentarios"
+  ],
+  "url": "http://localhost:3210/mi-espacio/mochila",
+  "viewport": "390x844",
+  "zoomLocked": false
+}
