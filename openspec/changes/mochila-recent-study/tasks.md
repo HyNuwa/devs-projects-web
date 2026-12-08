@@ -5,7 +5,7 @@
 - [x] 1.3 Implement authenticated record/read, serialized distinct retention and public visibility; prove owner isolation, reopening, concurrent cap/pruning, latest-three order and cleanup through HTTP.
 - [x] 1.4 Integrate nonblocking signed-in tracking in both viewers and the shared-card continuation section; prove closed/anonymous/failed reads do not track, default card actions remain unchanged and continuation/retry work.
 - [x] 1.5 Run lint, typechecks, unit/integration suites, builds, strict OpenSpec validation and graph updates; inspect measured 1440x900/390x844 before/after states with honest audit denominators.
-- [ ] 1.6 Open PR3 against #236 with Spanish body and orphan assets; observe all six CI jobs green on its exact head and mergeability, without merging or archiving.
+- [x] 1.6 Open PR3 against #236 with Spanish body and orphan assets; observe all six CI jobs green on its exact head and mergeability, without merging or archiving.
 
 ## Confirmed retention policy
 
@@ -50,3 +50,10 @@
 
 - Coordinator: “On 390 the three Continuar estudiando cards stack as tall cards and push everything else far down; make them a horizontal scroll row (snap, next card peeking) or compact rows on mobile, as in concept/MovilMochila.dc.html.” Mobile now uses one keyboard-focusable, horizontal snap row with an 84% card track and the next card peeking; desktop remains three aligned cards. Geometry and refreshed 390 captures are checked live.
 - First CI run 48185227257 passed five jobs but concurrent Supertest activity failed with ECONNRESET, leaving in-flight writes for the next test. This suite previously let each request own an ephemeral listener; it now listens once on an unused loopback port for the whole suite and closes through app.close(). The 23-way HTTP concurrency and physical-retention assertions remain unchanged. No production relaxation or retry was added.
+
+## PR and exact-head CI proof
+
+- PR #237 targets the #236 branch and remains open, mergeable and unmerged. All six jobs passed for a643495 in CI run 48187698237 after the requested horizontal mobile correction and concurrent HTTP listener fix.
+- Refreshed immutable assets: 1c342b0a582a2ed7cf610edf8b3f31cbbd22bc7e; 36 PNGs and 34 audit JSONs. Final 28 measurements retain zero hard findings, 0/1656 low text contrast, 0/62 low control contrast, zero small targets and no horizontal document overflow. Mobile cards are 294px in one snap row, with the next card peeking.
+- Latest focused checks are HTTP 6/6 and frontend 10/10, with lint, tsc, build, strict OpenSpec, Graphify and CodeGraph successful. The frontend package has no typecheck script; the actual type check was tsc --noEmit. Exact-head CI covers the complete final functional candidate.
+- Native committed-range assessment remains medium / under_budget / review_due=false, not an executed review or approval. The final task-evidence documentation commit is rechecked separately on CI before the next slice.
