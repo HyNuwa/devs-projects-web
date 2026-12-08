@@ -1,0 +1,793 @@
+[
+  {
+    "route": "/normas",
+    "viewport": "1440x900",
+    "hard": [],
+    "textNodes": 108,
+    "lowTextContrast": 0,
+    "controlContrastMeasured": 0,
+    "lowControlContrast": 0,
+    "smallTargets": 0,
+    "smallText": [
+      {
+        "px": 12,
+        "text": "Elegí"
+      }
+    ],
+    "overflow": false,
+    "unbalancedHeadings": [],
+    "iconSizeWarnings": [
+      30
+    ],
+    "lineLength": {
+      "blocks": 11,
+      "long": [
+        {
+          "chars": 84,
+          "lines": 3,
+          "text": "Se publica al instante, salvo qu"
+        },
+        {
+          "chars": 86,
+          "lines": 3,
+          "text": "Publicá avisos reales para vende"
+        },
+        {
+          "chars": 83,
+          "lines": 4,
+          "text": "Podés apelar un retiro o una san"
+        }
+      ],
+      "max": 80,
+      "min": 45,
+      "short": [
+        {
+          "chars": 35,
+          "lines": 3,
+          "text": "Criticá la cursada, no a las per"
+        },
+        {
+          "chars": 40,
+          "lines": 3,
+          "text": "Spam o repetido, insultos o acos"
+        },
+        {
+          "chars": 39,
+          "lines": 6,
+          "text": "Decide si sigue visible o se ret"
+        },
+        {
+          "chars": 44,
+          "lines": 3,
+          "text": "7 días, 30 días o permanente, si"
+        }
+      ]
+    },
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "route": "/puntos",
+    "viewport": "1440x900",
+    "hard": [],
+    "textNodes": 139,
+    "lowTextContrast": 0,
+    "controlContrastMeasured": 0,
+    "lowControlContrast": 0,
+    "smallTargets": 0,
+    "smallText": [
+      {
+        "px": 12,
+        "text": "Elegí"
+      }
+    ],
+    "overflow": false,
+    "unbalancedHeadings": [],
+    "iconSizeWarnings": [
+      30
+    ],
+    "lineLength": {
+      "blocks": 8,
+      "long": [
+        {
+          "chars": 84,
+          "lines": 4,
+          "text": "Si moderación retira un aporte t"
+        },
+        {
+          "chars": 81,
+          "lines": 3,
+          "text": "Sugerir correcciones (desde el N"
+        }
+      ],
+      "max": 80,
+      "min": 45,
+      "short": [
+        {
+          "chars": 26,
+          "lines": 3,
+          "text": "Suma lo que sirveLo que más cuen"
+        },
+        {
+          "chars": 24,
+          "lines": 3,
+          "text": "No se gastanLos puntos reconocen"
+        },
+        {
+          "chars": 25,
+          "lines": 3,
+          "text": "No te ponen primeroTu nivel no c"
+        },
+        {
+          "chars": 24,
+          "lines": 4,
+          "text": "Color de acento, hasta 3 aportes"
+        }
+      ]
+    },
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "route": "/ayuda/preguntas-frecuentes",
+    "viewport": "1440x900",
+    "hard": [],
+    "textNodes": 63,
+    "lowTextContrast": 0,
+    "controlContrastMeasured": 1,
+    "lowControlContrast": 0,
+    "smallTargets": 0,
+    "smallText": [
+      {
+        "px": 12,
+        "text": "Elegí"
+      }
+    ],
+    "overflow": false,
+    "unbalancedHeadings": [],
+    "iconSizeWarnings": [
+      30
+    ],
+    "lineLength": {
+      "blocks": 2,
+      "long": [
+        {
+          "chars": 90,
+          "lines": 3,
+          "text": "Se publica al pasar las comproba"
+        }
+      ],
+      "max": 80,
+      "min": 45,
+      "short": [
+        {
+          "chars": 15,
+          "lines": 3,
+          "text": "Cuidemos lo que construimos entr"
+        }
+      ]
+    },
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "route": "/usuarios/vale",
+    "viewport": "1440x900",
+    "hard": [],
+    "textNodes": 39,
+    "lowTextContrast": 0,
+    "controlContrastMeasured": 1,
+    "lowControlContrast": 0,
+    "smallTargets": 0,
+    "smallText": [
+      {
+        "px": 12,
+        "text": "Elegí"
+      }
+    ],
+    "overflow": false,
+    "unbalancedHeadings": [
+      "Valentina.",
+      "Aportes",
+      "Donde más aporta"
+    ],
+    "iconSizeWarnings": [
+      30
+    ],
+    "lineLength": {
+      "blocks": 1,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": [
+        {
+          "chars": 23,
+          "lines": 3,
+          "text": "Compartir también es hacer facul"
+        }
+      ]
+    },
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "route": "/usuarios/missing",
+    "viewport": "1440x900",
+    "hard": [],
+    "textNodes": 24,
+    "lowTextContrast": 0,
+    "controlContrastMeasured": 0,
+    "lowControlContrast": 0,
+    "smallTargets": 0,
+    "smallText": [
+      {
+        "px": 12,
+        "text": "Elegí"
+      }
+    ],
+    "overflow": false,
+    "unbalancedHeadings": [],
+    "iconSizeWarnings": [
+      30
+    ],
+    "lineLength": {
+      "blocks": 0,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": []
+    },
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "route": "/usuarios/error",
+    "viewport": "1440x900",
+    "hard": [],
+    "textNodes": 25,
+    "lowTextContrast": 0,
+    "controlContrastMeasured": 0,
+    "lowControlContrast": 0,
+    "smallTargets": 0,
+    "smallText": [
+      {
+        "px": 12,
+        "text": "Elegí"
+      }
+    ],
+    "overflow": false,
+    "unbalancedHeadings": [],
+    "iconSizeWarnings": [
+      30
+    ],
+    "lineLength": {
+      "blocks": 0,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": []
+    },
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "route": "/normas",
+    "viewport": "390x844",
+    "hard": [],
+    "textNodes": 103,
+    "lowTextContrast": 0,
+    "controlContrastMeasured": 0,
+    "lowControlContrast": 0,
+    "smallTargets": 0,
+    "smallText": [
+      {
+        "px": 12,
+        "text": "Elegí"
+      }
+    ],
+    "overflow": false,
+    "unbalancedHeadings": [],
+    "iconSizeWarnings": [
+      14
+    ],
+    "lineLength": {
+      "blocks": 21,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": [
+        {
+          "chars": 36,
+          "lines": 4,
+          "text": "DevsProject funciona porque cada"
+        },
+        {
+          "chars": 30,
+          "lines": 3,
+          "text": "Compartí lo que te hubiera servi"
+        },
+        {
+          "chars": 35,
+          "lines": 3,
+          "text": "Criticá la cursada, no a las per"
+        },
+        {
+          "chars": 26,
+          "lines": 3,
+          "text": "Cuidá los datos de todos. Ni tuy"
+        },
+        {
+          "chars": 30,
+          "lines": 3,
+          "text": "Ayudá a aprender, no a zafar. Ex"
+        },
+        {
+          "chars": 41,
+          "lines": 3,
+          "text": "Se publica al instante. Que esté"
+        },
+        {
+          "chars": 44,
+          "lines": 4,
+          "text": "Se publica al instante. Podés pu"
+        },
+        {
+          "chars": 42,
+          "lines": 3,
+          "text": "DevsProject no toma inscripcione"
+        },
+        {
+          "chars": 43,
+          "lines": 6,
+          "text": "Publicá avisos reales para vende"
+        },
+        {
+          "chars": 37,
+          "lines": 4,
+          "text": "No se aceptan insultos, acoso, d"
+        },
+        {
+          "chars": 40,
+          "lines": 3,
+          "text": "Spam o repetido, insultos o acos"
+        },
+        {
+          "chars": 40,
+          "lines": 6,
+          "text": "Si alguien incumple las normas v"
+        },
+        {
+          "chars": 44,
+          "lines": 3,
+          "text": "7 días, 30 días o permanente, si"
+        },
+        {
+          "chars": 42,
+          "lines": 8,
+          "text": "Podés apelar un retiro o una san"
+        }
+      ]
+    },
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "route": "/puntos",
+    "viewport": "390x844",
+    "hard": [],
+    "textNodes": 134,
+    "lowTextContrast": 0,
+    "controlContrastMeasured": 0,
+    "lowControlContrast": 0,
+    "smallTargets": 0,
+    "smallText": [
+      {
+        "px": 12,
+        "text": "Elegí"
+      }
+    ],
+    "overflow": false,
+    "unbalancedHeadings": [],
+    "iconSizeWarnings": [
+      14
+    ],
+    "lineLength": {
+      "blocks": 17,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": [
+        {
+          "chars": 38,
+          "lines": 3,
+          "text": "Los puntos reconocen a quien ayu"
+        },
+        {
+          "chars": 20,
+          "lines": 4,
+          "text": "Suma lo que sirveLo que más cuen"
+        },
+        {
+          "chars": 18,
+          "lines": 4,
+          "text": "No se gastanLos puntos reconocen"
+        },
+        {
+          "chars": 19,
+          "lines": 4,
+          "text": "No te ponen primeroTu nivel no c"
+        },
+        {
+          "chars": 28,
+          "lines": 3,
+          "text": "Hasta 25 por material y 20 por d"
+        },
+        {
+          "chars": 34,
+          "lines": 3,
+          "text": "Tu material es el primero de su "
+        },
+        {
+          "chars": 37,
+          "lines": 3,
+          "text": "Aceptaron tu corrección del tipo"
+        },
+        {
+          "chars": 32,
+          "lines": 3,
+          "text": "Hasta 4 eventos por mes calendar"
+        },
+        {
+          "chars": 29,
+          "lines": 4,
+          "text": "Un bono por evento al llegar a 2"
+        },
+        {
+          "chars": 41,
+          "lines": 5,
+          "text": "Las publicaciones anónimas no su"
+        },
+        {
+          "chars": 34,
+          "lines": 5,
+          "text": "Publicar como anónimo, publicar "
+        },
+        {
+          "chars": 42,
+          "lines": 8,
+          "text": "Si moderación retira un aporte t"
+        },
+        {
+          "chars": 41,
+          "lines": 6,
+          "text": "Sugerir correcciones (desde el N"
+        },
+        {
+          "chars": 10,
+          "lines": 8,
+          "text": "Reconocen logros concretos. Cons"
+        }
+      ]
+    },
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "route": "/ayuda/preguntas-frecuentes",
+    "viewport": "390x844",
+    "hard": [],
+    "textNodes": 62,
+    "lowTextContrast": 0,
+    "controlContrastMeasured": 1,
+    "lowControlContrast": 0,
+    "smallTargets": 0,
+    "smallText": [
+      {
+        "px": 12,
+        "text": "Elegí"
+      }
+    ],
+    "overflow": false,
+    "unbalancedHeadings": [],
+    "iconSizeWarnings": [
+      14
+    ],
+    "lineLength": {
+      "blocks": 11,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": [
+        {
+          "chars": 36,
+          "lines": 6,
+          "text": "No. Buscar, mirar y descargar ma"
+        },
+        {
+          "chars": 33,
+          "lines": 5,
+          "text": "Sí. En Mi espacio → Configuració"
+        },
+        {
+          "chars": 39,
+          "lines": 7,
+          "text": "Se publica al pasar las comproba"
+        },
+        {
+          "chars": 35,
+          "lines": 6,
+          "text": "Tapá nombres, DNI, legajos, firm"
+        },
+        {
+          "chars": 38,
+          "lines": 6,
+          "text": "La comunidad ve «Anónimo» y la p"
+        },
+        {
+          "chars": 38,
+          "lines": 6,
+          "text": "Sí. Cada cursada se guarda como "
+        },
+        {
+          "chars": 39,
+          "lines": 6,
+          "text": "En Mis envíos podés consultar la"
+        },
+        {
+          "chars": 41,
+          "lines": 4,
+          "text": "No. La identidad de quien report"
+        },
+        {
+          "chars": 39,
+          "lines": 5,
+          "text": "DevsProject no cobra ni gestiona"
+        },
+        {
+          "chars": 38,
+          "lines": 5,
+          "text": "Iniciá sesión y elegí «Contactar"
+        },
+        {
+          "chars": 37,
+          "lines": 5,
+          "text": "No se muestran las identidades d"
+        }
+      ]
+    },
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "route": "/usuarios/vale",
+    "viewport": "390x844",
+    "hard": [],
+    "textNodes": 38,
+    "lowTextContrast": 0,
+    "controlContrastMeasured": 1,
+    "lowControlContrast": 0,
+    "smallTargets": 0,
+    "smallText": [
+      {
+        "px": 12,
+        "text": "Elegí"
+      }
+    ],
+    "overflow": false,
+    "unbalancedHeadings": [
+      "Valentina.",
+      "Aportes",
+      "Donde más aporta"
+    ],
+    "iconSizeWarnings": [
+      14
+    ],
+    "lineLength": {
+      "blocks": 1,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": [
+        {
+          "chars": 23,
+          "lines": 3,
+          "text": "Compartir también es hacer facul"
+        }
+      ]
+    },
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "route": "/usuarios/missing",
+    "viewport": "390x844",
+    "hard": [],
+    "textNodes": 23,
+    "lowTextContrast": 0,
+    "controlContrastMeasured": 0,
+    "lowControlContrast": 0,
+    "smallTargets": 0,
+    "smallText": [
+      {
+        "px": 12,
+        "text": "Elegí"
+      }
+    ],
+    "overflow": false,
+    "unbalancedHeadings": [],
+    "iconSizeWarnings": [
+      14
+    ],
+    "lineLength": {
+      "blocks": 0,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": []
+    },
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "route": "/usuarios/error",
+    "viewport": "390x844",
+    "hard": [],
+    "textNodes": 24,
+    "lowTextContrast": 0,
+    "controlContrastMeasured": 0,
+    "lowControlContrast": 0,
+    "smallTargets": 0,
+    "smallText": [
+      {
+        "px": 12,
+        "text": "Elegí"
+      }
+    ],
+    "overflow": false,
+    "unbalancedHeadings": [],
+    "iconSizeWarnings": [
+      14
+    ],
+    "lineLength": {
+      "blocks": 0,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": []
+    },
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "route": "/ayuda/preguntas-frecuentes",
+    "viewport": "1440x900",
+    "hard": [],
+    "textNodes": 39,
+    "lowTextContrast": 0,
+    "controlContrastMeasured": 1,
+    "lowControlContrast": 0,
+    "smallTargets": 0,
+    "smallText": [
+      {
+        "px": 12,
+        "text": "Elegí"
+      }
+    ],
+    "overflow": false,
+    "unbalancedHeadings": [],
+    "iconSizeWarnings": [],
+    "lineLength": {
+      "blocks": 1,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": [
+        {
+          "chars": 15,
+          "lines": 3,
+          "text": "Cuidemos lo que construimos entr"
+        }
+      ]
+    },
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "route": "/ayuda/preguntas-frecuentes",
+    "viewport": "390x844",
+    "hard": [],
+    "textNodes": 38,
+    "lowTextContrast": 0,
+    "controlContrastMeasured": 1,
+    "lowControlContrast": 0,
+    "smallTargets": 0,
+    "smallText": [
+      {
+        "px": 12,
+        "text": "Elegí"
+      }
+    ],
+    "overflow": false,
+    "unbalancedHeadings": [],
+    "iconSizeWarnings": [],
+    "lineLength": {
+      "blocks": 0,
+      "long": [],
+      "max": 80,
+      "min": 45,
+      "short": []
+    },
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  }
+]

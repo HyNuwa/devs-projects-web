@@ -1,0 +1,1202 @@
+[
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Saltar al contenido principal",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "DevsProject✦",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Inicio",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Materias",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Experiencias",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Eventos",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Clasificados",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Elegí",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Buscar",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Iniciar sesión",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Subir material",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Inicio",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Lo principal",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Materiales",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Reseñas y experiencias",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Eventos",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Clasificados",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Convivencia",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Si algo no cumple",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Sanciones",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Saltar al contenido principal",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "DevsProject✦",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Inicio",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Materias",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Experiencias",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Eventos",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Clasificados",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Elegí",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Buscar",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Iniciar sesión",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Subir material",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Inicio",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Qué suma",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Qué no suma",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Qué «Me sirvió» cuentan",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Si se retira o se borra",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Privilegios de confianza",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Niveles",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Insignias",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Normas de la comunidad",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Saltar al contenido principal",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "DevsProject✦",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Inicio",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Materias",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Experiencias",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Eventos",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Clasificados",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Elegí",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Buscar",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Iniciar sesión",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Subir material",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Inicio",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Buscá tu pregunta",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Buscar",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "¿Necesito cuenta para ver materiales?",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "¿Puedo cambiar mi carrera?",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "¿Cuándo se ve lo que subo?",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "¿Qué pasa si subo algo con datos de otra persona?",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "¿Quién ve que una reseña anónima es mía?",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "¿Puedo escribir varias reseñas de la misma materia?",
+      "visible": true
+    },
+    "width": 1440
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Saltar al contenido principal",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "DevsProject✦",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Elegí",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Buscar",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Ingresar",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Inicio",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Lo principal",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Materiales",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Reseñas y experiencias",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Eventos",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Clasificados",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Convivencia",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Si algo no cumple",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Sanciones",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Apelaciones",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Ver mis envíos",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "DevsProject",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Inicio",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Materias",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "normas",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Experiencias",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Saltar al contenido principal",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "DevsProject✦",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Elegí",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Buscar",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Ingresar",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Inicio",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Qué suma",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Qué no suma",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Qué «Me sirvió» cuentan",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Si se retira o se borra",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Privilegios de confianza",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Niveles",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Insignias",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Tu progreso",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Tu progreso",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "tu perfil",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Tu progreso",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "DevsProject",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Inicio",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "puntos",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Materias",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Saltar al contenido principal",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "DevsProject✦",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Elegí",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Buscar",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Ingresar",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Inicio",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Buscá tu pregunta",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Buscar",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "¿Necesito cuenta para ver materiales?",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "¿Puedo cambiar mi carrera?",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "¿Cuándo se ve lo que subo?",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "¿Qué pasa si subo algo con datos de otra persona?",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "¿Quién ve que una reseña anónima es mía?",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "¿Puedo escribir varias reseñas de la misma materia?",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Me retiraron algo, ¿qué hago?",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "¿Sé quién me reportó?",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "¿DevsProject cobra algo?",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "¿Cómo contacto a quien publicó un clasificado?",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "¿Se ve quién marcó «Me interesa» en un evento?",
+      "visible": true
+    },
+    "width": 390
+  },
+  {
+    "route": "ayuda/preguntas-frecuentes",
+    "result": {
+      "changed": true,
+      "measured": true,
+      "text": "Normas de la comunidad",
+      "visible": true
+    },
+    "width": 390
+  }
+]
