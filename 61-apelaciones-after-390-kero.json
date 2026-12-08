@@ -1,0 +1,162 @@
+{
+  "borderline": [
+    {
+      "min": 4.5,
+      "px": 14,
+      "ratio": 4.88,
+      "text": "1 caso vencido: pasaron su plazo"
+    },
+    {
+      "min": 4.5,
+      "px": 14,
+      "ratio": 4.88,
+      "text": "Ver vencidos"
+    }
+  ],
+  "controlContrast": {
+    "low": [],
+    "measured": 3,
+    "native": 0,
+    "overImage": 0,
+    "textOnly": 4
+  },
+  "hard": [],
+  "lineLength": {
+    "blocks": 2,
+    "long": [],
+    "max": 80,
+    "min": 45,
+    "short": [
+      {
+        "chars": 35,
+        "lines": 3,
+        "text": "Cada decisión se puede apelar un"
+      }
+    ]
+  },
+  "lowContrast": [],
+  "minText": 14,
+  "nestedRadii": {
+    "off": [],
+    "pairs": 1
+  },
+  "noTouchAction": [
+    "Saltar al contenido principal",
+    "DevsProject✦",
+    "Elegí",
+    "Buscar",
+    "audit.admin, abrir menú de cuent",
+    "Casos 3",
+    "Correcciones",
+    "Usuarios",
+    "Apelaciones 1",
+    "Historial",
+    "Organizadores",
+    "Catálogo",
+    "FacultadTodasFAUBA · UBAFADU · U",
+    "TodasFAUBA · UBAFADU · UBAFCE · ",
+    "Ver vencidos",
+    "lr«Reseña de cursada»Retiro · de",
+    "Abrir el caso",
+    "Tu respuesta",
+    "Mantener la decisión",
+    "Aceptar y restaurar",
+    "DevsProject",
+    "Inicio",
+    "Materias",
+    "Experiencias",
+    "Eventos",
+    "Clasificados",
+    "Subir material",
+    "Normas",
+    "Preguntas frecuentes",
+    "Subir"
+  ],
+  "notMeasured": [
+    "focus: needs real Tab presses to compare focused and idle",
+    "stateContrast: needs forced hover and focus on each control",
+    "moving: needs a reload with prefers-reduced-motion: reduce",
+    "consoleErrors: needs to listen from page load",
+    "screenshots and other viewports: need to drive the browser"
+  ],
+  "offScale": [],
+  "overImage": 0,
+  "overflowing": [],
+  "primaryActions": [],
+  "scrollX": false,
+  "smallTargets": [],
+  "smallText": [
+    {
+      "px": 12,
+      "text": "Elegí"
+    },
+    {
+      "px": 12,
+      "text": "3"
+    },
+    {
+      "px": 12,
+      "text": "1"
+    },
+    {
+      "px": 12,
+      "text": "Apelada hoy"
+    },
+    {
+      "px": 12,
+      "text": "No ves apelaciones de decisiones"
+    },
+    {
+      "px": 12,
+      "text": "Decisión apelada"
+    },
+    {
+      "px": 12,
+      "text": "Lo que dice quien apela"
+    },
+    {
+      "px": 12,
+      "text": "Contenido"
+    },
+    {
+      "px": 12,
+      "text": "Obligatoria. 0 / 1000. La respue"
+    }
+  ],
+  "spacingScale": {
+    "distinct": 12,
+    "off": [
+      {
+        "uses": 4,
+        "value": 10
+      },
+      {
+        "uses": 2,
+        "value": 6
+      },
+      {
+        "uses": 1,
+        "value": 62
+      },
+      {
+        "uses": 1,
+        "value": 22
+      }
+    ],
+    "scale": "multiples of 4",
+    "total": 171
+  },
+  "texts": 54,
+  "touch": true,
+  "unbalanced": [
+    "Moderación.",
+    "Apelaciones · 1",
+    "Apelación · «Reseña de cursada»",
+    "Decisión apelada",
+    "Lo que dice quien apela",
+    "Contenido"
+  ],
+  "url": "http://localhost:3310/admin/apelaciones",
+  "viewport": "390x844",
+  "zoomLocked": false
+}

@@ -1,0 +1,136 @@
+{
+  "borderline": [
+    {
+      "min": 4.5,
+      "px": 14,
+      "ratio": 4.88,
+      "text": "1 caso vencido: pasaron su plazo"
+    },
+    {
+      "min": 4.5,
+      "px": 14,
+      "ratio": 4.88,
+      "text": "Ver vencidos"
+    }
+  ],
+  "controlContrast": {
+    "low": [],
+    "measured": 2,
+    "native": 0,
+    "overImage": 0,
+    "textOnly": 5
+  },
+  "hard": [],
+  "lineLength": {
+    "blocks": 0,
+    "long": [],
+    "max": 80,
+    "min": 45,
+    "short": []
+  },
+  "lowContrast": [],
+  "minText": 14,
+  "nestedRadii": {
+    "off": [
+      {
+        "expected": 7,
+        "inner": 14,
+        "inset": 9,
+        "outer": 16,
+        "text": "Apelaciones 1"
+      }
+    ],
+    "pairs": 2
+  },
+  "noTouchAction": [],
+  "notMeasured": [
+    "focus: needs real Tab presses to compare focused and idle",
+    "stateContrast: needs forced hover and focus on each control",
+    "moving: needs a reload with prefers-reduced-motion: reduce",
+    "consoleErrors: needs to listen from page load",
+    "screenshots and other viewports: need to drive the browser"
+  ],
+  "offScale": [],
+  "overImage": 0,
+  "overflowing": [],
+  "primaryActions": [
+    "Subir material",
+    "Apelaciones 1"
+  ],
+  "scrollX": false,
+  "smallTargets": [],
+  "smallText": [
+    {
+      "px": 12,
+      "text": "Elegí"
+    },
+    {
+      "px": 12,
+      "text": "Moderación"
+    },
+    {
+      "px": 12,
+      "text": "3"
+    },
+    {
+      "px": 12,
+      "text": "1"
+    },
+    {
+      "px": 12,
+      "text": "Apelada hoy"
+    },
+    {
+      "px": 12,
+      "text": "No ves apelaciones de decisiones"
+    },
+    {
+      "px": 12,
+      "text": "Decisión apelada"
+    },
+    {
+      "px": 12,
+      "text": "Lo que dice quien apela"
+    },
+    {
+      "px": 12,
+      "text": "Contenido"
+    },
+    {
+      "px": 12,
+      "text": "Obligatoria. 0 / 1000. La respue"
+    }
+  ],
+  "spacingScale": {
+    "distinct": 12,
+    "off": [
+      {
+        "uses": 6,
+        "value": 10
+      },
+      {
+        "uses": 5,
+        "value": 3
+      },
+      {
+        "uses": 2,
+        "value": 6
+      }
+    ],
+    "scale": "multiples of 4",
+    "total": 174
+  },
+  "texts": 58,
+  "touch": false,
+  "unbalanced": [
+    "Moderación.",
+    "Apelaciones · 1",
+    "Apelación · «Reseña de cursada»",
+    "Decisión apelada",
+    "Lo que dice quien apela",
+    "Contenido"
+  ],
+  "url": "http://localhost:3310/admin/apelaciones",
+  "viewport": "1440x900",
+  "zoomLocked": false
+}

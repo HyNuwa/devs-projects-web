@@ -1,0 +1,119 @@
+{
+  "borderline": [],
+  "controlContrast": {
+    "low": [],
+    "measured": 3,
+    "native": 0,
+    "overImage": 0,
+    "textOnly": 5
+  },
+  "hard": [],
+  "lineLength": {
+    "blocks": 1,
+    "long": [],
+    "max": 80,
+    "min": 45,
+    "short": [
+      {
+        "chars": 34,
+        "lines": 3,
+        "text": "Cuentas con sanciones, sugerenci"
+      }
+    ]
+  },
+  "lowContrast": [],
+  "minText": 14,
+  "nestedRadii": {
+    "off": [],
+    "pairs": 1
+  },
+  "noTouchAction": [
+    "Saltar al contenido principal",
+    "DevsProject✦",
+    "Elegí",
+    "Buscar",
+    "audit.admin, abrir menú de cuent",
+    "Casos",
+    "Correcciones",
+    "Usuarios",
+    "Apelaciones",
+    "Historial",
+    "Organizadores",
+    "Catálogo",
+    "FacultadTodasFAUBA · UBAFADU · U",
+    "TodasFAUBA · UBAFADU · UBAFCE · ",
+    "Buscar por usuario",
+    "Con sugerencias",
+    "Sancionados",
+    "Revisión previa",
+    "Elegibles",
+    "Volver al inicio",
+    "DevsProject",
+    "Inicio",
+    "Materias",
+    "Experiencias",
+    "Eventos",
+    "Clasificados",
+    "Subir material",
+    "Normas",
+    "Preguntas frecuentes",
+    "Subir"
+  ],
+  "notMeasured": [
+    "focus: needs real Tab presses to compare focused and idle",
+    "stateContrast: needs forced hover and focus on each control",
+    "moving: needs a reload with prefers-reduced-motion: reduce",
+    "consoleErrors: needs to listen from page load",
+    "screenshots and other viewports: need to drive the browser"
+  ],
+  "offScale": [],
+  "overImage": 0,
+  "overflowing": [],
+  "primaryActions": [
+    "Usuarios",
+    "Con sugerencias"
+  ],
+  "scrollX": false,
+  "smallTargets": [],
+  "smallText": [
+    {
+      "px": 12,
+      "text": "Elegí"
+    }
+  ],
+  "spacingScale": {
+    "distinct": 13,
+    "off": [
+      {
+        "uses": 4,
+        "value": 10
+      },
+      {
+        "uses": 2,
+        "value": 6
+      },
+      {
+        "uses": 1,
+        "value": 62
+      },
+      {
+        "uses": 1,
+        "value": 14
+      },
+      {
+        "uses": 1,
+        "value": 22
+      }
+    ],
+    "scale": "multiples of 4",
+    "total": 135
+  },
+  "texts": 38,
+  "touch": true,
+  "unbalanced": [
+    "Moderación."
+  ],
+  "url": "http://localhost:3310/admin/usuarios",
+  "viewport": "390x844",
+  "zoomLocked": false
+}

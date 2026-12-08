@@ -1,0 +1,309 @@
+{
+  "borderline": [
+    {
+      "min": 4.5,
+      "px": 14,
+      "ratio": 4.88,
+      "text": "1 caso vencido: pasaron su plazo"
+    },
+    {
+      "min": 4.5,
+      "px": 14,
+      "ratio": 4.88,
+      "text": "Ver vencidos"
+    },
+    {
+      "min": 4.5,
+      "px": 12,
+      "ratio": 4.95,
+      "text": "Quedan 42 h"
+    }
+  ],
+  "controlContrast": {
+    "low": [],
+    "measured": 3,
+    "native": 1,
+    "overImage": 0,
+    "textOnly": 6
+  },
+  "hard": [],
+  "lineLength": {
+    "blocks": 3,
+    "long": [],
+    "max": 80,
+    "min": 45,
+    "short": [
+      {
+        "chars": 39,
+        "lines": 4,
+        "text": "Todo se publica al instante. Acá"
+      },
+      {
+        "chars": 18,
+        "lines": 6,
+        "text": "Vmantener visibleRretirarJsiguie"
+      },
+      {
+        "chars": 42,
+        "lines": 3,
+        "text": "Un reporte por datos personales "
+      }
+    ]
+  },
+  "lowContrast": [],
+  "minText": 14,
+  "nestedRadii": {
+    "off": [
+      {
+        "expected": 7,
+        "inner": 14,
+        "inset": 9,
+        "outer": 16,
+        "text": "Casos 3"
+      },
+      {
+        "expected": 3,
+        "inner": 14,
+        "inset": 13,
+        "outer": 16,
+        "text": "SPAN"
+      },
+      {
+        "expected": 3,
+        "inner": 8,
+        "inset": 13,
+        "outer": 16,
+        "text": "Vencido"
+      },
+      {
+        "expected": 3,
+        "inner": 14,
+        "inset": 13,
+        "outer": 16,
+        "text": "SPAN"
+      },
+      {
+        "expected": 3,
+        "inner": 8,
+        "inset": 13,
+        "outer": 16,
+        "text": "Quedan 42 h"
+      },
+      {
+        "expected": 3,
+        "inner": 14,
+        "inset": 13,
+        "outer": 16,
+        "text": "SPAN"
+      },
+      {
+        "expected": 3,
+        "inner": 8,
+        "inset": 13,
+        "outer": 16,
+        "text": "Previa"
+      },
+      {
+        "expected": 3,
+        "inner": 16,
+        "inset": 13,
+        "outer": 16,
+        "text": "SPAN"
+      }
+    ],
+    "pairs": 9
+  },
+  "noTouchAction": [
+    "Saltar al contenido principal",
+    "DevsProject✦",
+    "Elegí",
+    "Buscar",
+    "audit.admin, abrir menú de cuent",
+    "Casos 3",
+    "Correcciones",
+    "Usuarios",
+    "Apelaciones 1",
+    "Historial",
+    "Organizadores",
+    "Catálogo",
+    "FacultadTodasFAUBA · UBAFADU · U",
+    "TodasFAUBA · UBAFADU · UBAFCE · ",
+    "Ver vencidos",
+    "Reseña de cursada · anónimaAnáli",
+    "Parcial 1 escaneadoAnálisis Mate",
+    "Reseña de cursadaAnálisis Matemá",
+    "Abrir archivo",
+    "Razón para el autor",
+    "Advertir también al autor con la",
+    "INPUT",
+    "Mantener visible",
+    "Retirar",
+    "DevsProject",
+    "Inicio",
+    "Materias",
+    "Experiencias",
+    "Eventos",
+    "Clasificados",
+    "Subir material",
+    "Normas",
+    "Preguntas frecuentes",
+    "Subir"
+  ],
+  "notMeasured": [
+    "focus: needs real Tab presses to compare focused and idle",
+    "stateContrast: needs forced hover and focus on each control",
+    "moving: needs a reload with prefers-reduced-motion: reduce",
+    "consoleErrors: needs to listen from page load",
+    "screenshots and other viewports: need to drive the browser"
+  ],
+  "offScale": [],
+  "overImage": 0,
+  "overflowing": [],
+  "primaryActions": [],
+  "scrollX": false,
+  "smallTargets": [],
+  "smallText": [
+    {
+      "px": 12,
+      "text": "Elegí"
+    },
+    {
+      "px": 12,
+      "text": "3"
+    },
+    {
+      "px": 12,
+      "text": "1"
+    },
+    {
+      "px": 12,
+      "text": "V"
+    },
+    {
+      "px": 12,
+      "text": "R"
+    },
+    {
+      "px": 12,
+      "text": "J"
+    },
+    {
+      "px": 12,
+      "text": "K"
+    },
+    {
+      "px": 12,
+      "text": "objetivo: 48 h"
+    },
+    {
+      "px": 12,
+      "text": "cuentas nuevas o sin verificar"
+    },
+    {
+      "px": 12,
+      "text": "objetivo: 7 días"
+    },
+    {
+      "px": 12,
+      "text": "Vencidos 1"
+    },
+    {
+      "px": 12,
+      "text": "1"
+    },
+    {
+      "px": 12,
+      "text": "Insultos o acoso"
+    },
+    {
+      "px": 12,
+      "text": "Vencido"
+    },
+    {
+      "px": 12,
+      "text": "Ocultos preventivamente 1"
+    },
+    {
+      "px": 12,
+      "text": "1"
+    },
+    {
+      "px": 12,
+      "text": "Expone datos personales"
+    },
+    {
+      "px": 12,
+      "text": "Quedan 42 h"
+    },
+    {
+      "px": 12,
+      "text": "Revisión previa 1"
+    },
+    {
+      "px": 12,
+      "text": "1"
+    },
+    {
+      "px": 12,
+      "text": "Previa"
+    },
+    {
+      "px": 12,
+      "text": "Quedan 42 h"
+    },
+    {
+      "px": 12,
+      "text": "Por qué está oculto"
+    },
+    {
+      "px": 12,
+      "text": "Reportes · 1"
+    },
+    {
+      "px": 12,
+      "text": "Estudiante verificado · recién"
+    },
+    {
+      "px": 12,
+      "text": "Obligatoria para retirar: el aut"
+    }
+  ],
+  "spacingScale": {
+    "distinct": 12,
+    "off": [
+      {
+        "uses": 26,
+        "value": 6
+      },
+      {
+        "uses": 12,
+        "value": 10
+      },
+      {
+        "uses": 1,
+        "value": 62
+      },
+      {
+        "uses": 1,
+        "value": 22
+      }
+    ],
+    "scale": "multiples of 4",
+    "total": 235
+  },
+  "texts": 88,
+  "touch": true,
+  "unbalanced": [
+    "Moderación.",
+    "Casos abiertos · 3",
+    "Vencidos 1",
+    "Ocultos preventivamente 1",
+    "Revisión previa 1",
+    "Parcial 1 escaneado",
+    "Por qué está oculto",
+    "Reportes · 1"
+  ],
+  "url": "http://localhost:3310/admin?caso=381cb2ba-01ed-4299-8468-dea397330b96",
+  "viewport": "390x844",
+  "zoomLocked": false
+}

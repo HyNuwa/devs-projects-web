@@ -1,0 +1,762 @@
+[
+  {
+    "screen": "58-casos-after-1440-kero",
+    "viewport": "1440x900",
+    "hard": 0,
+    "texts": 92,
+    "textFailures": 0,
+    "controls": 2,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 27,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "58-casos-after-390-kero",
+    "viewport": "390x844",
+    "hard": 0,
+    "texts": 88,
+    "textFailures": 0,
+    "controls": 3,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 26,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "58-casos-empty-1440-kero",
+    "viewport": "1440x900",
+    "hard": 0,
+    "texts": 53,
+    "textFailures": 0,
+    "controls": 1,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 9,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "58-casos-empty-390-kero",
+    "viewport": "390x844",
+    "hard": 0,
+    "texts": 49,
+    "textFailures": 0,
+    "controls": 2,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 8,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "58-casos-error-1440-kero",
+    "viewport": "1440x900",
+    "hard": 0,
+    "texts": 46,
+    "textFailures": 0,
+    "controls": 1,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 6,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "58-casos-error-390-kero",
+    "viewport": "390x844",
+    "hard": 0,
+    "texts": 42,
+    "textFailures": 0,
+    "controls": 2,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 5,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "58-casos-signed-out-1440-kero",
+    "viewport": "1440x900",
+    "hard": 0,
+    "texts": 21,
+    "textFailures": 0,
+    "controls": 2,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 0,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "58-casos-signed-out-390-kero",
+    "viewport": "390x844",
+    "hard": 0,
+    "texts": 20,
+    "textFailures": 0,
+    "controls": 2,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 0,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "59-resena-after-1440-kero",
+    "viewport": "1440x900",
+    "hard": 0,
+    "texts": 106,
+    "textFailures": 0,
+    "controls": 3,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 31,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "59-resena-after-390-kero",
+    "viewport": "390x844",
+    "hard": 0,
+    "texts": 102,
+    "textFailures": 0,
+    "controls": 4,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 30,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "59-resena-empty-1440-kero",
+    "viewport": "1440x900",
+    "hard": 0,
+    "texts": 53,
+    "textFailures": 0,
+    "controls": 1,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 9,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "59-resena-empty-390-kero",
+    "viewport": "390x844",
+    "hard": 0,
+    "texts": 49,
+    "textFailures": 0,
+    "controls": 2,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 8,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "59-resena-error-1440-kero",
+    "viewport": "1440x900",
+    "hard": 0,
+    "texts": 46,
+    "textFailures": 0,
+    "controls": 1,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 6,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "59-resena-error-390-kero",
+    "viewport": "390x844",
+    "hard": 0,
+    "texts": 42,
+    "textFailures": 0,
+    "controls": 2,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 5,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "59-resena-signed-out-1440-kero",
+    "viewport": "1440x900",
+    "hard": 0,
+    "texts": 21,
+    "textFailures": 0,
+    "controls": 2,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 0,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "59-resena-signed-out-390-kero",
+    "viewport": "390x844",
+    "hard": 0,
+    "texts": 20,
+    "textFailures": 0,
+    "controls": 2,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 0,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "60-usuarios-after-1440-kero",
+    "viewport": "1440x900",
+    "hard": 0,
+    "texts": 71,
+    "textFailures": 0,
+    "controls": 4,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 9,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "60-usuarios-after-390-kero",
+    "viewport": "390x844",
+    "hard": 0,
+    "texts": 67,
+    "textFailures": 0,
+    "controls": 5,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 8,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "60-usuarios-empty-1440-kero",
+    "viewport": "1440x900",
+    "hard": 0,
+    "texts": 64,
+    "textFailures": 0,
+    "controls": 4,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 6,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "60-usuarios-empty-390-kero",
+    "viewport": "390x844",
+    "hard": 0,
+    "texts": 60,
+    "textFailures": 0,
+    "controls": 5,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 5,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "60-usuarios-error-1440-kero",
+    "viewport": "1440x900",
+    "hard": 0,
+    "texts": 42,
+    "textFailures": 0,
+    "controls": 2,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 2,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "60-usuarios-error-390-kero",
+    "viewport": "390x844",
+    "hard": 0,
+    "texts": 38,
+    "textFailures": 0,
+    "controls": 3,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 1,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "60-usuarios-signed-out-1440-kero",
+    "viewport": "1440x900",
+    "hard": 0,
+    "texts": 21,
+    "textFailures": 0,
+    "controls": 2,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 0,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "60-usuarios-signed-out-390-kero",
+    "viewport": "390x844",
+    "hard": 0,
+    "texts": 20,
+    "textFailures": 0,
+    "controls": 2,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 0,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "61-apelaciones-after-1440-kero",
+    "viewport": "1440x900",
+    "hard": 0,
+    "texts": 58,
+    "textFailures": 0,
+    "controls": 2,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 10,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "61-apelaciones-after-390-kero",
+    "viewport": "390x844",
+    "hard": 0,
+    "texts": 54,
+    "textFailures": 0,
+    "controls": 3,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 9,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "61-apelaciones-empty-1440-kero",
+    "viewport": "1440x900",
+    "hard": 0,
+    "texts": 36,
+    "textFailures": 0,
+    "controls": 1,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 3,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "61-apelaciones-empty-390-kero",
+    "viewport": "390x844",
+    "hard": 0,
+    "texts": 32,
+    "textFailures": 0,
+    "controls": 2,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 2,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "61-apelaciones-error-1440-kero",
+    "viewport": "1440x900",
+    "hard": 0,
+    "texts": 37,
+    "textFailures": 0,
+    "controls": 1,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 2,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "61-apelaciones-error-390-kero",
+    "viewport": "390x844",
+    "hard": 0,
+    "texts": 33,
+    "textFailures": 0,
+    "controls": 2,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 1,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "61-apelaciones-signed-out-1440-kero",
+    "viewport": "1440x900",
+    "hard": 0,
+    "texts": 21,
+    "textFailures": 0,
+    "controls": 2,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 0,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "61-apelaciones-signed-out-390-kero",
+    "viewport": "390x844",
+    "hard": 0,
+    "texts": 20,
+    "textFailures": 0,
+    "controls": 2,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 0,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "62-historial-after-1440-kero",
+    "viewport": "1440x900",
+    "hard": 0,
+    "texts": 86,
+    "textFailures": 0,
+    "controls": 3,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 17,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "62-historial-after-390-kero",
+    "viewport": "390x844",
+    "hard": 0,
+    "texts": 82,
+    "textFailures": 0,
+    "controls": 4,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 16,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "62-historial-empty-1440-kero",
+    "viewport": "1440x900",
+    "hard": 0,
+    "texts": 43,
+    "textFailures": 0,
+    "controls": 3,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 7,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "62-historial-empty-390-kero",
+    "viewport": "390x844",
+    "hard": 0,
+    "texts": 39,
+    "textFailures": 0,
+    "controls": 4,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 6,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "62-historial-error-1440-kero",
+    "viewport": "1440x900",
+    "hard": 0,
+    "texts": 40,
+    "textFailures": 0,
+    "controls": 3,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 2,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "62-historial-error-390-kero",
+    "viewport": "390x844",
+    "hard": 0,
+    "texts": 36,
+    "textFailures": 0,
+    "controls": 4,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 1,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "62-historial-signed-out-1440-kero",
+    "viewport": "1440x900",
+    "hard": 0,
+    "texts": 21,
+    "textFailures": 0,
+    "controls": 2,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 0,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  },
+  {
+    "screen": "62-historial-signed-out-390-kero",
+    "viewport": "390x844",
+    "hard": 0,
+    "texts": 20,
+    "textFailures": 0,
+    "controls": 2,
+    "controlFailures": 0,
+    "smallTargets": 0,
+    "smallText": 0,
+    "overImage": 0,
+    "notMeasured": [
+      "focus: needs real Tab presses to compare focused and idle",
+      "stateContrast: needs forced hover and focus on each control",
+      "moving: needs a reload with prefers-reduced-motion: reduce",
+      "consoleErrors: needs to listen from page load",
+      "screenshots and other viewports: need to drive the browser"
+    ]
+  }
+]

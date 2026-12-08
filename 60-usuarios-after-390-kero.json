@@ -1,0 +1,190 @@
+{
+  "borderline": [
+    {
+      "min": 4.5,
+      "px": 14,
+      "ratio": 4.88,
+      "text": "1 caso vencido: pasaron su plazo"
+    },
+    {
+      "min": 4.5,
+      "px": 14,
+      "ratio": 4.88,
+      "text": "Ver vencidos"
+    }
+  ],
+  "controlContrast": {
+    "low": [],
+    "measured": 5,
+    "native": 1,
+    "overImage": 0,
+    "textOnly": 10
+  },
+  "hard": [],
+  "lineLength": {
+    "blocks": 2,
+    "long": [],
+    "max": 80,
+    "min": 45,
+    "short": [
+      {
+        "chars": 34,
+        "lines": 3,
+        "text": "Cuentas con sanciones, sugerenci"
+      },
+      {
+        "chars": 40,
+        "lines": 3,
+        "text": "Sus publicaciones anónimas no se"
+      }
+    ]
+  },
+  "lowContrast": [],
+  "minText": 14,
+  "nestedRadii": {
+    "off": [
+      {
+        "expected": 3,
+        "inner": 8,
+        "inset": 13,
+        "outer": 16,
+        "text": "Activo"
+      }
+    ],
+    "pairs": 2
+  },
+  "noTouchAction": [
+    "Saltar al contenido principal",
+    "DevsProject✦",
+    "Elegí",
+    "Buscar",
+    "audit.admin, abrir menú de cuent",
+    "Casos 3",
+    "Correcciones",
+    "Usuarios",
+    "Apelaciones 1",
+    "Historial",
+    "Organizadores",
+    "Catálogo",
+    "FacultadTodasFAUBA · UBAFADU · U",
+    "TodasFAUBA · UBAFADU · UBAFCE · ",
+    "Ver vencidos",
+    "Buscar por usuario",
+    "Con sugerencias",
+    "Sancionados",
+    "Revisión previa",
+    "Elegibles",
+    "lr@lu.rojasActivocuenta de 8 mes",
+    "Reseña de cursada",
+    "Razón de la sanción",
+    "Duración7 días30 díasPermanente",
+    "7 días30 díasPermanente",
+    "Retirar también sus aportes publ",
+    "INPUT",
+    "Advertir",
+    "Silenciar 7 días",
+    "Proponer suspensión",
+    "Suspender",
+    "DevsProject",
+    "Inicio",
+    "Materias",
+    "Experiencias",
+    "Eventos",
+    "Clasificados",
+    "Subir material",
+    "Normas",
+    "Preguntas frecuentes",
+    "Subir"
+  ],
+  "notMeasured": [
+    "focus: needs real Tab presses to compare focused and idle",
+    "stateContrast: needs forced hover and focus on each control",
+    "moving: needs a reload with prefers-reduced-motion: reduce",
+    "consoleErrors: needs to listen from page load",
+    "screenshots and other viewports: need to drive the browser"
+  ],
+  "offScale": [],
+  "overImage": 0,
+  "overflowing": [],
+  "primaryActions": [
+    "Usuarios",
+    "Con sugerencias"
+  ],
+  "scrollX": false,
+  "smallTargets": [],
+  "smallText": [
+    {
+      "px": 12,
+      "text": "Elegí"
+    },
+    {
+      "px": 12,
+      "text": "3"
+    },
+    {
+      "px": 12,
+      "text": "1"
+    },
+    {
+      "px": 12,
+      "text": "Activo"
+    },
+    {
+      "px": 12,
+      "text": "Activo"
+    },
+    {
+      "px": 12,
+      "text": "Línea de tiempo"
+    },
+    {
+      "px": 12,
+      "text": "Sus publicaciones anónimas no se"
+    },
+    {
+      "px": 12,
+      "text": "Obligatoria. La ve la cuenta san"
+    }
+  ],
+  "spacingScale": {
+    "distinct": 14,
+    "off": [
+      {
+        "uses": 4,
+        "value": 10
+      },
+      {
+        "uses": 4,
+        "value": 2
+      },
+      {
+        "uses": 2,
+        "value": 6
+      },
+      {
+        "uses": 1,
+        "value": 62
+      },
+      {
+        "uses": 1,
+        "value": 14
+      },
+      {
+        "uses": 1,
+        "value": 22
+      }
+    ],
+    "scale": "multiples of 4",
+    "total": 227
+  },
+  "texts": 67,
+  "touch": true,
+  "unbalanced": [
+    "Moderación.",
+    "@lu.rojas",
+    "Línea de tiempo"
+  ],
+  "url": "http://localhost:3310/admin/usuarios",
+  "viewport": "390x844",
+  "zoomLocked": false
+}

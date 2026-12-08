@@ -1,0 +1,91 @@
+{
+  "borderline": [],
+  "controlContrast": {
+    "low": [],
+    "measured": 1,
+    "native": 0,
+    "overImage": 0,
+    "textOnly": 2
+  },
+  "hard": [],
+  "lineLength": {
+    "blocks": 0,
+    "long": [],
+    "max": 80,
+    "min": 45,
+    "short": []
+  },
+  "lowContrast": [],
+  "minText": 14,
+  "nestedRadii": {
+    "off": [
+      {
+        "expected": 7,
+        "inner": 14,
+        "inset": 9,
+        "outer": 16,
+        "text": "Apelaciones"
+      }
+    ],
+    "pairs": 2
+  },
+  "noTouchAction": [],
+  "notMeasured": [
+    "focus: needs real Tab presses to compare focused and idle",
+    "stateContrast: needs forced hover and focus on each control",
+    "moving: needs a reload with prefers-reduced-motion: reduce",
+    "consoleErrors: needs to listen from page load",
+    "screenshots and other viewports: need to drive the browser"
+  ],
+  "offScale": [],
+  "overImage": 0,
+  "overflowing": [],
+  "primaryActions": [
+    "Subir material",
+    "Apelaciones"
+  ],
+  "scrollX": false,
+  "smallTargets": [],
+  "smallText": [
+    {
+      "px": 12,
+      "text": "Elegí"
+    },
+    {
+      "px": 12,
+      "text": "Moderación"
+    },
+    {
+      "px": 12,
+      "text": "No ves apelaciones de decisiones"
+    }
+  ],
+  "spacingScale": {
+    "distinct": 12,
+    "off": [
+      {
+        "uses": 6,
+        "value": 10
+      },
+      {
+        "uses": 5,
+        "value": 3
+      },
+      {
+        "uses": 2,
+        "value": 6
+      }
+    ],
+    "scale": "multiples of 4",
+    "total": 107
+  },
+  "texts": 36,
+  "touch": false,
+  "unbalanced": [
+    "Moderación.",
+    "Apelaciones · 0"
+  ],
+  "url": "http://localhost:3310/admin/apelaciones?facultad=4d64ce30-a22f-4f9d-a9f1-59f4c7a0178a",
+  "viewport": "1440x900",
+  "zoomLocked": false
+}

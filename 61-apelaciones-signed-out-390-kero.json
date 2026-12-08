@@ -1,0 +1,74 @@
+{
+  "borderline": [],
+  "controlContrast": {
+    "low": [],
+    "measured": 2,
+    "native": 0,
+    "overImage": 0,
+    "textOnly": 2
+  },
+  "hard": [],
+  "lineLength": {
+    "blocks": 2,
+    "long": [],
+    "max": 80,
+    "min": 45,
+    "short": [
+      {
+        "chars": 23,
+        "lines": 3,
+        "text": "Los materiales y las experiencia"
+      },
+      {
+        "chars": 29,
+        "lines": 3,
+        "text": "Mirar materiales es libre. La cu"
+      }
+    ]
+  },
+  "lowContrast": [],
+  "minText": 14,
+  "nestedRadii": {
+    "off": [],
+    "pairs": 0
+  },
+  "noTouchAction": [
+    "Saltar al contenido principal",
+    "DevsProject✦",
+    "Email",
+    "ana@ejemplo.com",
+    "Contraseña",
+    "••••••••"
+  ],
+  "notMeasured": [
+    "focus: needs real Tab presses to compare focused and idle",
+    "stateContrast: needs forced hover and focus on each control",
+    "moving: needs a reload with prefers-reduced-motion: reduce",
+    "consoleErrors: needs to listen from page load",
+    "screenshots and other viewports: need to drive the browser"
+  ],
+  "offScale": [],
+  "overImage": 0,
+  "overflowing": [],
+  "primaryActions": [],
+  "scrollX": false,
+  "smallTargets": [],
+  "smallText": [],
+  "spacingScale": {
+    "distinct": 9,
+    "off": [
+      {
+        "uses": 2,
+        "value": 14
+      }
+    ],
+    "scale": "multiples of 4",
+    "total": 73
+  },
+  "texts": 20,
+  "touch": true,
+  "unbalanced": [],
+  "url": "http://localhost:3310/auth/login?redirect=%2Fadmin%2Fapelaciones",
+  "viewport": "390x844",
+  "zoomLocked": false
+}

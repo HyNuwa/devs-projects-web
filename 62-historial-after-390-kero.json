@@ -1,0 +1,192 @@
+{
+  "borderline": [
+    {
+      "min": 4.5,
+      "px": 14,
+      "ratio": 4.88,
+      "text": "1 caso vencido: pasaron su plazo"
+    },
+    {
+      "min": 4.5,
+      "px": 14,
+      "ratio": 4.88,
+      "text": "Ver vencidos"
+    },
+    {
+      "min": 4.5,
+      "px": 12,
+      "ratio": 4.88,
+      "text": "Retiro"
+    }
+  ],
+  "controlContrast": {
+    "low": [],
+    "measured": 4,
+    "native": 1,
+    "overImage": 0,
+    "textOnly": 1
+  },
+  "hard": [],
+  "lineLength": {
+    "blocks": 1,
+    "long": [],
+    "max": 80,
+    "min": 45,
+    "short": [
+      {
+        "chars": 34,
+        "lines": 3,
+        "text": "Todo lo que hizo moderación y el"
+      }
+    ]
+  },
+  "lowContrast": [],
+  "minText": 14,
+  "nestedRadii": {
+    "off": [],
+    "pairs": 1
+  },
+  "noTouchAction": [
+    "Saltar al contenido principal",
+    "DevsProject✦",
+    "Elegí",
+    "Buscar",
+    "audit.admin, abrir menú de cuent",
+    "Casos 3",
+    "Correcciones",
+    "Usuarios",
+    "Apelaciones 1",
+    "Historial",
+    "Organizadores",
+    "Catálogo",
+    "FacultadTodasFAUBA · UBAFADU · U",
+    "TodasFAUBA · UBAFADU · UBAFCE · ",
+    "Ver vencidos",
+    "Acción",
+    "TodasRevisión previa abiertaRevi",
+    "PeríodoTodo el historialÚltimos ",
+    "Todo el historialÚltimos 7 díasÚ",
+    "Solo usos de «Ver autor»",
+    "INPUT",
+    "DevsProject",
+    "Inicio",
+    "Materias",
+    "Experiencias",
+    "Eventos",
+    "Clasificados",
+    "Subir material",
+    "Normas",
+    "Preguntas frecuentes",
+    "Subir"
+  ],
+  "notMeasured": [
+    "focus: needs real Tab presses to compare focused and idle",
+    "stateContrast: needs forced hover and focus on each control",
+    "moving: needs a reload with prefers-reduced-motion: reduce",
+    "consoleErrors: needs to listen from page load",
+    "screenshots and other viewports: need to drive the browser"
+  ],
+  "offScale": [],
+  "overImage": 0,
+  "overflowing": [],
+  "primaryActions": [],
+  "scrollX": false,
+  "smallTargets": [],
+  "smallText": [
+    {
+      "px": 12,
+      "text": "Elegí"
+    },
+    {
+      "px": 12,
+      "text": "3"
+    },
+    {
+      "px": 12,
+      "text": "1"
+    },
+    {
+      "px": 12,
+      "text": "Fecha"
+    },
+    {
+      "px": 12,
+      "text": "Quién"
+    },
+    {
+      "px": 12,
+      "text": "Acción"
+    },
+    {
+      "px": 12,
+      "text": "Sobre qué"
+    },
+    {
+      "px": 12,
+      "text": "Razón"
+    },
+    {
+      "px": 12,
+      "text": "Retiro"
+    },
+    {
+      "px": 12,
+      "text": "Advertencia"
+    },
+    {
+      "px": 12,
+      "text": "Ver autor"
+    },
+    {
+      "px": 12,
+      "text": "Silenciamiento"
+    },
+    {
+      "px": 12,
+      "text": "Ocultamiento"
+    },
+    {
+      "px": 12,
+      "text": "Mantener visible"
+    },
+    {
+      "px": 12,
+      "text": "Revisión previa abierta"
+    },
+    {
+      "px": 12,
+      "text": "Suspensión propuesta"
+    }
+  ],
+  "spacingScale": {
+    "distinct": 12,
+    "off": [
+      {
+        "uses": 20,
+        "value": 10
+      },
+      {
+        "uses": 18,
+        "value": 6
+      },
+      {
+        "uses": 1,
+        "value": 62
+      },
+      {
+        "uses": 1,
+        "value": 22
+      }
+    ],
+    "scale": "multiples of 4",
+    "total": 335
+  },
+  "texts": 82,
+  "touch": true,
+  "unbalanced": [
+    "Moderación."
+  ],
+  "url": "http://localhost:3310/admin/historial",
+  "viewport": "390x844",
+  "zoomLocked": false
+}

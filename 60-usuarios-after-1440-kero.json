@@ -1,0 +1,145 @@
+{
+  "borderline": [
+    {
+      "min": 4.5,
+      "px": 14,
+      "ratio": 4.88,
+      "text": "1 caso vencido: pasaron su plazo"
+    },
+    {
+      "min": 4.5,
+      "px": 14,
+      "ratio": 4.88,
+      "text": "Ver vencidos"
+    }
+  ],
+  "controlContrast": {
+    "low": [],
+    "measured": 4,
+    "native": 1,
+    "overImage": 0,
+    "textOnly": 11
+  },
+  "hard": [],
+  "lineLength": {
+    "blocks": 0,
+    "long": [],
+    "max": 80,
+    "min": 45,
+    "short": []
+  },
+  "lowContrast": [],
+  "minText": 14,
+  "nestedRadii": {
+    "off": [
+      {
+        "expected": 7,
+        "inner": 14,
+        "inset": 9,
+        "outer": 16,
+        "text": "Usuarios"
+      },
+      {
+        "expected": 3,
+        "inner": 8,
+        "inset": 13,
+        "outer": 16,
+        "text": "Activo"
+      }
+    ],
+    "pairs": 3
+  },
+  "noTouchAction": [],
+  "notMeasured": [
+    "focus: needs real Tab presses to compare focused and idle",
+    "stateContrast: needs forced hover and focus on each control",
+    "moving: needs a reload with prefers-reduced-motion: reduce",
+    "consoleErrors: needs to listen from page load",
+    "screenshots and other viewports: need to drive the browser"
+  ],
+  "offScale": [],
+  "overImage": 0,
+  "overflowing": [],
+  "primaryActions": [
+    "Subir material",
+    "Usuarios",
+    "Con sugerencias"
+  ],
+  "scrollX": false,
+  "smallTargets": [],
+  "smallText": [
+    {
+      "px": 12,
+      "text": "Elegí"
+    },
+    {
+      "px": 12,
+      "text": "Moderación"
+    },
+    {
+      "px": 12,
+      "text": "3"
+    },
+    {
+      "px": 12,
+      "text": "1"
+    },
+    {
+      "px": 12,
+      "text": "Activo"
+    },
+    {
+      "px": 12,
+      "text": "Activo"
+    },
+    {
+      "px": 12,
+      "text": "Línea de tiempo"
+    },
+    {
+      "px": 12,
+      "text": "Sus publicaciones anónimas no se"
+    },
+    {
+      "px": 12,
+      "text": "Obligatoria. La ve la cuenta san"
+    }
+  ],
+  "spacingScale": {
+    "distinct": 14,
+    "off": [
+      {
+        "uses": 6,
+        "value": 10
+      },
+      {
+        "uses": 5,
+        "value": 3
+      },
+      {
+        "uses": 4,
+        "value": 2
+      },
+      {
+        "uses": 2,
+        "value": 6
+      },
+      {
+        "uses": 1,
+        "value": 14
+      }
+    ],
+    "scale": "multiples of 4",
+    "total": 230
+  },
+  "texts": 71,
+  "touch": false,
+  "unbalanced": [
+    "Moderación.",
+    "@lu.rojas",
+    "Línea de tiempo"
+  ],
+  "url": "http://localhost:3310/admin/usuarios",
+  "viewport": "1440x900",
+  "zoomLocked": false
+}

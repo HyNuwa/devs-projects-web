@@ -1,0 +1,132 @@
+{
+  "borderline": [],
+  "controlContrast": {
+    "low": [],
+    "measured": 4,
+    "native": 1,
+    "overImage": 0,
+    "textOnly": 1
+  },
+  "hard": [],
+  "lineLength": {
+    "blocks": 1,
+    "long": [],
+    "max": 80,
+    "min": 45,
+    "short": [
+      {
+        "chars": 34,
+        "lines": 3,
+        "text": "Todo lo que hizo moderación y el"
+      }
+    ]
+  },
+  "lowContrast": [],
+  "minText": 14,
+  "nestedRadii": {
+    "off": [],
+    "pairs": 1
+  },
+  "noTouchAction": [
+    "Saltar al contenido principal",
+    "DevsProject✦",
+    "Elegí",
+    "Buscar",
+    "audit.admin, abrir menú de cuent",
+    "Casos",
+    "Correcciones",
+    "Usuarios",
+    "Apelaciones",
+    "Historial",
+    "Organizadores",
+    "Catálogo",
+    "FacultadTodasFAUBA · UBAFADU · U",
+    "TodasFAUBA · UBAFADU · UBAFCE · ",
+    "Acción",
+    "TodasRevisión previa abiertaRevi",
+    "PeríodoTodo el historialÚltimos ",
+    "Todo el historialÚltimos 7 díasÚ",
+    "Solo usos de «Ver autor»",
+    "INPUT",
+    "DevsProject",
+    "Inicio",
+    "Materias",
+    "Experiencias",
+    "Eventos",
+    "Clasificados",
+    "Subir material",
+    "Normas",
+    "Preguntas frecuentes",
+    "Subir"
+  ],
+  "notMeasured": [
+    "focus: needs real Tab presses to compare focused and idle",
+    "stateContrast: needs forced hover and focus on each control",
+    "moving: needs a reload with prefers-reduced-motion: reduce",
+    "consoleErrors: needs to listen from page load",
+    "screenshots and other viewports: need to drive the browser"
+  ],
+  "offScale": [],
+  "overImage": 0,
+  "overflowing": [],
+  "primaryActions": [],
+  "scrollX": false,
+  "smallTargets": [],
+  "smallText": [
+    {
+      "px": 12,
+      "text": "Elegí"
+    },
+    {
+      "px": 12,
+      "text": "Fecha"
+    },
+    {
+      "px": 12,
+      "text": "Quién"
+    },
+    {
+      "px": 12,
+      "text": "Acción"
+    },
+    {
+      "px": 12,
+      "text": "Sobre qué"
+    },
+    {
+      "px": 12,
+      "text": "Razón"
+    }
+  ],
+  "spacingScale": {
+    "distinct": 12,
+    "off": [
+      {
+        "uses": 4,
+        "value": 10
+      },
+      {
+        "uses": 2,
+        "value": 6
+      },
+      {
+        "uses": 1,
+        "value": 62
+      },
+      {
+        "uses": 1,
+        "value": 22
+      }
+    ],
+    "scale": "multiples of 4",
+    "total": 140
+  },
+  "texts": 39,
+  "touch": true,
+  "unbalanced": [
+    "Moderación."
+  ],
+  "url": "http://localhost:3310/admin/historial?facultad=4d64ce30-a22f-4f9d-a9f1-59f4c7a0178a",
+  "viewport": "390x844",
+  "zoomLocked": false
+}

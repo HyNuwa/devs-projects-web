@@ -1,0 +1,60 @@
+{
+  "borderline": [],
+  "controlContrast": {
+    "low": [],
+    "measured": 2,
+    "native": 0,
+    "overImage": 0,
+    "textOnly": 2
+  },
+  "hard": [],
+  "lineLength": {
+    "blocks": 0,
+    "long": [],
+    "max": 80,
+    "min": 45,
+    "short": []
+  },
+  "lowContrast": [],
+  "minText": 14,
+  "nestedRadii": {
+    "off": [],
+    "pairs": 0
+  },
+  "noTouchAction": [],
+  "notMeasured": [
+    "focus: needs real Tab presses to compare focused and idle",
+    "stateContrast: needs forced hover and focus on each control",
+    "moving: needs a reload with prefers-reduced-motion: reduce",
+    "consoleErrors: needs to listen from page load",
+    "screenshots and other viewports: need to drive the browser"
+  ],
+  "offScale": [],
+  "overImage": 0,
+  "overflowing": [],
+  "primaryActions": [],
+  "scrollX": false,
+  "smallTargets": [],
+  "smallText": [],
+  "spacingScale": {
+    "distinct": 12,
+    "off": [
+      {
+        "uses": 2,
+        "value": 10
+      },
+      {
+        "uses": 2,
+        "value": 14
+      }
+    ],
+    "scale": "multiples of 4",
+    "total": 72
+  },
+  "texts": 21,
+  "touch": false,
+  "unbalanced": [],
+  "url": "http://localhost:3310/auth/login?redirect=%2Fadmin",
+  "viewport": "1440x900",
+  "zoomLocked": false
+}

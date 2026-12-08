@@ -1,0 +1,1922 @@
+[
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Saltar al contenido principal",
+    "screen": "58-casos",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "DevsProject, inicio",
+    "screen": "58-casos",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Inicio",
+    "screen": "58-casos",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Materias",
+    "screen": "58-casos",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Experiencias",
+    "screen": "58-casos",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Eventos",
+    "screen": "58-casos",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Clasificados",
+    "screen": "58-casos",
+    "viewport": "1440"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Elegí tu facultad",
+    "screen": "58-casos",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Buscar",
+    "screen": "58-casos",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Subir material",
+    "screen": "58-casos",
+    "viewport": "1440"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "audit.admin, abrir menú de cuenta",
+    "screen": "58-casos",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Casos 3",
+    "screen": "58-casos",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Correcciones",
+    "screen": "58-casos",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Usuarios",
+    "screen": "58-casos",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Apelaciones 1",
+    "screen": "58-casos",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Historial",
+    "screen": "58-casos",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Organizadores",
+    "screen": "58-casos",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Catálogo",
+    "screen": "58-casos",
+    "viewport": "1440"
+  },
+  {
+    "element": "SELECT",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "TodasFAUBA · UBAFADU · UBAFCE · UBAFCEN · UBAFSOC · UBAFVET · UBAFD · ",
+    "screen": "58-casos",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Ver vencidos",
+    "screen": "58-casos",
+    "viewport": "1440"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Reseña de cursada · anónimaAnálisis Matemático II · 3 reportesInsultos",
+    "screen": "58-casos",
+    "viewport": "1440"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Parcial 1 escaneadoAnálisis Matemático II · 1 reporteExpone datos pers",
+    "screen": "58-casos",
+    "viewport": "1440"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Reseña de cursadaAnálisis Matemático IIPrevia",
+    "screen": "58-casos",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Abrir archivo",
+    "screen": "58-casos",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Saltar al contenido principal",
+    "screen": "59-resena",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "DevsProject, inicio",
+    "screen": "59-resena",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Inicio",
+    "screen": "59-resena",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Materias",
+    "screen": "59-resena",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Experiencias",
+    "screen": "59-resena",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Eventos",
+    "screen": "59-resena",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Clasificados",
+    "screen": "59-resena",
+    "viewport": "1440"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Elegí tu facultad",
+    "screen": "59-resena",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Buscar",
+    "screen": "59-resena",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Subir material",
+    "screen": "59-resena",
+    "viewport": "1440"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "audit.admin, abrir menú de cuenta",
+    "screen": "59-resena",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Casos 3",
+    "screen": "59-resena",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Correcciones",
+    "screen": "59-resena",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Usuarios",
+    "screen": "59-resena",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Apelaciones 1",
+    "screen": "59-resena",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Historial",
+    "screen": "59-resena",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Organizadores",
+    "screen": "59-resena",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Catálogo",
+    "screen": "59-resena",
+    "viewport": "1440"
+  },
+  {
+    "element": "SELECT",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "TodasFAUBA · UBAFADU · UBAFCE · UBAFCEN · UBAFSOC · UBAFVET · UBAFD · ",
+    "screen": "59-resena",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Ver vencidos",
+    "screen": "59-resena",
+    "viewport": "1440"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Reseña de cursada · anónimaAnálisis Matemático II · 3 reportesInsultos",
+    "screen": "59-resena",
+    "viewport": "1440"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Parcial 1 escaneadoAnálisis Matemático II · 1 reporteExpone datos pers",
+    "screen": "59-resena",
+    "viewport": "1440"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Reseña de cursadaAnálisis Matemático IIPrevia",
+    "screen": "59-resena",
+    "viewport": "1440"
+  },
+  {
+    "element": "TEXTAREA",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "reveal-f80a65b7-a8cd-450c-83d3-8bd2a63678ca",
+    "screen": "59-resena",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Saltar al contenido principal",
+    "screen": "60-usuarios",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "DevsProject, inicio",
+    "screen": "60-usuarios",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Inicio",
+    "screen": "60-usuarios",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Materias",
+    "screen": "60-usuarios",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Experiencias",
+    "screen": "60-usuarios",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Eventos",
+    "screen": "60-usuarios",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Clasificados",
+    "screen": "60-usuarios",
+    "viewport": "1440"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Elegí tu facultad",
+    "screen": "60-usuarios",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Buscar",
+    "screen": "60-usuarios",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Subir material",
+    "screen": "60-usuarios",
+    "viewport": "1440"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "audit.admin, abrir menú de cuenta",
+    "screen": "60-usuarios",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Casos 3",
+    "screen": "60-usuarios",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Correcciones",
+    "screen": "60-usuarios",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Usuarios",
+    "screen": "60-usuarios",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Apelaciones 1",
+    "screen": "60-usuarios",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Historial",
+    "screen": "60-usuarios",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Organizadores",
+    "screen": "60-usuarios",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Catálogo",
+    "screen": "60-usuarios",
+    "viewport": "1440"
+  },
+  {
+    "element": "SELECT",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "TodasFAUBA · UBAFADU · UBAFCE · UBAFCEN · UBAFSOC · UBAFVET · UBAFD · ",
+    "screen": "60-usuarios",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Ver vencidos",
+    "screen": "60-usuarios",
+    "viewport": "1440"
+  },
+  {
+    "element": "INPUT",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Buscar por usuario",
+    "screen": "60-usuarios",
+    "viewport": "1440"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Con sugerencias",
+    "screen": "60-usuarios",
+    "viewport": "1440"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Sancionados",
+    "screen": "60-usuarios",
+    "viewport": "1440"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Revisión previa",
+    "screen": "60-usuarios",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Saltar al contenido principal",
+    "screen": "61-apelaciones",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "DevsProject, inicio",
+    "screen": "61-apelaciones",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Inicio",
+    "screen": "61-apelaciones",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Materias",
+    "screen": "61-apelaciones",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Experiencias",
+    "screen": "61-apelaciones",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Eventos",
+    "screen": "61-apelaciones",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Clasificados",
+    "screen": "61-apelaciones",
+    "viewport": "1440"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Elegí tu facultad",
+    "screen": "61-apelaciones",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Buscar",
+    "screen": "61-apelaciones",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Subir material",
+    "screen": "61-apelaciones",
+    "viewport": "1440"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "audit.admin, abrir menú de cuenta",
+    "screen": "61-apelaciones",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Casos 3",
+    "screen": "61-apelaciones",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Correcciones",
+    "screen": "61-apelaciones",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Usuarios",
+    "screen": "61-apelaciones",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Apelaciones 1",
+    "screen": "61-apelaciones",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Historial",
+    "screen": "61-apelaciones",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Organizadores",
+    "screen": "61-apelaciones",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Catálogo",
+    "screen": "61-apelaciones",
+    "viewport": "1440"
+  },
+  {
+    "element": "SELECT",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "TodasFAUBA · UBAFADU · UBAFCE · UBAFCEN · UBAFSOC · UBAFVET · UBAFD · ",
+    "screen": "61-apelaciones",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Ver vencidos",
+    "screen": "61-apelaciones",
+    "viewport": "1440"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "lr«Reseña de cursada»Retiro · decidió @caro.mApelada hoy",
+    "screen": "61-apelaciones",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Abrir el caso",
+    "screen": "61-apelaciones",
+    "viewport": "1440"
+  },
+  {
+    "element": "TEXTAREA",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "_r_5_",
+    "screen": "61-apelaciones",
+    "viewport": "1440"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Mantener la decisión",
+    "screen": "61-apelaciones",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Saltar al contenido principal",
+    "screen": "62-historial",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "DevsProject, inicio",
+    "screen": "62-historial",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Inicio",
+    "screen": "62-historial",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Materias",
+    "screen": "62-historial",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Experiencias",
+    "screen": "62-historial",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Eventos",
+    "screen": "62-historial",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Clasificados",
+    "screen": "62-historial",
+    "viewport": "1440"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Elegí tu facultad",
+    "screen": "62-historial",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Buscar",
+    "screen": "62-historial",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Subir material",
+    "screen": "62-historial",
+    "viewport": "1440"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "audit.admin, abrir menú de cuenta",
+    "screen": "62-historial",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Casos 3",
+    "screen": "62-historial",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Correcciones",
+    "screen": "62-historial",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Usuarios",
+    "screen": "62-historial",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Apelaciones 1",
+    "screen": "62-historial",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Historial",
+    "screen": "62-historial",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Organizadores",
+    "screen": "62-historial",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Catálogo",
+    "screen": "62-historial",
+    "viewport": "1440"
+  },
+  {
+    "element": "SELECT",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "TodasFAUBA · UBAFADU · UBAFCE · UBAFCEN · UBAFSOC · UBAFVET · UBAFD · ",
+    "screen": "62-historial",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Ver vencidos",
+    "screen": "62-historial",
+    "viewport": "1440"
+  },
+  {
+    "element": "SELECT",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "TodasRevisión previa abiertaRevisión previa aprobadaRevisión previa re",
+    "screen": "62-historial",
+    "viewport": "1440"
+  },
+  {
+    "element": "SELECT",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Todo el historialÚltimos 7 díasÚltimos 30 días",
+    "screen": "62-historial",
+    "viewport": "1440"
+  },
+  {
+    "element": "INPUT",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "",
+    "screen": "62-historial",
+    "viewport": "1440"
+  },
+  {
+    "element": "DIV",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Desplazar historial de moderación",
+    "screen": "62-historial",
+    "viewport": "1440"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Saltar al contenido principal",
+    "screen": "58-casos",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "DevsProject, inicio",
+    "screen": "58-casos",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Elegí tu facultad",
+    "screen": "58-casos",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Buscar",
+    "screen": "58-casos",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "audit.admin, abrir menú de cuenta",
+    "screen": "58-casos",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Casos 3",
+    "screen": "58-casos",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Correcciones",
+    "screen": "58-casos",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Usuarios",
+    "screen": "58-casos",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Apelaciones 1",
+    "screen": "58-casos",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Historial",
+    "screen": "58-casos",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Organizadores",
+    "screen": "58-casos",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Catálogo",
+    "screen": "58-casos",
+    "viewport": "390"
+  },
+  {
+    "element": "SELECT",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "TodasFAUBA · UBAFADU · UBAFCE · UBAFCEN · UBAFSOC · UBAFVET · UBAFD · ",
+    "screen": "58-casos",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Ver vencidos",
+    "screen": "58-casos",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Reseña de cursada · anónimaAnálisis Matemático II · 3 reportesInsultos",
+    "screen": "58-casos",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Parcial 1 escaneadoAnálisis Matemático II · 1 reporteExpone datos pers",
+    "screen": "58-casos",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Reseña de cursadaAnálisis Matemático IIPrevia",
+    "screen": "58-casos",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Abrir archivo",
+    "screen": "58-casos",
+    "viewport": "390"
+  },
+  {
+    "element": "TEXTAREA",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "decision-reason-381cb2ba-01ed-4299-8468-dea397330b96",
+    "screen": "58-casos",
+    "viewport": "390"
+  },
+  {
+    "element": "INPUT",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "",
+    "screen": "58-casos",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Mantener visible",
+    "screen": "58-casos",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Retirar",
+    "screen": "58-casos",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "DevsProject",
+    "screen": "58-casos",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Inicio",
+    "screen": "58-casos",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Saltar al contenido principal",
+    "screen": "59-resena",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "DevsProject, inicio",
+    "screen": "59-resena",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Elegí tu facultad",
+    "screen": "59-resena",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Buscar",
+    "screen": "59-resena",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "audit.admin, abrir menú de cuenta",
+    "screen": "59-resena",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Casos 3",
+    "screen": "59-resena",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Correcciones",
+    "screen": "59-resena",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Usuarios",
+    "screen": "59-resena",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Apelaciones 1",
+    "screen": "59-resena",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Historial",
+    "screen": "59-resena",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Organizadores",
+    "screen": "59-resena",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Catálogo",
+    "screen": "59-resena",
+    "viewport": "390"
+  },
+  {
+    "element": "SELECT",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "TodasFAUBA · UBAFADU · UBAFCE · UBAFCEN · UBAFSOC · UBAFVET · UBAFD · ",
+    "screen": "59-resena",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Ver vencidos",
+    "screen": "59-resena",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Reseña de cursada · anónimaAnálisis Matemático II · 3 reportesInsultos",
+    "screen": "59-resena",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Parcial 1 escaneadoAnálisis Matemático II · 1 reporteExpone datos pers",
+    "screen": "59-resena",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Reseña de cursadaAnálisis Matemático IIPrevia",
+    "screen": "59-resena",
+    "viewport": "390"
+  },
+  {
+    "element": "TEXTAREA",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "reveal-f80a65b7-a8cd-450c-83d3-8bd2a63678ca",
+    "screen": "59-resena",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Ver autor",
+    "screen": "59-resena",
+    "viewport": "390"
+  },
+  {
+    "element": "TEXTAREA",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "decision-reason-f80a65b7-a8cd-450c-83d3-8bd2a63678ca",
+    "screen": "59-resena",
+    "viewport": "390"
+  },
+  {
+    "element": "INPUT",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "",
+    "screen": "59-resena",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Mantener visible",
+    "screen": "59-resena",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Retirar",
+    "screen": "59-resena",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "DevsProject",
+    "screen": "59-resena",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Saltar al contenido principal",
+    "screen": "60-usuarios",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "DevsProject, inicio",
+    "screen": "60-usuarios",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Elegí tu facultad",
+    "screen": "60-usuarios",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Buscar",
+    "screen": "60-usuarios",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "audit.admin, abrir menú de cuenta",
+    "screen": "60-usuarios",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Casos 3",
+    "screen": "60-usuarios",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Correcciones",
+    "screen": "60-usuarios",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Usuarios",
+    "screen": "60-usuarios",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Apelaciones 1",
+    "screen": "60-usuarios",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Historial",
+    "screen": "60-usuarios",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Organizadores",
+    "screen": "60-usuarios",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Catálogo",
+    "screen": "60-usuarios",
+    "viewport": "390"
+  },
+  {
+    "element": "SELECT",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "TodasFAUBA · UBAFADU · UBAFCE · UBAFCEN · UBAFSOC · UBAFVET · UBAFD · ",
+    "screen": "60-usuarios",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Ver vencidos",
+    "screen": "60-usuarios",
+    "viewport": "390"
+  },
+  {
+    "element": "INPUT",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Buscar por usuario",
+    "screen": "60-usuarios",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Con sugerencias",
+    "screen": "60-usuarios",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Sancionados",
+    "screen": "60-usuarios",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Revisión previa",
+    "screen": "60-usuarios",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Elegibles",
+    "screen": "60-usuarios",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "lr@lu.rojasActivocuenta de 8 mesesSugerido: advertir",
+    "screen": "60-usuarios",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Reseña de cursada",
+    "screen": "60-usuarios",
+    "viewport": "390"
+  },
+  {
+    "element": "TEXTAREA",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "_r_5_",
+    "screen": "60-usuarios",
+    "viewport": "390"
+  },
+  {
+    "element": "SELECT",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "7 días30 díasPermanente",
+    "screen": "60-usuarios",
+    "viewport": "390"
+  },
+  {
+    "element": "INPUT",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "",
+    "screen": "60-usuarios",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Saltar al contenido principal",
+    "screen": "61-apelaciones",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "DevsProject, inicio",
+    "screen": "61-apelaciones",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Elegí tu facultad",
+    "screen": "61-apelaciones",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Buscar",
+    "screen": "61-apelaciones",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "audit.admin, abrir menú de cuenta",
+    "screen": "61-apelaciones",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Casos 3",
+    "screen": "61-apelaciones",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Correcciones",
+    "screen": "61-apelaciones",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Usuarios",
+    "screen": "61-apelaciones",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Apelaciones 1",
+    "screen": "61-apelaciones",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Historial",
+    "screen": "61-apelaciones",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Organizadores",
+    "screen": "61-apelaciones",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Catálogo",
+    "screen": "61-apelaciones",
+    "viewport": "390"
+  },
+  {
+    "element": "SELECT",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "TodasFAUBA · UBAFADU · UBAFCE · UBAFCEN · UBAFSOC · UBAFVET · UBAFD · ",
+    "screen": "61-apelaciones",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Ver vencidos",
+    "screen": "61-apelaciones",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "lr«Reseña de cursada»Retiro · decidió @caro.mApelada hoy",
+    "screen": "61-apelaciones",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Abrir el caso",
+    "screen": "61-apelaciones",
+    "viewport": "390"
+  },
+  {
+    "element": "TEXTAREA",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "_r_5_",
+    "screen": "61-apelaciones",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Mantener la decisión",
+    "screen": "61-apelaciones",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Aceptar y restaurar",
+    "screen": "61-apelaciones",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "DevsProject",
+    "screen": "61-apelaciones",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Inicio",
+    "screen": "61-apelaciones",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Materias",
+    "screen": "61-apelaciones",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Experiencias",
+    "screen": "61-apelaciones",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Eventos",
+    "screen": "61-apelaciones",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Saltar al contenido principal",
+    "screen": "62-historial",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "DevsProject, inicio",
+    "screen": "62-historial",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Elegí tu facultad",
+    "screen": "62-historial",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Buscar",
+    "screen": "62-historial",
+    "viewport": "390"
+  },
+  {
+    "element": "BUTTON",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "audit.admin, abrir menú de cuenta",
+    "screen": "62-historial",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Casos 3",
+    "screen": "62-historial",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Correcciones",
+    "screen": "62-historial",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Usuarios",
+    "screen": "62-historial",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Apelaciones 1",
+    "screen": "62-historial",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Historial",
+    "screen": "62-historial",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Organizadores",
+    "screen": "62-historial",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Catálogo",
+    "screen": "62-historial",
+    "viewport": "390"
+  },
+  {
+    "element": "SELECT",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "TodasFAUBA · UBAFADU · UBAFCE · UBAFCEN · UBAFSOC · UBAFVET · UBAFD · ",
+    "screen": "62-historial",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Ver vencidos",
+    "screen": "62-historial",
+    "viewport": "390"
+  },
+  {
+    "element": "SELECT",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "TodasRevisión previa abiertaRevisión previa aprobadaRevisión previa re",
+    "screen": "62-historial",
+    "viewport": "390"
+  },
+  {
+    "element": "SELECT",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Todo el historialÚltimos 7 díasÚltimos 30 días",
+    "screen": "62-historial",
+    "viewport": "390"
+  },
+  {
+    "element": "INPUT",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "",
+    "screen": "62-historial",
+    "viewport": "390"
+  },
+  {
+    "element": "DIV",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Desplazar historial de moderación",
+    "screen": "62-historial",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "DevsProject",
+    "screen": "62-historial",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Inicio",
+    "screen": "62-historial",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Materias",
+    "screen": "62-historial",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Experiencias",
+    "screen": "62-historial",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Eventos",
+    "screen": "62-historial",
+    "viewport": "390"
+  },
+  {
+    "element": "A",
+    "focusVisible": true,
+    "indicator": true,
+    "name": "Clasificados",
+    "screen": "62-historial",
+    "viewport": "390"
+  }
+]

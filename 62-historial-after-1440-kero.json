@@ -1,0 +1,165 @@
+{
+  "borderline": [
+    {
+      "min": 4.5,
+      "px": 14,
+      "ratio": 4.88,
+      "text": "1 caso vencido: pasaron su plazo"
+    },
+    {
+      "min": 4.5,
+      "px": 14,
+      "ratio": 4.88,
+      "text": "Ver vencidos"
+    },
+    {
+      "min": 4.5,
+      "px": 12,
+      "ratio": 4.88,
+      "text": "Retiro"
+    }
+  ],
+  "controlContrast": {
+    "low": [],
+    "measured": 3,
+    "native": 1,
+    "overImage": 0,
+    "textOnly": 2
+  },
+  "hard": [],
+  "lineLength": {
+    "blocks": 0,
+    "long": [],
+    "max": 80,
+    "min": 45,
+    "short": []
+  },
+  "lowContrast": [],
+  "minText": 14,
+  "nestedRadii": {
+    "off": [
+      {
+        "expected": 7,
+        "inner": 14,
+        "inset": 9,
+        "outer": 16,
+        "text": "Historial"
+      }
+    ],
+    "pairs": 2
+  },
+  "noTouchAction": [],
+  "notMeasured": [
+    "focus: needs real Tab presses to compare focused and idle",
+    "stateContrast: needs forced hover and focus on each control",
+    "moving: needs a reload with prefers-reduced-motion: reduce",
+    "consoleErrors: needs to listen from page load",
+    "screenshots and other viewports: need to drive the browser"
+  ],
+  "offScale": [],
+  "overImage": 0,
+  "overflowing": [],
+  "primaryActions": [
+    "Subir material",
+    "Historial"
+  ],
+  "scrollX": false,
+  "smallTargets": [],
+  "smallText": [
+    {
+      "px": 12,
+      "text": "Elegí"
+    },
+    {
+      "px": 12,
+      "text": "Moderación"
+    },
+    {
+      "px": 12,
+      "text": "3"
+    },
+    {
+      "px": 12,
+      "text": "1"
+    },
+    {
+      "px": 12,
+      "text": "Fecha"
+    },
+    {
+      "px": 12,
+      "text": "Quién"
+    },
+    {
+      "px": 12,
+      "text": "Acción"
+    },
+    {
+      "px": 12,
+      "text": "Sobre qué"
+    },
+    {
+      "px": 12,
+      "text": "Razón"
+    },
+    {
+      "px": 12,
+      "text": "Retiro"
+    },
+    {
+      "px": 12,
+      "text": "Advertencia"
+    },
+    {
+      "px": 12,
+      "text": "Ver autor"
+    },
+    {
+      "px": 12,
+      "text": "Silenciamiento"
+    },
+    {
+      "px": 12,
+      "text": "Ocultamiento"
+    },
+    {
+      "px": 12,
+      "text": "Mantener visible"
+    },
+    {
+      "px": 12,
+      "text": "Revisión previa abierta"
+    },
+    {
+      "px": 12,
+      "text": "Suspensión propuesta"
+    }
+  ],
+  "spacingScale": {
+    "distinct": 12,
+    "off": [
+      {
+        "uses": 22,
+        "value": 10
+      },
+      {
+        "uses": 18,
+        "value": 6
+      },
+      {
+        "uses": 5,
+        "value": 3
+      }
+    ],
+    "scale": "multiples of 4",
+    "total": 338
+  },
+  "texts": 86,
+  "touch": false,
+  "unbalanced": [
+    "Moderación."
+  ],
+  "url": "http://localhost:3310/admin/historial",
+  "viewport": "1440x900",
+  "zoomLocked": false
+}
