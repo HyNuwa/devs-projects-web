@@ -34,6 +34,7 @@
     "Buscar",
     "Max, abrir menú de cuenta",
     "Universidades",
+    "Reintentar seguimiento",
     "Escribir reseña",
     "Subir material",
     "Ver experiencias",
@@ -181,7 +182,7 @@
       }
     ],
     "scale": "multiples of 4",
-    "total": 261
+    "total": 263
   },
   "texts": 78,
   "touch": true,
