@@ -91,6 +91,19 @@ afterEach(() => {
 });
 
 describe('PublicProfilePage (/usuarios/[username])', () => {
+  it('places the readable level chip outside the narrow portrait column', async () => {
+    vi.mocked(getPublicProfile).mockResolvedValue(profile());
+    vi.mocked(getProfileContributions).mockResolvedValue({ items: [], page: 1, hasMore: false });
+    const { container } = render(<PublicProfilePage username="vale" />);
+    await screen.findByRole('heading', { name: 'Vale' });
+    const chip = container.querySelector('[data-level-chip]');
+    expect(chip).not.toBeNull();
+    expect(chip?.parentElement).toBe(
+      container.querySelector('[data-avatar]')?.parentElement?.parentElement,
+    );
+    expect(chip).toHaveTextContent('Nv. 5 · Siete vidas');
+  });
+
   it('shows only the real helpfulness total in personal info, and real shared material cards', async () => {
     vi.mocked(getPublicProfile).mockResolvedValue(
       profile({ helpfulnessTotal: 7, contributionCounts: { materials: 8, experiences: 1 } }),

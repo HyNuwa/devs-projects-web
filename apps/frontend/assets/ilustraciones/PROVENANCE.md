@@ -48,3 +48,7 @@ Owner-confirmed artwork from the UI concept export, used on settings and contrib
 |---|---|---|---|---|
 | `gato-engranaje.webp` | 460x437 | owner concept / `gato-engranaje.png` | `7a7e5dc3295e0b761edc18eb762026f123ae7ffaefd5bd2910e73e28d52a7cd9` | 126384 |
 | `gato-trofeo.webp` | 240x216 | owner concept / `gato-trofeo.png` | `351f51aff8a36b693f18d6419f8eb1454f4b76601060181f3ede6a29ab79dd15` | 8022 |
+
+## Help concept parity (2026-12-08)
+
+`ayuda-concept-parity` reuses the already registered, owner-authorized `gato-checklist.webp` (330x311) on `/normas`, `gato-trofeo.webp` (240x216) on `/puntos`, and `gato-idea.webp` (300x298) plus `gato-bocadillo.webp` (440x352) on `/ayuda/preguntas-frecuentes`. Sources are the owner's `Normas.dc.html`, `AyudaPuntos.dc.html` and `AyudaFAQ.dc.html` concept artboards. The owner reconfirmed ownership for this slice. These are the same lossless derivatives recorded above, displayed at responsive sizes without cropping or retouching; no new image, third-party source or generated artwork is introduced. Existing approved gem artwork remains unchanged.

@@ -74,6 +74,11 @@ export function SiteFooter() {
                   Normas
                 </Link>
               </li>
+              <li>
+                <Link className={linkClassName} href="/ayuda/preguntas-frecuentes">
+                  Preguntas frecuentes
+                </Link>
+              </li>
             </ul>
           </nav>
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-t border-primary-foreground/30 pt-5 lg:col-span-2">

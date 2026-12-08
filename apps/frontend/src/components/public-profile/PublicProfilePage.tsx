@@ -274,13 +274,18 @@ export function PublicProfilePage({ username }: { username: string }) {
                 src={avatarSrc(profile)}
                 width={120}
               />
-              {profile.level ? (
-                <p className="mt-3 rounded-full border border-foreground bg-lime px-3 py-1 text-center text-sm font-extrabold text-foreground">
-                  Nv. {profile.level.number} ·{' '}
-                  <span className="inline-block">{profile.level.name}</span>
-                </p>
-              ) : null}
             </div>
+            {profile.level ? (
+              <p
+                data-level-chip
+                className={cn(
+                  styles.credentialLevel,
+                  'rounded-full border border-foreground bg-lime px-3 py-1 text-center text-sm font-extrabold text-foreground',
+                )}
+              >
+                Nv. {profile.level.number} · <span>{profile.level.name}</span>
+              </p>
+            ) : null}
             <div className={styles.credentialIdentity}>
               <p
                 className={cn(
