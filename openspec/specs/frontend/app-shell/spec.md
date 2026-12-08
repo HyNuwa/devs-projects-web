@@ -60,7 +60,7 @@ The shell SHALL expose a labelled search control on every shell variant that sho
 - **THEN** the browser navigates to `/buscar`
 
 ### Requirement: Account affordance
-The header SHALL show `Iniciar sesión` (desktop) or `Ingresar` (mobile) to signed-out visitors, and an avatar pill with the user's display name (or username) to signed-in users. The avatar pill SHALL open an account menu listing, in order: Mi perfil (`/profile/me`), Tu progreso (`/mi-espacio/progreso`), Mis envíos (the submissions section of `/profile/me`), Moderación (`/admin`, only for moderators, admins and superadmins) and Cerrar sesión.
+The header SHALL show `Iniciar sesión` (desktop) or `Ingresar` (mobile) to signed-out visitors, and an avatar pill with the user's display name (or username) to signed-in users. The avatar pill SHALL open an account menu listing, in order: Mi perfil (`/usuarios/<username>`), Tu progreso (`/mi-espacio/progreso`), Mis aportes (`/mi-espacio/aportes`), Configuración (`/mi-espacio/configuracion`), Moderación (`/admin`, only for moderators, admins and superadmins) and Cerrar sesión. Above the entries the menu SHALL show the account's name, username, level and contribution/review counters from existing authenticated APIs. Unavailable summary data SHALL be omitted rather than replaced with invented zeroes. No Mochila or Novedades entry SHALL appear.
 
 #### Scenario: Signed-out visitor
 - **WHEN** no user is signed in
@@ -68,7 +68,7 @@ The header SHALL show `Iniciar sesión` (desktop) or `Ingresar` (mobile) to sign
 
 #### Scenario: Student opens the account menu
 - **WHEN** a signed-in user with role USER opens the avatar pill
-- **THEN** the menu lists Mi perfil, Tu progreso, Mis envíos and Cerrar sesión, and does not list Moderación
+- **THEN** the menu lists Mi perfil, Tu progreso, Mis aportes, Configuración and Cerrar sesión, and does not list Moderación
 
 #### Scenario: Moderator opens the account menu
 - **WHEN** a signed-in user with role MODERATOR, ADMIN or SUPERADMIN opens the avatar pill
@@ -81,6 +81,10 @@ The header SHALL show `Iniciar sesión` (desktop) or `Ingresar` (mobile) to sign
 #### Scenario: User has no avatar image
 - **WHEN** the signed-in user has no avatar image
 - **THEN** the pill shows one of the default cat avatars, and the same user always gets the same one
+
+#### Scenario: Summary read fails
+- **WHEN** the student opens the menu and summary APIs are unavailable
+- **THEN** the existing navigation still works, unavailable counters are not shown and the menu does not invent a level or zero contributions
 
 ### Requirement: Keyboard-operable account menu
 The account menu SHALL open from the keyboard, move focus into its items, support arrow-key navigation on desktop, close on Escape, and return focus to the avatar pill when it closes. On narrow viewports it SHALL open as a bottom sheet with a labelled title and a close control.
