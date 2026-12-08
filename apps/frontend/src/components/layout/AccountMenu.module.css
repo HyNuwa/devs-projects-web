@@ -1,0 +1,4 @@
+.menuItem:focus {
+  outline: 3px solid var(--ring);
+  outline-offset: -3px;
+}

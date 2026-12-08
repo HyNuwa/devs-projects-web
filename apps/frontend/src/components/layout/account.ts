@@ -1,22 +1,39 @@
-import { Inbox, LogOut, Shield, TrendingUp, UserRound, type LucideIcon } from 'lucide-react';
+import {
+  Inbox,
+  LogOut,
+  Settings,
+  Shield,
+  TrendingUp,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react';
 
 import type { Role, User } from '@/types/auth';
 
 export type AccountMenuItem = {
-  id: 'perfil' | 'progreso' | 'envios' | 'moderacion' | 'salir';
+  id: 'perfil' | 'progreso' | 'envios' | 'configuracion' | 'moderacion' | 'salir';
   label: string;
   icon: LucideIcon;
 } & ({ href: string; action?: never } | { action: 'logout'; href?: never });
 
 const moderatorRoles: readonly Role[] = ['MODERATOR', 'ADMIN', 'SUPERADMIN'];
 
-// The mochila, Mis aportes and Configuración entries from the canvas are added
-// by the changes that build those pages (Tu progreso: change puntos-libro).
-export function accountMenuItems(user: Pick<User, 'role'>): AccountMenuItem[] {
+export function accountMenuItems(user: Pick<User, 'role' | 'username'>): AccountMenuItem[] {
   return [
-    { id: 'perfil', label: 'Mi perfil', href: '/profile/me', icon: UserRound },
+    {
+      id: 'perfil',
+      label: 'Mi perfil',
+      href: `/usuarios/${encodeURIComponent(user.username)}`,
+      icon: UserRound,
+    },
     { id: 'progreso', label: 'Tu progreso', href: '/mi-espacio/progreso', icon: TrendingUp },
-    { id: 'envios', label: 'Mis envíos', href: '/profile/me#mis-envios', icon: Inbox },
+    { id: 'envios', label: 'Mis aportes', href: '/mi-espacio/aportes', icon: Inbox },
+    {
+      id: 'configuracion',
+      label: 'Configuración',
+      href: '/mi-espacio/configuracion',
+      icon: Settings,
+    },
     ...(moderatorRoles.includes(user.role)
       ? [{ id: 'moderacion', label: 'Moderación', href: '/admin', icon: Shield } as const]
       : []),

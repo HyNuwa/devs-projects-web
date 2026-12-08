@@ -194,7 +194,7 @@ export function PublicProfileEditor({ user, onSaved }: Props) {
           </p>
         </div>
         <Link
-          className="text-sm font-bold text-link underline-offset-4 hover:underline"
+          className="inline-flex min-h-11 items-center text-sm font-bold text-link underline-offset-4 hover:underline"
           href={`/usuarios/${encodeURIComponent(user.username)}`}
         >
           Ver mi perfil público
@@ -210,15 +210,20 @@ export function PublicProfileEditor({ user, onSaved }: Props) {
             Si lo apagás, tu perfil no muestra tu nivel, tus insignias ni tu título.
           </p>
         </div>
-        <input
-          aria-describedby="perfil-mostrar-nivel-ayuda"
-          checked={choices.showLevelAndBadges}
-          className="size-5 accent-[var(--primary)]"
-          id="perfil-mostrar-nivel"
-          onChange={(event) => update({ showLevelAndBadges: event.target.checked })}
-          role="switch"
-          type="checkbox"
-        />
+        <label
+          htmlFor="perfil-mostrar-nivel"
+          className="inline-flex size-11 shrink-0 items-center justify-center"
+        >
+          <input
+            aria-describedby="perfil-mostrar-nivel-ayuda"
+            checked={choices.showLevelAndBadges}
+            className="size-5 accent-[var(--primary)]"
+            id="perfil-mostrar-nivel"
+            onChange={(event) => update({ showLevelAndBadges: event.target.checked })}
+            role="switch"
+            type="checkbox"
+          />
+        </label>
       </div>
 
       {GROUPS.map(({ kind, field, legend }) => {
@@ -404,9 +409,7 @@ function OptionTile({
   return (
     <label
       className={`flex min-h-11 cursor-pointer flex-col items-center gap-2 rounded-lg border-[1.5px] p-2 text-center text-xs font-semibold has-[:checked]:border-primary has-[:checked]:bg-secondary has-[:checked]:text-link has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring ${
-        disabled
-          ? 'cursor-not-allowed border-dashed border-border opacity-60'
-          : 'border-border bg-card'
+        disabled ? 'cursor-not-allowed border-dashed border-border' : 'border-border bg-card'
       }`}
     >
       <input

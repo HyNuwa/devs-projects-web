@@ -50,9 +50,12 @@ describe("material contribution dialog", { session: "upload-admin" }, () => {
     ).toBe(true);
     await browser.keyboard.press("Escape");
     await expect(browser).toHaveURL("/universidades");
-    expect(
-      await browser.evaluate(() => document.activeElement?.textContent?.trim()),
-    ).toBe("Subir material");
+    // Dismissal restores focus on the next animation frame, after the URL changes.
+    await expect
+      .poll(() =>
+        browser.evaluate(() => document.activeElement?.textContent?.trim()),
+      )
+      .toBe("Subir material");
     await browser.forward();
     await expect(screen.getByRole("dialog", "Subir material")).toBeVisible();
     await screen.getByRole("button", "Cerrar", { exact: true }).tap();

@@ -90,8 +90,8 @@ export function PrivilegesCard() {
                 <span
                   className={
                     privilege.active
-                      ? 'rounded-full bg-success-ink px-2 py-0.5 text-xs font-bold text-background'
-                      : 'rounded-full bg-muted px-2 py-0.5 text-xs font-bold'
+                      ? 'rounded-full bg-success-ink px-2 py-0.5 text-sm font-bold text-background'
+                      : 'rounded-full bg-muted px-2 py-0.5 text-sm font-bold'
                   }
                 >
                   {privilege.active ? 'Activo' : 'Todavía no'}

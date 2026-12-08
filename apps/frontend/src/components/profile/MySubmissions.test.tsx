@@ -80,10 +80,54 @@ const item = async (name: RegExp) => {
 };
 
 describe('MySubmissions', () => {
-  it('is the «Mis envíos» section the account menu links to', async () => {
+  it('keeps contribution types in one keyboard-accessible horizontal scroll row', async () => {
+    render(<MySubmissions />);
+    await item(/Final sin tachar/);
+    const tabs = screen.getByRole('region', { name: 'Tipo de aporte' });
+    expect(tabs).toHaveClass('overflow-x-auto', 'flex-nowrap', 'min-w-0');
+    expect(tabs.closest('section')).toHaveClass('min-w-0');
+    expect(tabs).toHaveAttribute('tabindex', '0');
+    expect(within(tabs).getByRole('button', { name: 'Materiales 1' })).toHaveClass(
+      'shrink-0',
+      'min-h-11',
+    );
+  });
+  it('shows count tiles and a real view action with icon and dated subject metadata', async () => {
+    mocks.get.mockImplementation(async (url: string) => ({
+      data:
+        url === '/me/submissions'
+          ? [{ ...submissions[0], status: 'PUBLISHED', canResubmit: false }]
+          : [],
+    }));
+    render(<MySubmissions />);
+    const row = await item(/Final sin tachar/);
+    expect(screen.getByRole('button', { name: 'Publicado 1' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    expect(within(row).getByRole('link', { name: 'Ver' })).toHaveAttribute(
+      'href',
+      '/materiales/mat-1',
+    );
+    expect(row.querySelector('[data-submission-icon]')).toBeInTheDocument();
+    expect(row).toHaveTextContent(/Estructura de Datos ·/);
+    expect(within(row).queryByRole('link', { name: 'Editar' })).not.toBeInTheDocument();
+  });
+  it('filters by real status and type counts without losing moderation controls', async () => {
+    const user = userEvent.setup();
+    render(<MySubmissions />);
+    await screen.findByRole('heading', { name: 'Final sin tachar' });
+    await user.click(screen.getByRole('button', { name: 'No aprobado 2' }));
+    expect(screen.queryByRole('heading', { name: /Experiencia de final/ })).not.toBeInTheDocument();
+    expect(screen.getByText('Tapá los DNI y volvé a enviarlo.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Materiales 1' }));
+    expect(screen.queryByRole('heading', { name: /Reseña de cursada/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reenviar a revisión' })).toBeInTheDocument();
+  });
+  it('retains the historical submissions anchor', async () => {
     render(<MySubmissions />);
 
-    const heading = screen.getByRole('heading', { level: 2, name: 'Mis envíos' });
+    const heading = screen.getByRole('heading', { level: 2, name: 'Publicaciones' });
     expect(heading.closest('section')).toHaveAttribute('id', 'mis-envios');
     await waitFor(() => expect(mocks.get).toHaveBeenCalledWith('/me/submissions'));
   });
@@ -171,7 +215,7 @@ describe('MySubmissions', () => {
       expect(within(row).getByText('Publicado')).toBeInTheDocument();
       expect(row).toHaveTextContent(/Próxima fecha: sáb\.? 5 dic\.? · 17:30/);
       expect(row).toHaveTextContent('3 interesados');
-      expect(within(row).getByRole('link', { name: 'Taller de Git' })).toHaveAttribute(
+      expect(within(row).getByRole('link', { name: 'Ver' })).toHaveAttribute(
         'href',
         '/eventos/ev-1',
       );

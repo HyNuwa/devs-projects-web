@@ -260,7 +260,7 @@ export function MyCareers() {
               Agregar carrera
             </Button>
             <Link
-              className="ml-4 text-sm font-bold text-link underline-offset-4 hover:underline"
+              className="ml-4 inline-flex min-h-11 items-center text-sm font-bold text-link underline-offset-4 hover:underline"
               href={
                 draft.facultyId
                   ? `/universidades/pedir?facultad=${encodeURIComponent(draft.facultyId)}`

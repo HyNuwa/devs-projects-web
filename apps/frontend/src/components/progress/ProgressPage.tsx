@@ -1,5 +1,6 @@
 'use client';
 
+import { SpaceTabs } from '@/components/profile/SpaceTabs';
 import { Check } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -114,11 +115,8 @@ export function ProgressPage() {
     : 100;
 
   return (
-    <article className="mx-auto grid w-full max-w-5xl gap-6 px-4 py-10 font-sans sm:py-14">
-      <p className="text-xs font-bold uppercase tracking-[0.15em] text-link">
-        Mi espacio · Tu progreso
-      </p>
-
+    <article className="mx-auto grid w-full max-w-[1440px] gap-6 px-4 pt-6 pb-16 font-sans sm:px-8 xl:px-16">
+      <SpaceTabs active="progress" />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <section className="flex flex-col gap-6 rounded-2xl border-[1.5px] border-foreground bg-card p-6 shadow-pop sm:flex-row sm:items-center">
           <div className="relative size-28 shrink-0">
@@ -135,7 +133,7 @@ export function ProgressPage() {
             </span>
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-link">Tu nivel</p>
+            <p className="text-sm font-bold uppercase tracking-[0.12em] text-link">Tu nivel</p>
             <PageTitle className="mt-1 leading-none" lead={progress.levelName} />
             <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2 text-sm font-bold text-muted-foreground">
               <span>
@@ -166,7 +164,7 @@ export function ProgressPage() {
               <div className="h-full bg-primary" style={{ width: `${percent}%` }} />
             </div>
             {next ? (
-              <div className="mt-1.5 flex justify-between text-xs font-bold tabular-nums text-muted-foreground">
+              <div className="mt-1.5 flex justify-between text-sm font-bold tabular-nums text-muted-foreground">
                 <span>{thousands.format(current.threshold)}</span>
                 <span>{thousands.format(next.threshold)}</span>
               </div>
@@ -177,10 +175,10 @@ export function ProgressPage() {
         {next ? (
           <section
             aria-labelledby="progress-unlock"
-            className="flex flex-col gap-2 rounded-2xl border-[1.5px] border-foreground bg-secondary p-5"
+            className="flex flex-col gap-2 rounded-2xl border-[1.5px] border-foreground bg-pastel-lime p-5"
           >
             <h2
-              className="text-xs font-bold uppercase tracking-[0.12em] text-link"
+              className="text-sm font-bold uppercase tracking-[0.12em] text-link"
               id="progress-unlock"
             >
               Al llegar a Nv. {next.level} se desbloquea
@@ -190,7 +188,7 @@ export function ProgressPage() {
               Lo que ya desbloqueaste lo elegís en tu perfil.{' '}
               <Link
                 className="inline-flex min-h-11 items-center font-bold text-link"
-                href="/profile/me#perfil-publico"
+                href="/mi-espacio/configuracion#perfil-publico"
               >
                 Personalizá tu perfil →
               </Link>
@@ -205,10 +203,16 @@ export function ProgressPage() {
             El camino
           </h2>
           <div className="flex flex-wrap gap-x-4 gap-y-1">
-            <Link className="text-sm font-bold text-link" href="/puntos">
+            <Link
+              className="inline-flex min-h-11 items-center text-sm font-bold text-link"
+              href="/puntos"
+            >
               Cómo funcionan los puntos →
             </Link>
-            <Link className="text-sm font-bold text-link" href="/ranking">
+            <Link
+              className="inline-flex min-h-11 items-center text-sm font-bold text-link"
+              href="/ranking"
+            >
               Ver rankings →
             </Link>
           </div>
@@ -244,14 +248,14 @@ export function ProgressPage() {
                 </span>
                 <span
                   className={cn(
-                    'text-xs leading-tight',
+                    'text-sm leading-tight',
                     isCurrent ? 'font-extrabold' : 'font-bold',
                     step.level > progress.level && 'text-muted-foreground',
                   )}
                 >
                   {step.name}
                 </span>
-                <span className="text-[0.7rem] font-semibold tabular-nums text-muted-foreground">
+                <span className="text-sm font-semibold tabular-nums text-muted-foreground">
                   {thousands.format(step.threshold)} pts
                 </span>
               </li>
@@ -262,44 +266,46 @@ export function ProgressPage() {
 
       <BadgesSection />
 
-      <PrivilegesCard />
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <PrivilegesCard />
 
-      <section className="rounded-2xl border-[1.5px] border-foreground bg-card p-5">
-        <h2 className="text-lg font-extrabold tracking-[-0.02em]" id="progress-movements">
-          Últimos movimientos
-        </h2>
-        {progress.movements.length === 0 ? (
-          <p className="mt-3 text-sm text-muted-foreground">
-            Todavía no tenés movimientos. Publicá un material, o una reseña o experiencia con tu
-            nombre, para empezar a sumar.
-          </p>
-        ) : (
-          <ul aria-labelledby="progress-movements" className="mt-2">
-            {progress.movements.map((movement, index) => (
-              <li
-                className="flex items-center gap-3 border-t-[1.5px] border-line py-2.5 first:border-t-0"
-                key={`${movement.createdAt}-${index}`}
-              >
-                <span
-                  className={cn(
-                    'w-12 shrink-0 text-base font-extrabold tabular-nums',
-                    movement.amount > 0 ? 'text-success-ink' : 'text-destructive-ink',
-                  )}
+        <section className="rounded-2xl border-[1.5px] border-foreground bg-card p-5">
+          <h2 className="text-lg font-extrabold tracking-[-0.02em]" id="progress-movements">
+            Últimos movimientos
+          </h2>
+          {progress.movements.length === 0 ? (
+            <p className="mt-3 text-sm text-muted-foreground">
+              Todavía no tenés movimientos. Publicá un material, o una reseña o experiencia con tu
+              nombre, para empezar a sumar.
+            </p>
+          ) : (
+            <ul aria-labelledby="progress-movements" className="mt-2">
+              {progress.movements.map((movement, index) => (
+                <li
+                  className="flex items-center gap-3 border-t-[1.5px] border-line py-2.5 first:border-t-0"
+                  key={`${movement.createdAt}-${index}`}
                 >
-                  {movement.amount > 0 ? '+' : '−'}
-                  {Math.abs(movement.amount)}
-                </span>
-                <div className="min-w-0">
-                  <p className="text-sm font-bold leading-snug">{describe(movement)}</p>
-                  <p className="text-xs font-semibold text-muted-foreground">
-                    {dateFormat.format(new Date(movement.createdAt))}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+                  <span
+                    className={cn(
+                      'w-12 shrink-0 text-base font-extrabold tabular-nums',
+                      movement.amount > 0 ? 'text-success-ink' : 'text-destructive-ink',
+                    )}
+                  >
+                    {movement.amount > 0 ? '+' : '−'}
+                    {Math.abs(movement.amount)}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold leading-snug">{describe(movement)}</p>
+                    <p className="text-sm font-semibold text-muted-foreground">
+                      {dateFormat.format(new Date(movement.createdAt))}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
     </article>
   );
 }

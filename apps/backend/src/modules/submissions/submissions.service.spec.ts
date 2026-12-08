@@ -22,6 +22,7 @@ describe('SubmissionsService.list', () => {
       {
         id: 'mat-1',
         title: 'Parcial 1',
+        resourceType: 'PARCIAL',
         subject,
         publicationStatus: 'REJECTED',
         authorFacingReason: 'Tapá los DNI y volvé a enviarlo.',
@@ -89,6 +90,7 @@ describe('SubmissionsService.list', () => {
   it('shows the author-facing reason and date and offers resubmission only when rejected', async () => {
     const result = await service.list('user-1');
     const material = result.find((item) => item.id === 'mat-1')!;
+    expect(material.resourceType).toBe('PARCIAL');
     const review = result.find((item) => item.id === 'rev-1')!;
 
     expect(material).toEqual(

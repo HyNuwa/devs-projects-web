@@ -7,7 +7,12 @@ import type { PrismaService } from '../src/prisma/prisma.service';
 import { createE2eApp, createSubject, createUser } from './support/e2e-app';
 
 type Page = {
-  items: { type: string; id: string; title: string }[];
+  items: {
+    type: string;
+    id: string;
+    title: string;
+    resourceType?: string | null;
+  }[];
   page: number;
   hasMore: boolean;
 };
@@ -106,6 +111,24 @@ describe('public profile contributions (e2e)', () => {
       'MATERIAL',
     ]);
     expect(body.hasMore).toBe(false);
+    expect(
+      body.items
+        .filter((item) => item.type !== 'MATERIAL')
+        .every((item) => !('helpfulCount' in item)),
+    ).toBe(true);
+    const summary = await request(app.getHttpServer())
+      .get(`/api/v1/profiles/${user.username}`)
+      .expect(200);
+    expect(summary.body.contributionCounts).toEqual({
+      materials: 1,
+      experiences: 2,
+    });
+    expect(
+      body.items.find((item) => item.type === 'MATERIAL')?.resourceType,
+    ).toBe('APUNTE');
+    expect(
+      body.items.find((item) => item.type === 'COURSE_REVIEW')?.resourceType,
+    ).toBeNull();
   });
 
   it('pages by 20, so 25 contributions leave the 5 oldest on page 2', async () => {
@@ -138,6 +161,52 @@ describe('public profile contributions (e2e)', () => {
       'Material 00',
     ]);
     expect(second).toMatchObject({ page: 2, hasMore: false });
+  });
+
+  it('projects real helpfulness including FINAL files, excluding nonpublic materials and other authors', async () => {
+    const owner = await account();
+    const other = await account();
+    const voter = await createUser(prisma);
+    const { id: subjectId } = await createSubject(prisma);
+    const make = (resourceType: 'FINAL' | 'APUNTE', extra: object = {}) =>
+      prisma.material.create({
+        data: {
+          authorId: owner.id,
+          subjectId,
+          title: `Helpful ${resourceType}`,
+          resourceType,
+          fileUrl: 'https://example.invalid/helpful.pdf',
+          fileType: 'pdf',
+          fileSize: BigInt(1000),
+          ...extra,
+        },
+      });
+    const final = await make('FINAL');
+    const note = await make('APUNTE');
+    const hidden = await make('APUNTE', { publicationStatus: 'HIDDEN' });
+    const deleted = await make('APUNTE', { isDeleted: true });
+    const foreign = await make('APUNTE', { authorId: other.id });
+    await prisma.materialHelpfulness.createMany({
+      data: [final, note, hidden, deleted, foreign].map((m) => ({
+        materialId: m.id,
+        userId: voter.id,
+      })),
+    });
+    const response = await request(app.getHttpServer())
+      .get(`/api/v1/profiles/${owner.username}`)
+      .expect(200);
+    expect(response.body.helpfulnessTotal).toBe(2);
+    expect(response.body.contributionCounts).toEqual({
+      materials: 2,
+      experiences: 0,
+    });
+    const page = await contributions(owner.username);
+    expect(page.items).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: final.id, helpfulCount: 1 }),
+        expect.objectContaining({ id: note.id, helpfulCount: 1 }),
+      ]),
+    );
   });
 
   it('is 404 for an unknown username and 400 for a bad page', async () => {

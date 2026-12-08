@@ -87,25 +87,28 @@ export class PublicProfileService {
         subjectName: string;
         createdAt: Date;
         fileType: string | null;
+        resourceType: string | null;
+        helpfulCount: number | null;
         academicYear: number | null;
       }[]
     >(Prisma.sql`
       SELECT * FROM (
         SELECT 'MATERIAL' AS "type", m."id", m."title", s."code" AS "subjectCode",
                s."name" AS "subjectName", m."created_at" AS "createdAt",
-               m."file_type" AS "fileType", m."academic_year" AS "academicYear"
+               m."file_type" AS "fileType", m."academic_year" AS "academicYear", m."resource_type"::text AS "resourceType",
+               (SELECT COUNT(*)::int FROM "material_helpfulness" h WHERE h."material_id" = m."id") AS "helpfulCount"
         FROM "materials" m JOIN "subjects" s ON s."id" = m."subject_id"
         WHERE m."author_id" = ${user.id}::uuid
           AND m."publication_status" = 'PUBLISHED' AND m."is_deleted" = false
         UNION ALL
         SELECT 'COURSE_REVIEW', r."id", s."name", s."code", s."name", r."created_at",
-               NULL, NULL
+               NULL, NULL, NULL, NULL
         FROM "course_reviews" r JOIN "subjects" s ON s."id" = r."subject_id"
         WHERE r."user_id" = ${user.id}::uuid
           AND r."publication_status" = 'PUBLISHED' AND r."is_anonymous" = false
         UNION ALL
         SELECT 'EXAM_EXPERIENCE', e."id", s."name", s."code", s."name", e."created_at",
-               NULL, NULL
+               NULL, NULL, NULL, NULL
         FROM "exam_experiences" e JOIN "subjects" s ON s."id" = e."subject_id"
         WHERE e."user_id" = ${user.id}::uuid
           AND e."publication_status" = 'PUBLISHED' AND e."is_anonymous" = false
@@ -121,7 +124,9 @@ export class PublicProfileService {
         subject: { code: row.subjectCode, name: row.subjectName },
         createdAt: row.createdAt,
         fileType: row.fileType,
+        resourceType: row.resourceType,
         academicYear: row.academicYear,
+        ...(row.type === 'MATERIAL' ? { helpfulCount: row.helpfulCount! } : {}),
       }));
     return { items, page, hasMore: rows.length > CONTRIBUTIONS_PAGE_SIZE };
   }
@@ -137,11 +142,35 @@ export class PublicProfileService {
     createdAt: Date;
   }) {
     await this.evaluateBadges(user.id);
-    const [choices, held, grid] = await Promise.all([
-      this.customization.choicesOf(user.id),
-      this.customization.heldPublicBadges(user.id),
-      this.badgeGrid(user.id),
-    ]);
+    const publicMaterials = {
+      authorId: user.id,
+      publicationStatus: 'PUBLISHED' as const,
+      isDeleted: false,
+    };
+    const [choices, held, grid, materials, reviews, exams, helpfulnessTotal] =
+      await Promise.all([
+        this.customization.choicesOf(user.id),
+        this.customization.heldPublicBadges(user.id),
+        this.badgeGrid(user.id),
+        this.prisma.material.count({ where: publicMaterials }),
+        this.prisma.courseReview.count({
+          where: {
+            userId: user.id,
+            publicationStatus: 'PUBLISHED',
+            isAnonymous: false,
+          },
+        }),
+        this.prisma.examExperience.count({
+          where: {
+            userId: user.id,
+            publicationStatus: 'PUBLISHED',
+            isAnonymous: false,
+          },
+        }),
+        this.prisma.materialHelpfulness.count({
+          where: { material: publicMaterials },
+        }),
+      ]);
     const state = { maxLevel: user.maxLevel, heldBadges: new Set(held.keys()) };
     // A choice whose unlock was lost (only the insignia frame can be) is not shown.
     const unlocked = (id: string | null) => {
@@ -155,6 +184,8 @@ export class PublicProfileService {
       id: user.id,
       username: user.username,
       displayName: user.displayName,
+      helpfulnessTotal,
+      contributionCounts: { materials, experiences: reviews + exams },
       bio: user.bio,
       // Month and year in Argentina time (UTC-3), like the ledger's caps.
       memberSince: new Date(user.createdAt.getTime() - ARGENTINA_OFFSET_MS)

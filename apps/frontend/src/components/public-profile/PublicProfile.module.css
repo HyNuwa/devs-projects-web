@@ -131,3 +131,94 @@
 .surface {
   background: var(--profile-surface);
 }
+
+/* Cover remains independent of the portrait and personal credential. */
+.credential {
+  overflow: hidden;
+  border: 1.5px solid var(--foreground);
+  border-radius: 16px;
+}
+.credentialBanner {
+  height: 132px;
+  overflow: hidden;
+  background: var(--muted);
+  border-bottom: 1px solid var(--foreground);
+}
+.credentialBody {
+  display: grid;
+  grid-template-columns: 144px minmax(0, 1fr) auto;
+  gap: 16px 24px;
+  padding: 24px;
+}
+.credentialPortrait {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.credentialAvatar {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border: 1.5px solid var(--foreground);
+  background: var(--profile-surface);
+}
+.credentialIdentity {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+.credentialPersonal {
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+}
+.credentialActions {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-content: start;
+  gap: 12px;
+}
+.credentialEyebrow {
+  color: var(--link);
+}
+.theme-faro .credentialEyebrow {
+  color: var(--dp-surface);
+}
+@media (max-width: 1000px) {
+  .credentialBody {
+    grid-template-columns: 144px minmax(0, 1fr);
+  }
+  .credentialActions {
+    grid-column: 2;
+    grid-row: 3;
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 639px) {
+  .credentialBanner {
+    height: 80px;
+  }
+  .credentialBody {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 16px;
+    padding: 20px 16px;
+  }
+  .credentialPortrait {
+    grid-row: 1;
+  }
+  .credentialAvatar {
+    width: 80px;
+    height: 80px;
+  }
+  .credentialPersonal {
+    grid-column: 1 / -1;
+  }
+  .credentialActions {
+    grid-column: 1 / -1;
+  }
+}

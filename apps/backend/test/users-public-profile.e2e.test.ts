@@ -16,9 +16,11 @@ const PUBLIC_FIELDS = [
   'avatarUrl',
   'badges',
   'bio',
+  'contributionCounts',
   'customization',
   'displayName',
   'featured',
+  'helpfulnessTotal',
   'id',
   'level',
   'memberSince',
@@ -56,6 +58,8 @@ describe('public profile of another account (e2e)', () => {
       .expect(200);
 
     expect(Object.keys(body as object).sort()).toEqual(PUBLIC_FIELDS);
+    expect(body.helpfulnessTotal).toBe(0);
+    expect(body.contributionCounts).toEqual({ materials: 0, experiences: 0 });
     expect(JSON.stringify(body)).not.toContain(other.email);
   });
 
