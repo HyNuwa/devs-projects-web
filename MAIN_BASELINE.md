@@ -13,3 +13,7 @@ All six before sets were recaptured from the complete archived frontend at origi
 `before-*` and `after-*` primary PNGs are exact viewport captures: 1440x900 and 390x844. `review-full-*` are separate full-page supplements, not replacements. Concept images are the owner's existing artboards. Mobile comparison columns fit the desktop concept artboard inside a mobile-width reference column, without claiming it is a separate mobile design.
 
 The customized profile uses actual cosmetic choices and pinned contributions from the same fixture account; the plain profile clears those choices through the existing API. No counts are invented in UI code.
+
+## Owner follow-up
+
+The verified main-before images remain unchanged. Latest Perfil, PerfilPersonalizado and MisAportes after captures use a newly seeded disposable cluster; sample titles/status counts may differ from the earlier fixture snapshot, never from invented UI values. Other screen captures are unchanged. owner-full-* supplement exact viewport after PNGs. The provided owner-profile-reference.png is comparison evidence only; its cover art is not shipped. No dependency junctions were created.
