@@ -28,6 +28,7 @@ import { getMaterialManagementCapabilities } from '@/lib/material-management';
 import { Material, MaterialRating, Paginated } from '@/types/material';
 import { Subject } from '@/types/subject';
 import { useAuthStore } from '@/stores/authStore';
+import { useRecordMaterialOpen } from '@/hooks/use-record-material-open';
 import { Button, Input, Modal, useToast } from '@/components/ui';
 import styles from './MaterialDetail.module.css';
 
@@ -196,6 +197,7 @@ export function MaterialDetail() {
   const [material, setMaterial] = useState<Material | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  useRecordMaterialOpen(!error && material?.id === id ? id : null);
 
   const [subjects, setSubjects] = useState<Subject[]>([]);
 

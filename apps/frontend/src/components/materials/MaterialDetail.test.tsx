@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { api } from '@/lib/api';
+import { recordMaterialOpen } from '@/lib/study-history-client';
 import { useAuthStore } from '@/stores/authStore';
 import type { User } from '@/types/auth';
 import type { Material } from '@/types/material';
@@ -14,6 +15,9 @@ const navigation = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock('next/navigation', () => ({
   useParams: () => ({ id: 'material-2' }),
   useRouter: () => navigation,
+}));
+vi.mock('@/lib/study-history-client', () => ({
+  recordMaterialOpen: vi.fn(() => Promise.resolve({ recorded: true })),
 }));
 vi.mock('@/lib/api', () => ({
   api: {
@@ -89,6 +93,7 @@ describe('MaterialDetail management controls', () => {
 
   beforeEach(() => {
     navigation.push.mockReset();
+    vi.mocked(recordMaterialOpen).mockClear();
     vi.mocked(api.get).mockImplementation((path) => {
       if (path === '/materials/material-2') return Promise.resolve({ data: material });
       if (path === '/materials/material-2/ratings') {
@@ -125,5 +130,24 @@ describe('MaterialDetail management controls', () => {
     await screen.findByRole('heading', { name: material.title });
     expect(screen.queryByRole('button', { name: 'Eliminar' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
+  });
+  it('records a successful signed-in full-page open without changing public reads', async () => {
+    useAuthStore.setState({ isLoading: false, user: baseUser });
+    renderDetail();
+    await screen.findByRole('heading', { name: material.title });
+    expect(recordMaterialOpen).toHaveBeenCalledWith('material-2');
+  });
+
+  it('does not record anonymous or failed full-page material reads', async () => {
+    useAuthStore.setState({ isLoading: false, user: null });
+    renderDetail();
+    await screen.findByRole('heading', { name: material.title });
+    expect(recordMaterialOpen).not.toHaveBeenCalled();
+    cleanup();
+    useAuthStore.setState({ isLoading: false, user: baseUser });
+    vi.mocked(api.get).mockRejectedValue(new Error('unavailable'));
+    renderDetail();
+    await screen.findByText('Material no encontrado');
+    expect(recordMaterialOpen).not.toHaveBeenCalled();
   });
 });

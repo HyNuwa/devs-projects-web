@@ -1,6 +1,7 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { getStudyHistory } from '@/lib/study-history-client';
 import { MochilaPage } from './MochilaPage';
 import { getSavedMaterials } from '@/lib/mochila-client';
 import { getMyProgress } from '@/lib/progress-client';
@@ -8,6 +9,7 @@ import { getMySubmissions } from '@/lib/submissions-client';
 import { listEvents } from '@/lib/events-client';
 import { setMaterialSaved } from '@/lib/material-viewer-client';
 
+vi.mock('@/lib/study-history-client', () => ({ getStudyHistory: vi.fn() }));
 vi.mock('./FollowedSubjects', () => ({ FollowedSubjects: () => <h2>Materias que sigo</h2> }));
 vi.mock('@/lib/mochila-client', () => ({ getSavedMaterials: vi.fn() }));
 vi.mock('@/lib/progress-client', () => ({ getMyProgress: vi.fn() }));
@@ -28,6 +30,7 @@ vi.mock('@/stores/authStore', () => ({
 afterEach(cleanup);
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(getStudyHistory).mockResolvedValue([]);
   vi.mocked(getSavedMaterials).mockResolvedValue({
     data: [],
     meta: { page: 1, limit: 6, total: 0, totalPages: 0 },
@@ -42,6 +45,7 @@ beforeEach(() => {
 it('keeps Mochila first, profile public and real private summaries separate', async () => {
   render(<MochilaPage />);
   expect(await screen.findByText('Nv. 3 · Curioso')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Continuar estudiando' })).toBeInTheDocument();
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Buenas, Max');
   expect(screen.getByText('Tu mochila es privada: solo la ves vos')).toBeInTheDocument();
   const tabs = screen.getByRole('navigation', { name: 'Mi espacio' });

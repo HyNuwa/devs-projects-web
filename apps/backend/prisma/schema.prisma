@@ -136,6 +136,7 @@ model User {
   materialHelpfulness     MaterialHelpfulness[]
   savedMaterials          SavedMaterial[]
   followedSubjects        SubjectFollow[]
+  studyHistory            MaterialStudyHistory[]
   guides                  Guide[]
   courseReviews           CourseReview[]           @relation("CourseReviewAuthor")
   examExperiences         ExamExperience[]         @relation("ExamExperienceAuthor")
@@ -409,6 +410,7 @@ model Material {
   ratings         MaterialRating[]
   helpfulness     MaterialHelpfulness[]
   savedBy         SavedMaterial[]
+  studyHistory    MaterialStudyHistory[]
   moderationCases ModerationCase[]
   reports         Report[]
 
@@ -468,6 +470,20 @@ model SavedMaterial {
   @@index([materialId])
   @@index([userId, createdAt])
   @@map("saved_materials")
+}
+
+model MaterialStudyHistory {
+  userId     String   @map("user_id") @db.Uuid
+  materialId String   @map("material_id") @db.Uuid
+  openedAt   DateTime @default(now()) @map("opened_at")
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  material Material @relation(fields: [materialId], references: [id], onDelete: Cascade)
+
+  @@id([userId, materialId])
+  @@index([userId, openedAt])
+  @@index([materialId])
+  @@map("material_study_history")
 }
 
 // ─── GUIDES ────────────────────────────────────────────────────

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { recordMaterialOpen } from '@/lib/study-history-client';
 import { getPublicMaterial } from '@/lib/discovery-client';
 import { getMaterialRatings } from '@/lib/material-community-client';
 import {
@@ -20,6 +21,9 @@ const navigation = vi.hoisted(() => ({ push: vi.fn() }));
 
 vi.mock('next/navigation', () => ({
   useRouter: () => navigation,
+}));
+vi.mock('@/lib/study-history-client', () => ({
+  recordMaterialOpen: vi.fn(() => Promise.resolve({ recorded: true })),
 }));
 vi.mock('@/lib/discovery-client', () => ({ getPublicMaterial: vi.fn() }));
 vi.mock('@/components/corrections/SuggestCorrectionDialog', () => ({
@@ -166,7 +170,53 @@ describe('MaterialPreviewDialog', () => {
     vi.mocked(setMaterialHelpfulness).mockReset();
     vi.mocked(setMaterialSaved).mockReset();
     navigation.push.mockReset();
+    vi.mocked(recordMaterialOpen).mockClear();
     useAuthStore.setState({ isLoading: false, user: null });
+  });
+
+  it('records a successfully loaded signed-in preview without changing viewer reads', async () => {
+    useAuthStore.setState({ isLoading: false, user: signedInUser });
+    vi.mocked(getMaterialViewerState).mockResolvedValue({ isSaved: false, isHelpful: false });
+    render(<DialogFixture />);
+    await waitFor(() => expect(recordMaterialOpen).toHaveBeenCalledWith(file.id));
+  });
+
+  it('does not record anonymous, closed or failed material previews', async () => {
+    vi.mocked(getMaterialViewerState).mockResolvedValue({ isSaved: false, isHelpful: false });
+    render(<DialogFixture />);
+    await screen.findByTestId('suggest-correction');
+    expect(recordMaterialOpen).not.toHaveBeenCalled();
+    cleanup();
+    useAuthStore.setState({ isLoading: false, user: signedInUser });
+    render(
+      <MaterialPreviewDialog
+        file={file}
+        focusTargetId="trigger"
+        onRequestClose={vi.fn()}
+        open={false}
+        subjectName="Álgebra"
+      />,
+    );
+    expect(recordMaterialOpen).not.toHaveBeenCalled();
+    cleanup();
+    vi.mocked(getPublicMaterial).mockRejectedValue(new Error('unavailable'));
+    render(<DialogFixture />);
+    await screen.findByRole('heading', { name: 'Vista previa no disponible' });
+    expect(recordMaterialOpen).not.toHaveBeenCalled();
+  });
+
+  it('does not invent zero helpfulness or leave ratings loading when material metadata fails', async () => {
+    useAuthStore.setState({ isLoading: false, user: signedInUser });
+    vi.mocked(getMaterialViewerState).mockResolvedValue({ isSaved: false, isHelpful: false });
+    vi.mocked(getPublicMaterial).mockRejectedValue(new Error('Metadata unavailable'));
+    render(<DialogFixture />);
+    await screen.findByRole('heading', { name: 'Vista previa no disponible' });
+    expect(screen.getByText('No pudimos cargar las valoraciones.')).toBeInTheDocument();
+    expect(screen.queryByText('Cargando valoraciones…')).not.toBeInTheDocument();
+    expect(screen.queryByText('0 personas indicaron que les sirvió.')).not.toBeInTheDocument();
+    expect(
+      within(screen.getByRole('button', { name: 'Me sirvió' })).queryByText('0'),
+    ).not.toBeInTheDocument();
   });
 
   it('offers «Sugerir corrección» with the material author', async () => {
