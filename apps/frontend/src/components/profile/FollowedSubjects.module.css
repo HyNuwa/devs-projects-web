@@ -39,6 +39,7 @@
   height: 100%;
   padding: 14px;
   border-radius: 14px;
+  touch-action: manipulation;
 }
 .code {
   max-width: calc(100% - 28px);
@@ -47,12 +48,12 @@
   border-radius: 6px;
   background: var(--secondary);
   color: var(--color-link);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 800;
 }
 .new,
 .current {
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 .new {
@@ -76,7 +77,7 @@
   gap: 5px;
   padding-top: 4px;
   margin-top: auto;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 .remove {
   position: absolute;
