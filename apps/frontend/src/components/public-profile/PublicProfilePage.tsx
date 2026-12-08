@@ -1,9 +1,17 @@
 'use client';
 
 import Link from 'next/link';
-import { FileText, GraduationCap, ArrowRight, Eye, Share2, Pencil } from 'lucide-react';
-import { materialTypeStyle } from '@/components/subjects/material-type-style';
-import { resourceTypeLabel } from '@/lib/presentation-labels';
+import {
+  FileText,
+  GraduationCap,
+  ArrowRight,
+  Eye,
+  Share2,
+  Pencil,
+  Heart,
+  MessageSquare,
+} from 'lucide-react';
+import { MaterialCard } from '@/components/subjects/subject-hub-parts';
 import { spaceControl } from '@/components/profile/SpaceTabs';
 import { useAuthStore } from '@/stores/authStore';
 import { useEffect, useState, useSyncExternalStore } from 'react';
@@ -104,7 +112,9 @@ export function PublicProfilePage({ username }: { username: string }) {
     failed: false,
   });
   const viewer = useAuthStore((store) => store.user);
-  const [filter, setFilter] = useState<'all' | 'materials' | 'experiences'>('all');
+  const [filter, setFilter] = useState<'materials' | 'experiences'>('materials');
+  const [sort, setSort] = useState<'recent' | 'helpful'>('helpful');
+  const [expanded, setExpanded] = useState(false);
   const [shareMessage, setShareMessage] = useState('');
   const [preview, setPreview] = useState<ContributionItem | null>(null);
   const reducedMotion = usePrefersReducedMotion();
@@ -168,12 +178,16 @@ export function PublicProfilePage({ username }: { username: string }) {
   const { profile } = state;
   const materials = contributions.items.filter((item) => item.type === 'MATERIAL');
   const experiences = contributions.items.filter((item) => item.type !== 'MATERIAL');
-  const visible =
-    filter === 'materials'
-      ? materials
-      : filter === 'experiences'
-        ? experiences
-        : contributions.items;
+  const filtered = filter === 'materials' ? materials : experiences;
+  const ordered = [...filtered].sort(
+    (a, b) =>
+      (sort === 'helpful' ? (b.helpfulCount ?? 0) - (a.helpfulCount ?? 0) : 0) ||
+      b.createdAt.localeCompare(a.createdAt) ||
+      b.id.localeCompare(a.id),
+  );
+  const visible = expanded ? ordered : ordered.slice(0, 6);
+  const materialCount = profile.contributionCounts?.materials ?? materials.length;
+  const experienceCount = profile.contributionCounts?.experiences ?? experiences.length;
   const subjects = new Map<string, { name: string; code: string | null; count: number }>();
   for (const item of contributions.items) {
     const key = item.subject.code ?? item.subject.name;
@@ -245,7 +259,7 @@ export function PublicProfilePage({ username }: { username: string }) {
             ) : null}
           </div>
           <div className={styles.credentialBody}>
-            <div className={styles.credentialHeading}>
+            <div className={styles.credentialPortrait}>
               {/* eslint-disable-next-line @next/next/no-img-element -- existing avatar source */}
               <img
                 alt={`Avatar de ${name}`}
@@ -256,94 +270,86 @@ export function PublicProfilePage({ username }: { username: string }) {
                   animated && styles.catAnimated,
                 )}
                 data-avatar
-                height={88}
+                height={120}
                 src={avatarSrc(profile)}
-                width={88}
+                width={120}
               />
-              <div className="min-w-0 pt-4">
-                <h1 className="break-words text-2xl leading-tight font-extrabold tracking-[-0.04em] sm:text-3xl">
-                  {name}
-                  <span aria-hidden="true" className="text-orange">
-                    .
-                  </span>
-                </h1>
-                <p className={cn('mt-1 text-sm break-words', styles.muted)}>
-                  @{profile.username} · {memberSince(profile.memberSince)}
+              {profile.level ? (
+                <p className="mt-3 rounded-full border border-foreground bg-lime px-3 py-1 text-center text-sm font-extrabold text-foreground">
+                  Nv. {profile.level.number} ·{' '}
+                  <span className="inline-block">{profile.level.name}</span>
                 </p>
-                {profile.level ? (
-                  <p className="mt-2 inline-flex rounded-full border border-foreground bg-lime px-3 py-1 text-sm font-extrabold text-foreground">
-                    Nv. {profile.level.number} · {profile.level.name}
-                  </p>
-                ) : null}
-                {profile.title ? (
-                  <p className="mt-2 text-sm font-bold" data-title>
-                    {profile.title.name}
-                  </p>
-                ) : null}
-              </div>
-              {viewer?.username === username ? (
-                <div className={styles.credentialActions}>
-                  <Link className={spaceControl} href="/mi-espacio/configuracion">
-                    <Pencil aria-hidden="true" className="size-4" />
-                    Editar perfil
-                  </Link>
-                  <button
-                    className={spaceControl}
-                    type="button"
-                    onClick={() => {
-                      void navigator.clipboard
-                        .writeText(window.location.href)
-                        .then(() => setShareMessage('Enlace copiado.'))
-                        .catch(() =>
-                          setShareMessage(
-                            'No pudimos copiar el enlace. Podés copiar la dirección del navegador.',
-                          ),
-                        );
-                    }}
-                  >
-                    <Share2 aria-hidden="true" className="size-4" />
-                    Compartir
-                  </button>
-                </div>
               ) : null}
             </div>
-            {profile.bio ? (
-              <p className="max-w-prose text-base leading-relaxed">{profile.bio}</p>
+            <div className={styles.credentialIdentity}>
+              <p
+                className={cn(
+                  'mb-2 text-sm font-extrabold tracking-[0.12em]',
+                  styles.credentialEyebrow,
+                )}
+              >
+                CREDENCIAL DEVSPROJECT
+              </p>
+              <h1 className="break-words text-3xl leading-none font-extrabold tracking-[-0.04em] sm:text-5xl">
+                {name}
+                <span aria-hidden="true" className="text-orange">
+                  .
+                </span>
+              </h1>
+              <p className={cn('mt-3 text-sm break-words', styles.muted)}>
+                @{profile.username} · {memberSince(profile.memberSince)}
+              </p>
+              {profile.title ? (
+                <p className="mt-2 text-sm font-bold" data-title>
+                  {profile.title.name}
+                </p>
+              ) : null}
+            </div>
+            <div className={styles.credentialPersonal}>
+              {profile.bio ? (
+                <p className="max-w-prose text-base leading-relaxed">{profile.bio}</p>
+              ) : null}
+              {typeof profile.helpfulnessTotal === 'number' ? (
+                <p className="mt-3 inline-flex items-center gap-2 text-sm font-bold">
+                  <Heart aria-hidden="true" className="size-5 text-destructive-ink" />
+                  <span>
+                    {profile.helpfulnessTotal} {profile.helpfulnessTotal === 1 ? 'vez' : 'veces'}{' '}
+                    «Me sirvió»
+                  </span>
+                </p>
+              ) : null}
+            </div>
+            {viewer?.username === username ? (
+              <div className={styles.credentialActions}>
+                <Link className={spaceControl} href="/mi-espacio/configuracion">
+                  <Pencil aria-hidden="true" className="size-4" />
+                  Editar perfil
+                </Link>
+                <button
+                  className={spaceControl}
+                  type="button"
+                  onClick={() => {
+                    void navigator.clipboard
+                      .writeText(window.location.href)
+                      .then(() => setShareMessage('Enlace copiado.'))
+                      .catch(() =>
+                        setShareMessage(
+                          'No pudimos copiar el enlace. Podés copiar la dirección del navegador.',
+                        ),
+                      );
+                  }}
+                >
+                  <Share2 aria-hidden="true" className="size-4" />
+                  Compartir
+                </button>
+              </div>
             ) : null}
+
             {shareMessage ? (
               <p className="text-sm" role="status">
                 {shareMessage}
               </p>
             ) : null}
-            {!contributions.failed && !contributions.loading ? (
-              <div className={styles.credentialSummary}>
-                <dl aria-label="Contadores públicos" className={styles.credentialStats}>
-                  {[
-                    ['Materiales', materials.length],
-                    ['Materias', subjects.size],
-                    ...(profile.level || profile.badges.length
-                      ? [['Insignias', profile.badges.length]]
-                      : []),
-                  ].map(([label, value]) => (
-                    <div key={label}>
-                      <dt className={cn('text-sm', styles.muted)}>{label}</dt>
-                      <dd className="order-first text-2xl leading-none font-extrabold tabular-nums">
-                        {value}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-                <p className={cn('mt-3 text-center text-sm', styles.muted)}>
-                  Materiales y materias entre los aportes cargados.
-                </p>
-              </div>
-            ) : (
-              <p className={cn('text-sm', styles.muted)}>
-                {contributions.failed
-                  ? 'No pudimos cargar el resumen de aportes.'
-                  : 'Cargando resumen de aportes…'}
-              </p>
-            )}
           </div>
         </section>
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -364,37 +370,45 @@ export function PublicProfilePage({ username }: { username: string }) {
             ) : null}
 
             <Section title="Aportes" plain>
-              <div aria-label="Tipo de aporte público" className="flex flex-wrap gap-2">
-                {(
-                  [
-                    ['all', 'Todos'],
-                    ['materials', 'Materiales'],
-                    ['experiences', 'Experiencias'],
-                  ] as const
-                ).map(([id, label]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    aria-pressed={filter === id}
-                    onClick={() => setFilter(id)}
-                    className={cn(
-                      spaceControl,
-                      filter === id && 'bg-primary text-primary-foreground',
-                    )}
-                  >
-                    {label}{' '}
-                    <span>
-                      {id === 'materials'
-                        ? materials.length
-                        : id === 'experiences'
-                          ? experiences.length
-                          : contributions.items.length}
-                    </span>
-                  </button>
-                ))}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div aria-label="Tipo de aporte público" className="flex flex-wrap gap-2">
+                  {(
+                    [
+                      ['materials', 'Materiales', FileText, materialCount],
+                      ['experiences', 'Experiencias', MessageSquare, experienceCount],
+                    ] as const
+                  ).map(([id, label, Icon, count]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={filter === id}
+                      onClick={() => {
+                        setFilter(id);
+                        setSort(id === 'materials' ? 'helpful' : 'recent');
+                        setExpanded(false);
+                      }}
+                      className={cn(
+                        spaceControl,
+                        filter === id && 'bg-primary text-primary-foreground',
+                      )}
+                    >
+                      <Icon aria-hidden="true" className="size-4" />
+                      {label} <span>{count}</span>
+                    </button>
+                  ))}
+                </div>
+                <select
+                  aria-label="Ordenar aportes cargados"
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value as 'recent' | 'helpful')}
+                  className="min-h-11 rounded-full border-[1.5px] border-foreground bg-card px-3 text-sm font-bold text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+                >
+                  <option value="recent">Más recientes</option>
+                  {filter === 'materials' ? <option value="helpful">Más útiles</option> : null}
+                </select>
               </div>
               <p className={cn('text-sm', styles.muted)}>
-                Entre los aportes cargados.{' '}
+                Orden entre los aportes cargados.{' '}
                 {contributions.failed
                   ? 'No se pudieron cargar todos los aportes.'
                   : contributions.hasMore
@@ -427,15 +441,28 @@ export function PublicProfilePage({ username }: { username: string }) {
                   ))}
                 </ul>
               )}
-              {contributions.hasMore ? (
-                <button
-                  className="mt-4 min-h-11 rounded-lg border-[1.5px] border-foreground px-4 text-sm font-bold disabled:opacity-60"
-                  disabled={contributions.loading}
-                  onClick={loadMore}
-                  type="button"
-                >
-                  Ver más aportes
-                </button>
+              {(contributions.hasMore &&
+                (!profile.contributionCounts ||
+                  (filter === 'materials' ? materialCount : experienceCount) > ordered.length)) ||
+              visible.length < ordered.length ? (
+                <div className="flex justify-center">
+                  <button
+                    className={spaceControl}
+                    disabled={contributions.loading}
+                    onClick={() => {
+                      setExpanded(true);
+                      if (contributions.hasMore) void loadMore();
+                    }}
+                    type="button"
+                  >
+                    {expanded || !profile.contributionCounts
+                      ? 'Cargar más aportes'
+                      : filter === 'materials'
+                        ? `Ver los ${materialCount} materiales`
+                        : `Ver las ${experienceCount} experiencias`}
+                    <ArrowRight aria-hidden="true" className="size-4" />
+                  </button>
+                </div>
               ) : null}
               {visible.length === 0 && contributions.items.length > 0 ? (
                 <p className={cn('text-sm', styles.muted)}>
@@ -576,67 +603,46 @@ function ContributionRow({
   item: ContributionItem;
   onPreview: (item: ContributionItem) => void;
 }) {
-  const material = materialTypeStyle(item.resourceType ?? 'OTRO');
-  const Icon = item.type === 'MATERIAL' ? material.icon : GraduationCap;
-  const body = (
-    <>
+  if (item.type === 'MATERIAL')
+    return (
+      <MaterialCard
+        material={{ ...item, resourceType: item.resourceType ?? 'OTRO' }}
+        showSubject
+        onPreview={() => onPreview(item)}
+      />
+    );
+  const href = item.type === 'COURSE_REVIEW' ? `/resenas/${item.id}` : `/finales/${item.id}`;
+  return (
+    <Link
+      className={cn(
+        'row-span-5 grid h-full min-h-56 w-full grid-rows-subgrid gap-y-2 rounded-xl border-[1.5px] border-foreground p-4 text-left text-sm hover:border-link focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring',
+        styles.surface,
+      )}
+      href={href}
+    >
       <span
         data-contribution-chip
         className="flex min-h-8 items-start justify-between gap-3 self-start"
       >
-        <span
-          className={cn(
-            'inline-flex items-center gap-2 rounded-full border border-foreground px-2 py-1 text-sm font-bold text-foreground',
-            item.type === 'MATERIAL' ? material.tone : 'bg-pastel-blue',
-          )}
-        >
-          <Icon
-            aria-hidden="true"
-            className={cn('size-4', item.type === 'MATERIAL' && material.iconTone)}
-          />
-          {item.type === 'MATERIAL' && item.resourceType
-            ? resourceTypeLabel(item.resourceType)
-            : TYPE_LABEL[item.type]}
+        <span className="inline-flex items-center gap-2 rounded-full border border-foreground bg-pastel-blue px-2 py-1 text-sm font-bold text-foreground">
+          <GraduationCap aria-hidden="true" className="size-4" />
+          {TYPE_LABEL[item.type]}
         </span>
-        <FileText aria-hidden="true" className="size-5 text-muted-foreground" />
+        <MessageSquare aria-hidden="true" className="size-4 text-muted-foreground" />
       </span>
-      <span data-contribution-title className="block text-lg font-extrabold leading-tight">
+      <span data-contribution-title className="block text-base font-extrabold leading-tight">
         {item.title}
       </span>
       <span data-contribution-meta className={cn('block text-sm', styles.muted)}>
         {item.subject.name}
       </span>
-      <span className={cn('block text-sm', styles.muted)}>
-        {item.type === 'MATERIAL' && item.academicYear ? `Ciclo ${item.academicYear}` : null}
-      </span>
+      <span />
       <span
         data-contribution-action
         className="flex min-h-11 items-center justify-end gap-2 self-end text-sm font-bold"
       >
         Ver <ArrowRight aria-hidden="true" className="size-4" />
       </span>
-    </>
-  );
-  const className = cn(
-    'row-span-5 grid h-full min-h-56 w-full grid-rows-subgrid gap-y-2 rounded-xl border-[1.5px] border-foreground p-5 text-left text-sm hover:border-link focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring',
-    styles.surface,
-  );
-  if (item.type === 'MATERIAL') {
-    return (
-      <button
-        className={className}
-        id={`aporte-${item.type}-${item.id}`}
-        onClick={() => onPreview(item)}
-        type="button"
-      >
-        {body}
-      </button>
-    );
-  }
-  const href = item.type === 'COURSE_REVIEW' ? `/resenas/${item.id}` : `/finales/${item.id}`;
-  return (
-    <Link className={className} href={href}>
-      {body}
     </Link>
   );
 }

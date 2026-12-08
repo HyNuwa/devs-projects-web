@@ -91,14 +91,57 @@ afterEach(() => {
 });
 
 describe('PublicProfilePage (/usuarios/[username])', () => {
+  it('shows only the real helpfulness total in personal info, and real shared material cards', async () => {
+    vi.mocked(getPublicProfile).mockResolvedValue(
+      profile({ helpfulnessTotal: 7, contributionCounts: { materials: 8, experiences: 1 } }),
+    );
+    vi.mocked(getProfileContributions)
+      .mockReset()
+      .mockResolvedValue({
+        items: [
+          {
+            ...item('MATERIAL', 'final', 'Final de diciembre'),
+            resourceType: 'FINAL',
+            helpfulCount: 3,
+          },
+          {
+            ...item('MATERIAL', 'note', 'Apunte de Álgebra'),
+            resourceType: 'APUNTE',
+            helpfulCount: 4,
+          },
+          item('EXAM_EXPERIENCE', 'exam', 'Final oral'),
+        ],
+        page: 1,
+        hasMore: true,
+      });
+    render(<PublicProfilePage username="vale" />);
+    const credential = await screen.findByRole('region', { name: 'Credencial DevsProject' });
+    expect(within(credential).getByText('CREDENCIAL DEVSPROJECT')).toBeInTheDocument();
+    expect(within(credential).getByText('7 veces «Me sirvió»')).toBeInTheDocument();
+    expect(credential.querySelector('dl')).not.toBeInTheDocument();
+    const list = screen.getByRole('region', { name: 'Aportes' });
+    expect(
+      within(list).getByRole('button', { name: 'Materiales 8' }).querySelector('svg'),
+    ).toBeInTheDocument();
+    expect(
+      within(list).getByRole('combobox', { name: 'Ordenar aportes cargados' }),
+    ).toBeInTheDocument();
+    expect(within(list).getByRole('button', { name: /Ver los 8 materiales/ })).toBeInTheDocument();
+    expect(within(list).getAllByRole('link', { name: 'Álgebra' })[0]).toHaveAttribute(
+      'href',
+      '/materias/ALG',
+    );
+    expect(within(list).getAllByText('Me sirvió')).toHaveLength(2);
+    await userEvent.click(within(list).getByRole('button', { name: 'Experiencias 1' }));
+    expect(within(list).queryByText('Me sirvió')).not.toBeInTheDocument();
+  });
   it('separates cover, compact identity and a real counter row with owner actions', async () => {
     viewer.username = 'vale';
     render(<PublicProfilePage username="vale" />);
     const credential = await screen.findByRole('region', { name: 'Credencial DevsProject' });
     expect(credential.querySelector('[data-profile-cover]')).toBeInTheDocument();
-    expect(credential.querySelectorAll('dt')).toHaveLength(3);
-    expect(within(credential).getByLabelText('Contadores públicos')).toBeInTheDocument();
-    expect(within(credential).getByText('Insignias')).toBeInTheDocument();
+    expect(credential.querySelectorAll('dt')).toHaveLength(0);
+    expect(within(credential).queryByLabelText('Contadores públicos')).not.toBeInTheDocument();
     expect(screen.getByText('Así ven tu perfil los demás.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Editar perfil' })).toHaveAttribute(
       'href',
@@ -118,7 +161,7 @@ describe('PublicProfilePage (/usuarios/[username])', () => {
     expect(credential.querySelector('[data-banner]')).not.toBeInTheDocument();
     const contributions = screen.getByRole('region', { name: 'Aportes' });
     const card = await within(contributions).findByRole('button', { name: /Resumen de Álgebra/ });
-    expect(card).toHaveClass('grid-rows-subgrid');
+    expect(card.closest('article')).toHaveClass('grid-rows-subgrid');
   });
   it('keeps the owner bar private and renders real type chips and counted tabs', async () => {
     render(<PublicProfilePage username="vale" />);
@@ -139,8 +182,8 @@ describe('PublicProfilePage (/usuarios/[username])', () => {
     expect(within(list).queryByRole('link', { name: /Física I/ })).not.toBeInTheDocument();
     expect(within(list).getByRole('button', { name: /Resumen de Álgebra/ })).toBeInTheDocument();
     expect(
-      screen.getByText('Materiales y materias entre los aportes cargados.'),
-    ).toBeInTheDocument();
+      screen.queryByText('Materiales y materias entre los aportes cargados.'),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Donde más aporta' })).toBeInTheDocument();
     expect(screen.getAllByText(/Entre los aportes cargados/)[0]).toBeInTheDocument();
   });
@@ -169,7 +212,7 @@ describe('PublicProfilePage (/usuarios/[username])', () => {
     render(<PublicProfilePage username="vale" />);
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Vale' })).toBeInTheDocument();
-    expect(screen.getByText('Nv. 5 · Siete vidas')).toBeInTheDocument();
+    expect(screen.getByText('Siete vidas').parentElement).toHaveTextContent('Nv. 5 · Siete vidas');
     expect(screen.getByText('@vale · Miembro desde marzo de 2026')).toBeInTheDocument();
     expect(screen.getByText('Salvavidas', { selector: '[data-title]' })).toBeInTheDocument();
     const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
@@ -228,20 +271,25 @@ describe('PublicProfilePage (/usuarios/[username])', () => {
       '/resenas/r-1',
     );
     const list = screen.getByRole('region', { name: 'Aportes' });
+    await user.click(within(list).getByRole('button', { name: /Experiencias/ }));
     expect(await within(list).findByRole('link', { name: /Física I/ })).toHaveAttribute(
       'href',
       '/finales/e-1',
     );
+    await user.click(within(list).getByRole('button', { name: /Materiales/ }));
     await user.click(within(list).getByRole('button', { name: /Resumen de Álgebra/ }));
     expect(screen.getByRole('dialog')).toHaveTextContent('Vista previa de Resumen de Álgebra');
 
-    await user.click(within(list).getByRole('button', { name: 'Ver más aportes' }));
+    await user.click(within(list).getByRole('button', { name: 'Cargar más aportes' }));
+    await user.click(within(list).getByRole('button', { name: /Experiencias/ }));
     expect(await within(list).findByRole('link', { name: /Química/ })).toHaveAttribute(
       'href',
       '/resenas/r-9',
     );
     expect(getProfileContributions).toHaveBeenLastCalledWith('vale', 2);
-    expect(within(list).queryByRole('button', { name: 'Ver más aportes' })).not.toBeInTheDocument();
+    expect(
+      within(list).queryByRole('button', { name: /Cargar más aportes/ }),
+    ).not.toBeInTheDocument();
   });
 
   it('says so when the contributions fail to load, instead of an empty list', async () => {

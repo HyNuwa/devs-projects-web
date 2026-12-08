@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { materialTypeStyle } from './material-type-style';
-import { ArrowRight, Heart, PencilLine, Sparkles } from 'lucide-react';
+import { ArrowRight, FileText, Heart, PencilLine, Sparkles } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { MaterialPreviewDialog } from '@/components/discovery/MaterialPreviewDialog';
@@ -19,7 +19,7 @@ import { getCourseReviewDiscovery, getExamExperienceDiscovery } from '@/lib/disc
 import type { SummaryState } from '@/lib/use-subject-experiences-summary';
 import { difficultyLabel, resourceTypeLabel } from '@/lib/presentation-labels';
 import type { TopMaterial } from '@/lib/ranking-client';
-import type { Material, MaterialResourceType } from '@/types/material';
+import type { MaterialResourceType } from '@/types/material';
 
 /** The six types the concept gives a tile, in its order. */
 export const tileTypes = [
@@ -124,7 +124,7 @@ function professorLabel(name: string): string {
 }
 
 /** «Ciclo 2025 · Prof. Gómez · PDF», from the fields the material declares. */
-function materialContext(material: Material): string {
+function materialContext(material: MaterialCardData): string {
   return [
     material.academicYear ? `Ciclo ${material.academicYear}` : null,
     material.professor?.name ? professorLabel(material.professor.name) : null,
@@ -134,49 +134,113 @@ function materialContext(material: Material): string {
     .join(' · ');
 }
 
-/** The concept's resource card: type pill, title, context, «Me sirvió» and «Ver». */
-export function MaterialCard({ material }: { material: Material }) {
+/** Public card data is deliberately smaller than the full material response. */
+export type MaterialCardData = {
+  id: string;
+  title: string;
+  resourceType: string;
+  academicYear: number | null;
+  fileType?: string | null;
+  professor?: { name: string } | null;
+  helpfulCount?: number;
+  subject?: { code?: string | null; name: string };
+};
+
+/** Shared concept card, also used for materials on a public profile. */
+export function MaterialCard({
+  material,
+  showSubject = false,
+  onPreview,
+}: {
+  material: MaterialCardData;
+  showSubject?: boolean;
+  onPreview?: () => void;
+}) {
   const { icon: Icon, tone } = styleOf(material.resourceType);
   const context = materialContext(material);
+  const action = (
+    <>
+      <span>Ver</span>
+      <ArrowRight aria-hidden="true" className="size-4" strokeWidth={2.2} />
+    </>
+  );
   return (
-    <article className="flex h-full flex-col gap-3 rounded-2xl border-[1.5px] border-foreground bg-card p-4">
+    <article
+      className={cn(
+        'h-full rounded-2xl border-[1.5px] border-foreground bg-card p-4 text-card-foreground',
+        showSubject ? 'row-span-5 grid grid-rows-subgrid gap-y-2' : 'flex flex-col gap-3',
+      )}
+    >
       <span
-        className={cn(
-          'inline-flex w-fit items-center gap-1.5 rounded-full border-[1.5px] border-foreground py-1 pr-2.5 pl-2 font-sans text-xs font-bold text-foreground',
-          tone,
-        )}
+        data-contribution-chip
+        className="flex min-h-8 items-start justify-between gap-2 self-start"
       >
-        <Icon aria-hidden="true" className="size-3.5" strokeWidth={2.2} />
-        {resourceTypeLabel(material.resourceType)}
+        <span
+          className={cn(
+            'inline-flex w-fit items-center gap-1.5 rounded-full border-[1.5px] border-foreground py-1 pr-2.5 pl-2 font-sans text-sm font-bold text-foreground',
+            tone,
+          )}
+        >
+          <Icon aria-hidden="true" className="size-4" strokeWidth={2.2} />
+          {resourceTypeLabel(material.resourceType)}
+        </span>
+        <FileText aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
       </span>
-      <div className="min-w-0">
-        <h3 className="font-sans text-base leading-tight font-extrabold tracking-[-0.02em] text-pretty break-words text-card-foreground">
-          {material.title}
-        </h3>
-        {context ? (
-          <p className="mt-1.5 font-sans text-[0.8125rem] font-semibold text-muted-foreground">
-            {context}
+      <h3
+        data-contribution-title
+        className="font-sans text-base leading-tight font-extrabold tracking-[-0.02em] text-pretty break-words"
+      >
+        {material.title}
+      </h3>
+      {showSubject ? (
+        material.subject?.code ? (
+          <Link
+            data-contribution-meta
+            className="inline-flex min-h-11 items-center text-sm font-bold text-link hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+            href={`/materias/${encodeURIComponent(material.subject.code)}`}
+          >
+            {material.subject.name}
+          </Link>
+        ) : (
+          <p data-contribution-meta className="text-sm font-bold text-link">
+            {material.subject?.name}
           </p>
-        ) : null}
-      </div>
-      <div className="mt-auto flex items-center justify-between gap-2">
+        )
+      ) : null}
+      {context || showSubject ? (
+        <p className="font-sans text-sm font-semibold text-muted-foreground">{context}</p>
+      ) : null}
+      <div
+        data-contribution-action
+        className="mt-auto flex min-h-11 items-center justify-between gap-2 self-end"
+      >
         {typeof material.helpfulCount === 'number' ? (
-          <span className="inline-flex items-center gap-1.5 font-sans text-[0.8125rem] font-bold text-foreground">
-            <Heart aria-hidden="true" className="size-4 text-destructive" strokeWidth={2.2} />
+          <span className="inline-flex items-center gap-1.5 font-sans text-sm font-bold text-foreground">
+            <Heart aria-hidden="true" className="size-4 text-destructive-ink" strokeWidth={2.2} />
             <span>{numberFormatter.format(material.helpfulCount)}</span>
             <span className="font-semibold text-muted-foreground">Me sirvió</span>
           </span>
         ) : (
           <span />
         )}
-        <Link
-          aria-label={`Ver ${material.title}`}
-          className={cardActionClassName}
-          href={`/materiales/${encodeURIComponent(material.id)}`}
-        >
-          Ver
-          <ArrowRight aria-hidden="true" className="size-3.5" strokeWidth={2.2} />
-        </Link>
+        {onPreview ? (
+          <button
+            aria-label={`Ver ${material.title}`}
+            className={cn(cardActionClassName, 'min-h-11 text-sm')}
+            type="button"
+            onClick={onPreview}
+          >
+            {action}
+          </button>
+        ) : (
+          <Link
+            aria-label={`Ver ${material.title}`}
+            className={cn(cardActionClassName, 'min-h-11 text-sm')}
+            href={`/materiales/${encodeURIComponent(material.id)}`}
+          >
+            {action}
+          </Link>
+        )}
       </div>
     </article>
   );

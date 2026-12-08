@@ -132,81 +132,93 @@
   background: var(--profile-surface);
 }
 
-/* Cover, identity and counters are distinct regions of the profile card. */
+/* Cover remains independent of the portrait and personal credential. */
 .credential {
   overflow: hidden;
   border: 1.5px solid var(--foreground);
   border-radius: 16px;
 }
 .credentialBanner {
-  height: 144px;
+  height: 132px;
   overflow: hidden;
   background: var(--muted);
   border-bottom: 1px solid var(--foreground);
 }
 .credentialBody {
   display: grid;
-  gap: 16px;
-  padding: 0 24px 24px;
+  grid-template-columns: 144px minmax(0, 1fr) auto;
+  gap: 16px 24px;
+  padding: 24px;
 }
-.credentialHeading {
-  display: grid;
-  grid-template-columns: 88px minmax(0, 1fr) auto;
-  gap: 20px;
-  align-items: start;
+.credentialPortrait {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 .credentialAvatar {
-  width: 88px;
-  height: 88px;
-  margin-top: -16px;
+  width: 120px;
+  height: 120px;
   object-fit: cover;
   border: 1.5px solid var(--foreground);
   background: var(--profile-surface);
 }
+.credentialIdentity {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+.credentialPersonal {
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+}
 .credentialActions {
+  grid-column: 3;
+  grid-row: 1 / span 2;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
+  align-content: start;
   gap: 12px;
-  padding-top: 20px;
 }
-.credentialSummary {
-  margin-top: 4px;
-  border-top: 1px solid var(--border);
-  padding-top: 20px;
+.credentialEyebrow {
+  color: var(--link);
 }
-.credentialStats {
-  display: flex;
-  gap: 16px;
+.theme-faro .credentialEyebrow {
+  color: var(--dp-surface);
 }
-.credentialStats > div {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  text-align: center;
+@media (max-width: 1000px) {
+  .credentialBody {
+    grid-template-columns: 144px minmax(0, 1fr);
+  }
+  .credentialActions {
+    grid-column: 2;
+    grid-row: 3;
+    justify-content: flex-start;
+  }
 }
 @media (max-width: 639px) {
   .credentialBanner {
-    height: 96px;
+    height: 80px;
   }
   .credentialBody {
-    padding: 0 16px 20px;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 16px;
+    padding: 20px 16px;
   }
-  .credentialHeading {
-    grid-template-columns: 64px minmax(0, 1fr);
-    gap: 12px;
+  .credentialPortrait {
+    grid-row: 1;
   }
   .credentialAvatar {
-    width: 64px;
-    height: 64px;
-    margin-top: -12px;
+    width: 80px;
+    height: 80px;
+  }
+  .credentialPersonal {
+    grid-column: 1 / -1;
   }
   .credentialActions {
     grid-column: 1 / -1;
-    padding-top: 0;
-    justify-content: flex-end;
   }
 }
