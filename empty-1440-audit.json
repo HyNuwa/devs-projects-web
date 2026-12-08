@@ -5,7 +5,7 @@
     "measured": 0,
     "native": 0,
     "overImage": 0,
-    "textOnly": 2
+    "textOnly": 3
   },
   "hard": [],
   "lineLength": {
@@ -32,11 +32,7 @@
   "offScale": [],
   "overImage": 0,
   "overflowing": [],
-  "primaryActions": [
-    "Subir material",
-    "Mochila",
-    "Explorar materias"
-  ],
+  "primaryActions": [],
   "scrollX": false,
   "smallTargets": [],
   "smallText": [
@@ -62,9 +58,9 @@
       }
     ],
     "scale": "multiples of 4",
-    "total": 170
+    "total": 180
   },
-  "texts": 48,
+  "texts": 50,
   "touch": false,
   "unbalanced": [],
   "url": "http://localhost:3210/mi-espacio/mochila",

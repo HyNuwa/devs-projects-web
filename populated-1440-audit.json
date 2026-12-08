@@ -2,10 +2,10 @@
   "borderline": [],
   "controlContrast": {
     "low": [],
-    "measured": 0,
+    "measured": 2,
     "native": 0,
     "overImage": 0,
-    "textOnly": 2
+    "textOnly": 4
   },
   "hard": [],
   "lineLength": {
@@ -38,10 +38,7 @@
   "offScale": [],
   "overImage": 0,
   "overflowing": [],
-  "primaryActions": [
-    "Subir material",
-    "Mochila"
-  ],
+  "primaryActions": [],
   "scrollX": false,
   "smallTargets": [],
   "smallText": [
@@ -51,14 +48,10 @@
     }
   ],
   "spacingScale": {
-    "distinct": 13,
+    "distinct": 12,
     "off": [
       {
-        "uses": 14,
-        "value": 6
-      },
-      {
-        "uses": 8,
+        "uses": 6,
         "value": 10
       },
       {
@@ -66,14 +59,14 @@
         "value": 3
       },
       {
-        "uses": 4,
-        "value": 14
+        "uses": 2,
+        "value": 6
       }
     ],
     "scale": "multiples of 4",
-    "total": 207
+    "total": 200
   },
-  "texts": 63,
+  "texts": 66,
   "touch": false,
   "unbalanced": [],
   "url": "http://localhost:3210/mi-espacio/mochila",

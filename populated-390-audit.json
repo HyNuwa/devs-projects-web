@@ -2,10 +2,10 @@
   "borderline": [],
   "controlContrast": {
     "low": [],
-    "measured": 1,
+    "measured": 3,
     "native": 0,
     "overImage": 0,
-    "textOnly": 1
+    "textOnly": 3
   },
   "hard": [],
   "lineLength": {
@@ -33,8 +33,6 @@
     "Elegí",
     "Buscar",
     "Max, abrir menú de cuenta",
-    "Matemática Discreta",
-    "Ver",
     "DevsProject",
     "Inicio",
     "Materias",
@@ -85,19 +83,15 @@
     }
   ],
   "spacingScale": {
-    "distinct": 14,
+    "distinct": 13,
     "off": [
       {
-        "uses": 14,
-        "value": 6
-      },
-      {
-        "uses": 6,
+        "uses": 4,
         "value": 10
       },
       {
-        "uses": 4,
-        "value": 14
+        "uses": 2,
+        "value": 6
       },
       {
         "uses": 1,
@@ -109,9 +103,9 @@
       }
     ],
     "scale": "multiples of 4",
-    "total": 208
+    "total": 198
   },
-  "texts": 60,
+  "texts": 63,
   "touch": true,
   "unbalanced": [],
   "url": "http://localhost:3210/mi-espacio/mochila",

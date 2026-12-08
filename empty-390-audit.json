@@ -5,15 +5,21 @@
     "measured": 1,
     "native": 0,
     "overImage": 0,
-    "textOnly": 1
+    "textOnly": 2
   },
   "hard": [],
   "lineLength": {
-    "blocks": 0,
+    "blocks": 1,
     "long": [],
     "max": 80,
     "min": 45,
-    "short": []
+    "short": [
+      {
+        "chars": 29,
+        "lines": 3,
+        "text": "0 materiales guardados. Guardá l"
+      }
+    ]
   },
   "lowContrast": [],
   "minText": 14,
@@ -98,9 +104,9 @@
       }
     ],
     "scale": "multiples of 4",
-    "total": 171
+    "total": 178
   },
-  "texts": 45,
+  "texts": 47,
   "touch": true,
   "unbalanced": [],
   "url": "http://localhost:3210/mi-espacio/mochila",
