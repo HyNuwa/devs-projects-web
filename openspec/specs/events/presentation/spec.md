@@ -48,3 +48,10 @@ The event form SHALL use rounded white option cards, owned cat tips and enhanced
 #### Scenario: Native picker enhancement unavailable
 - **WHEN** the browser cannot open a native picker programmatically
 - **THEN** the labeled date/time input remains focusable and editable, and all existing validation remains applicable
+
+### Requirement: Faculty selection matches event fields
+The event faculty selector SHALL use the source-owned field/select presentation: white surface, navy border, rounded corners, a custom chevron and visible focus. It SHALL preserve its accessible label, validation messages, selected value, keyboard behavior, and faculty-loading retry path, with a minimum 44px touch target.
+
+#### Scenario: Choose a faculty
+- **WHEN** an author chooses a faculty while creating or editing an event
+- **THEN** the styled selector updates the same form value and preserves validation and submission behavior
