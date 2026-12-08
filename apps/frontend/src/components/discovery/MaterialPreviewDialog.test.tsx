@@ -130,6 +130,29 @@ function DialogFixture({ onRequestClose = vi.fn() }: { onRequestClose?: () => vo
 }
 
 describe('MaterialPreviewDialog', () => {
+  it.each(['', '   '])(
+    'omits blank subject context (%j) while metadata loads or fails',
+    async (subjectName) => {
+      vi.mocked(getPublicMaterial).mockRejectedValue(new Error('Metadata unavailable'));
+      render(
+        <MaterialPreviewDialog
+          file={{ ...file, academicYear: null }}
+          focusTargetId="material-file-material-2"
+          onRequestClose={vi.fn()}
+          open
+          subjectName={subjectName}
+        />,
+      );
+      expect(document.getElementById('material-preview-description')).toHaveTextContent(
+        /^PDF · Ciclo no informado$/,
+      );
+      await screen.findByRole('heading', { name: 'Vista previa no disponible' });
+      expect(document.getElementById('material-preview-description')).toHaveTextContent(
+        /^PDF · Ciclo no informado$/,
+      );
+    },
+  );
+
   afterEach(() => {
     cleanup();
   });

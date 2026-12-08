@@ -16,6 +16,16 @@ beforeEach(() => {
 const bar = () => screen.getByRole('navigation', { name: 'Secciones' });
 
 describe('BottomBar', () => {
+  it('reserves wider columns for long labels and keeps every target at least 44px', () => {
+    render(<BottomBar />);
+    expect(within(bar()).getByRole('list')).toHaveClass('grid');
+    for (const link of within(bar()).getAllByRole('link')) {
+      expect(link).toHaveClass('min-h-11', 'min-w-11');
+    }
+    expect(within(bar()).getByRole('link', { name: 'Experiencias' })).toHaveClass('text-xs');
+    expect(within(bar()).getByRole('link', { name: 'Subir material' })).toHaveClass('-mt-[22px]');
+  });
+
   it('lists Inicio · Materias · Subir · Experiencias · Clasificados in order', () => {
     render(<BottomBar />);
 

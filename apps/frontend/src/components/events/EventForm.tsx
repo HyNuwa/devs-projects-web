@@ -14,7 +14,7 @@ import {
   FormSection as SharedFormSection,
 } from '@/components/experiences/forms/FormSection';
 import { RestrictionNotice } from '@/components/moderation/RestrictionNotice';
-import { Button, Input } from '@/components/ui/shadcn';
+import { Button, Input, Select } from '@/components/ui/shadcn';
 import { cn } from '@/components/ui/shadcn/utils';
 import { useAccountRestriction } from '@/hooks/useAccountRestriction';
 import { EVENT_TIME_ZONE, jujuyDateParts, jujuyInstant } from '@/lib/events-client';
@@ -288,9 +288,6 @@ const fechaLabel = new Intl.DateTimeFormat('es-AR', {
   minute: '2-digit',
   hourCycle: 'h23',
 });
-
-const selectClass =
-  'min-h-11 w-full rounded-[10px] border-[1.5px] border-foreground bg-card px-3 font-sans text-sm font-bold text-card-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring aria-[invalid=true]:border-destructive';
 
 const textareaClass =
   'min-h-32 w-full resize-y rounded-xl border-2 border-foreground bg-card px-4 pt-3.5 pb-8 font-sans text-[0.9rem] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring aria-[invalid=true]:border-destructive';
@@ -643,10 +640,9 @@ export function EventForm({
                     control={control}
                     name="facultyId"
                     render={({ field }) => (
-                      <select
+                      <Select
                         aria-describedby={describedBy('facultyId', Boolean(errors.facultyId))}
                         aria-invalid={Boolean(errors.facultyId)}
-                        className={selectClass}
                         id="facultyId"
                         name={field.name}
                         onBlur={field.onBlur}
@@ -660,7 +656,7 @@ export function EventForm({
                             {faculty.label}
                           </option>
                         ))}
-                      </select>
+                      </Select>
                     )}
                   />
                 )}

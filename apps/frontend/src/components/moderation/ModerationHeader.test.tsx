@@ -64,6 +64,34 @@ beforeEach(() => {
 });
 
 describe('ModerationHeader', () => {
+  it.each([
+    'casos',
+    'correcciones',
+    'usuarios',
+    'apelaciones',
+    'historial',
+    'organizadores',
+    'catalogo',
+  ] as const)(
+    'places the title and intro immediately after tabs, before filters and notices on %s',
+    async (active) => {
+      mocks.user = { id: 'admin-1', role: 'ADMIN' };
+      render(<ModerationHeader active={active} description="Panel introduction" />);
+      const nav = screen.getByRole('navigation', { name: 'Moderación' });
+      const heading = screen.getByRole('heading', { name: 'Moderación' });
+      expect(nav.nextElementSibling).toContainElement(heading);
+      expect(nav.nextElementSibling).toContainElement(screen.getByText('Panel introduction'));
+      const filter = screen.getByRole('combobox', { name: 'Facultad' });
+      const notice = await screen.findByText(/2 casos vencidos/);
+      expect(
+        heading.compareDocumentPosition(filter) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(
+        filter.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    },
+  );
+
   it('keeps all staff tabs in an independently scrollable mobile navigation', async () => {
     render(<ModerationHeader active="casos" description="Casos abiertos" />);
     expect(screen.getByRole('navigation', { name: 'Moderación' })).toHaveClass('overflow-x-auto');

@@ -157,6 +157,10 @@ export function ModerationHeader({
           {roleLabel}
         </span>
       </nav>
+      <div>
+        <PageTitle className="text-4xl sm:text-5xl" lead="Moderación" />
+        <p className="mt-3 max-w-[60ch] text-muted-foreground">{description}</p>
+      </div>
       {scope && !scope.all && scope.faculties.length === 0 ? (
         <p
           className="rounded-xl border-[1.5px] border-border bg-card px-4 py-3 text-sm font-semibold"
@@ -183,10 +187,6 @@ export function ModerationHeader({
           </Link>
         </div>
       ) : null}
-      <div>
-        <PageTitle className="text-4xl sm:text-5xl" lead="Moderación" />
-        <p className="mt-3 max-w-[60ch] text-muted-foreground">{description}</p>
-      </div>
     </header>
   );
 }

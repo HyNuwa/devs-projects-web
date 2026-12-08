@@ -25,6 +25,7 @@ export {
 } from './filter-sheet';
 export { Field, FieldDescription, FieldError, FieldLabel } from './field';
 export { Input, type InputProps } from './input';
+export { Select } from './select';
 export { Kaomoji, type KaomojiProps } from './kaomoji';
 export { ConnectionNotice, EmptyState, ErrorState, LoadingState } from './state';
 export { PageTitle, type PageTitleProps } from './page-title';
