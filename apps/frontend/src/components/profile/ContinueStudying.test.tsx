@@ -57,6 +57,10 @@ it('shows only three real cards, actual opened times and continuation actions', 
   render(<ContinueStudying />);
   expect(await screen.findByText('Material 1')).toBeInTheDocument();
   expect(screen.getByText('Material 3')).toBeInTheDocument();
+  expect(screen.getByRole('list', { name: 'Materiales recientes' })).toHaveAttribute(
+    'tabindex',
+    '0',
+  );
   expect(screen.queryByText('Material 4')).not.toBeInTheDocument();
   expect(screen.getAllByText('Abierto hace 2 h')).toHaveLength(3);
   expect(screen.getAllByRole('button', { name: /^Continuar Material/ })).toHaveLength(3);

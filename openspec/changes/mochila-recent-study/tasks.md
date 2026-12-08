@@ -45,3 +45,8 @@
 - Actual full-page and modal opens were each observed becoming the newest history row; Continuar reordered the real server list; Escape restored focus to the retained trigger; a real close-time read failure focused Retry, and retry restored the list without invented zeroes.
 - Immutable orphan assets: pr-assets/mochila-pr3 at 50754d9c514330e2b488da3fbf33817d8a6a42e7, 36 captures/concepts plus 34 audit JSONs. Only selected final/baseline states were uploaded; transient readiness captures were excluded.
 - Final Graphify update passed and verbose CodeGraph sync returned zero with an up-to-date index. CI/PR creation remains the last task.
+
+## Review and first CI correction
+
+- Coordinator: “On 390 the three Continuar estudiando cards stack as tall cards and push everything else far down; make them a horizontal scroll row (snap, next card peeking) or compact rows on mobile, as in concept/MovilMochila.dc.html.” Mobile now uses one keyboard-focusable, horizontal snap row with an 84% card track and the next card peeking; desktop remains three aligned cards. Geometry and refreshed 390 captures are checked live.
+- First CI run 48185227257 passed five jobs but concurrent Supertest activity failed with ECONNRESET, leaving in-flight writes for the next test. This suite previously let each request own an ephemeral listener; it now listens once on an unused loopback port for the whole suite and closes through app.close(). The 23-way HTTP concurrency and physical-retention assertions remain unchanged. No production relaxation or retry was added.

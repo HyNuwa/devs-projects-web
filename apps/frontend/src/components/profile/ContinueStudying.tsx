@@ -51,9 +51,16 @@ export function ContinueStudying() {
       <ReadState read={read} name="Continuar estudiando">
         {(entries) =>
           entries.length ? (
-            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <ul
+              aria-label="Materiales recientes"
+              tabIndex={0}
+              className="grid auto-cols-[84%] grid-flow-col grid-rows-[repeat(5,auto)] snap-x snap-mandatory gap-4 overflow-x-auto rounded-xl p-1 pb-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring sm:auto-cols-auto sm:grid-flow-row sm:grid-cols-3 sm:overflow-visible"
+            >
               {entries.slice(0, 3).map((entry) => (
-                <li key={entry.material.id} className="row-span-5 grid grid-rows-subgrid">
+                <li
+                  key={entry.material.id}
+                  className="row-span-5 grid snap-start grid-rows-subgrid"
+                >
                   <MaterialCard
                     material={entry.material}
                     showSubject

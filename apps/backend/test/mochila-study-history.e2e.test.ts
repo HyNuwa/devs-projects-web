@@ -33,6 +33,9 @@ describe('private bounded study history (PostgreSQL)', () => {
 
   beforeAll(async () => {
     ({ app, prisma } = await createE2eApp());
+    // Keep one ephemeral listener alive for the entire concurrent HTTP batch.
+    // Supertest otherwise closes its temporary listener after the first reply.
+    await app.listen(0, '127.0.0.1');
     owner = await createUser(prisma);
     other = await createUser(prisma);
     ({ id: subjectId } = await createSubject(prisma));

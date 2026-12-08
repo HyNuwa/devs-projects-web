@@ -55,6 +55,12 @@ Mochila SHALL show “Continuar estudiando” with up to three real material car
 - **WHEN** the owner selects Continuar on a recent material
 - **THEN** the existing material preview opens and closing it refreshes the private history order while returning focus to a continuation action or its retry control
 
+#### Scenario: Mobile continuation row
+
+- **WHEN** the owner views three recent materials at 390px
+- **THEN** the cards occupy one horizontal snap row with the next card partially visible, rather than three vertically stacked cards
+- **AND** the scroll row is keyboard-focusable, has an accessible name and does not overflow the page
+
 #### Scenario: Empty or failed history
 
 - **WHEN** there are no available recent materials
