@@ -18,6 +18,7 @@ import { useModerationFaculty } from './useModerationFaculty';
 
 import { ModerationHeader } from './ModerationHeader';
 import { TopicsLine } from './TopicsLine';
+import { ModerationAvatar, moderationTextarea } from './presentation';
 
 const MODERATOR_ROLES = new Set(['MODERATOR', 'ADMIN', 'SUPERADMIN']);
 const ANSWER_MAX = 1000;
@@ -121,7 +122,10 @@ export function AppealsPanel() {
       ) : null}
 
       {list.status === 'ready' ? (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+        <div
+          data-testid="appeals-layout"
+          className="grid items-start gap-6 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]"
+        >
           <section aria-labelledby="appeals-heading" className="grid content-start gap-3">
             <h2 className="text-xl font-extrabold" id="appeals-heading">
               Apelaciones · {appeals.length}
@@ -135,7 +139,7 @@ export function AppealsPanel() {
                     <button
                       aria-current={selectedId === appeal.id ? 'true' : undefined}
                       className={cn(
-                        'grid w-full gap-1 rounded-xl border-[1.5px] p-3 text-left text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring',
+                        'flex min-h-11 w-full items-start gap-3 rounded-xl border-[1.5px] p-3 text-left text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring',
                         selectedId === appeal.id
                           ? 'border-primary bg-secondary'
                           : 'border-border bg-card hover:bg-muted',
@@ -149,19 +153,24 @@ export function AppealsPanel() {
                       }}
                       type="button"
                     >
-                      <span className="font-extrabold">{title(appeal)}</span>
-                      <span className="text-muted-foreground">
-                        {appeal.kind === 'RETIRO' ? 'Retiro' : 'Sanción'} · decidió @
-                        {appeal.decidedBy.username ?? 'desconocido'}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        Apelada {ago(appeal.createdAt)}
-                      </span>
-                      {appeal.canAnswer ? null : (
-                        <span className="text-xs font-bold text-muted-foreground">
-                          La resuelve un admin
+                      {!appeal.appellant.hidden && appeal.appellant.username ? (
+                        <ModerationAvatar username={appeal.appellant.username} />
+                      ) : null}
+                      <span className="grid min-w-0 gap-1">
+                        <span className="font-extrabold">{title(appeal)}</span>
+                        <span className="text-muted-foreground">
+                          {appeal.kind === 'RETIRO' ? 'Retiro' : 'Sanción'} · decidió @
+                          {appeal.decidedBy.username ?? 'desconocido'}
                         </span>
-                      )}
+                        <span className="text-xs text-muted-foreground">
+                          Apelada {ago(appeal.createdAt)}
+                        </span>
+                        {appeal.canAnswer ? null : (
+                          <span className="text-xs font-bold text-muted-foreground">
+                            La resuelve un admin
+                          </span>
+                        )}
+                      </span>
                     </button>
                   </li>
                 ))}
@@ -238,34 +247,39 @@ function AppealView({ appeal, onAnswered }: { appeal: AppealDetail; onAnswered: 
         </p>
       </header>
 
-      <section className="grid gap-1 rounded-xl bg-muted p-4 text-sm">
-        <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-muted-foreground">
-          Decisión apelada
-        </h3>
-        <p className="font-bold">
-          {retiro
-            ? `Retirado el ${formatDate(appeal.decision.decidedAt)}`
-            : `${appeal.decision.kind === 'SANCTION' && appeal.decision.type ? SANCTION_LABEL[appeal.decision.type] : 'Sanción'} desde el ${formatDate(appeal.decision.decidedAt)}`}
-          {appeal.decision.kind === 'SANCTION' && appeal.decision.anonymousCase
-            ? ' · por un caso sobre una publicación anónima'
-            : ''}
-        </p>
-        <p>«{appeal.decision.reason ?? 'Sin razón registrada'}»</p>
-        <p className="text-muted-foreground">
-          Decidió @{appeal.decidedBy.username ?? 'desconocido'}
-        </p>
-      </section>
-
-      {appeal.explanation === undefined ? null : (
-        <section className="grid gap-1 text-sm">
+      <div
+        className={cn(
+          'grid items-start gap-4',
+          appeal.explanation !== undefined && 'sm:grid-cols-2',
+        )}
+      >
+        <section className="grid gap-1 rounded-xl bg-background p-4 text-sm">
           <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-muted-foreground">
-            Lo que dice quien apela
+            Decisión apelada
           </h3>
-          <blockquote className="rounded-xl border-[1.5px] border-line p-4 leading-relaxed">
-            «{appeal.explanation}»
-          </blockquote>
+          <p className="font-bold">
+            {retiro
+              ? `Retirado el ${formatDate(appeal.decision.decidedAt)}`
+              : `${appeal.decision.kind === 'SANCTION' && appeal.decision.type ? SANCTION_LABEL[appeal.decision.type] : 'Sanción'} desde el ${formatDate(appeal.decision.decidedAt)}`}
+            {appeal.decision.kind === 'SANCTION' && appeal.decision.anonymousCase
+              ? ' · por un caso sobre una publicación anónima'
+              : ''}
+          </p>
+          <p>«{appeal.decision.reason ?? 'Sin razón registrada'}»</p>
+          <p className="text-muted-foreground">
+            Decidió @{appeal.decidedBy.username ?? 'desconocido'}
+          </p>
         </section>
-      )}
+
+        {appeal.explanation === undefined ? null : (
+          <section className="grid gap-1 rounded-xl border-[1.5px] border-foreground bg-secondary p-4 text-sm">
+            <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-muted-foreground">
+              Lo que dice quien apela
+            </h3>
+            <blockquote className="leading-relaxed">«{appeal.explanation}»</blockquote>
+          </section>
+        )}
+      </div>
 
       {appeal.content ? (
         <section className="grid gap-2 text-sm">
@@ -279,7 +293,7 @@ function AppealView({ appeal, onAnswered }: { appeal: AppealDetail; onAnswered: 
           ) : null}
           <TopicsLine topics={appeal.content.topics} />
           <Link
-            className="font-bold text-link underline underline-offset-4"
+            className="inline-flex min-h-11 items-center font-bold text-link underline underline-offset-4"
             href={`/admin?caso=${encodeURIComponent(appeal.content.caseId)}`}
           >
             Abrir el caso
@@ -300,7 +314,7 @@ function AppealView({ appeal, onAnswered }: { appeal: AppealDetail; onAnswered: 
             <span className="text-sm font-bold">Tu respuesta</span>
             <textarea
               aria-invalid={Boolean(error)}
-              className="min-h-24 rounded-lg border-[1.5px] border-input bg-background p-3 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+              className={moderationTextarea}
               id={answerId}
               maxLength={ANSWER_MAX}
               onChange={(event) => setAnswer(event.target.value)}

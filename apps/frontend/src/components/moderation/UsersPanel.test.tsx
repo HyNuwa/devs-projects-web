@@ -115,6 +115,12 @@ async function openFile() {
 }
 
 describe('UsersPanel', () => {
+  it('uses username avatars, blue active filters and white shared-style fields', async () => {
+    await openFile();
+    expect(screen.getAllByTestId('moderation-avatar')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'Con sugerencias' })).toHaveClass('bg-primary');
+    expect(screen.getByLabelText('Razón de la sanción')).toHaveClass('bg-card');
+  });
   it('turns away accounts that are not moderators', () => {
     mocks.user = { id: 'user-9', role: 'USER' };
     render(<UsersPanel />);

@@ -4,7 +4,7 @@ import { Search } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useId, useState } from 'react';
 
-import { Button, EmptyState, ErrorState, LoadingState } from '@/components/ui/shadcn';
+import { Button, EmptyState, ErrorState, Input, LoadingState } from '@/components/ui/shadcn';
 import { cn } from '@/components/ui/shadcn/utils';
 import { getApiError } from '@/lib/apiHelpers';
 import {
@@ -33,6 +33,7 @@ import { useAuthStore } from '@/stores/authStore';
 
 import { FacultyChecklist } from './FacultyChecklist';
 import { ModerationHeader } from './ModerationHeader';
+import { ModerationAvatar, moderationTextarea } from './presentation';
 
 const MODERATOR_ROLES = new Set(['MODERATOR', 'ADMIN', 'SUPERADMIN']);
 const REASON_MAX = 1000;
@@ -182,7 +183,7 @@ export function UsersPanel() {
         description="Cuentas con sanciones, sugerencias o revisión previa. El sistema sugiere el paso; la decisión es tuya."
       />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
         <div className="grid content-start gap-4">
           <label className="relative block">
             <span className="sr-only">Buscar por usuario</span>
@@ -190,9 +191,9 @@ export function UsersPanel() {
               aria-hidden="true"
               className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
             />
-            <input
+            <Input
               aria-label="Buscar por usuario"
-              className="min-h-11 w-full rounded-lg border-[1.5px] border-input bg-card pl-9 pr-3 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+              className="pl-10"
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Buscar por usuario"
               type="search"
@@ -206,7 +207,7 @@ export function UsersPanel() {
                 className={cn(
                   'min-h-11 rounded-full border-[1.5px] px-4 text-sm font-bold outline-none focus-visible:ring-[3px] focus-visible:ring-ring',
                   filter === id && !query.trim()
-                    ? 'border-foreground bg-foreground text-background'
+                    ? 'border-primary bg-primary text-primary-foreground'
                     : 'border-border bg-card hover:bg-muted',
                 )}
                 key={id}
@@ -260,7 +261,7 @@ export function UsersPanel() {
                       <button
                         aria-current={selectedId === entry.id ? 'true' : undefined}
                         className={cn(
-                          'grid w-full gap-1 rounded-xl border-[1.5px] p-3 text-left text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring',
+                          'flex w-full items-start gap-3 rounded-xl border-[1.5px] p-3 text-left text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring',
                           selectedId === entry.id
                             ? 'border-primary bg-secondary'
                             : 'border-border bg-card hover:bg-muted',
@@ -268,29 +269,32 @@ export function UsersPanel() {
                         onClick={() => select(entry.id)}
                         type="button"
                       >
-                        <span className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-extrabold">@{entry.username}</span>
-                          <span className="flex gap-1">
-                            {entry.eligible ? (
-                              <span className="rounded-sm bg-secondary px-2 py-0.5 text-xs font-bold text-link">
-                                Elegible
+                        <ModerationAvatar username={entry.username} />
+                        <span className="grid min-w-0 flex-1 gap-1">
+                          <span className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-extrabold">@{entry.username}</span>
+                            <span className="flex gap-1">
+                              {entry.eligible ? (
+                                <span className="rounded-sm bg-secondary px-2 py-0.5 text-xs font-bold text-link">
+                                  Elegible
+                                </span>
+                              ) : null}
+                              <span className="rounded-sm bg-muted px-2 py-0.5 text-xs font-bold">
+                                {statusLabel(entry.status)}
                               </span>
-                            ) : null}
-                            <span className="rounded-sm bg-muted px-2 py-0.5 text-xs font-bold">
-                              {statusLabel(entry.status)}
                             </span>
                           </span>
-                        </span>
-                        <span className="text-muted-foreground">
-                          {[entry.career, accountAge(entry.accountAgeDays)]
-                            .filter(Boolean)
-                            .join(' · ')}
-                        </span>
-                        {entry.suggestedStep !== 'NONE' ? (
-                          <span className="font-semibold text-destructive-ink">
-                            Sugerido: {STEP_LABEL[entry.suggestedStep]}
+                          <span className="text-muted-foreground">
+                            {[entry.career, accountAge(entry.accountAgeDays)]
+                              .filter(Boolean)
+                              .join(' · ')}
                           </span>
-                        ) : null}
+                          {entry.suggestedStep !== 'NONE' ? (
+                            <span className="font-semibold text-destructive-ink">
+                              Sugerido: {STEP_LABEL[entry.suggestedStep]}
+                            </span>
+                          ) : null}
+                        </span>
                       </button>
                     </li>
                   ))}
@@ -407,22 +411,25 @@ function UserFileView({ file, onChanged }: { file: UserFile; onChanged: () => vo
 
   return (
     <article className="grid gap-5 rounded-2xl border-[1.5px] border-border bg-card p-5">
-      <header className="grid gap-1">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-2xl font-extrabold">@{file.username}</h2>
-          <span className="rounded-sm bg-muted px-2 py-0.5 text-xs font-bold">
-            {statusLabel(file.status)}
-          </span>
+      <header className="flex items-start gap-3">
+        <ModerationAvatar username={file.username} className="size-14 text-lg" />
+        <div className="grid min-w-0 flex-1 gap-1">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-2xl font-extrabold">@{file.username}</h2>
+            <span className="rounded-sm bg-muted px-2 py-0.5 text-xs font-bold">
+              {statusLabel(file.status)}
+            </span>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            {[
+              file.career,
+              accountAge(file.accountAgeDays),
+              `${file.emailMasked} ${file.emailVerified ? 'verificado' : 'sin verificar'}`,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
         </div>
-        <p className="text-sm text-muted-foreground">
-          {[
-            file.career,
-            accountAge(file.accountAgeDays),
-            `${file.emailMasked} ${file.emailVerified ? 'verificado' : 'sin verificar'}`,
-          ]
-            .filter(Boolean)
-            .join(' · ')}
-        </p>
       </header>
 
       <dl className="grid gap-3 sm:grid-cols-3">
@@ -570,7 +577,7 @@ function UserFileView({ file, onChanged }: { file: UserFile; onChanged: () => vo
             <textarea
               aria-describedby={error ? `${reasonId}-error` : undefined}
               aria-invalid={Boolean(error)}
-              className="min-h-24 rounded-lg border-[1.5px] border-input bg-background p-3 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+              className={moderationTextarea}
               id={reasonId}
               maxLength={REASON_MAX}
               onChange={(event) => setReason(event.target.value)}
@@ -736,7 +743,7 @@ function ProposalDecision({
       <label className="grid gap-1" htmlFor={reasonId}>
         <span className="text-sm font-bold">Razón de la decisión</span>
         <textarea
-          className="min-h-20 rounded-lg border-[1.5px] border-input bg-background p-3 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+          className={moderationTextarea}
           id={reasonId}
           maxLength={REASON_MAX}
           onChange={(event) => setReason(event.target.value)}

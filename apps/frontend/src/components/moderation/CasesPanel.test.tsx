@@ -162,6 +162,34 @@ beforeEach(() => {
 });
 
 describe('CasesPanel', () => {
+  it('presents only returned review metadata in data tiles and keeps author hidden', async () => {
+    mocks.queue.mockResolvedValue({ hidden: [queue.hidden[1]], priorReview: [], reported: [] });
+    mocks.detail.mockResolvedValue(
+      detail({
+        caseId: 'case-review',
+        target: {
+          type: 'COURSE_REVIEW',
+          id: 'rev-1',
+          status: 'HIDDEN',
+          label: 'Reseña de cursada',
+          subject,
+          isAnonymous: true,
+          comment: 'La cursada fue desordenada.',
+          academicYear: 2025,
+          recommendation: 2,
+        },
+        author: { hidden: true },
+      }),
+    );
+    render(<CasesPanel />);
+    const tiles = await screen.findByRole('definition', { name: 'Ciclo' });
+    expect(tiles).toHaveTextContent('2025');
+    expect(screen.getByRole('definition', { name: 'Recomendación' })).toHaveTextContent('2 de 5');
+    expect(screen.getByText('Autor oculto')).toBeInTheDocument();
+    expect(mocks.reveal).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Retirar' })).toHaveClass('bg-danger');
+    expect(screen.getByText('ocultos preventivamente').closest('div')).toHaveClass('border-danger');
+  });
   it('turns away accounts that are not moderators', () => {
     mocks.user = { id: 'user-1', role: 'USER' };
     render(<CasesPanel />);

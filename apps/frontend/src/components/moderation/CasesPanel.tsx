@@ -18,7 +18,7 @@ import {
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { Button, EmptyState, ErrorState, LoadingState } from '@/components/ui/shadcn';
+import { Button, Chip, EmptyState, ErrorState, LoadingState } from '@/components/ui/shadcn';
 import { cn } from '@/components/ui/shadcn/utils';
 import { getApiError } from '@/lib/apiHelpers';
 import { intents, noticePhoto } from '@/lib/classifieds-client';
@@ -41,6 +41,7 @@ import { useModerationFaculty } from './useModerationFaculty';
 import { EventCasePreview } from './EventCasePreview';
 import { ModerationHeader } from './ModerationHeader';
 import { TopicsLine } from './TopicsLine';
+import { moderationTextarea } from './presentation';
 
 const MODERATOR_ROLES = new Set(['MODERATOR', 'ADMIN', 'SUPERADMIN']);
 const HIDDEN_TARGET_HOURS = 48;
@@ -59,6 +60,14 @@ const TYPE_ICON = {
   EXAM_EXPERIENCE: BookOpen,
   EVENT: CalendarDays,
   CLASSIFIED: Tag,
+} as const;
+
+const TYPE_TONE = {
+  MATERIAL: 'bg-pastel-pink text-destructive-ink',
+  COURSE_REVIEW: 'bg-pastel-blue text-link',
+  EXAM_EXPERIENCE: 'bg-pastel-lime text-success-ink',
+  EVENT: 'bg-pastel-orange text-orange-ink',
+  CLASSIFIED: 'bg-pastel-mint text-success-ink',
 } as const;
 
 function hoursSince(date: string) {
@@ -100,11 +109,7 @@ function StatusBadge({
 }
 
 function Badge({ children, tone }: { children: React.ReactNode; tone: string }) {
-  return (
-    <span className={cn('shrink-0 rounded-sm px-2 py-0.5 text-xs font-extrabold', tone)}>
-      {children}
-    </span>
-  );
+  return <Chip className={cn('shrink-0', tone)}>{children}</Chip>;
 }
 
 function QueueGroup({
@@ -150,7 +155,12 @@ function QueueGroup({
             onClick={() => onSelect(item.caseId)}
             type="button"
           >
-            <span className="grid size-10 shrink-0 place-items-center rounded-lg border-[1.5px] border-foreground bg-card">
+            <span
+              className={cn(
+                'grid size-11 shrink-0 place-items-center rounded-lg border-[1.5px] border-foreground',
+                TYPE_TONE[item.targetType],
+              )}
+            >
               <Icon aria-hidden="true" className="size-5" />
             </span>
             <span className="min-w-0 flex-1">
@@ -231,7 +241,7 @@ function AuthorPanel({
         Motivo para ver el autor
       </label>
       <textarea
-        className="min-h-20 rounded-md border-[1.5px] border-input bg-card p-2 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+        className={moderationTextarea}
         id={`reveal-${detail.caseId}`}
         maxLength={300}
         onChange={(event) => setReason(event.target.value)}
@@ -332,7 +342,7 @@ function TargetPreview({ detail }: { detail: CaseDetail }) {
           <PdfPreview caseId={detail.caseId} title={`Vista previa de ${detail.target.label}`} />
         ) : null}
         <a
-          className="text-sm font-bold text-link underline-offset-4 hover:underline"
+          className="inline-flex min-h-11 items-center text-sm font-bold text-link underline-offset-4 hover:underline"
           href={url}
           rel="noreferrer"
           target="_blank"
@@ -343,8 +353,38 @@ function TargetPreview({ detail }: { detail: CaseDetail }) {
     );
   }
   return (
-    <div className="grid gap-2">
-      <blockquote className="rounded-xl border-[1.5px] border-line bg-card p-4 text-sm leading-relaxed">
+    <div className="grid content-start gap-4 rounded-xl border-[1.5px] border-line bg-background p-4">
+      <dl className="grid grid-cols-2 gap-2 text-sm">
+        {(detail.target.academicYear ?? detail.target.year) ? (
+          <div className="rounded-md border border-line bg-card p-3">
+            <dt className="text-muted-foreground" id={`cycle-${detail.caseId}`}>
+              Ciclo
+            </dt>
+            <dd aria-labelledby={`cycle-${detail.caseId}`} className="font-extrabold">
+              {detail.target.academicYear ?? detail.target.year}
+            </dd>
+          </div>
+        ) : null}
+        <div className="rounded-md border border-line bg-card p-3">
+          <dt className="text-muted-foreground" id={`publication-${detail.caseId}`}>
+            Publicación
+          </dt>
+          <dd aria-labelledby={`publication-${detail.caseId}`} className="font-extrabold">
+            {detail.target.isAnonymous ? 'Anónima' : 'Firmada'}
+          </dd>
+        </div>
+        {detail.target.recommendation !== undefined ? (
+          <div className="rounded-md border border-line bg-card p-3">
+            <dt className="text-muted-foreground" id={`recommendation-${detail.caseId}`}>
+              Recomendación
+            </dt>
+            <dd aria-labelledby={`recommendation-${detail.caseId}`} className="font-extrabold">
+              {detail.target.recommendation} de 5
+            </dd>
+          </div>
+        ) : null}
+      </dl>
+      <blockquote className="text-sm leading-relaxed">
         {detail.target.comment ?? 'Sin comentario escrito.'}
       </blockquote>
       <TopicsLine topics={detail.target.topics} />
@@ -411,7 +451,7 @@ function DecisionBar({ detail, onDecided, reasonRef }: DecisionBarProps) {
       </label>
       <textarea
         aria-describedby={`decision-help-${detail.caseId}`}
-        className="min-h-24 rounded-md border-[1.5px] border-input bg-card p-3 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+        className={moderationTextarea}
         id={`decision-reason-${detail.caseId}`}
         maxLength={1000}
         onChange={(event) => setReason(event.target.value)}
@@ -515,10 +555,15 @@ function CaseDetailView({
     <article className="grid gap-5 rounded-2xl border-[1.5px] border-border bg-card p-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <span className="grid size-12 place-items-center rounded-xl border-[1.5px] border-foreground bg-card">
+          <span
+            className={cn(
+              'grid size-12 shrink-0 place-items-center rounded-xl border-[1.5px] border-foreground',
+              TYPE_TONE[target.type],
+            )}
+          >
             <Icon aria-hidden="true" className="size-6" />
           </span>
-          <div>
+          <div className="min-w-0">
             <h2 className="text-2xl font-extrabold tracking-[-0.03em]">
               {target.type === 'EVENT' ? target.title : target.label}
             </h2>
@@ -787,7 +832,10 @@ export function CasesPanel() {
             [counts.reported, 'reportados y visibles', 'objetivo: 7 días'],
           ].map(([count, label, hint]) => (
             <div
-              className="rounded-2xl border-[1.5px] border-border bg-card p-4"
+              className={cn(
+                'rounded-2xl border-[1.5px] bg-card p-4',
+                label === 'ocultos preventivamente' ? 'border-danger' : 'border-border',
+              )}
               key={String(label)}
             >
               <dt className="order-2 font-extrabold">{label}</dt>
@@ -804,7 +852,7 @@ export function CasesPanel() {
       ) : null}
 
       {queueState.status === 'ready' ? (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
           <div className="grid content-start gap-5">
             <h2 className="text-xl font-extrabold">Casos abiertos · {ordered.length}</h2>
             {ordered.length === 0 ? (
