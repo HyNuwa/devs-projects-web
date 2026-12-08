@@ -76,6 +76,17 @@ beforeEach(() => {
 });
 
 describe('AppealsPanel', () => {
+  it('keeps a desktop list/detail grid and a white answer field', async () => {
+    render(<AppealsPanel />);
+    const field = await screen.findByLabelText('Tu respuesta');
+    expect(field).toHaveClass('bg-card');
+    expect(screen.getByTestId('appeals-layout')).toHaveClass(
+      'lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]',
+    );
+    expect(screen.getByText('Decisión apelada').closest('section')?.parentElement).toHaveClass(
+      'sm:grid-cols-2',
+    );
+  });
   it('turns away accounts that are not moderators', () => {
     mocks.user = { id: 'user-1', role: 'USER' };
     render(<AppealsPanel />);

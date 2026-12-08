@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
-import { Button, EmptyState, ErrorState, LoadingState } from '@/components/ui/shadcn';
+import { Button, Chip, EmptyState, ErrorState, LoadingState } from '@/components/ui/shadcn';
 import { cn } from '@/components/ui/shadcn/utils';
 import { getApiError } from '@/lib/apiHelpers';
 import { getModerationHistory, type HistoryItem } from '@/lib/moderation-client';
@@ -13,6 +13,25 @@ import { useModerationFaculty } from './useModerationFaculty';
 import { ModerationHeader } from './ModerationHeader';
 
 const MODERATOR_ROLES = new Set(['MODERATOR', 'ADMIN', 'SUPERADMIN']);
+
+function actionTone(action: string) {
+  if (action === 'AUTHOR_REVEALED') return 'bg-secondary text-link';
+  if (['REMOVED', 'SUSPENDED', 'PRIOR_REVIEW_REJECTED', 'APPEAL_REJECTED'].includes(action))
+    return 'bg-pastel-pink text-danger';
+  if (['WARNED', 'MUTED', 'SUSPENSION_PROPOSED', 'AUTO_HIDDEN'].includes(action))
+    return 'bg-pastel-orange text-orange-ink';
+  if (
+    [
+      'KEPT_VISIBLE',
+      'RESTORED',
+      'SANCTION_LIFTED',
+      'APPEAL_ACCEPTED',
+      'PRIOR_REVIEW_APPROVED',
+    ].includes(action)
+  )
+    return 'bg-pastel-green text-success-ink';
+  return 'bg-pastel-blue text-foreground';
+}
 
 const ACTION_LABEL: Record<string, string> = {
   PRIOR_REVIEW_OPENED: 'Revisión previa abierta',
@@ -145,7 +164,10 @@ type HistoryState =
 export function HistoryPanel() {
   const user = useAuthStore((state) => state.user);
   const isModerator = Boolean(user && MODERATOR_ROLES.has(user.role));
+  const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPERADMIN';
   const [action, setAction] = useState('');
+  const [from, setFrom] = useState('');
+  const [period, setPeriod] = useState('');
   const [state, setState] = useState<HistoryState>({ status: 'loading' });
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const facultyId = useModerationFaculty();
@@ -155,6 +177,7 @@ export function HistoryPanel() {
     let active = true;
     getModerationHistory({
       ...(action ? { action } : {}),
+      ...(from ? { from } : {}),
       ...(facultyId ? { facultyId } : {}),
     })
       .then((page) => {
@@ -166,7 +189,7 @@ export function HistoryPanel() {
     return () => {
       active = false;
     };
-  }, [action, facultyId, isModerator]);
+  }, [action, from, facultyId, isModerator]);
 
   if (!isModerator) {
     return (
@@ -183,6 +206,7 @@ export function HistoryPanel() {
     try {
       const page = await getModerationHistory({
         ...(action ? { action } : {}),
+        ...(from ? { from } : {}),
         ...(facultyId ? { facultyId } : {}),
         cursor: state.nextCursor,
       });
@@ -205,7 +229,7 @@ export function HistoryPanel() {
         description="Todo lo que hizo moderación y el sistema: quién, qué, sobre qué, cuándo y por qué. Es de solo lectura."
       />
 
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="flex flex-wrap items-end gap-4 rounded-xl border-[1.5px] border-border bg-card p-4">
         <div className="grid gap-1">
           <label className="text-sm font-semibold" htmlFor="history-action">
             Acción
@@ -220,13 +244,47 @@ export function HistoryPanel() {
             value={action}
           >
             <option value="">Todas</option>
-            {Object.entries(ACTION_LABEL).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
+            {Object.entries(ACTION_LABEL)
+              .filter(([value]) => isAdmin || value !== 'AUTHOR_REVEALED')
+              .map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
           </select>
         </div>
+        <label className="grid gap-1 text-sm font-semibold" htmlFor="history-period">
+          Período
+          <select
+            id="history-period"
+            className="min-h-11 rounded-md border-[1.5px] border-input bg-card px-3 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+            value={period}
+            onChange={(event) => {
+              const days = event.target.value;
+              setPeriod(days);
+              setFrom(days ? new Date(Date.now() - Number(days) * 86_400_000).toISOString() : '');
+              setState({ status: 'loading' });
+            }}
+          >
+            <option value="">Todo el historial</option>
+            <option value="7">Últimos 7 días</option>
+            <option value="30">Últimos 30 días</option>
+          </select>
+        </label>
+        {isAdmin ? (
+          <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
+            <input
+              type="checkbox"
+              className="size-5 accent-primary"
+              checked={action === 'AUTHOR_REVEALED'}
+              onChange={(event) => {
+                setAction(event.target.checked ? 'AUTHOR_REVEALED' : '');
+                setState({ status: 'loading' });
+              }}
+            />
+            Solo usos de «Ver autor»
+          </label>
+        ) : null}
       </div>
 
       {state.status === 'loading' ? <LoadingState heading="Cargando historial" /> : null}
@@ -234,7 +292,12 @@ export function HistoryPanel() {
         <ErrorState description={state.message} heading="No pudimos cargar el historial" />
       ) : null}
       {state.status === 'ready' ? (
-        <div className="overflow-x-auto rounded-2xl border-[1.5px] border-border bg-card">
+        <div
+          aria-label="Desplazar historial de moderación"
+          role="region"
+          tabIndex={0}
+          className="min-w-0 overflow-x-auto rounded-2xl border-[1.5px] border-border bg-card outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+        >
           <table className="w-full min-w-[48rem] text-left text-sm">
             <caption className="sr-only">Historial de moderación</caption>
             <thead className="border-b-[1.5px] border-line text-xs uppercase tracking-[0.12em] text-muted-foreground">
@@ -269,7 +332,11 @@ export function HistoryPanel() {
                     {dateFormat.format(new Date(item.createdAt))}
                   </td>
                   <td className="p-3 font-semibold">{actorLabel(item.actor)}</td>
-                  <td className="p-3">{ACTION_LABEL[item.action] ?? item.action}</td>
+                  <td className="p-3">
+                    <Chip className={actionTone(item.action)}>
+                      {ACTION_LABEL[item.action] ?? 'Otra acción'}
+                    </Chip>
+                  </td>
                   <td className="p-3">
                     {item.target?.label && item.caseId ? (
                       <Link

@@ -64,6 +64,11 @@ beforeEach(() => {
 });
 
 describe('ModerationHeader', () => {
+  it('keeps all staff tabs in an independently scrollable mobile navigation', async () => {
+    render(<ModerationHeader active="casos" description="Casos abiertos" />);
+    expect(screen.getByRole('navigation', { name: 'Moderación' })).toHaveClass('overflow-x-auto');
+    expect(screen.getByRole('link', { name: /Correcciones/ })).toBeInTheDocument();
+  });
   it('offers the five tabs and marks the active one', async () => {
     render(<ModerationHeader active="usuarios" description="x" />);
 

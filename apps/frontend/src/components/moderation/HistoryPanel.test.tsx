@@ -59,6 +59,41 @@ beforeEach(() => {
 });
 
 describe('HistoryPanel', () => {
+  it('uses colored chips instead of plain action text', async () => {
+    render(<HistoryPanel />);
+    const table = await screen.findByRole('table', { name: 'Historial de moderación' });
+    expect(within(table).getByText('Retiro')).toHaveAttribute('data-slot', 'chip');
+    expect(within(table).getByText('Retiro')).toHaveClass('text-danger');
+  });
+
+  it('keeps server-side period filters when loading more history', async () => {
+    const user = userEvent.setup();
+    mocks.history.mockResolvedValue({ items, nextCursor: 'ev-1' });
+    render(<HistoryPanel />);
+    await screen.findByRole('table', { name: 'Historial de moderación' });
+    await user.selectOptions(screen.getByLabelText('Período'), '7');
+    await waitFor(() =>
+      expect(mocks.history).toHaveBeenLastCalledWith({ from: expect.any(String) }),
+    );
+    const filters = mocks.history.mock.calls.at(-1)?.[0];
+    await user.click(await screen.findByRole('button', { name: 'Cargar más' }));
+    await waitFor(() =>
+      expect(mocks.history).toHaveBeenLastCalledWith({ ...filters, cursor: 'ev-1' }),
+    );
+    expect(screen.queryByLabelText('Solo usos de «Ver autor»')).not.toBeInTheDocument();
+  });
+
+  it('allows admins to filter author revelations without exposing an actor search', async () => {
+    mocks.user = { id: 'admin-1', role: 'ADMIN' };
+    const user = userEvent.setup();
+    render(<HistoryPanel />);
+    await user.click(await screen.findByLabelText('Solo usos de «Ver autor»'));
+    await waitFor(() =>
+      expect(mocks.history).toHaveBeenLastCalledWith({ action: 'AUTHOR_REVEALED' }),
+    );
+    expect(screen.getByLabelText('Acción')).toHaveValue('AUTHOR_REVEALED');
+    expect(screen.queryByPlaceholderText('Buscar contenido o usuario')).not.toBeInTheDocument();
+  });
   it('turns away accounts that are not moderators', () => {
     mocks.user = { id: 'user-1', role: 'USER' };
     render(<HistoryPanel />);

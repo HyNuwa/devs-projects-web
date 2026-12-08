@@ -56,6 +56,10 @@ export type ContentCaseTarget = {
   subject: CaseSubject;
   isAnonymous: boolean;
   comment?: string | null;
+  /** Metadata already returned by the moderation detail endpoint. */
+  academicYear?: number | null;
+  recommendation?: number;
+  year?: number;
   /** The temas que tomaron of an experiencia de final. */
   topics?: string[];
   description?: string | null;

@@ -117,19 +117,19 @@ export function ModerationHeader({
       : 'Tu rol: moderación';
 
   return (
-    <header className="grid gap-6 font-sans">
+    <header className="grid min-w-0 gap-4 font-sans">
       <nav
         aria-label="Moderación"
-        className="flex flex-wrap items-center gap-2 rounded-2xl border-[1.5px] border-border bg-card px-3 py-2"
+        className="flex min-w-0 items-center gap-2 overflow-x-auto rounded-2xl border-[1.5px] border-border bg-card px-3 py-2"
       >
-        <span className="px-3 text-xs font-bold uppercase tracking-[0.15em] text-muted-foreground">
+        <span className="hidden shrink-0 px-3 text-xs font-bold uppercase tracking-[0.15em] text-muted-foreground sm:block">
           Moderación
         </span>
         {tabs.map(({ href, icon: Icon, id, label }) => (
           <Link
             aria-current={active === id ? 'page' : undefined}
             className={cn(
-              'inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-bold outline-none focus-visible:ring-[3px] focus-visible:ring-ring',
+              'inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-bold outline-none focus-visible:ring-[3px] focus-visible:ring-ring',
               active === id
                 ? 'bg-primary text-primary-foreground'
                 : 'text-foreground hover:bg-muted',
@@ -152,7 +152,7 @@ export function ModerationHeader({
             ) : null}
           </Link>
         ))}
-        <span className="ml-auto hidden items-center gap-2 px-3 text-sm font-semibold sm:flex">
+        <span className="ml-auto hidden shrink-0 items-center gap-2 px-3 text-sm font-semibold sm:flex">
           <ShieldCheck aria-hidden="true" className="size-4" />
           {roleLabel}
         </span>
@@ -169,19 +169,22 @@ export function ModerationHeader({
       {isAdmin ? <FacultyFilter value={facultyId} /> : null}
       {overdue > 0 ? (
         <div
-          className="flex flex-wrap items-center gap-3 rounded-xl border-[1.5px] border-destructive bg-destructive/10 px-4 py-3 text-sm font-semibold text-destructive-ink"
+          className="flex flex-wrap items-center gap-x-3 rounded-xl border-[1.5px] border-danger bg-pastel-pink px-4 text-sm font-semibold text-danger"
           role="status"
         >
           <AlarmClock aria-hidden="true" className="size-4" />
           {overdue === 1 ? '1 caso vencido' : `${overdue} casos vencidos`}: pasaron su plazo de
           respuesta.
-          <Link className="underline underline-offset-4" href="/admin">
+          <Link
+            className="inline-flex min-h-11 items-center underline underline-offset-4"
+            href="/admin"
+          >
             Ver vencidos
           </Link>
         </div>
       ) : null}
       <div>
-        <PageTitle className="text-5xl sm:text-6xl" lead="Moderación" />
+        <PageTitle className="text-4xl sm:text-5xl" lead="Moderación" />
         <p className="mt-3 max-w-[60ch] text-muted-foreground">{description}</p>
       </div>
     </header>
