@@ -225,39 +225,15 @@ export function PublicProfilePage({ username }: { username: string }) {
                 <b>Así ven tu perfil los demás.</b> Tus experiencias anónimas no aparecen acá.
               </span>
             </p>
-            <div className="flex flex-wrap gap-3">
-              <Link className={spaceControl} href="/mi-espacio/configuracion">
-                <Pencil aria-hidden="true" className="size-4" />
-                Editar perfil
-              </Link>
-              <button
-                className={spaceControl}
-                type="button"
-                onClick={() => {
-                  void navigator.clipboard
-                    .writeText(window.location.href)
-                    .then(() => setShareMessage('Enlace copiado.'))
-                    .catch(() =>
-                      setShareMessage(
-                        'No pudimos copiar el enlace. Podés copiar la dirección del navegador.',
-                      ),
-                    );
-                }}
-              >
-                <Share2 aria-hidden="true" className="size-4" />
-                Compartir
-              </button>
-            </div>
-            {shareMessage ? <p role="status">{shareMessage}</p> : null}
           </div>
         ) : null}
         <section
           aria-label="Credencial DevsProject"
           className={cn(styles.credential, styles.surface)}
         >
-          {customization.banner ? (
-            <div className={styles.credentialBanner}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- local banner art */}
+          <div className={styles.credentialBanner} data-profile-cover>
+            {customization.banner ? (
+              // eslint-disable-next-line @next/next/no-img-element -- existing local banner art
               <img
                 alt=""
                 className="size-full object-cover"
@@ -266,10 +242,10 @@ export function PublicProfilePage({ username }: { username: string }) {
                 src={bannerSrc(customization.banner)}
                 width={1500}
               />
-            </div>
-          ) : null}
+            ) : null}
+          </div>
           <div className={styles.credentialBody}>
-            <div className={styles.credentialPortrait}>
+            <div className={styles.credentialHeading}>
               {/* eslint-disable-next-line @next/next/no-img-element -- existing avatar source */}
               <img
                 alt={`Avatar de ${name}`}
@@ -280,67 +256,87 @@ export function PublicProfilePage({ username }: { username: string }) {
                   animated && styles.catAnimated,
                 )}
                 data-avatar
-                height={136}
+                height={88}
                 src={avatarSrc(profile)}
-                width={136}
+                width={88}
               />
-              {profile.level ? (
-                <span
-                  aria-hidden="true"
-                  className="mt-3 rounded-full border-[1.5px] border-foreground bg-lime px-3 py-1 text-sm font-extrabold text-foreground"
-                >
-                  Nv. {profile.level.number}
-                </span>
+              <div className="min-w-0 pt-4">
+                <h1 className="break-words text-2xl leading-tight font-extrabold tracking-[-0.04em] sm:text-3xl">
+                  {name}
+                  <span aria-hidden="true" className="text-orange">
+                    .
+                  </span>
+                </h1>
+                <p className={cn('mt-1 text-sm break-words', styles.muted)}>
+                  @{profile.username} · {memberSince(profile.memberSince)}
+                </p>
+                {profile.level ? (
+                  <p className="mt-2 inline-flex rounded-full border border-foreground bg-lime px-3 py-1 text-sm font-extrabold text-foreground">
+                    Nv. {profile.level.number} · {profile.level.name}
+                  </p>
+                ) : null}
+                {profile.title ? (
+                  <p className="mt-2 text-sm font-bold" data-title>
+                    {profile.title.name}
+                  </p>
+                ) : null}
+              </div>
+              {viewer?.username === username ? (
+                <div className={styles.credentialActions}>
+                  <Link className={spaceControl} href="/mi-espacio/configuracion">
+                    <Pencil aria-hidden="true" className="size-4" />
+                    Editar perfil
+                  </Link>
+                  <button
+                    className={spaceControl}
+                    type="button"
+                    onClick={() => {
+                      void navigator.clipboard
+                        .writeText(window.location.href)
+                        .then(() => setShareMessage('Enlace copiado.'))
+                        .catch(() =>
+                          setShareMessage(
+                            'No pudimos copiar el enlace. Podés copiar la dirección del navegador.',
+                          ),
+                        );
+                    }}
+                  >
+                    <Share2 aria-hidden="true" className="size-4" />
+                    Compartir
+                  </button>
+                </div>
               ) : null}
             </div>
-            <div className="min-w-0">
-              <p
-                className={cn(
-                  'mb-3 text-sm font-extrabold tracking-[0.12em]',
-                  styles.credentialEyebrow,
-                )}
-              >
-                CREDENCIAL DEVSPROJECT
+            {profile.bio ? (
+              <p className="max-w-prose text-base leading-relaxed">{profile.bio}</p>
+            ) : null}
+            {shareMessage ? (
+              <p className="text-sm" role="status">
+                {shareMessage}
               </p>
-              <h1 className="break-words text-3xl leading-none font-extrabold tracking-[-0.04em] sm:text-5xl">
-                {name}
-                <span aria-hidden="true" className="text-orange">
-                  .
-                </span>
-              </h1>
-              <p className={cn('mt-3 text-sm break-words font-semibold', styles.muted)}>
-                @{profile.username} · {memberSince(profile.memberSince)}
-              </p>
-              {profile.level ? (
-                <p className="mt-3 text-sm font-extrabold">
-                  Nv. {profile.level.number} · {profile.level.name}
-                </p>
-              ) : null}
-              {profile.title ? (
-                <p className="mt-2 text-sm font-bold" data-title>
-                  {profile.title.name}
-                </p>
-              ) : null}
-              {profile.bio ? (
-                <p className="mt-3 max-w-prose text-base leading-relaxed">{profile.bio}</p>
-              ) : null}
-            </div>
+            ) : null}
             {!contributions.failed && !contributions.loading ? (
-              <dl aria-label="Resumen de aportes cargados" className={styles.credentialStats}>
-                {(
-                  [
-                    ['Aportes cargados', contributions.items.length],
-                    ['Materiales cargados', materials.length],
-                    ['Experiencias cargadas', experiences.length],
-                    ['Materias en estos aportes', subjects.size],
-                  ] as const
-                ).map(([label, value]) => (
-                  <div key={label}>
-                    <dt className={cn('text-sm font-semibold', styles.muted)}>{label}</dt>
-                    <dd className="order-first text-3xl leading-none font-extrabold">{value}</dd>
-                  </div>
-                ))}
-              </dl>
+              <div className={styles.credentialSummary}>
+                <dl aria-label="Contadores públicos" className={styles.credentialStats}>
+                  {[
+                    ['Materiales', materials.length],
+                    ['Materias', subjects.size],
+                    ...(profile.level || profile.badges.length
+                      ? [['Insignias', profile.badges.length]]
+                      : []),
+                  ].map(([label, value]) => (
+                    <div key={label}>
+                      <dt className={cn('text-sm', styles.muted)}>{label}</dt>
+                      <dd className="order-first text-2xl leading-none font-extrabold tabular-nums">
+                        {value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className={cn('mt-3 text-center text-sm', styles.muted)}>
+                  Materiales y materias entre los aportes cargados.
+                </p>
+              </div>
             ) : (
               <p className={cn('text-sm', styles.muted)}>
                 {contributions.failed
@@ -356,7 +352,10 @@ export function PublicProfilePage({ username }: { username: string }) {
               <Section title="Aportes fijados" plain>
                 <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                   {profile.pinned.map((entry) => (
-                    <li key={`${entry.type}:${entry.id}`}>
+                    <li
+                      key={`${entry.type}:${entry.id}`}
+                      className="row-span-5 grid grid-rows-subgrid"
+                    >
                       <ContributionRow item={entry} onPreview={setPreview} />
                     </li>
                   ))}
@@ -419,7 +418,10 @@ export function PublicProfilePage({ username }: { username: string }) {
               ) : (
                 <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                   {visible.map((entry) => (
-                    <li key={`${entry.type}:${entry.id}`}>
+                    <li
+                      key={`${entry.type}:${entry.id}`}
+                      className="row-span-5 grid grid-rows-subgrid"
+                    >
                       <ContributionRow item={entry} onPreview={setPreview} />
                     </li>
                   ))}
@@ -578,7 +580,10 @@ function ContributionRow({
   const Icon = item.type === 'MATERIAL' ? material.icon : GraduationCap;
   const body = (
     <>
-      <span className="flex items-center justify-between gap-3">
+      <span
+        data-contribution-chip
+        className="flex min-h-8 items-start justify-between gap-3 self-start"
+      >
         <span
           className={cn(
             'inline-flex items-center gap-2 rounded-full border border-foreground px-2 py-1 text-sm font-bold text-foreground',
@@ -595,18 +600,25 @@ function ContributionRow({
         </span>
         <FileText aria-hidden="true" className="size-5 text-muted-foreground" />
       </span>
-      <span className="mt-4 block text-lg font-extrabold leading-tight">{item.title}</span>
-      <span className={cn('mt-2 block text-sm', styles.muted)}>{item.subject.name}</span>
-      {item.type === 'MATERIAL' && item.academicYear ? (
-        <span className={cn('mt-1 block text-sm', styles.muted)}>Ciclo {item.academicYear}</span>
-      ) : null}
-      <span className="mt-5 flex min-h-11 items-center justify-end gap-2 text-sm font-bold">
+      <span data-contribution-title className="block text-lg font-extrabold leading-tight">
+        {item.title}
+      </span>
+      <span data-contribution-meta className={cn('block text-sm', styles.muted)}>
+        {item.subject.name}
+      </span>
+      <span className={cn('block text-sm', styles.muted)}>
+        {item.type === 'MATERIAL' && item.academicYear ? `Ciclo ${item.academicYear}` : null}
+      </span>
+      <span
+        data-contribution-action
+        className="flex min-h-11 items-center justify-end gap-2 self-end text-sm font-bold"
+      >
         Ver <ArrowRight aria-hidden="true" className="size-4" />
       </span>
     </>
   );
   const className = cn(
-    'block h-full min-h-48 w-full rounded-xl border-[1.5px] border-foreground p-5 text-left text-sm hover:border-link focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring',
+    'row-span-5 grid h-full min-h-56 w-full grid-rows-subgrid gap-y-2 rounded-xl border-[1.5px] border-foreground p-5 text-left text-sm hover:border-link focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring',
     styles.surface,
   );
   if (item.type === 'MATERIAL') {

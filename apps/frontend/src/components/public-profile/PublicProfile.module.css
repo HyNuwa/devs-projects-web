@@ -132,85 +132,81 @@
   background: var(--profile-surface);
 }
 
-/* One credential owns identity, optional banner and compact public statistics. */
+/* Cover, identity and counters are distinct regions of the profile card. */
 .credential {
   overflow: hidden;
   border: 1.5px solid var(--foreground);
   border-radius: 16px;
 }
 .credentialBanner {
-  height: 132px;
+  height: 144px;
   overflow: hidden;
+  background: var(--muted);
+  border-bottom: 1px solid var(--foreground);
 }
 .credentialBody {
   display: grid;
-  grid-template-columns: 144px minmax(0, 1fr) 380px;
-  align-items: center;
-  gap: 32px;
-  padding: 32px;
+  gap: 16px;
+  padding: 0 24px 24px;
 }
-.credentialPortrait {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.credentialHeading {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: start;
 }
 .credentialAvatar {
-  width: 136px;
-  height: 136px;
+  width: 88px;
+  height: 88px;
+  margin-top: -16px;
   object-fit: cover;
   border: 1.5px solid var(--foreground);
+  background: var(--profile-surface);
+}
+.credentialActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 20px;
+}
+.credentialSummary {
+  margin-top: 4px;
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
 }
 .credentialStats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  display: flex;
+  gap: 16px;
 }
 .credentialStats > div {
   display: flex;
+  flex: 1;
+  min-width: 0;
   flex-direction: column;
+  align-items: center;
   gap: 8px;
-  padding: 16px;
-  border: 1px solid var(--foreground);
-  border-radius: 12px;
-  background: var(--profile-tile, var(--background));
-}
-.theme-faro {
-  --profile-tile: #162954;
-}
-@media (max-width: 1100px) {
-  .credentialBody {
-    grid-template-columns: 120px minmax(0, 1fr);
-  }
-  .credentialStats {
-    grid-column: 1 / -1;
-  }
-  .credentialAvatar {
-    width: 112px;
-    height: 112px;
-  }
+  text-align: center;
 }
 @media (max-width: 639px) {
+  .credentialBanner {
+    height: 96px;
+  }
   .credentialBody {
-    grid-template-columns: 80px minmax(0, 1fr);
-    align-items: start;
-    padding: 20px 16px;
-    gap: 20px 16px;
+    padding: 0 16px 20px;
+  }
+  .credentialHeading {
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 12px;
   }
   .credentialAvatar {
-    width: 72px;
-    height: 72px;
+    width: 64px;
+    height: 64px;
+    margin-top: -12px;
   }
-  .credentialBanner {
-    height: 72px;
+  .credentialActions {
+    grid-column: 1 / -1;
+    padding-top: 0;
+    justify-content: flex-end;
   }
-  .credentialStats > div {
-    padding: 12px;
-  }
-}
-
-.credentialEyebrow {
-  color: var(--link);
-}
-.theme-faro .credentialEyebrow {
-  color: var(--dp-surface);
 }

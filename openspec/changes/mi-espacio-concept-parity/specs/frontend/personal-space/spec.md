@@ -28,3 +28,7 @@ The progress page SHALL provide Mi espacio navigation, a lime level or unlock ca
 #### Scenario: Pending badge filter preserves unseen earned badges
 - **WHEN** the badge section enters the viewport while Por ganar is selected
 - **THEN** unseen earned badges are not marked seen until their group is displayed
+
+#### Scenario: Mobile contribution-type navigation
+- **WHEN** the contribution overview is viewed at 390px
+- **THEN** the five type tabs stay in one horizontally scrollable row with a visible overflow cue, keyboard access and targets at least 44px high

@@ -91,18 +91,34 @@ afterEach(() => {
 });
 
 describe('PublicProfilePage (/usuarios/[username])', () => {
-  it('composes a credential with in-card statistics and an owner-only preview bar', async () => {
+  it('separates cover, compact identity and a real counter row with owner actions', async () => {
     viewer.username = 'vale';
     render(<PublicProfilePage username="vale" />);
     const credential = await screen.findByRole('region', { name: 'Credencial DevsProject' });
-    expect(credential.querySelectorAll('dt')).toHaveLength(4);
-    expect(within(credential).getByText('Aportes cargados')).toBeInTheDocument();
+    expect(credential.querySelector('[data-profile-cover]')).toBeInTheDocument();
+    expect(credential.querySelectorAll('dt')).toHaveLength(3);
+    expect(within(credential).getByLabelText('Contadores públicos')).toBeInTheDocument();
+    expect(within(credential).getByText('Insignias')).toBeInTheDocument();
     expect(screen.getByText('Así ven tu perfil los demás.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Editar perfil' })).toHaveAttribute(
       'href',
       '/mi-espacio/configuracion',
     );
     expect(within(credential).getByText(/@vale · Miembro desde/)).toBeInTheDocument();
+  });
+  it('keeps a neutral cover without a selected banner and shares card content tracks', async () => {
+    vi.mocked(getPublicProfile).mockResolvedValue(
+      profile({
+        customization: { accent: null, background: null, frame: null, banner: null, theme: null },
+      }),
+    );
+    render(<PublicProfilePage username="vale" />);
+    const credential = await screen.findByRole('region', { name: 'Credencial DevsProject' });
+    expect(credential.querySelector('[data-profile-cover]')).toBeInTheDocument();
+    expect(credential.querySelector('[data-banner]')).not.toBeInTheDocument();
+    const contributions = screen.getByRole('region', { name: 'Aportes' });
+    const card = await within(contributions).findByRole('button', { name: /Resumen de Álgebra/ });
+    expect(card).toHaveClass('grid-rows-subgrid');
   });
   it('keeps the owner bar private and renders real type chips and counted tabs', async () => {
     render(<PublicProfilePage username="vale" />);
@@ -122,7 +138,9 @@ describe('PublicProfilePage (/usuarios/[username])', () => {
     await user.click(within(list).getByRole('button', { name: /Materiales/ }));
     expect(within(list).queryByRole('link', { name: /Física I/ })).not.toBeInTheDocument();
     expect(within(list).getByRole('button', { name: /Resumen de Álgebra/ })).toBeInTheDocument();
-    expect(screen.getByText('Aportes cargados')).toBeInTheDocument();
+    expect(
+      screen.getByText('Materiales y materias entre los aportes cargados.'),
+    ).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Donde más aporta' })).toBeInTheDocument();
     expect(screen.getAllByText(/Entre los aportes cargados/)[0]).toBeInTheDocument();
   });

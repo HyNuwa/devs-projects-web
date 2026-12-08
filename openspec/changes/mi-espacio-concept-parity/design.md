@@ -20,7 +20,9 @@ Scoped public counts are less comprehensive than aggregate backend totals but ho
 
 ## PR review composition
 
-The public header is one credential card: optional banner contained inside it, avatar/level chip, identity and bio, and compact 2x2 statistics. Only the owner sees the preview/edit/share bar. Mobile uses a 72px avatar in the grid, never a negative-margin overlap. Faculty is omitted because the existing public API supplies no faculty field; no declared study data is consulted.
+The owner reference supersedes the earlier 2x2 credential composition: a selected or neutral cover is separate from compact identity, bio and owner edit/share actions below it. A divider precedes one row of real Materiales, Materias and visible Insignias counters, with explicit loaded-contribution scope. The preview bar stays above the card. Avatar dimensions are 88px desktop / 64px mobile, with a small cover-edge overlap. Faculty and declared studies remain omitted.
+
+Contribution cards share five CSS subgrid tracks within each row (chip, title, subject metadata, academic-cycle metadata and bottom action), avoiding content-dependent button vertical centering. Private type tabs have a constrained min-width, one horizontal scroll row, a visible mobile overflow cue and a keyboard-focusable scroll region.
 
 Existing material resourceType is forwarded as optional additive metadata by the public contribution/pinned-item and private submission read models. This reuses the established materialTypeStyle and resourceTypeLabel instead of guessing type from a title or issuing per-card requests. Publication/anonymity/ownership filters remain unchanged. Private rows show only real available actions: public Ver, existing event/classified edits, rejected-item resubmission and eligible appeals; no new material-edit or cancellation capability is invented.
 

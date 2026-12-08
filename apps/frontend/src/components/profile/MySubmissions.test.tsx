@@ -80,6 +80,18 @@ const item = async (name: RegExp) => {
 };
 
 describe('MySubmissions', () => {
+  it('keeps contribution types in one keyboard-accessible horizontal scroll row', async () => {
+    render(<MySubmissions />);
+    await item(/Final sin tachar/);
+    const tabs = screen.getByRole('region', { name: 'Tipo de aporte' });
+    expect(tabs).toHaveClass('overflow-x-auto', 'flex-nowrap', 'min-w-0');
+    expect(tabs.closest('section')).toHaveClass('min-w-0');
+    expect(tabs).toHaveAttribute('tabindex', '0');
+    expect(within(tabs).getByRole('button', { name: 'Materiales 1' })).toHaveClass(
+      'shrink-0',
+      'min-h-11',
+    );
+  });
   it('shows count tiles and a real view action with icon and dated subject metadata', async () => {
     mocks.get.mockImplementation(async (url: string) => ({
       data:

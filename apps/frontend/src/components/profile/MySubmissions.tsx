@@ -17,7 +17,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 
 import { Button, EmptyState, ErrorState, FieldError, LoadingState } from '@/components/ui/shadcn';
 import { spaceControl } from './SpaceTabs';
@@ -445,6 +445,7 @@ type LoadState =
 
 /** Mis envíos: what happened to each of the author's contributions. */
 export function MySubmissions() {
+  const typeHintId = useId();
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   const [reloadKey, setReloadKey] = useState(0);
   const [typeFilter, setTypeFilter] = useState('all');
@@ -513,7 +514,10 @@ export function MySubmissions() {
 
   return (
     <>
-      <section className="grid gap-4 font-sans [&_button]:text-sm [&_a]:text-sm" id="mis-envios">
+      <section
+        className="grid min-w-0 gap-4 font-sans [&_button]:text-sm [&_a]:text-sm"
+        id="mis-envios"
+      >
         <div>
           <h2 className="text-2xl font-extrabold tracking-[-0.03em]">Publicaciones</h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -525,27 +529,41 @@ export function MySubmissions() {
         <MyCorrectionSuggestions />
         {state.status === 'ready' ? (
           <>
-            <div
-              aria-label="Tipo de aporte"
-              className="flex flex-wrap gap-2 border-b border-line pb-3"
-            >
-              {types.map((type) => (
-                <button
-                  key={type.id}
-                  type="button"
-                  className={cn(
-                    'inline-flex min-h-11 items-center gap-2 border-b-2 px-2 text-sm font-bold outline-none hover:text-link focus-visible:ring-[3px] focus-visible:ring-ring',
-                    typeFilter === type.id
-                      ? 'border-primary text-link'
-                      : 'border-transparent text-muted-foreground',
-                  )}
-                  aria-pressed={typeFilter === type.id}
-                  onClick={() => setTypeFilter(type.id)}
-                >
-                  <type.icon aria-hidden="true" className="size-4" />
-                  {type.label} <span>{all.filter(type.accepts).length}</span>
-                </button>
-              ))}
+            <div className="relative min-w-0">
+              <p id={typeHintId} className="sr-only">
+                Deslizá horizontalmente para ver todos los tipos de aporte.
+              </p>
+              <div
+                role="region"
+                aria-label="Tipo de aporte"
+                aria-describedby={typeHintId}
+                tabIndex={0}
+                className="flex min-w-0 max-w-full flex-nowrap gap-2 overflow-x-auto overscroll-x-contain border-b border-line pb-3 pr-10 outline-none focus-visible:ring-[3px] focus-visible:ring-ring sm:pr-0"
+              >
+                {types.map((type) => (
+                  <button
+                    key={type.id}
+                    type="button"
+                    className={cn(
+                      'inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-2 text-sm font-bold outline-none hover:text-link focus-visible:ring-[3px] focus-visible:ring-ring',
+                      typeFilter === type.id
+                        ? 'border-primary text-link'
+                        : 'border-transparent text-muted-foreground',
+                    )}
+                    aria-pressed={typeFilter === type.id}
+                    onClick={() => setTypeFilter(type.id)}
+                  >
+                    <type.icon aria-hidden="true" className="size-4" />
+                    {type.label} <span>{all.filter(type.accepts).length}</span>
+                  </button>
+                ))}
+              </div>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-0 top-0 grid h-11 w-8 place-items-center border-l border-line bg-background sm:hidden"
+              >
+                <ArrowRight className="size-4" />
+              </span>
             </div>
             {statusFilter !== 'all' ? (
               <div className="flex justify-end">
