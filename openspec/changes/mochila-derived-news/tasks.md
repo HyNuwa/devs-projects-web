@@ -5,7 +5,7 @@
 - [x] 1.3 Build compact responsive news/impact with distinct loading/error/empty states; prove first totals, positive-only copy, retry and one visit under StrictMode.
 - [x] 1.4 Preserve material Guardados and collection behavior; defer optional saved tutoring/classified tabs per the owner's final handoff.
 - [x] 1.5 Run local lint/type/unit/HTTP/migration/build checks, strict specs and assets; capture and browser-measure real states at both viewports (Kero and graph CLIs unavailable on this VM; substitutions and limits below).
-- [ ] 1.6 Push PR5 against PR238 with Spanish comparison and orphan assets; wait for all six exact-head CI checks and mergeability, do not merge/archive, report the complete chain.
+- [x] 1.6 Push PR5 against PR238 with Spanish comparison and orphan assets; wait for all six exact-head CI checks and mergeability, do not merge/archive, report the complete chain.
 
 ## Recovery and delivery
 
@@ -46,3 +46,9 @@ The owner's “Primera visita” means the first Mochila visit, not the first ti
 - Forty fresh screenshots, browser assertions and report are appended on the orphan assets branch at `pr-assets/mochila-pr5/final-2026-12-09`; no evidence binaries belong to the feature diff. Historical before/concept captures are labeled as references, with different test data/framing.
 - Graphify and CodeGraph CLIs/indexes are unavailable on this VM; no graph update is claimed. The prescribed Devin CLI reviewer could not authenticate (`Login canceled`); manual read-only review was performed, with native PR review requested at delivery.
 - Annotated browser evidence: https://app.devin.ai/sessions/ed1aa92439844330a426119941f7d6f3?testRecording=545bd404-5fac-4dd0-92ab-20a477b72843 . App servers were stopped after capture; the disposable PostgreSQL container will be stopped before delivery.
+
+## Delivery
+
+- PR5: https://github.com/HyNuwa/devs-projects-web/pull/239 targets PR238's branch and remains unmerged. CI run https://github.com/HyNuwa/devs-projects-web/actions/runs/48423800420 passed lint-typecheck, unit, backend-e2e, migrations, build and ui-e2e on the tested implementation. A final documentation-only completion commit is followed by another exact-head CI run, linked in the PR.
+- Native review's sole finding (raw empty-input DTO boundary) was rejected after tracing the concrete behavior: all body/query keys are rejected before the service, only the authenticated owner id is forwarded, and full-API tests prove injection rejection and unchanged snapshots. The established StudyHistoryController uses the same no-filter guard. No authorization or validation bypass was found; no speculative redesign was introduced.
+- Final evidence is append-only on `pr-assets/mochila-pr5/final-2026-12-09`, including the failing and passing pagination regression logs. Both application servers and the disposable PostgreSQL container are stopped. No merge, archive, shared-database access or forced push was performed.
