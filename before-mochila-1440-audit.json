@@ -1,0 +1,108 @@
+{
+  "borderline": [],
+  "controlContrast": {
+    "low": [],
+    "measured": 3,
+    "native": 0,
+    "overImage": 0,
+    "textOnly": 7
+  },
+  "hard": [],
+  "lineLength": {
+    "blocks": 1,
+    "long": [],
+    "max": 80,
+    "min": 45,
+    "short": [
+      {
+        "chars": 14,
+        "lines": 3,
+        "text": "Guía de conteo resueltaEn revisi"
+      }
+    ]
+  },
+  "lowContrast": [],
+  "minText": 14,
+  "nestedRadii": {
+    "off": [
+      {
+        "expected": 1,
+        "inner": 6,
+        "inset": 15,
+        "outer": 16,
+        "text": "MOCHILA-QA"
+      },
+      {
+        "expected": 1,
+        "inner": 6,
+        "inset": 15,
+        "outer": 16,
+        "text": "2 novedades"
+      }
+    ],
+    "pairs": 8
+  },
+  "noTouchAction": [],
+  "notMeasured": [
+    "focus: needs real Tab presses to compare focused and idle",
+    "stateContrast: needs forced hover and focus on each control",
+    "moving: needs a reload with prefers-reduced-motion: reduce",
+    "consoleErrors: needs to listen from page load",
+    "screenshots and other viewports: need to drive the browser"
+  ],
+  "offScale": [],
+  "overImage": 0,
+  "overflowing": [],
+  "primaryActions": [
+    "Subir material",
+    "Mochila"
+  ],
+  "scrollX": false,
+  "smallTargets": [],
+  "smallText": [
+    {
+      "px": 12,
+      "text": "Elegí"
+    }
+  ],
+  "spacingScale": {
+    "distinct": 16,
+    "off": [
+      {
+        "uses": 14,
+        "value": 6
+      },
+      {
+        "uses": 9,
+        "value": 10
+      },
+      {
+        "uses": 9,
+        "value": 3
+      },
+      {
+        "uses": 4,
+        "value": 14
+      },
+      {
+        "uses": 4,
+        "value": 7
+      },
+      {
+        "uses": 2,
+        "value": 5
+      }
+    ],
+    "scale": "multiples of 4",
+    "total": 307
+  },
+  "texts": 99,
+  "touch": false,
+  "unbalanced": [
+    "Materias que sigo",
+    "Continuar estudiando"
+  ],
+  "url": "http://localhost:3210/mi-espacio/mochila",
+  "viewport": "1425x900",
+  "zoomLocked": false
+}

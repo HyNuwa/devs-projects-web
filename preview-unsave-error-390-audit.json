@@ -1,0 +1,99 @@
+{
+  "borderline": [],
+  "controlContrast": {
+    "low": [],
+    "measured": 1,
+    "native": 0,
+    "overImage": 0,
+    "textOnly": 2
+  },
+  "hard": [],
+  "lineLength": {
+    "blocks": 0,
+    "long": [],
+    "max": 80,
+    "min": 45,
+    "short": []
+  },
+  "lowContrast": [],
+  "minText": 14,
+  "nestedRadii": {
+    "off": [],
+    "pairs": 0
+  },
+  "noTouchAction": [
+    "Saltar al contenido principal",
+    "DevsProject✦",
+    "Elegí",
+    "Buscar",
+    "Max, abrir menú de cuenta",
+    "Buscar por materia o recurso",
+    "Buscá materia, parcial o apunte",
+    "Filtros",
+    "Ver",
+    "Subir material",
+    "DevsProject",
+    "Inicio",
+    "Materias",
+    "Experiencias",
+    "Eventos",
+    "Clasificados",
+    "Normas",
+    "Preguntas frecuentes",
+    "Me sirvió 0",
+    "Guardado",
+    "Descargar",
+    "Cerrar vista previa",
+    "Reintentar",
+    "Descargar archivo",
+    "Reportar",
+    "Gestionar material",
+    "Anterior",
+    "Siguiente",
+    "Cerrar diálogo",
+    "Cancelar",
+    "Confirmar y quitar"
+  ],
+  "notMeasured": [
+    "focus: needs real Tab presses to compare focused and idle",
+    "stateContrast: needs forced hover and focus on each control",
+    "moving: needs a reload with prefers-reduced-motion: reduce",
+    "consoleErrors: needs to listen from page load",
+    "screenshots and other viewports: need to drive the browser"
+  ],
+  "offScale": [],
+  "overImage": 0,
+  "overflowing": [],
+  "primaryActions": [],
+  "scrollX": false,
+  "smallTargets": [],
+  "smallText": [],
+  "spacingScale": {
+    "distinct": 9,
+    "off": [
+      {
+        "uses": 1,
+        "value": 62
+      }
+    ],
+    "scale": "multiples of 4",
+    "total": 46
+  },
+  "texts": 8,
+  "touch": true,
+  "unbalanced": [
+    "Buscá materiales",
+    "Materiales 3",
+    "Recursos encontrados",
+    "¿Buscabas un parcial que no está",
+    "Vista previa: Resumen de relacio",
+    "Comunidad",
+    "Valoraciones",
+    "Comentarios (0)",
+    "Administración",
+    "Quitar de Guardados"
+  ],
+  "url": "http://localhost:3210/buscar?archivo=52a25a34-9040-4875-a6c5-21c9f867fe1e",
+  "viewport": "390x844",
+  "zoomLocked": false
+}

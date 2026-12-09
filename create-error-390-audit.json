@@ -1,0 +1,89 @@
+{
+  "borderline": [],
+  "controlContrast": {
+    "low": [],
+    "measured": 2,
+    "native": 0,
+    "overImage": 0,
+    "textOnly": 1
+  },
+  "hard": [],
+  "lineLength": {
+    "blocks": 1,
+    "long": [],
+    "max": 80,
+    "min": 45,
+    "short": [
+      {
+        "chars": 31,
+        "lines": 3,
+        "text": "Espacio privado. Eliminar una co"
+      }
+    ]
+  },
+  "lowContrast": [],
+  "minText": 14,
+  "nestedRadii": {
+    "off": [],
+    "pairs": 0
+  },
+  "noTouchAction": [
+    "Saltar al contenido principal",
+    "DevsProject✦",
+    "Elegí",
+    "Buscar",
+    "Max, abrir menú de cuenta",
+    "Matemática Discreta",
+    "Continuar",
+    "Álgebra Lineal",
+    "DevsProject",
+    "Inicio",
+    "Materias",
+    "Experiencias",
+    "Eventos",
+    "Clasificados",
+    "Subir material",
+    "Normas",
+    "Preguntas frecuentes",
+    "Cerrar diálogo",
+    "Nombre de la colección",
+    "Por ejemplo, Grafos y árboles",
+    "Crear colección"
+  ],
+  "notMeasured": [
+    "focus: needs real Tab presses to compare focused and idle",
+    "stateContrast: needs forced hover and focus on each control",
+    "moving: needs a reload with prefers-reduced-motion: reduce",
+    "consoleErrors: needs to listen from page load",
+    "screenshots and other viewports: need to drive the browser"
+  ],
+  "offScale": [],
+  "overImage": 0,
+  "overflowing": [],
+  "primaryActions": [],
+  "scrollX": false,
+  "smallTargets": [],
+  "smallText": [],
+  "spacingScale": {
+    "distinct": 5,
+    "off": [
+      {
+        "uses": 2,
+        "value": 14
+      }
+    ],
+    "scale": "multiples of 4",
+    "total": 31
+  },
+  "texts": 5,
+  "touch": true,
+  "unbalanced": [
+    "Materias que sigo",
+    "Continuar estudiando",
+    "Colecciones",
+    "Nueva colección"
+  ],
+  "url": "http://localhost:3210/mi-espacio/mochila",
+  "viewport": "390x844",
+  "zoomLocked": false
+}

@@ -1,0 +1,62 @@
+{
+  "borderline": [],
+  "controlContrast": {
+    "low": [],
+    "measured": 1,
+    "native": 0,
+    "overImage": 0,
+    "textOnly": 2
+  },
+  "hard": [],
+  "lineLength": {
+    "blocks": 0,
+    "long": [],
+    "max": 80,
+    "min": 45,
+    "short": []
+  },
+  "lowContrast": [],
+  "minText": 14,
+  "nestedRadii": {
+    "off": [],
+    "pairs": 0
+  },
+  "noTouchAction": [],
+  "notMeasured": [
+    "focus: needs real Tab presses to compare focused and idle",
+    "stateContrast: needs forced hover and focus on each control",
+    "moving: needs a reload with prefers-reduced-motion: reduce",
+    "consoleErrors: needs to listen from page load",
+    "screenshots and other viewports: need to drive the browser"
+  ],
+  "offScale": [],
+  "overImage": 0,
+  "overflowing": [],
+  "primaryActions": [],
+  "scrollX": false,
+  "smallTargets": [],
+  "smallText": [],
+  "spacingScale": {
+    "distinct": 8,
+    "off": [],
+    "scale": "multiples of 4",
+    "total": 45
+  },
+  "texts": 8,
+  "touch": false,
+  "unbalanced": [
+    "Buscá materiales",
+    "Materiales 3",
+    "Recursos encontrados",
+    "¿Buscabas un parcial que no está",
+    "Vista previa: Resumen de relacio",
+    "Comunidad",
+    "Valoraciones",
+    "Comentarios (0)",
+    "Administración",
+    "Quitar de Guardados"
+  ],
+  "url": "http://localhost:3210/buscar?archivo=52a25a34-9040-4875-a6c5-21c9f867fe1e",
+  "viewport": "1425x900",
+  "zoomLocked": false
+}

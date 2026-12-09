@@ -1,0 +1,100 @@
+{
+  "borderline": [],
+  "controlContrast": {
+    "low": [],
+    "measured": 5,
+    "native": 0,
+    "overImage": 0,
+    "textOnly": 6
+  },
+  "hard": [],
+  "lineLength": {
+    "blocks": 1,
+    "long": [],
+    "max": 80,
+    "min": 45,
+    "short": [
+      {
+        "chars": 31,
+        "lines": 3,
+        "text": "Espacio privado. Eliminar una co"
+      }
+    ]
+  },
+  "lowContrast": [],
+  "minText": 14,
+  "nestedRadii": {
+    "off": [],
+    "pairs": 0
+  },
+  "noTouchAction": [
+    "Saltar al contenido principal",
+    "DevsProject✦",
+    "Elegí",
+    "Buscar",
+    "Max, abrir menú de cuenta",
+    "Matemática Discreta",
+    "Continuar",
+    "Álgebra Lineal",
+    "DevsProject",
+    "Inicio",
+    "Materias",
+    "Experiencias",
+    "Eventos",
+    "Clasificados",
+    "Subir material",
+    "Normas",
+    "Preguntas frecuentes",
+    "Cerrar diálogo",
+    "Nombre de la colección",
+    "INPUT",
+    "Guardar nombre",
+    "Quitar de la colección: Resumen ",
+    "Quitar de la colección: Parcial ",
+    "Buscar materiales",
+    "Título o tema",
+    "Agregar",
+    "Eliminar colección"
+  ],
+  "notMeasured": [
+    "focus: needs real Tab presses to compare focused and idle",
+    "stateContrast: needs forced hover and focus on each control",
+    "moving: needs a reload with prefers-reduced-motion: reduce",
+    "consoleErrors: needs to listen from page load",
+    "screenshots and other viewports: need to drive the browser"
+  ],
+  "offScale": [],
+  "overImage": 0,
+  "overflowing": [],
+  "primaryActions": [
+    "Guardar nombre",
+    "Buscar"
+  ],
+  "scrollX": false,
+  "smallTargets": [],
+  "smallText": [],
+  "spacingScale": {
+    "distinct": 7,
+    "off": [
+      {
+        "uses": 4,
+        "value": 14
+      }
+    ],
+    "scale": "multiples of 4",
+    "total": 115
+  },
+  "texts": 23,
+  "touch": true,
+  "unbalanced": [
+    "Materias que sigo",
+    "Continuar estudiando",
+    "Colecciones",
+    "Parcial de Matemática Discreta",
+    "En esta colección",
+    "Agregar materiales"
+  ],
+  "url": "http://localhost:3210/mi-espacio/mochila",
+  "viewport": "390x844",
+  "zoomLocked": false
+}
