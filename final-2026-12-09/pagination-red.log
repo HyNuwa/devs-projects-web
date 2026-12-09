@@ -1,0 +1,89 @@
+
+> frontend@0.1.0 test /home/ubuntu/repos/devs-projects-web/apps/frontend
+> vitest run src/components/profile/MochilaNews.test.tsx
+
+
+ RUN  v4.1.11 /home/ubuntu/repos/devs-projects-web/apps/frontend
+
+ ❯ src/components/profile/MochilaNews.test.tsx (8 tests | 1 failed) 1762ms
+   × returns to the first news page after an unfollow shrinks the feed without consuming impact again 1034ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/profile/MochilaNews.test.tsx > returns to the first news page after an unfollow shrinks the feed without consuming impact again
+TestingLibraryElementError: Unable to find an element with the text: Parcial de grafos. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"mochila-news-title"[39m
+      [33mclass[39m=[32m"_panel_bd0110 _newsPanel_bd0110"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"_sectionTitle_bd0110"[39m
+        [33mid[39m=[32m"mochila-news-title"[39m
+      [36m>[39m
+        [0mNovedades de tus materias[0m
+      [36m</h2>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"mb-3 text-sm text-muted-foreground"[39m
+      [36m>[39m
+        [0mPublicaciones nuevas desde tu última visita a cada materia.[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"py-3 text-sm text-muted-foreground"[39m
+      [36m>[39m
+        [0mNo hay publicaciones nuevas de tus materias seguidas.[0m
+      [36m</p>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"mochila-news-title"[39m
+      [33mclass[39m=[32m"_panel_bd0110 _newsPanel_bd0110"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"_sectionTitle_bd0110"[39m
+        [33mid[39m=[32m"mochila-news-title"[39m
+      [36m>[39m
+        [0mNovedades de tus materias[0m
+      [36m</h2>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"mb-3 text-sm text-muted-foreground"[39m
+      [36m>[39m
+        [0mPublicaciones nuevas desde tu última visita a cada materia.[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"py-3 text-sm text-muted-foreground"[39m
+      [36m>[39m
+        [0mNo hay publicaciones nuevas de tus materias seguidas.[0m
+      [36m</p>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/components/profile/MochilaNews.test.tsx:149:23
+    147|   act(() => window.dispatchEvent(new Event(MOCHILA_SUBJECTS_CHANGED)));
+    148|
+    149|   expect(await screen.findByText('Parcial de grafos')).toBeInTheDocume…
+       |                       ^
+    150|   expect(getMochilaNews).toHaveBeenLastCalledWith(1);
+    151|   expect(screen.queryByText('No hay publicaciones nuevas de tus materi…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  22:34:37
+   Duration  3.80s (transform 385ms, setup 170ms, import 764ms, tests 1.76s, environment 857ms)
+
+/home/ubuntu/repos/devs-projects-web/apps/frontend:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  frontend@0.1.0 test: `vitest run src/components/profile/MochilaNews.test.tsx`
+Exit status 1

@@ -1,0 +1,13 @@
+
+> frontend@0.1.0 test /home/ubuntu/repos/devs-projects-web/apps/frontend
+> vitest run src/components/profile/MochilaNews.test.tsx src/components/profile/MochilaPage.test.tsx
+
+
+ RUN  v4.1.11 /home/ubuntu/repos/devs-projects-web/apps/frontend
+
+
+ Test Files  2 passed (2)
+      Tests  17 passed (17)
+   Start at  22:34:55
+   Duration  5.67s (transform 1.51s, setup 326ms, import 3.05s, tests 3.16s, environment 2.00s)
+
