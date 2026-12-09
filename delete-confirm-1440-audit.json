@@ -5,7 +5,7 @@
     "measured": 3,
     "native": 0,
     "overImage": 0,
-    "textOnly": 8
+    "textOnly": 9
   },
   "hard": [],
   "lineLength": {
@@ -33,7 +33,7 @@
   "overImage": 0,
   "overflowing": [],
   "primaryActions": [
-    "Explorar materias",
+    "Buscar materiales",
     "Buscar",
     "Confirmar eliminación"
   ],

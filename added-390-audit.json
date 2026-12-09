@@ -5,7 +5,7 @@
     "measured": 6,
     "native": 0,
     "overImage": 0,
-    "textOnly": 4
+    "textOnly": 3
   },
   "hard": [],
   "lineLength": {
@@ -54,7 +54,7 @@
     "Quitar de la colección: Parcial ",
     "Buscar materiales",
     "Título o tema",
-    "Agregar",
+    "Agregada",
     "Eliminar colección"
   ],
   "notMeasured": [
@@ -85,7 +85,7 @@
     "scale": "multiples of 4",
     "total": 103
   },
-  "texts": 18,
+  "texts": 17,
   "touch": true,
   "unbalanced": [
     "Materias que sigo",

@@ -5,7 +5,7 @@
     "measured": 3,
     "native": 0,
     "overImage": 0,
-    "textOnly": 7
+    "textOnly": 5
   },
   "hard": [],
   "lineLength": {
@@ -50,7 +50,7 @@
     "scale": "multiples of 4",
     "total": 102
   },
-  "texts": 21,
+  "texts": 19,
   "touch": false,
   "unbalanced": [
     "Materias que sigo",

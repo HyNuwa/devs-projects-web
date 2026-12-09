@@ -5,7 +5,7 @@
     "measured": 5,
     "native": 0,
     "overImage": 0,
-    "textOnly": 6
+    "textOnly": 4
   },
   "hard": [],
   "lineLength": {
@@ -54,6 +54,7 @@
     "Buscar materiales",
     "Título o tema",
     "Agregar",
+    "Agregada",
     "Eliminar colección"
   ],
   "notMeasured": [
@@ -84,7 +85,7 @@
     "scale": "multiples of 4",
     "total": 114
   },
-  "texts": 22,
+  "texts": 20,
   "touch": true,
   "unbalanced": [
     "Materias que sigo",
