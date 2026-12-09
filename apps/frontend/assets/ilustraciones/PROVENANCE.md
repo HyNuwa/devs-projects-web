@@ -1,5 +1,13 @@
 # Concept illustrations
 
+## Mochila concept parity (2026-12-08)
+
+The owner reconfirmed ownership of the Mochila concept illustrations for this slice. `/mi-espacio/mochila` uses the existing `gato-mochila-vacia.webp` (460x457) in empty states and the following new lossless RGBA WebP at the original dimensions, without cropping or retouching, on desktop and mobile. The existing `hero-mochila.webp` (960x720) was inspected and remains available for its existing consumers; the open-backpack illustration matches the Mochila artboard instead. Source artboards: `Mochila.dc.html` and `MovilMochila.dc.html` in the owner's concept export. No third-party attribution is known to be required.
+
+| File | Size (px) | Source | Source SHA-256 | Bytes |
+|---|---|---|---|---|
+| `hero-mochila-abierta.webp` | 900x485 | owner concept / `hero-mochila-abierta.png` | `290edd611f57f937fd8a5d914fb80e57a8e79939159fa6f3f40e46c4dba10383` | 37646 |
+
 The illustrations in `public/assets/ilustraciones/*.webp` come from the owner's UI concept (concepto de UI del owner) and are used on the Portada (`/`), Clasificados (`/clasificados`), the browsing steps (`/universidades/**`), Buscar (`/buscar`, which reuses `gato-cargando.webp`) and Subir material (`/materiales/nuevo`, the same illustration). This record follows `openspec/specs/frontend/pixel-notebook-interface/spec.md` («Governed third-party and generated assets»).
 
 - **Provider / creator**: concepto de UI del owner (artifact VwRuyScjfH3AjjpF2SPYaU), the «DevsProject · Home» canvas copied into `design/canvas/home/project/`.

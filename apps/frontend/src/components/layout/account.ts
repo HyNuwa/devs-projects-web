@@ -1,4 +1,5 @@
 import {
+  Backpack,
   Inbox,
   LogOut,
   Settings,
@@ -11,7 +12,7 @@ import {
 import type { Role, User } from '@/types/auth';
 
 export type AccountMenuItem = {
-  id: 'perfil' | 'progreso' | 'envios' | 'configuracion' | 'moderacion' | 'salir';
+  id: 'mochila' | 'perfil' | 'progreso' | 'envios' | 'configuracion' | 'moderacion' | 'salir';
   label: string;
   icon: LucideIcon;
 } & ({ href: string; action?: never } | { action: 'logout'; href?: never });
@@ -20,6 +21,7 @@ const moderatorRoles: readonly Role[] = ['MODERATOR', 'ADMIN', 'SUPERADMIN'];
 
 export function accountMenuItems(user: Pick<User, 'role' | 'username'>): AccountMenuItem[] {
   return [
+    { id: 'mochila', label: 'Mochila', href: '/mi-espacio/mochila', icon: Backpack },
     {
       id: 'perfil',
       label: 'Mi perfil',
