@@ -1,6 +1,6 @@
 ## Purpose
 
-Complete the owner's private Mochila with truthful subject news, contribution impact and existing saved notices without creating public activity or global notifications.
+Complete the owner's private Mochila with truthful subject news and contribution impact without creating public activity or global notifications.
 
 ## ADDED Requirements
 
@@ -40,15 +40,6 @@ The system SHALL snapshot the actual helpfulness total of the user's own materia
 - **WHEN** the owner first visits Mochila without contributions, then adds a material that receives one helpful mark before a later visit
 - **THEN** that later visit reports one more person rather than treating the new material as the owner's first Mochila visit
 - **AND** the visit reference remains private even when there were no material counters to write initially
-
-### Requirement: Existing saved notice tabs
-
-Guardados SHALL offer Recursos, Tutorías and Clasificados using existing session-owned saved data. The notice tabs SHALL preserve ordinary material saves and collection warnings, support bounded continuation and unsaving, show only current available saved notices, and never invent totals or tutor ratings.
-
-#### Scenario: Private saved tutoring and classified notices
-
-- **WHEN** the user selects a notice tab, continues its results or removes a saved notice
-- **THEN** the UI uses that tab's actual saved filter and offset, preserves other tabs' data and offers truthful loading, retry and illustrated empty states
 
 ### Requirement: Responsive accessible private study UI
 

@@ -3,8 +3,8 @@
 - [x] 1.1 Preserve before/concept captures, pin HTTP feed and visit RED cases and validate the change strictly.
 - [x] 1.2 Implement private derived news and reversible visit snapshots; verify current visibility, isolation, atomic net deltas, bounded pagination and PostgreSQL18 up/down/up.
 - [x] 1.3 Build compact responsive news/impact with distinct loading/error/empty states; prove first totals, positive-only copy, retry and one visit under StrictMode.
-- [x] 1.4 Add existing saved tutoring/classified tabs, continuation and unsave without changing material/collection behavior; prove tab keyboard and owner filters.
-- [ ] 1.5 Run all local lint/type/unit/HTTP/migration/build checks, strict specs, assets and graphs; capture and Kero-measure real states at both viewports.
+- [x] 1.4 Preserve material Guardados and collection behavior; defer optional saved tutoring/classified tabs per the owner's final handoff.
+- [x] 1.5 Run local lint/type/unit/HTTP/migration/build checks, strict specs and assets; capture and browser-measure real states at both viewports (Kero and graph CLIs unavailable on this VM; substitutions and limits below).
 - [ ] 1.6 Push PR5 against PR238 with Spanish comparison and orphan assets; wait for all six exact-head CI checks and mergeability, do not merge/archive, report the complete chain.
 
 ## Recovery and delivery
@@ -13,7 +13,11 @@ Route is inline: this is a dispatched no-helper worker. Existing OpenSpec files 
 
 Basefb0625c18cd05a69d1aab20ad55572f0c3623725: PR238, CI48209223215 six successes, MERGEABLE/CLEAN. No duplicate PR exists. Delivery is the owner's five-feature stacked chain; estimate about1000 authored lines for this cohesive final slice including tests. Preserve behavior/tests/docs together and report the actual size if a coherent split remains over budget; do not code-golf.
 
-The exact owner confirmation and fallback limitations are recorded in design.md. No new product question remains. Saved notices are inexpensive because the existing authenticated filter already handles both tutoring and items; no tutor backend is introduced.
+The exact owner confirmation and fallback limitations are recorded in design.md. No new product question remains. The final handoff excludes optional saved tutoring/classified tabs.
+
+## Final handoff scope
+
+The recovered commit included optional saved tutoring/classified tabs, but the owner's final handoff explicitly leaves them out of PR5. Delivery removes those components and restores the existing material Guardados behavior and tests. Historical worker evidence below describes the recovered implementation, not this session's verification; fresh checks and captures are recorded separately before delivery.
 
 ## Implementation evidence
 
@@ -32,3 +36,13 @@ The owner's “Primera visita” means the first Mochila visit, not the first ti
 - Final migration14/14 across five files: both new migrations roundtrip and preserve actual prior snapshot rows as well as users/materials. The first marker test mistakenly attempted two updates of the same key in a single INSERT; PostgreSQL correctly rejected that test fixture. Two consecutive visit-shaped upserts now prove one owner marker and the account cascade. No production workaround was added.
 - Full frontend1406/1406 across165 files; focused27/27 across five. Final backend336 Jest +512 Vitest, both package lint/type/build, strict OpenSpec, asset verification, Graphify update and CodeGraph sync pass. Source normalization precedes capture/commit. All source logs remain ignored locally.
 - Final captures use the rebuilt backend with the visit marker. Initial24-state capture set covers both viewports, first/net/unchanged impact, feed paging, existing reader links, owner switch, empty/error/retry states, notice continuation/removal and signed-out access. The public profile intentionally has no private SpaceTabs; the real account-menu link is used for the SPA transport probe.
+
+## VM handoff verification (2026-12-09)
+
+- Scope: removed optional saved tutoring/classified components; preserved material Guardados and Colecciones. Corrected singular additional-contribution copy.
+- Browser RED: unfollowing from news page 2 reduced four items to three, but retained page 2 and showed a false empty state. Regression test failed, then passed after resetting the page on subject-follow changes. This does not consume impact again.
+- GREEN: backend Jest 40 suites/336 tests; backend Vitest 58 files/512 tests; six focused full-API files 42 tests; migrations 19 files/85 tests. Frontend full suite 164 files/1403 tests with two workers; initial unrelated UsersPanel failure passed in isolation and in this complete rerun. Both package lint/typecheck/build, governed assets and strict OpenSpec passed. Final frontend typecheck also caught and corrected optional-page typing in the new test mock; eight news tests passed again.
+- Fresh Chromium checks at 1440x900 and 390x844 passed: first/net/equal/lower impact, populated/empty/errors/retry, pager/unfollow/refollow, real links, Guardados/Colecciones, signed-out 401/redirect, account isolation and public profile privacy. Direct measurements replaced unavailable Kero: no document overflow, enabled panel controls at least 44x44 px, sampled text contrast at least 6.15:1. Not a complete accessibility certification or pixel comparison against a separate prior-profile build.
+- Forty fresh screenshots, browser assertions and report are appended on the orphan assets branch at `pr-assets/mochila-pr5/final-2026-12-09`; no evidence binaries belong to the feature diff. Historical before/concept captures are labeled as references, with different test data/framing.
+- Graphify and CodeGraph CLIs/indexes are unavailable on this VM; no graph update is claimed. The prescribed Devin CLI reviewer could not authenticate (`Login canceled`); manual read-only review was performed, with native PR review requested at delivery.
+- Annotated browser evidence: https://app.devin.ai/sessions/ed1aa92439844330a426119941f7d6f3?testRecording=545bd404-5fac-4dd0-92ab-20a477b72843 . App servers were stopped after capture; the disposable PostgreSQL container will be stopped before delivery.

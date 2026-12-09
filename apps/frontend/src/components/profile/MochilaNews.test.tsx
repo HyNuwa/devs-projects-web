@@ -130,6 +130,29 @@ it('keeps a failed snapshot distinct from zero and retries it without reloading 
   expect(getMochilaNews).toHaveBeenCalledTimes(1);
   expect(recordMochilaVisit).toHaveBeenCalledTimes(2);
 });
+it('returns to the first news page after an unfollow shrinks the feed without consuming impact again', async () => {
+  vi.mocked(getMochilaNews).mockImplementation(async (page = 1) => ({
+    data: [page === 1 ? item : { ...item, id: 'm2', title: 'Otra materia' }],
+    meta: { page, limit: 3, total: 4, totalPages: 2 },
+  }));
+  render(<MochilaNews />);
+  await screen.findByText('Parcial de grafos');
+  await userEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
+  await screen.findByText('Otra materia');
+
+  vi.mocked(getMochilaNews).mockImplementation(async (page = 1) => ({
+    data: page === 1 ? [item] : [],
+    meta: { page, limit: 3, total: 3, totalPages: 1 },
+  }));
+  act(() => window.dispatchEvent(new Event(MOCHILA_SUBJECTS_CHANGED)));
+
+  expect(await screen.findByText('Parcial de grafos')).toBeInTheDocument();
+  expect(getMochilaNews).toHaveBeenLastCalledWith(1);
+  expect(
+    screen.queryByText('No hay publicaciones nuevas de tus materias seguidas.'),
+  ).not.toBeInTheDocument();
+  expect(recordMochilaVisit).toHaveBeenCalledTimes(1);
+});
 it('uses the shared illustrated empty state and never invents activity', async () => {
   render(<MochilaNews />);
   expect(await screen.findByText('Estás al día')).toBeInTheDocument();
@@ -140,4 +163,19 @@ it('uses the shared illustrated empty state and never invents activity', async (
   );
   await waitFor(() => expect(recordMochilaVisit).toHaveBeenCalledTimes(1));
   expect(screen.queryByText('Tu aporte ayuda')).not.toBeInTheDocument();
+});
+
+it('uses singular copy for one additional contribution beyond the real three-item summary', async () => {
+  vi.mocked(recordMochilaVisit).mockResolvedValue({
+    items: [1, 2, 3].map((i) => ({
+      id: `m${i}`,
+      title: `Aporte ${i}`,
+      subject,
+      count: 1,
+      firstVisit: false,
+    })),
+    total: 4,
+  });
+  render(<MochilaNews />);
+  expect(await screen.findByText('1 aporte adicional con actividad.')).toBeInTheDocument();
 });

@@ -340,8 +340,3 @@
     width: 100%;
   }
 }
-
-.savedTab[aria-selected='false'] {
-  color: var(--foreground);
-  background: transparent;
-}

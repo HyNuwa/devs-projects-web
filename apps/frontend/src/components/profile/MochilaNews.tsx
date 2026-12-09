@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { FileText, GraduationCap, Heart, MessageSquareText } from 'lucide-react';
 import { EmptyState } from '@/components/ui/shadcn';
@@ -34,6 +34,11 @@ const dateLabel = (date: string) =>
 
 export function MochilaNews() {
   const [page, setPage] = useState(1);
+  useEffect(() => {
+    const resetPage = () => setPage(1);
+    window.addEventListener(MOCHILA_SUBJECTS_CHANGED, resetPage);
+    return () => window.removeEventListener(MOCHILA_SUBJECTS_CHANGED, resetPage);
+  }, []);
   const load = useCallback(() => getMochilaNews(page), [page]);
   const news = usePrivateRead(load, MOCHILA_SUBJECTS_CHANGED);
   // One successful visit per committed mount, including StrictMode effect replay.
@@ -152,7 +157,9 @@ export function MochilaNews() {
               </ul>
               {total > items.length ? (
                 <p className="mt-2 text-sm text-muted-foreground">
-                  Otros {total - items.length} aportes con actividad.
+                  {total - items.length}{' '}
+                  {total - items.length === 1 ? 'aporte adicional' : 'aportes adicionales'} con
+                  actividad.
                 </p>
               ) : null}
               <Link className={`${spaceControl} mt-3 w-full`} href="/mi-espacio/aportes">

@@ -6,14 +6,14 @@ Mochila is the private study space, not the public profile. The last slice compl
 
 - Derive a paginated private feed from followed subjects: new available materials, public course reviews and exam experiences since each subject visit.
 - Capture one private helpfulness total per owned material on each Mochila visit; show only a positive net increase, or the actual positive total on first visit without “más”. Never expose voters.
-- Add Guardados tabs for existing saved tutoring and classified notices through the already available owner-scoped saved filter, without tutor ratings or a new tutor model.
+- Preserve the existing material Guardados surface; saved tutoring and classified notices are deferred as the owner's handoff requests.
 - Keep private authentication, real counts, current visibility, contextual illustrated empty/error states and responsive concept styling.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `study-space/derived-news`: Owner-only derived subject news, private contribution snapshots and existing saved-notice tabs.
+- `study-space/derived-news`: Owner-only derived subject news and private contribution snapshots.
 
 ### Modified Capabilities
 

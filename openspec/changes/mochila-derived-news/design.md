@@ -4,9 +4,9 @@ PR5 is based on PR238 final fb0625c18cd05a69d1aab20ad55572f0c3623725, all six ch
 
 ## Goals / Non-Goals
 
-**Goals:** Real private derived reads, atomic net-impact reference, compact responsive rows, cheap reuse of saved notice APIs.
+**Goals:** Real private derived reads, atomic net-impact reference and compact responsive rows.
 
-**Non-Goals:** Global notifications, a persisted news queue, voter disclosure, new publication timestamps, tutor ratings, academic plan selectors, public profile changes.
+**Non-Goals:** Global notifications, a persisted news queue, voter disclosure, new publication timestamps, saved tutoring/classified tabs, tutor ratings, academic plan selectors and public profile changes.
 
 ## Decisions
 
@@ -15,7 +15,7 @@ PR5 is based on PR238 final fb0625c18cd05a69d1aab20ad55572f0c3623725, all six ch
 - The impact response is a short latest3 summary ordered by material creation and ID, plus an actual number of positive contributions. All owned-material counters advance for the visit; omitted summary entries link to existing Mis aportes, not a notification inbox. Only the first Mochila visit uses positive totals without “más”. A private owner visit marker also records an empty first visit; materials added after any prior visit use a zero baseline when missing and report a positive increment with “más”. A material becoming public later may therefore use its stored reference, not a fake first-public event.
 - React memoizes the visit promise for the committed Mochila mount, including StrictMode effect replay. Failed requests may retry; successful reads are not silently reissued when news pagination/retry runs. Separate news and impact error boundaries do not invent empty states. Cross-tab visits serialize; a second visit may correctly have zero increment.
 - News is first in DOM and mobile layout, right-column first on desktop; the main study stack and existing events/submissions stay coherent without CSS/tab-order reversal. Rows use14px minimum copy and44px links/actions. Empty states reuse the owner's cat.
-- Guardados notice tabs reuse listNotices(saved=true, tab=items|tutoring) and saveNotice. No backend modification, new global save state, totals or ratings. Tutorías includes the existing tutoring offer/request domain rather than pretending there is a separate tutor directory.
+- Guardados keeps its existing material-only surface and collection warnings. The owner's final handoff explicitly defers saved tutoring/classified tabs; the optional implementation from the recovered commit is removed before delivery.
 
 ## Confirmed product decisions
 
@@ -25,4 +25,4 @@ Earlier owner: use first-public time if already present, otherwise createdAt and
 
 ## Risks / Trade-offs
 
-Additive snapshot migration is reversible and tested on disposable PostgreSQL18. No timestamps are reinterpreted as publication time. Snapshot baseline records visits rather than guaranteed delivery of every summary line; a lost HTTP response can still represent a visit, and retry never reconstructs fictional missed impact. The no-helper dispatch prevents an independent agent review; deterministic HTTP/concurrency/privacy tests and CI remain required, without claiming independent approval.
+Additive snapshot migration is reversible and tested on disposable PostgreSQL18. No timestamps are reinterpreted as publication time. Snapshot baseline records visits rather than guaranteed delivery of every summary line; a lost HTTP response can still represent a visit, and retry never reconstructs fictional missed impact. Verification records which review and browser checks actually ran; unavailable local CLI tools are not presented as completed checks.
