@@ -61,6 +61,7 @@ export function SavedMaterialRow({
         {savedTime}
       </time>
       <button
+        id={`saved-bookmark-${material.id}`}
         aria-label={`Quitar de Guardados: ${material.title}`}
         aria-pressed="true"
         className={styles.bookmark}

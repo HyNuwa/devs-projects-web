@@ -30,6 +30,7 @@ import { toMaterialPreview } from './material-preview.mapper';
 import { PublicationPolicy } from '../moderation/publication-policy.service';
 import type { PriorReviewReason } from '../moderation/rules';
 import { isPubliclyVisible, publicVisibility } from '../moderation/visibility';
+import { lockSavedOwner } from './saved-owner-lock';
 
 const authorSelect = {
   select: {
@@ -767,8 +768,14 @@ export class MaterialsService {
     });
   }
 
-  async setSaved(id: string, userId: string, isSaved: boolean) {
+  async setSaved(
+    id: string,
+    userId: string,
+    isSaved: boolean,
+    confirmedCollectionCount?: number,
+  ) {
     return this.prisma.$transaction(async (transaction) => {
+      await lockSavedOwner(transaction, userId);
       const material = await transaction.material.findFirst({
         where: { id, isDeleted: false, ...publicVisibility(new Date()) },
         select: { id: true },
@@ -785,6 +792,26 @@ export class MaterialsService {
           update: {},
         });
       } else {
+        const collectionCount = await transaction.materialCollectionItem.count({
+          where: { userId, materialId: id },
+        });
+        if (
+          collectionCount > 0 &&
+          confirmedCollectionCount !== collectionCount
+        ) {
+          throw new ConflictException({
+            code: 'COLLECTION_CONFIRMATION_REQUIRED',
+            collectionCount,
+            message:
+              'Confirmá la eliminación de las colecciones antes de quitar de Guardados',
+          });
+        }
+        if (collectionCount) {
+          await transaction.materialCollection.updateMany({
+            where: { userId, items: { some: { materialId: id } } },
+            data: { updatedAt: new Date() },
+          });
+        }
         await transaction.savedMaterial.deleteMany({
           where: { userId, materialId: id },
         });

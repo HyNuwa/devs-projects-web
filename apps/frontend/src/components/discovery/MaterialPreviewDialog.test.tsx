@@ -733,4 +733,39 @@ describe('MaterialPreviewDialog', () => {
     expect(screen.queryByRole('heading', { name: 'Administración' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Gestionar material' })).not.toBeInTheDocument();
   });
+  it('warns before removing a collected bookmark and keeps the preview open on cancel', async () => {
+    useAuthStore.setState({ isLoading: false, user: signedInUser });
+    vi.mocked(getMaterialViewerState).mockResolvedValue({ isHelpful: true, isSaved: true });
+    vi.mocked(setMaterialSaved).mockRejectedValueOnce({
+      response: { data: { code: 'COLLECTION_CONFIRMATION_REQUIRED', collectionCount: 2 } },
+    });
+    render(<DialogFixture />);
+    const save = await screen.findByRole('button', { name: 'Guardado' });
+    await userEvent.click(save);
+    expect(await screen.findByRole('dialog', { name: 'Quitar de Guardados' })).toHaveTextContent(
+      'También se quita de 2 colecciones',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    await waitFor(() => expect(save).toHaveFocus());
+    expect(screen.getByRole('dialog', { name: 'Vista previa: Parcial 1' })).toBeInTheDocument();
+    expect(setMaterialSaved).toHaveBeenCalledTimes(1);
+    vi.mocked(setMaterialSaved).mockRejectedValueOnce({
+      response: { data: { code: 'COLLECTION_CONFIRMATION_REQUIRED', collectionCount: 2 } },
+    });
+    await userEvent.click(save);
+    const confirm = await screen.findByRole('button', { name: 'Confirmar y quitar' });
+    vi.mocked(setMaterialSaved).mockResolvedValueOnce({ isSaved: false } as Awaited<
+      ReturnType<typeof setMaterialSaved>
+    >);
+    await userEvent.click(confirm);
+    expect(await screen.findByRole('button', { name: 'Guardar' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    expect(setMaterialSaved).toHaveBeenLastCalledWith(file.id, false, 2);
+    expect(screen.getByRole('button', { name: 'Me sirvió' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
 });

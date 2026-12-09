@@ -36,6 +36,8 @@ import type { Material, MaterialRating, MaterialViewerState, Paginated } from '@
 import { ReportDialog } from '@/components/moderation/ReportDialog';
 import { SuggestCorrectionDialog } from '@/components/corrections/SuggestCorrectionDialog';
 import { useAccountRestriction } from '@/hooks/useAccountRestriction';
+import { UnsaveCollectionConfirmation } from '@/components/profile/PrivateStudyDialog';
+import { unsaveCollectionCount } from '@/lib/collection-unsave';
 import { useRecordMaterialOpen } from '@/hooks/use-record-material-open';
 
 export type MaterialPreviewDialogFile = {
@@ -452,6 +454,11 @@ export function MaterialPreviewDialog({
   });
   const [failedPreviewId, setFailedPreviewId] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
+  const [unsaveWarning, setUnsaveWarning] = useState<{
+    materialId: string;
+    userId: string;
+    count: number;
+  } | null>(null);
   const [reportFeedback, setReportFeedback] = useState<string | null>(null);
   const [viewerError, setViewerError] = useState<{ materialId: string; message: string } | null>(
     null,
@@ -551,7 +558,7 @@ export function MaterialPreviewDialog({
     router.push(loginHrefForCurrentLocation());
   };
 
-  const updateSaved = async () => {
+  const updateSaved = async (confirmation?: number) => {
     if (!user) {
       requestSignIn();
       return;
@@ -561,13 +568,25 @@ export function MaterialPreviewDialog({
     setPendingAction('saved');
     setViewerError(null);
     try {
-      const nextViewer = await setMaterialSaved(file.id, !viewer.isSaved);
-      setViewerState({ materialId: file.id, status: 'ready', viewer: nextViewer });
-    } catch {
-      setViewerError({
+      const nextViewer =
+        confirmation === undefined
+          ? await setMaterialSaved(file.id, !viewer.isSaved)
+          : await setMaterialSaved(file.id, false, confirmation);
+      setUnsaveWarning(null);
+      // Saved writes return only isSaved; keep the independently loaded helpful flag.
+      setViewerState({
         materialId: file.id,
-        message: 'No pudimos actualizar tus guardados. Intentá nuevamente.',
+        status: 'ready',
+        viewer: { ...viewer, ...nextViewer },
       });
+    } catch (error) {
+      const count = unsaveCollectionCount(error);
+      if (count !== null) setUnsaveWarning({ materialId: file.id, userId: user.id, count });
+      else
+        setViewerError({
+          materialId: file.id,
+          message: 'No pudimos actualizar tus guardados. Intentá nuevamente.',
+        });
     } finally {
       setPendingAction(null);
     }
@@ -620,7 +639,10 @@ export function MaterialPreviewDialog({
     <Dialog.Root
       modal
       onOpenChange={(nextOpen) => {
-        if (!nextOpen) onRequestClose();
+        if (!nextOpen) {
+          setUnsaveWarning(null);
+          onRequestClose();
+        }
       }}
       open={open}
     >
@@ -710,7 +732,8 @@ export function MaterialPreviewDialog({
                 aria-pressed={viewer?.isSaved ?? false}
                 className="px-2 text-sm"
                 disabled={actionIsDisabled}
-                onClick={updateSaved}
+                id={`material-save-${file.id}`}
+                onClick={() => void updateSaved()}
                 variant={viewer?.isSaved ? 'secondary' : 'outline'}
               >
                 <Bookmark aria-hidden="true" className="size-4 shrink-0" />
@@ -1010,6 +1033,23 @@ export function MaterialPreviewDialog({
               </nav>
             ) : null}
           </footer>
+          <UnsaveCollectionConfirmation
+            focusTargetId={`material-save-${file.id}`}
+            count={
+              open && unsaveWarning?.materialId === file.id && unsaveWarning.userId === user?.id
+                ? unsaveWarning.count
+                : null
+            }
+            busy={pendingAction === 'saved'}
+            error={viewerError?.materialId === file.id}
+            onCancel={() => {
+              setUnsaveWarning(null);
+              setViewerError(null);
+            }}
+            onConfirm={() => {
+              if (unsaveWarning) void updateSaved(unsaveWarning.count);
+            }}
+          />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

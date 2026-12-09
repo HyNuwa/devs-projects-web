@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { getStudyHistory } from '@/lib/study-history-client';
@@ -8,6 +8,10 @@ import { getMyProgress } from '@/lib/progress-client';
 import { getMySubmissions } from '@/lib/submissions-client';
 import { listEvents } from '@/lib/events-client';
 import { setMaterialSaved } from '@/lib/material-viewer-client';
+import { getCollections } from '@/lib/material-collections-client';
+import { PRIVATE_MATERIALS_CHANGED } from '@/lib/private-materials-events';
+
+vi.mock('@/lib/material-collections-client', () => ({ getCollections: vi.fn() }));
 
 vi.mock('@/lib/study-history-client', () => ({ getStudyHistory: vi.fn() }));
 vi.mock('./FollowedSubjects', () => ({ FollowedSubjects: () => <h2>Materias que sigo</h2> }));
@@ -31,6 +35,10 @@ afterEach(cleanup);
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(getStudyHistory).mockResolvedValue([]);
+  vi.mocked(getCollections).mockResolvedValue({
+    data: [],
+    meta: { page: 1, limit: 6, total: 0, totalPages: 0 },
+  });
   vi.mocked(getSavedMaterials).mockResolvedValue({
     data: [],
     meta: { page: 1, limit: 6, total: 0, totalPages: 0 },
@@ -46,6 +54,12 @@ it('keeps Mochila first, profile public and real private summaries separate', as
   render(<MochilaPage />);
   expect(await screen.findByText('Nv. 3 · Curioso')).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Continuar estudiando' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Colecciones' })).toBeInTheDocument();
+  expect(
+    screen.getByText(
+      'Organizá lo guardado por parcial, tema o materia. Solo vos podés ver tus colecciones.',
+    ),
+  ).toBeInTheDocument();
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Buenas, Max');
   expect(screen.getByText('Tu mochila es privada: solo la ves vos')).toBeInTheDocument();
   const tabs = screen.getByRole('navigation', { name: 'Mi espacio' });
@@ -56,6 +70,89 @@ it('keeps Mochila first, profile public and real private summaries separate', as
   expect(document.querySelector('img[src*="hero-mochila-abierta"]')).toBeInTheDocument();
   expect(screen.getByText('Todavía no guardaste materiales')).toBeInTheDocument();
   expect(screen.queryByText(/Plan 2023|puntos|aprobado/i)).not.toBeInTheDocument();
+});
+
+it('warns before collected unsave, preserves data on cancel, refreshes a stale count and confirms explicitly', async () => {
+  const material = {
+    id: 'saved-1',
+    title: 'Parcial con grafos',
+    resourceType: 'PARCIAL' as const,
+    academicYear: 2026,
+    subject: { id: 's1', code: 'ALG', name: 'Álgebra' },
+    helpfulCount: 7,
+    savedAt: new Date().toISOString(),
+  };
+  vi.mocked(getSavedMaterials).mockResolvedValue({
+    data: [material],
+    meta: { page: 1, limit: 6, total: 1, totalPages: 1 },
+  });
+  const conflict = (collectionCount: number) => ({
+    response: { data: { code: 'COLLECTION_CONFIRMATION_REQUIRED', collectionCount } },
+  });
+  vi.mocked(setMaterialSaved).mockRejectedValueOnce(conflict(2));
+  render(<MochilaPage />);
+  const trigger = await screen.findByRole('button', {
+    name: 'Quitar de Guardados: Parcial con grafos',
+  });
+  await userEvent.click(trigger);
+  expect(await screen.findByRole('dialog', { name: 'Quitar de Guardados' })).toHaveTextContent(
+    'También se quita de 2 colecciones',
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+  await waitFor(() => expect(trigger).toHaveFocus());
+  expect(setMaterialSaved).toHaveBeenCalledTimes(1);
+  vi.mocked(setMaterialSaved).mockRejectedValueOnce(conflict(2)).mockRejectedValueOnce(conflict(3));
+  await userEvent.click(trigger);
+  await userEvent.click(await screen.findByRole('button', { name: 'Confirmar y quitar' }));
+  expect(await screen.findByText('También se quita de 3 colecciones')).toBeInTheDocument();
+  expect(screen.getByText('Parcial con grafos')).toBeInTheDocument();
+  vi.mocked(setMaterialSaved).mockResolvedValueOnce({ isSaved: false, isHelpful: false });
+  vi.mocked(getSavedMaterials).mockResolvedValue({
+    data: [],
+    meta: { page: 1, limit: 6, total: 0, totalPages: 0 },
+  });
+  await userEvent.click(screen.getByRole('button', { name: 'Confirmar y quitar' }));
+  expect(await screen.findByText('Todavía no guardaste materiales')).toBeInTheDocument();
+  expect(setMaterialSaved).toHaveBeenLastCalledWith('saved-1', false, 3);
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Guardados' })).toHaveFocus());
+});
+
+it('keeps saved paging and clamps an emptied page when collection auto-save or unsave invalidates reads', async () => {
+  const material = {
+    id: 'saved-1',
+    title: 'Parcial con grafos',
+    resourceType: 'PARCIAL' as const,
+    academicYear: 2026,
+    subject: { id: 's1', code: 'ALG', name: 'Álgebra' },
+    helpfulCount: 7,
+    savedAt: new Date().toISOString(),
+  };
+  vi.mocked(getSavedMaterials).mockResolvedValueOnce({
+    data: [material],
+    meta: { page: 1, limit: 6, total: 7, totalPages: 2 },
+  });
+  render(<MochilaPage />);
+  await screen.findByText('Página 1 de 2');
+  vi.mocked(getSavedMaterials).mockResolvedValueOnce({
+    data: [{ ...material, id: 'saved-2', title: 'Otro apunte' }],
+    meta: { page: 2, limit: 6, total: 7, totalPages: 2 },
+  });
+  await userEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
+  await screen.findByText('Página 2 de 2');
+  expect(getSavedMaterials).toHaveBeenLastCalledWith(2, 6);
+  vi.mocked(getSavedMaterials)
+    .mockResolvedValueOnce({ data: [], meta: { page: 2, limit: 6, total: 6, totalPages: 1 } })
+    .mockResolvedValueOnce({
+      data: [material],
+      meta: { page: 1, limit: 6, total: 6, totalPages: 1 },
+    });
+  act(() => {
+    window.dispatchEvent(new Event(PRIVATE_MATERIALS_CHANGED));
+  });
+  await screen.findByText('Parcial con grafos');
+  expect(getSavedMaterials).toHaveBeenLastCalledWith(1, 6);
+  expect(screen.queryByText('Página 2 de 2')).not.toBeInTheDocument();
+  expect(getMyProgress).toHaveBeenCalledTimes(1);
 });
 
 it('shows only the three newest submissions with publication statuses and an existing management link', async () => {
