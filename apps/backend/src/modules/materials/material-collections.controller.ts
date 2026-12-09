@@ -14,7 +14,10 @@ import {
   Request,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { CollectionNameDto } from './dto/material-collections.dto';
+import {
+  CollectionCandidatesQueryDto,
+  CollectionNameDto,
+} from './dto/material-collections.dto';
 import { SavedMaterialsQueryDto } from './dto/saved-materials-query.dto';
 import { MaterialCollectionsService } from './material-collections.service';
 
@@ -35,6 +38,16 @@ export class MaterialCollectionsController {
   @Post()
   create(@Request() req: SessionRequest, @Body() dto: CollectionNameDto) {
     return this.collections.create(req.user.id, dto.name);
+  }
+
+  @Get(':id/candidates')
+  @Header('Cache-Control', 'private, no-store')
+  candidates(
+    @Request() req: SessionRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() query: CollectionCandidatesQueryDto,
+  ) {
+    return this.collections.candidates(req.user.id, id, query);
   }
 
   @Get(':id')

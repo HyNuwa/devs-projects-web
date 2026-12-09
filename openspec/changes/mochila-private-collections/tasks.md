@@ -37,3 +37,17 @@ Testing seams authorized by the task: authenticated REST and persisted PostgreSQ
 - Trusted Tab/Shift+Tab events traversed and wrapped within the creation dialog, with44px targets. The background browser reports document.hasFocus()=false, so no visual focus-ring measurement is claimed; declared focus styles remain in place and Kero's unmeasured categories are disclosed.
 - Folder metadata uses a compact actual-date label, preserving the exact timestamp in time/title and the accessible card label. Singular/plural counts are correct.
 - Only PR creation, exact-head CI and mergeability remain; do not merge or archive.
+
+## Coordinator review correction before PR5
+
+“(1) copy: 'Solo tú puedes ver tus colecciones' uses tuteo; the app speaks voseo, use 'Solo vos podés ver tus colecciones' and check the rest of the new strings for tú/puedes/tienes. (2) In the collection editor, 'Agregar materiales' lists materials that are already in the collection (Resumen de relaciones, Parcial 1 con grafos) with an 'Agregar' button; show them as already added (disabled 'Agregada' or hide them). Update the captures, then continue with PR5.”
+
+- Reopened1.2/1.3/1.5: picker membership must come from the owner-scoped backend for every search result, not just the editor's current page. Copy uses the app's voseo; source code/comments stay English and the PR body stays neutral Spanish.
+- Initial head2e71985 passed all six jobs in CI48203786461; that is not proof of the pending review correction.
+
+## Review correction verified
+
+- RED then GREEN: the new private candidate read rejects anonymous/foreign/injected-owner requests, flags seven existing members among eight results including an off-page member, and leaves public search unchanged. HTTP24/24, migration10/10 on PostgreSQL18.1; backend336 Jest and512 Vitest, both package lint/type/build passed.
+- Full frontend1393/1393; focused50/50 plus16/16 after the final copy-only reuní correction. Existing members show disabled Agregada, new adds refresh membership and focus the stable heading; removal refreshes the enabled add state. New copy has no tú/puedes/tienes.
+- Fresh52/52 state/viewports: zero hard findings, 0/2122 low-contrast texts, 0/149 low-contrast controls, no small targets or horizontal overflow. Includes both picker viewports, all error/empty/signed-out states and actual CRUD/cancel/stale-count flows. Assets9430ec7c9700dbebf436aa518edc3bad7ad96330,114 files, orphan branch only.
+- Graphify update, CodeGraph sync, strict OpenSpec and governed asset verification pass. Final exact-head CI remains1.6; no merge or archive.

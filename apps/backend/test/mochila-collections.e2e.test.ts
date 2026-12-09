@@ -1,5 +1,7 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
+import { randomUUID } from 'node:crypto';
+import { normalizeSearchKey } from '../src/common/search/search-key';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { PrismaService } from '../src/prisma/prisma.service';
 import {
@@ -324,5 +326,79 @@ describe('private collections (PostgreSQL)', () => {
       .expect(200);
     expect(page.body.data).toHaveLength(1);
     expect(page.body.meta.page).toBe(2);
+  });
+  it('returns owner-only membership flags for all candidate results, including members outside the current editor page', async () => {
+    const id = await create('Candidate membership');
+    const elsewhere = await create('Another collection');
+    const token = `candidate${randomUUID().replaceAll('-', '')}`;
+    const ids = Array.from({ length: 8 }, () => randomUUID());
+    await prisma.material.createMany({
+      data: ids.map((id, index) => ({
+        id,
+        title: `${token} resource ${index}`,
+        searchKey: normalizeSearchKey(`${token} resource ${index}`),
+        authorId: other.id,
+        subjectId,
+        resourceType: 'APUNTE',
+        fileType: 'pdf',
+        fileSize: 10,
+        fileUrl: '/candidate.pdf',
+      })),
+    });
+    await Promise.all(
+      ids
+        .slice(0, 7)
+        .map((material) =>
+          http()
+            .put(`/api/v1/me/collections/${id}/materials/${material}`)
+            .set('Authorization', bearer(app, owner))
+            .expect(200),
+        ),
+    );
+    await http()
+      .put(`/api/v1/me/collections/${elsewhere}/materials/${ids[7]}`)
+      .set('Authorization', bearer(app, owner))
+      .expect(200);
+    const currentPage = await detail(id).expect(200);
+    const visibleIds = new Set(
+      (currentPage.body.data as { id: string }[]).map((row) => row.id),
+    );
+    expect(currentPage.body.data).toHaveLength(6);
+    const offPage = ids
+      .slice(0, 7)
+      .find((material) => !visibleIds.has(material));
+    expect(offPage).toBeDefined();
+    const url = `/api/v1/me/collections/${id}/candidates?search=${token}&limit=30`;
+    await http().get(url).expect(401);
+    await http().get(url).set('Authorization', bearer(app, other)).expect(404);
+    await http()
+      .get(`${url}&userId=${other.id}`)
+      .set('Authorization', bearer(app, owner))
+      .expect(400);
+    const publicBefore = await http()
+      .get(`/api/v1/materials?search=${token}&limit=30&sort=RECENT`)
+      .expect(200);
+    const response = await http()
+      .get(url)
+      .set('Authorization', bearer(app, owner))
+      .expect(200);
+    expect(response.headers['cache-control']).toBe('private, no-store');
+    const rows = response.body.data as { id: string; inCollection: boolean }[];
+    expect(response.body.meta.total).toBe(8);
+    expect(rows.find((row) => row.id === offPage)?.inCollection).toBe(true);
+    expect(rows.filter((row) => row.inCollection)).toHaveLength(7);
+    expect(rows.find((row) => row.id === ids[7])?.inCollection).toBe(false);
+    expect(
+      (
+        await http()
+          .get(`/api/v1/materials?search=${token}&limit=30&sort=RECENT`)
+          .expect(200)
+      ).body,
+    ).toEqual(publicBefore.body);
+    expect(
+      (publicBefore.body.data as Record<string, unknown>[]).every(
+        (row) => !('inCollection' in row),
+      ),
+    ).toBe(true);
   });
 });

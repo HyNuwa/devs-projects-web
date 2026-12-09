@@ -803,7 +803,7 @@ export class MaterialsService {
             code: 'COLLECTION_CONFIRMATION_REQUIRED',
             collectionCount,
             message:
-              'Confirma la eliminación de las colecciones antes de quitar de Guardados',
+              'Confirmá la eliminación de las colecciones antes de quitar de Guardados',
           });
         }
         if (collectionCount) {

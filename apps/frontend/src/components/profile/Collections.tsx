@@ -2,14 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { Folder, Plus, Trash2, X } from 'lucide-react';
+import { Check, Folder, Plus, Trash2, X } from 'lucide-react';
 import { Button, EmptyState, Input } from '@/components/ui/shadcn';
-import { getMaterialDiscovery } from '@/lib/discovery-client';
 import {
   addCollectionMaterial,
   createCollection,
   deleteCollection,
   getCollection,
+  getCollectionCandidates,
   getCollections,
   removeCollectionMaterial,
   renameCollection,
@@ -69,10 +69,10 @@ function CollectionSearch({
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const load = useCallback(
-    () => getMaterialDiscovery({ search: search || undefined, sort: 'RECENT', page, limit: 6 }),
-    [search, page],
+    () => getCollectionCandidates(collection.id, { search: search || undefined, page }),
+    [collection.id, search, page],
   );
-  const read = usePrivateRead(load);
+  const read = usePrivateRead(load, PRIVATE_MATERIALS_CHANGED);
   return (
     <section aria-labelledby="collection-search-title" className="mt-6 border-t border-line pt-5">
       <h3 id="collection-search-title" className="text-lg font-extrabold">
@@ -115,13 +115,21 @@ function CollectionSearch({
                     </div>
                     <Button
                       variant="outline"
-                      className="shrink-0"
-                      aria-label={`Agregar a ${collection.name}: ${material.title}`}
-                      disabled={busy}
+                      className={
+                        material.inCollection
+                          ? 'shrink-0 bg-pastel-green disabled:opacity-100'
+                          : 'shrink-0'
+                      }
+                      aria-label={`${material.inCollection ? 'Agregada' : 'Agregar'} a ${collection.name}: ${material.title}`}
+                      disabled={busy || material.inCollection}
                       onClick={() => add(material.id)}
                     >
-                      <Plus aria-hidden="true" className="size-4" />
-                      Agregar
+                      {material.inCollection ? (
+                        <Check aria-hidden="true" className="size-4" />
+                      ) : (
+                        <Plus aria-hidden="true" className="size-4" />
+                      )}
+                      {material.inCollection ? 'Agregada' : 'Agregar'}
                     </Button>
                   </li>
                 ))}
@@ -139,7 +147,7 @@ function CollectionSearch({
           ) : (
             <EmptyState
               heading="No encontramos materiales"
-              description="Prueba con otro título o tema. Solo se muestran materiales públicos disponibles."
+              description="Probá con otro título o tema. Solo se muestran materiales públicos disponibles."
               action={
                 <Button
                   onClick={() => document.getElementById('collection-material-search')?.focus()}
@@ -282,7 +290,7 @@ function CollectionEditor({
               ) : (
                 <EmptyState
                   heading="Esta colección está vacía"
-                  description="Agrega materiales desde la búsqueda de abajo. Los que no estaban en Guardados se guardan automáticamente."
+                  description="Agregá materiales desde la búsqueda de abajo. Los que no estaban en Guardados se guardan automáticamente."
                   action={
                     <Button
                       onClick={() => document.getElementById('collection-material-search')?.focus()}
@@ -312,6 +320,7 @@ function CollectionEditor({
           void mutate(
             () => addCollectionMaterial(collection.id, id),
             'Material agregado a la colección y a Guardados.',
+            true,
           )
         }
       />
@@ -448,15 +457,15 @@ export function Collections() {
         Colecciones
       </h2>
       <p className="mt-1 mb-4 text-sm text-muted-foreground">
-        Organiza lo guardado por parcial, tema o materia. Solo tú puedes ver tus colecciones.
+        Organizá lo guardado por parcial, tema o materia. Solo vos podés ver tus colecciones.
       </p>
       <ReadState name="Colecciones" read={read}>
         {(data) => (
           <>
             {data.data.length === 0 ? (
               <EmptyState
-                heading="Todavía no tienes colecciones"
-                description="Crea una colección y reúne los materiales que quieras estudiar juntos."
+                heading="Todavía no tenés colecciones"
+                description="Creá una colección y reuní los materiales que quieras estudiar juntos."
                 action={
                   <Button id="first-collection" onClick={() => openNew('first-collection')}>
                     Crear mi primera colección

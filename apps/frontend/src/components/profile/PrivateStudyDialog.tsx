@@ -104,7 +104,7 @@ export function UnsaveCollectionConfirmation({
       </p>
       {error ? (
         <p role="alert" className="mt-3 text-sm text-destructive-ink">
-          No pudimos quitar el material. No se confirmó ningún cambio; vuelve a intentar.
+          No pudimos quitar el material. No se confirmó ningún cambio; volvé a intentar.
         </p>
       ) : null}
       <div className="mt-6 flex flex-wrap justify-end gap-3">

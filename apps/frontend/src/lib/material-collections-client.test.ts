@@ -5,6 +5,7 @@ import {
   createCollection,
   deleteCollection,
   getCollection,
+  getCollectionCandidates,
   getCollections,
   removeCollectionMaterial,
   renameCollection,
@@ -21,7 +22,11 @@ it('uses only authenticated self paths and bounded pagination without an owner i
   vi.mocked(api.get).mockResolvedValue({ data: { data: [], meta: { total: 0 } } });
   await getCollections(2);
   await getCollection('collection/1', 3);
+  await getCollectionCandidates('collection/1', { search: 'grafos', page: 2 });
   expect(api.get).toHaveBeenNthCalledWith(1, '/me/collections', { params: { page: 2, limit: 6 } });
+  expect(api.get).toHaveBeenNthCalledWith(3, '/me/collections/collection%2F1/candidates', {
+    params: { search: 'grafos', page: 2, limit: 6 },
+  });
   expect(api.get).toHaveBeenNthCalledWith(2, '/me/collections/collection%2F1', {
     params: { page: 3, limit: 6 },
   });
@@ -43,6 +48,7 @@ it('encodes CRUD and membership paths and invalidates saved reads only after a s
     expect(changed).toHaveBeenCalledTimes(1);
     await removeCollectionMaterial('c1', 'material/1');
     await deleteCollection('c1');
+    expect(changed).toHaveBeenCalledTimes(2);
     expect(api.post).toHaveBeenCalledWith('/me/collections', { name: 'Grafos' });
     expect(api.patch).toHaveBeenCalledWith('/me/collections/c1', { name: 'Final' });
     expect(api.put).toHaveBeenCalledWith('/me/collections/c1/materials/material%2F1');

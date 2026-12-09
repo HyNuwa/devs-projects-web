@@ -7,6 +7,9 @@ import {
 } from '../moderation/visibility';
 import { SavedMaterialsQueryDto } from './dto/saved-materials-query.dto';
 import { lockSavedOwner } from './saved-owner-lock';
+import { MaterialsService } from './materials.service';
+import { MaterialSort } from './dto/materials-query.dto';
+import { CollectionCandidatesQueryDto } from './dto/material-collections.dto';
 
 const summarySelect = {
   id: true,
@@ -32,7 +35,41 @@ const meta = (page: number, limit: number, total: number) => ({
 
 @Injectable()
 export class MaterialCollectionsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly materials: MaterialsService,
+  ) {}
+
+  async candidates(
+    userId: string,
+    id: string,
+    query: CollectionCandidatesQueryDto,
+  ) {
+    await this.owned(this.prisma, userId, id);
+    const page = await this.materials.findAll({
+      ...paging(query),
+      search: query.search,
+      sort: MaterialSort.RECENT,
+    });
+    const memberships = page.data.length
+      ? await this.prisma.materialCollectionItem.findMany({
+          where: {
+            userId,
+            collectionId: id,
+            materialId: { in: page.data.map((material) => material.id) },
+          },
+          select: { materialId: true },
+        })
+      : [];
+    const memberIds = new Set(memberships.map((row) => row.materialId));
+    return {
+      ...page,
+      data: page.data.map((material) => ({
+        ...material,
+        inCollection: memberIds.has(material.id),
+      })),
+    };
+  }
 
   private write<T>(
     userId: string,

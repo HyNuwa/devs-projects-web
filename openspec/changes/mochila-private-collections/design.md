@@ -17,6 +17,8 @@ Non-goals: public/shared collections, reordering, duplicate-name restrictions, n
 
 ## Risks / Trade-offs
 
+Picker membership is a private projection: `/me/collections/:id/candidates` reuses the existing material-search service, then batches a membership lookup for that result page, constrained by both session owner and collection. It does not infer membership from bookmarks or from the editor's paginated material rows, and never modifies the public material projection. Added/removed membership invalidates the local private reads. Existing members have disabled, full-contrast Agregada controls; successful adds focus the collection contents instead of leaving focus on a now-disabled action. UI copy follows the owner's confirmed voseo convention.
+
 - New persistence and private access need disposable PostgreSQL roundtrip/owner/cascade tests. Owner serialization intentionally trades same-owner write concurrency for predictable lifecycle behavior.
 - Search uses the existing public search API; missing/unavailable metadata is not treated as a real empty list.
 - One coherent collections PR includes backend, confirmation surfaces and tests because splitting these would expose silent membership loss. Report authored size and recommend size:exception if this cannot fit the review budget.

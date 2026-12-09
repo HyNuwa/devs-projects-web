@@ -55,6 +55,11 @@ it('keeps Mochila first, profile public and real private summaries separate', as
   expect(await screen.findByText('Nv. 3 · Curioso')).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Continuar estudiando' })).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Colecciones' })).toBeInTheDocument();
+  expect(
+    screen.getByText(
+      'Organizá lo guardado por parcial, tema o materia. Solo vos podés ver tus colecciones.',
+    ),
+  ).toBeInTheDocument();
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Buenas, Max');
   expect(screen.getByText('Tu mochila es privada: solo la ves vos')).toBeInTheDocument();
   const tabs = screen.getByRole('navigation', { name: 'Mi espacio' });

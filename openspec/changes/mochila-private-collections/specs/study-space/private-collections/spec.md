@@ -52,3 +52,14 @@ The additive migration SHALL support up/down/up on disposable PostgreSQL 18 with
 #### Scenario: Storage roundtrip and cascades
 - **WHEN** the migration is applied, rolled back and reapplied
 - **THEN** constraints and cascade behavior work and preexisting content snapshots are unchanged
+
+### Requirement: Truthful membership in the material picker
+
+The owner-only candidate read SHALL reuse public material search and annotate every returned material with its membership in the selected collection, including members outside the editor's current page. The picker SHALL display existing members as disabled “Agregada” controls with readable contrast and SHALL refresh membership after adding or removing. Being saved or belonging to another collection SHALL NOT imply membership in this collection. The new UI copy SHALL use the app's voseo, including “Solo vos podés ver tus colecciones”.
+
+#### Scenario: Paged existing members and changes
+- **WHEN** a search result already belongs to the selected collection, even on another editor page
+- **THEN** it is shown as Agregada and cannot be added again from that control
+- **WHEN** a material is added or removed successfully
+- **THEN** the picker refreshes its server-owned flag and preserves a usable focus target
+- **AND** another account cannot read the collection's candidate flags and public search responses do not gain private membership fields
