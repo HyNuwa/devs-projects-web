@@ -5,7 +5,7 @@
 - [x] 1.3 Build concept-like folder cards and accessible CRUD/search editor; prove real data, failure/retry, membership actions and focus.
 - [x] 1.4 Integrate shared count confirmation into both bookmark surfaces; prove cancel, stale-count refresh and confirmed removal without changing ordinary saves.
 - [x] 1.5 Run lint, typechecks, units, HTTP/migrations, builds and graphs; capture and measure touched screens/states at both viewports on disposable state.
-- [ ] 1.6 Open stacked PR4 against #237 with Spanish comparison/evidence and orphan assets; wait for all six exact-head CI checks and mergeability, without merging/archiving.
+- [x] 1.6 Open stacked PR4 against #237 with Spanish comparison/evidence and orphan assets; wait for all six exact-head CI checks and mergeability, without merging/archiving.
 
 ## Base and decisions
 
@@ -51,3 +51,7 @@ Testing seams authorized by the task: authenticated REST and persisted PostgreSQ
 - Full frontend1393/1393; focused50/50 plus16/16 after the final copy-only reuní correction. Existing members show disabled Agregada, new adds refresh membership and focus the stable heading; removal refreshes the enabled add state. New copy has no tú/puedes/tienes.
 - Fresh52/52 state/viewports: zero hard findings, 0/2122 low-contrast texts, 0/149 low-contrast controls, no small targets or horizontal overflow. Includes both picker viewports, all error/empty/signed-out states and actual CRUD/cancel/stale-count flows. Assets9430ec7c9700dbebf436aa518edc3bad7ad96330,114 files, orphan branch only.
 - Graphify update, CodeGraph sync, strict OpenSpec and governed asset verification pass. Final exact-head CI remains1.6; no merge or archive.
+
+## Ready-to-merge review correction
+
+PR238 stays based on PR237. Functional head1913fb214b674ed06ece62f141802412c4a6d84c passed all six exact-head CI jobs in run48208476894 (build, ui-e2e, migrations, lint-typecheck, unit, backend-e2e) and is MERGEABLE/CLEAN. The final documentation-only commit is checked again before continuing to PR5. Native assessment is medium/under_budget/review_due=false, not a review approval. All owned preview servers and disposable PostgreSQL are stopped; no merge or archive was performed.
