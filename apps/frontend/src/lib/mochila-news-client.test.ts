@@ -1,0 +1,13 @@
+import { beforeEach, expect, it, vi } from 'vitest';
+import { api } from '@/lib/api';
+import { getMochilaNews, recordMochilaVisit } from './mochila-news-client';
+vi.mock('@/lib/api', () => ({ api: { get: vi.fn(), post: vi.fn() } }));
+beforeEach(() => vi.resetAllMocks());
+it('uses bounded session-owned news and sends no owner or count in the snapshot request', async () => {
+  vi.mocked(api.get).mockResolvedValue({ data: { data: [], meta: { page: 2 } } });
+  vi.mocked(api.post).mockResolvedValue({ data: { items: [], total: 0 } });
+  expect(await getMochilaNews(2)).toEqual({ data: [], meta: { page: 2 } });
+  expect(api.get).toHaveBeenCalledWith('/me/mochila/news', { params: { page: 2, limit: 3 } });
+  expect(await recordMochilaVisit()).toEqual({ items: [], total: 0 });
+  expect(api.post).toHaveBeenCalledWith('/me/mochila/visit', {});
+});

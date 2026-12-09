@@ -9,6 +9,8 @@ import { AuthGuard } from '@/components/auth/AuthGuard';
 import { EmptyState, PageTitle } from '@/components/ui/shadcn';
 import { ReadState, usePrivateRead } from './private-space-read';
 import { FollowedSubjects } from './FollowedSubjects';
+import { SavedNoticeList, SavedTypesTabs, type SavedKind } from './SavedNoticeList';
+import { MochilaNews } from './MochilaNews';
 import { Collections } from './Collections';
 import { UnsaveCollectionConfirmation } from './PrivateStudyDialog';
 import { unsaveCollectionCount } from '@/lib/collection-unsave';
@@ -34,6 +36,7 @@ const statusLabels: Record<PublicationStatus, string> = {
 };
 
 function SavedMaterials() {
+  const [selected, setSelected] = useState<SavedKind>('resources');
   const [viewedAt] = useState(Date.now);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(6);
@@ -89,20 +92,13 @@ function SavedMaterials() {
         >
           Guardados
         </h2>
-        {current.status === 'ready' ? (
+        <SavedTypesTabs
+          selected={selected}
+          onChange={setSelected}
+          total={current.status === 'ready' ? current.data.meta.total : undefined}
+        />
+        {selected === 'resources' && current.status === 'ready' ? (
           <>
-            <div role="tablist" aria-label="Tipos de guardados">
-              <button
-                id="saved-resources-tab"
-                role="tab"
-                aria-selected="true"
-                aria-controls="saved-resources"
-                className={styles.savedTab}
-                type="button"
-              >
-                Recursos <span>{current.data.meta.total}</span>
-              </button>
-            </div>
             {current.data.meta.total > 0 ? (
               <button
                 className={styles.viewAll}
@@ -116,66 +112,70 @@ function SavedMaterials() {
           </>
         ) : null}
       </div>
-      {removeError ? (
+      {selected === 'resources' && removeError ? (
         <p className="mb-4 text-sm text-destructive-ink" role="alert">
           No pudimos quitar el material. Sigue en Guardados; probá de nuevo.
         </p>
       ) : null}
-      <ReadState name="Guardados" read={read}>
-        {(data) =>
-          data.meta.total === 0 ? (
-            <div id="saved-resources" role="tabpanel" aria-labelledby="saved-resources-tab">
-              <EmptyState
-                heading="Todavía no guardaste materiales"
-                description="0 materiales guardados. Guardá los recursos que quieras tener a mano mientras estudiás."
-              />
-            </div>
-          ) : (
-            <>
-              <p className="sr-only">{data.meta.total} materiales guardados</p>
+      {selected === 'resources' ? (
+        <ReadState name="Guardados" read={read}>
+          {(data) =>
+            data.meta.total === 0 ? (
               <div id="saved-resources" role="tabpanel" aria-labelledby="saved-resources-tab">
-                <ul aria-label="Materiales guardados">
-                  {data.data.map((material) => (
-                    <SavedMaterialRow
-                      key={material.id}
-                      material={material}
-                      viewedAt={viewedAt}
-                      busy={removing !== null}
-                      onRemove={() => void remove(material.id)}
-                    />
-                  ))}
-                </ul>
+                <EmptyState
+                  heading="Todavía no guardaste materiales"
+                  description="0 materiales guardados. Guardá los recursos que quieras tener a mano mientras estudiás."
+                />
               </div>
-              {data.meta.totalPages > 1 ? (
-                <nav
-                  aria-label="Páginas de Guardados"
-                  className="mt-4 flex flex-wrap items-center justify-between gap-3"
-                >
-                  <button
-                    className={spaceControl}
-                    disabled={data.meta.page <= 1}
-                    onClick={() => void loadPage(data.meta.page - 1)}
-                    type="button"
+            ) : (
+              <>
+                <p className="sr-only">{data.meta.total} materiales guardados</p>
+                <div id="saved-resources" role="tabpanel" aria-labelledby="saved-resources-tab">
+                  <ul aria-label="Materiales guardados">
+                    {data.data.map((material) => (
+                      <SavedMaterialRow
+                        key={material.id}
+                        material={material}
+                        viewedAt={viewedAt}
+                        busy={removing !== null}
+                        onRemove={() => void remove(material.id)}
+                      />
+                    ))}
+                  </ul>
+                </div>
+                {data.meta.totalPages > 1 ? (
+                  <nav
+                    aria-label="Páginas de Guardados"
+                    className="mt-4 flex flex-wrap items-center justify-between gap-3"
                   >
-                    Anterior
-                  </button>
-                  <span className="text-sm">
-                    Página {data.meta.page} de {data.meta.totalPages}
-                  </span>
-                  <button
-                    className={spaceControl}
-                    disabled={data.meta.page >= data.meta.totalPages}
-                    onClick={() => void loadPage(data.meta.page + 1)}
-                    type="button"
-                  >
-                    Siguiente
-                  </button>
-                </nav>
-              ) : null}
-            </>
-          )
-        }
-      </ReadState>
+                    <button
+                      className={spaceControl}
+                      disabled={data.meta.page <= 1}
+                      onClick={() => void loadPage(data.meta.page - 1)}
+                      type="button"
+                    >
+                      Anterior
+                    </button>
+                    <span className="text-sm">
+                      Página {data.meta.page} de {data.meta.totalPages}
+                    </span>
+                    <button
+                      className={spaceControl}
+                      disabled={data.meta.page >= data.meta.totalPages}
+                      onClick={() => void loadPage(data.meta.page + 1)}
+                      type="button"
+                    >
+                      Siguiente
+                    </button>
+                  </nav>
+                ) : null}
+              </>
+            )
+          }
+        </ReadState>
+      ) : (
+        <SavedNoticeList key={selected} kind={selected} />
+      )}
       <UnsaveCollectionConfirmation
         count={warning?.count ?? null}
         busy={removing !== null}
@@ -241,12 +241,13 @@ function Dashboard({ name }: { name: string }) {
       </header>
       <FollowedSubjects />
       <div className={styles.columns}>
-        <div className="min-w-0">
+        <MochilaNews />
+        <div className={`min-w-0 ${styles.mainColumn}`}>
           <ContinueStudying />
           <SavedMaterials />
           <Collections />
         </div>
-        <aside className="grid min-w-0 content-start gap-6">
+        <aside className={`grid min-w-0 content-start gap-6 ${styles.sideColumn}`}>
           <section aria-labelledby="events-title" className={styles.panel}>
             <h2 id="events-title" className={styles.sectionTitle}>
               Próximos eventos

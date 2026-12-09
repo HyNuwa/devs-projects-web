@@ -1,5 +1,6 @@
 'use client';
 
+import { MOCHILA_SUBJECTS_CHANGED } from '@/lib/mochila-news-client';
 import { useState } from 'react';
 import Link from 'next/link';
 import { FileText, X } from 'lucide-react';
@@ -32,6 +33,7 @@ export function FollowedSubjects() {
     setError(false);
     try {
       await setSubjectFollowed(id, false);
+      window.dispatchEvent(new Event(MOCHILA_SUBJECTS_CHANGED));
       await load(1);
     } catch {
       setError(true);
