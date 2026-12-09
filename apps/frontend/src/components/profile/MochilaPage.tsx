@@ -9,6 +9,7 @@ import { AuthGuard } from '@/components/auth/AuthGuard';
 import { EmptyState, PageTitle } from '@/components/ui/shadcn';
 import { ReadState, usePrivateRead } from './private-space-read';
 import { FollowedSubjects } from './FollowedSubjects';
+import { MochilaNews } from './MochilaNews';
 import { Collections } from './Collections';
 import { UnsaveCollectionConfirmation } from './PrivateStudyDialog';
 import { unsaveCollectionCount } from '@/lib/collection-unsave';
@@ -241,12 +242,13 @@ function Dashboard({ name }: { name: string }) {
       </header>
       <FollowedSubjects />
       <div className={styles.columns}>
-        <div className="min-w-0">
+        <MochilaNews />
+        <div className={`min-w-0 ${styles.mainColumn}`}>
           <ContinueStudying />
           <SavedMaterials />
           <Collections />
         </div>
-        <aside className="grid min-w-0 content-start gap-6">
+        <aside className={`grid min-w-0 content-start gap-6 ${styles.sideColumn}`}>
           <section aria-labelledby="events-title" className={styles.panel}>
             <h2 id="events-title" className={styles.sectionTitle}>
               Próximos eventos

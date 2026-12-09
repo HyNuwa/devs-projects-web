@@ -108,6 +108,8 @@ enum MaterialResourceType {
 // ─── USER ──────────────────────────────────────────────────────
 
 model User {
+  mochilaVisit MochilaVisit?
+  materialImpactSnapshots MaterialImpactSnapshot[]
   materialCollections MaterialCollection[]
   id            String    @id @default(uuid()) @db.Uuid
   username      String    @unique @db.VarChar(30)
@@ -412,6 +414,7 @@ model Material {
   helpfulness     MaterialHelpfulness[]
   savedBy         SavedMaterial[]
   studyHistory    MaterialStudyHistory[]
+  impactSnapshots MaterialImpactSnapshot[]
   moderationCases ModerationCase[]
   reports         Report[]
 
@@ -1526,4 +1529,26 @@ model CareerRequestSupporter {
   @@id([requestId, userId])
   @@index([userId])
   @@map("career_request_supporters")
+}
+
+/// Private helpfulness reference captured on the contribution owner's Mochila visit.
+model MaterialImpactSnapshot {
+  userId       String   @map("user_id") @db.Uuid
+  materialId   String   @map("material_id") @db.Uuid
+  helpfulCount Int      @map("helpful_count")
+  lastViewedAt DateTime @map("last_viewed_at")
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  material     Material @relation(fields: [materialId], references: [id], onDelete: Cascade)
+
+  @@id([userId, materialId])
+  @@index([materialId])
+  @@map("material_impact_snapshots")
+}
+
+/// Private visit marker distinguishes a first Mochila visit even with no contributions.
+model MochilaVisit {
+  userId String @id @map("user_id") @db.Uuid
+  lastViewedAt DateTime @map("last_viewed_at")
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  @@map("mochila_visits")
 }

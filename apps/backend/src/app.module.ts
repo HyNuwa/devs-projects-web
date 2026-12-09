@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { StudySpaceModule } from './modules/study-space/study-space.module';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
@@ -92,6 +93,7 @@ import { validate } from './config/env.validation';
     RateLimitModule,
     RankingModule,
     SubjectsModule,
+    StudySpaceModule,
     SubmissionsModule,
     TrustModule,
     CorrectionsModule,

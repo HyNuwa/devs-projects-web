@@ -1,6 +1,7 @@
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { getMochilaNews, recordMochilaVisit } from '@/lib/mochila-news-client';
 import { getStudyHistory } from '@/lib/study-history-client';
 import { MochilaPage } from './MochilaPage';
 import { getSavedMaterials } from '@/lib/mochila-client';
@@ -11,6 +12,11 @@ import { setMaterialSaved } from '@/lib/material-viewer-client';
 import { getCollections } from '@/lib/material-collections-client';
 import { PRIVATE_MATERIALS_CHANGED } from '@/lib/private-materials-events';
 
+vi.mock('@/lib/mochila-news-client', () => ({
+  getMochilaNews: vi.fn(),
+  recordMochilaVisit: vi.fn(),
+  MOCHILA_SUBJECTS_CHANGED: 'private-subjects-changed',
+}));
 vi.mock('@/lib/material-collections-client', () => ({ getCollections: vi.fn() }));
 
 vi.mock('@/lib/study-history-client', () => ({ getStudyHistory: vi.fn() }));
@@ -34,6 +40,11 @@ vi.mock('@/stores/authStore', () => ({
 afterEach(cleanup);
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(getMochilaNews).mockResolvedValue({
+    data: [],
+    meta: { page: 1, limit: 3, total: 0, totalPages: 0 },
+  });
+  vi.mocked(recordMochilaVisit).mockResolvedValue({ items: [], total: 0 });
   vi.mocked(getStudyHistory).mockResolvedValue([]);
   vi.mocked(getCollections).mockResolvedValue({
     data: [],
@@ -264,4 +275,13 @@ it('opens the full paginated saved view without inventing unsupported categories
   await userEvent.click(await screen.findByRole('button', { name: 'Ver los 31' }));
   await waitFor(() => expect(getSavedMaterials).toHaveBeenCalledWith(1, 30));
   expect(await screen.findByText('Página 1 de 2')).toBeInTheDocument();
+});
+
+it('includes private subject news and one visit snapshot in Mochila rather than the public profile', async () => {
+  render(<MochilaPage />);
+  expect(
+    await screen.findByRole('heading', { name: 'Novedades de tus materias' }),
+  ).toBeInTheDocument();
+  await waitFor(() => expect(recordMochilaVisit).toHaveBeenCalledTimes(1));
+  expect(getMochilaNews).toHaveBeenCalledWith(1);
 });
