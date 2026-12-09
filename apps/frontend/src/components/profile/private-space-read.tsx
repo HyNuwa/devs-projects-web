@@ -25,6 +25,7 @@ export function usePrivateRead<T>(read: () => Promise<T>) {
   }, [read, attempt]);
   return {
     state,
+    refresh: () => setAttempt((value) => value + 1),
     retry: () => {
       setState({ status: 'loading' });
       setAttempt((value) => value + 1);
@@ -37,7 +38,7 @@ export function ReadState<T>({
   name,
   children,
 }: {
-  read: ReturnType<typeof usePrivateRead<T>>;
+  read: Pick<ReturnType<typeof usePrivateRead<T>>, 'state' | 'retry'>;
   name: string;
   children: (data: T) => ReactNode;
 }) {

@@ -5,12 +5,22 @@ import { LocalFileStorageService } from './file-storage.service';
 import { GoogleDriveStorageService } from './google-drive-storage.service';
 import { RankingModule } from '../ranking/ranking.module';
 import { ModerationCoreModule } from '../moderation/moderation-core.module';
+import {
+  MaterialStudyViewController,
+  StudyHistoryController,
+} from './study-history.controller';
+import { StudyHistoryService } from './study-history.service';
 
 @Module({
   imports: [RankingModule, ModerationCoreModule],
-  controllers: [MaterialsController],
+  controllers: [
+    MaterialsController,
+    MaterialStudyViewController,
+    StudyHistoryController,
+  ],
   providers: [
     MaterialsService,
+    StudyHistoryService,
     LocalFileStorageService,
     GoogleDriveStorageService,
     {

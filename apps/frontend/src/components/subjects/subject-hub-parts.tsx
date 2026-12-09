@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { materialTypeStyle } from './material-type-style';
 import { ArrowRight, FileText, Heart, PencilLine, Sparkles } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 import { MaterialPreviewDialog } from '@/components/discovery/MaterialPreviewDialog';
 import { ExperienceCard, type ExperienceCardEntry } from '@/components/experiences/ExperienceCard';
@@ -151,14 +151,18 @@ export function MaterialCard({
   material,
   showSubject = false,
   onPreview,
+  action,
+  headerAside,
 }: {
   material: MaterialCardData;
   showSubject?: boolean;
   onPreview?: () => void;
+  action?: ReactNode;
+  headerAside?: ReactNode;
 }) {
   const { icon: Icon, tone } = styleOf(material.resourceType);
   const context = materialContext(material);
-  const action = (
+  const defaultLabel = (
     <>
       <span>Ver</span>
       <ArrowRight aria-hidden="true" className="size-4" strokeWidth={2.2} />
@@ -184,7 +188,9 @@ export function MaterialCard({
           <Icon aria-hidden="true" className="size-4" strokeWidth={2.2} />
           {resourceTypeLabel(material.resourceType)}
         </span>
-        <FileText aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+        {headerAside ?? (
+          <FileText aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+        )}
       </span>
       <h3
         data-contribution-title
@@ -223,24 +229,25 @@ export function MaterialCard({
         ) : (
           <span />
         )}
-        {onPreview ? (
-          <button
-            aria-label={`Ver ${material.title}`}
-            className={cn(cardActionClassName, 'min-h-11 text-sm')}
-            type="button"
-            onClick={onPreview}
-          >
-            {action}
-          </button>
-        ) : (
-          <Link
-            aria-label={`Ver ${material.title}`}
-            className={cn(cardActionClassName, 'min-h-11 text-sm')}
-            href={`/materiales/${encodeURIComponent(material.id)}`}
-          >
-            {action}
-          </Link>
-        )}
+        {action ??
+          (onPreview ? (
+            <button
+              aria-label={`Ver ${material.title}`}
+              className={cn(cardActionClassName, 'min-h-11 text-sm')}
+              type="button"
+              onClick={onPreview}
+            >
+              {defaultLabel}
+            </button>
+          ) : (
+            <Link
+              aria-label={`Ver ${material.title}`}
+              className={cn(cardActionClassName, 'min-h-11 text-sm')}
+              href={`/materiales/${encodeURIComponent(material.id)}`}
+            >
+              {defaultLabel}
+            </Link>
+          ))}
       </div>
     </article>
   );

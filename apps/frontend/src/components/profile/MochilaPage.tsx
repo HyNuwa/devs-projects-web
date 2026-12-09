@@ -9,6 +9,7 @@ import { AuthGuard } from '@/components/auth/AuthGuard';
 import { EmptyState, PageTitle } from '@/components/ui/shadcn';
 import { ReadState, usePrivateRead, type Remote } from './private-space-read';
 import { FollowedSubjects } from './FollowedSubjects';
+import { ContinueStudying } from './ContinueStudying';
 import { SavedMaterialRow } from './SavedMaterialRow';
 import { getSavedMaterials } from '@/lib/mochila-client';
 import { setMaterialSaved } from '@/lib/material-viewer-client';
@@ -219,6 +220,7 @@ function Dashboard({ name }: { name: string }) {
       <FollowedSubjects />
       <div className={styles.columns}>
         <div className="min-w-0">
+          <ContinueStudying />
           <SavedMaterials />
         </div>
         <aside className="grid min-w-0 content-start gap-6">

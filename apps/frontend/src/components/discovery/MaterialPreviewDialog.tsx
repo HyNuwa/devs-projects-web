@@ -36,6 +36,7 @@ import type { Material, MaterialRating, MaterialViewerState, Paginated } from '@
 import { ReportDialog } from '@/components/moderation/ReportDialog';
 import { SuggestCorrectionDialog } from '@/components/corrections/SuggestCorrectionDialog';
 import { useAccountRestriction } from '@/hooks/useAccountRestriction';
+import { useRecordMaterialOpen } from '@/hooks/use-record-material-open';
 
 export type MaterialPreviewDialogFile = {
   academicYear: number | null;
@@ -436,6 +437,11 @@ export function MaterialPreviewDialog({
   const user = useAuthStore((state) => state.user);
   const isAuthLoading = useAuthStore((state) => state.isLoading);
   const [materialState, setMaterialState] = useState<MaterialState>({ status: 'loading' });
+  useRecordMaterialOpen(
+    open && materialState.status === 'ready' && materialState.material.id === file.id
+      ? file.id
+      : null,
+  );
   const [viewerState, setViewerState] = useState<ViewerState>({
     materialId: file.id,
     status: 'loading',
@@ -598,7 +604,7 @@ export function MaterialPreviewDialog({
   };
 
   const helpfulCount =
-    currentMaterialState.status === 'ready' ? currentMaterialState.material.helpfulCount : 0;
+    currentMaterialState.status === 'ready' ? currentMaterialState.material.helpfulCount : null;
   const commentCount =
     currentMaterialState.status === 'ready'
       ? currentMaterialState.material.commentSummary.count
@@ -688,8 +694,14 @@ export function MaterialPreviewDialog({
                     'Actualizando…'
                   ) : (
                     <>
-                      <span className="sr-only sm:not-sr-only">Me sirvió </span>
-                      <span aria-hidden="true">{helpfulCount}</span>
+                      <span
+                        className={helpfulCount === null ? undefined : 'sr-only sm:not-sr-only'}
+                      >
+                        Me sirvió{' '}
+                      </span>
+                      {helpfulCount !== null ? (
+                        <span aria-hidden="true">{helpfulCount}</span>
+                      ) : null}
                     </>
                   )}
                 </span>
@@ -817,6 +829,10 @@ export function MaterialPreviewDialog({
                     average={currentMaterialState.material.starSummary.average}
                     count={currentMaterialState.material.starSummary.count}
                   />
+                ) : currentMaterialState.status === 'error' ? (
+                  <p className="text-sm text-secondary-foreground">
+                    No pudimos cargar las valoraciones.
+                  </p>
                 ) : (
                   <p className="text-sm text-secondary-foreground">Cargando valoraciones…</p>
                 )}
@@ -855,9 +871,13 @@ export function MaterialPreviewDialog({
                           ? 'Cargando tu actividad en este material…'
                           : isViewerError
                             ? 'No pudimos cargar tu actividad. Podés volver a abrir esta vista.'
-                            : helpfulCount === 1
-                              ? '1 persona indicó que le sirvió.'
-                              : `${helpfulCount} personas indicaron que les sirvió.`}
+                            : helpfulCount === null
+                              ? currentMaterialState.status === 'error'
+                                ? 'No pudimos cargar cuántas personas indicaron que les sirvió.'
+                                : 'Cargando la señal de utilidad…'
+                              : helpfulCount === 1
+                                ? '1 persona indicó que le sirvió.'
+                                : `${helpfulCount} personas indicaron que les sirvió.`}
               </p>
               <div className="order-2 mt-4 border-t border-line pt-4 lg:order-none">
                 <h3 className="font-semibold text-foreground">
