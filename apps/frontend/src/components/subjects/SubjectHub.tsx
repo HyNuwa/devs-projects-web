@@ -24,6 +24,7 @@ import { getTopMaterials, type TopMaterial } from '@/lib/ranking-client';
 import { byCareerName, trailPlacement } from '@/lib/subject-context';
 import { useSubjectExperiencesSummary } from '@/lib/use-subject-experiences-summary';
 import { useUbicacionStore } from '@/stores/ubicacionStore';
+import { SubjectFollowControl } from './SubjectFollowControl';
 import type { Material, MaterialResourceType } from '@/types/material';
 import type { SubjectHub as SubjectHubType } from '@/types/subject';
 
@@ -326,12 +327,10 @@ export function SubjectHub({ code }: { code: string }) {
           ) : null}
         </div>
         <div className="grid shrink-0 grid-cols-2 gap-2.5 sm:flex sm:flex-wrap lg:pb-1">
-          <Button
-            asChild
-            className="order-last px-3 whitespace-nowrap sm:order-none sm:px-6"
-            size="lg"
-            variant="outline"
-          >
+          <div className="order-last col-span-2 grid sm:order-none sm:block">
+            <SubjectFollowControl subjectId={subject.id} code={code} />
+          </div>
+          <Button asChild className="px-3 whitespace-nowrap sm:px-6" size="lg" variant="outline">
             <Link href={`/materias/${encodedCode}/resenar`}>
               <PencilLine aria-hidden="true" className="size-4" />
               Escribir reseña
