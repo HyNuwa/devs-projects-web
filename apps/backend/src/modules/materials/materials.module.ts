@@ -10,6 +10,8 @@ import {
   StudyHistoryController,
 } from './study-history.controller';
 import { StudyHistoryService } from './study-history.service';
+import { MaterialCollectionsController } from './material-collections.controller';
+import { MaterialCollectionsService } from './material-collections.service';
 
 @Module({
   imports: [RankingModule, ModerationCoreModule],
@@ -17,10 +19,12 @@ import { StudyHistoryService } from './study-history.service';
     MaterialsController,
     MaterialStudyViewController,
     StudyHistoryController,
+    MaterialCollectionsController,
   ],
   providers: [
     MaterialsService,
     StudyHistoryService,
+    MaterialCollectionsService,
     LocalFileStorageService,
     GoogleDriveStorageService,
     {

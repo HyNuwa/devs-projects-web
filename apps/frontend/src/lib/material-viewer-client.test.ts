@@ -46,4 +46,15 @@ describe('material viewer client', () => {
     });
     expect(api.put).toHaveBeenNthCalledWith(2, '/materials/material-2/saved', { isSaved: true });
   });
+
+  it('keeps ordinary unsave unchanged and sends explicit collection confirmation only when supplied', async () => {
+    vi.mocked(api.put).mockResolvedValue({ data: { isSaved: false } });
+    await setMaterialSaved('m1', false);
+    expect(api.put).toHaveBeenLastCalledWith('/materials/m1/saved', { isSaved: false });
+    await setMaterialSaved('m1', false, 2);
+    expect(api.put).toHaveBeenLastCalledWith('/materials/m1/saved', {
+      isSaved: false,
+      confirmedCollectionCount: 2,
+    });
+  });
 });

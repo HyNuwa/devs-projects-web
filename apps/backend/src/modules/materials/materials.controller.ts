@@ -232,7 +232,12 @@ export class MaterialsController {
     @Body() dto: SetSavedMaterialDto,
     @Request() req: { user: { id: string } },
   ) {
-    return this.materialsService.setSaved(id, req.user.id, dto.isSaved);
+    return this.materialsService.setSaved(
+      id,
+      req.user.id,
+      dto.isSaved,
+      dto.confirmedCollectionCount,
+    );
   }
 
   @Get(':id/ratings')

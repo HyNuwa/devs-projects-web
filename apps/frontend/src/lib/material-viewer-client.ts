@@ -1,6 +1,7 @@
 import { api } from '@/lib/api';
 import { getData } from '@/lib/apiHelpers';
 import type { MaterialHelpfulnessState, MaterialViewerState } from '@/types/material';
+import { notifyPrivateMaterialsChanged } from './private-materials-events';
 
 function viewerStatePath(id: string): string {
   return `/materials/${encodeURIComponent(id)}/viewer-state`;
@@ -32,13 +33,19 @@ export async function setMaterialHelpfulness(
 }
 
 /** The idempotent endpoint reconciles the viewer's saved-material flag. */
-export async function setMaterialSaved(id: string, isSaved: boolean): Promise<MaterialViewerState> {
+export async function setMaterialSaved(
+  id: string,
+  isSaved: boolean,
+  confirmedCollectionCount?: number,
+): Promise<MaterialViewerState> {
   const response = await api.put<MaterialViewerState>(
     `/materials/${encodeURIComponent(id)}/saved`,
     {
       isSaved,
+      ...(confirmedCollectionCount === undefined ? {} : { confirmedCollectionCount }),
     },
   );
 
+  notifyPrivateMaterialsChanged();
   return getData(response);
 }

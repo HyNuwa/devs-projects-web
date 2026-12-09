@@ -108,6 +108,7 @@ enum MaterialResourceType {
 // ─── USER ──────────────────────────────────────────────────────
 
 model User {
+  materialCollections MaterialCollection[]
   id            String    @id @default(uuid()) @db.Uuid
   username      String    @unique @db.VarChar(30)
   email         String    @unique @db.VarChar(255)
@@ -465,11 +466,41 @@ model SavedMaterial {
 
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   material Material @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  collectionItems MaterialCollectionItem[]
 
   @@unique([userId, materialId])
   @@index([materialId])
   @@index([userId, createdAt])
   @@map("saved_materials")
+}
+
+model MaterialCollection {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  name      String   @db.VarChar(100)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  user  User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items MaterialCollectionItem[]
+
+  @@unique([id, userId])
+  @@index([userId, updatedAt])
+  @@map("material_collections")
+}
+
+model MaterialCollectionItem {
+  collectionId String @map("collection_id") @db.Uuid
+  userId       String @map("user_id") @db.Uuid
+  materialId   String @map("material_id") @db.Uuid
+  addedAt      DateTime @default(now()) @map("added_at")
+
+  collection MaterialCollection @relation(fields: [collectionId, userId], references: [id, userId], onDelete: Cascade)
+  savedMaterial SavedMaterial @relation(fields: [userId, materialId], references: [userId, materialId], onDelete: Cascade)
+
+  @@id([collectionId, materialId])
+  @@index([userId, materialId])
+  @@map("material_collection_items")
 }
 
 model MaterialStudyHistory {

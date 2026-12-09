@@ -286,3 +286,7 @@ _Avoid_: Tier when talking to students, nivel (that belongs to points)
 **Edición**:
 The dated occurrence of a seasonal insignia, such as «Mesa de diciembre 2026». Each edición is earned on its own.
 _Avoid_: Version, season number
+
+**Colección privada**:
+A named group of a student's saved academic materials inside Mochila, never part of the perfil público. Adding a material also saves it; removing it from Guardados removes its memberships only after a warning with the current collection count. Deleting a collection preserves its bookmarks and source materials. Counts include only currently available public materials.
+_Avoid_: Public folder, shared collection, publication

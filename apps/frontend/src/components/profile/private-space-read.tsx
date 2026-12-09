@@ -6,9 +6,15 @@ import { spaceControl } from './SpaceTabs';
 
 export type Remote<T> = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: T };
 
-export function usePrivateRead<T>(read: () => Promise<T>) {
+export function usePrivateRead<T>(read: () => Promise<T>, refreshEvent?: string) {
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<Remote<T>>({ status: 'loading' });
+  useEffect(() => {
+    if (!refreshEvent) return;
+    const refresh = () => setAttempt((value) => value + 1);
+    window.addEventListener(refreshEvent, refresh);
+    return () => window.removeEventListener(refreshEvent, refresh);
+  }, [refreshEvent]);
   useEffect(() => {
     let active = true;
     void read().then(

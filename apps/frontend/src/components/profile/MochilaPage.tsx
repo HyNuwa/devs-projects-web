@@ -1,14 +1,18 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { LockKeyhole } from 'lucide-react';
 
 import { AuthGuard } from '@/components/auth/AuthGuard';
 import { EmptyState, PageTitle } from '@/components/ui/shadcn';
-import { ReadState, usePrivateRead, type Remote } from './private-space-read';
+import { ReadState, usePrivateRead } from './private-space-read';
 import { FollowedSubjects } from './FollowedSubjects';
+import { Collections } from './Collections';
+import { UnsaveCollectionConfirmation } from './PrivateStudyDialog';
+import { unsaveCollectionCount } from '@/lib/collection-unsave';
+import { PRIVATE_MATERIALS_CHANGED } from '@/lib/private-materials-events';
 import { ContinueStudying } from './ContinueStudying';
 import { SavedMaterialRow } from './SavedMaterialRow';
 import { getSavedMaterials } from '@/lib/mochila-client';
@@ -20,7 +24,6 @@ import { useAuthStore } from '@/stores/authStore';
 import { SpaceTabs, spaceControl } from './SpaceTabs';
 import styles from './MochilaPage.module.css';
 
-const readSaved = () => getSavedMaterials();
 const readEvents = () => listEvents(new URLSearchParams({ interested: 'true' }));
 const statusLabels: Record<PublicationStatus, string> = {
   PUBLISHED: 'Publicado',
@@ -36,32 +39,42 @@ function SavedMaterials() {
   const [pageSize, setPageSize] = useState(6);
   const [removing, setRemoving] = useState<string | null>(null);
   const [removeError, setRemoveError] = useState(false);
-  const read = usePrivateRead(readSaved);
-  const [later, setLater] = useState<Remote<Awaited<ReturnType<typeof getSavedMaterials>>> | null>(
-    null,
-  );
-  const current = later ?? read.state;
-  const loadPage = async (next: number, limit = pageSize) => {
-    setLater({ status: 'loading' });
-    try {
-      const data = await getSavedMaterials(next, limit);
-      const target = Math.max(1, Math.min(next, data.meta.totalPages));
-      const actual = target === next ? data : await getSavedMaterials(target, limit);
-      setPage(target);
-      setPageSize(limit);
-      setLater({ status: 'ready', data: actual });
-    } catch {
-      setLater({ status: 'error' });
-    }
+  const [warning, setWarning] = useState<{ id: string; count: number } | null>(null);
+  const readSaved = useCallback(async () => {
+    const data = await getSavedMaterials(page, pageSize);
+    const target = Math.max(1, Math.min(page, data.meta.totalPages));
+    return target === page ? data : getSavedMaterials(target, pageSize);
+  }, [page, pageSize]);
+  const read = usePrivateRead(readSaved, PRIVATE_MATERIALS_CHANGED);
+  const current = read.state;
+  const pendingFocus = useRef(false);
+  useEffect(() => {
+    if (!pendingFocus.current || current.status === 'loading') return;
+    const target =
+      current.status === 'error'
+        ? document.querySelector<HTMLButtonElement>('button[aria-label="Reintentar Guardados"]')
+        : document.getElementById('saved-title');
+    target?.focus();
+    pendingFocus.current = false;
+  }, [current]);
+  const loadPage = (next: number, limit = pageSize) => {
+    setPage(next);
+    setPageSize(limit);
+    read.retry();
   };
-  const remove = async (id: string) => {
+  const remove = async (id: string, confirmation?: number) => {
     setRemoving(id);
     setRemoveError(false);
     try {
-      await setMaterialSaved(id, false);
-      await loadPage(page);
-    } catch {
-      setRemoveError(true);
+      if (confirmation === undefined) await setMaterialSaved(id, false);
+      else await setMaterialSaved(id, false, confirmation);
+      pendingFocus.current = true;
+      setWarning(null);
+      read.refresh();
+    } catch (error) {
+      const count = unsaveCollectionCount(error);
+      if (count !== null) setWarning({ id, count });
+      else setRemoveError(true);
     } finally {
       setRemoving(null);
     }
@@ -69,7 +82,11 @@ function SavedMaterials() {
   return (
     <section aria-labelledby="saved-title" className={styles.savedPanel}>
       <div className={styles.savedHeader}>
-        <h2 id="saved-title" className={styles.sectionTitle}>
+        <h2
+          id="saved-title"
+          tabIndex={-1}
+          className={`${styles.sectionTitle} rounded outline-none focus-visible:ring-[3px] focus-visible:ring-ring`}
+        >
           Guardados
         </h2>
         {current.status === 'ready' ? (
@@ -104,16 +121,7 @@ function SavedMaterials() {
           No pudimos quitar el material. Sigue en Guardados; probá de nuevo.
         </p>
       ) : null}
-      <ReadState
-        name="Guardados"
-        read={{
-          state: current,
-          retry: () => {
-            if (later) void loadPage(page);
-            else read.retry();
-          },
-        }}
-      >
+      <ReadState name="Guardados" read={read}>
         {(data) =>
           data.meta.total === 0 ? (
             <div id="saved-resources" role="tabpanel" aria-labelledby="saved-resources-tab">
@@ -145,19 +153,19 @@ function SavedMaterials() {
                 >
                   <button
                     className={spaceControl}
-                    disabled={page <= 1}
-                    onClick={() => void loadPage(page - 1)}
+                    disabled={data.meta.page <= 1}
+                    onClick={() => void loadPage(data.meta.page - 1)}
                     type="button"
                   >
                     Anterior
                   </button>
                   <span className="text-sm">
-                    Página {page} de {data.meta.totalPages}
+                    Página {data.meta.page} de {data.meta.totalPages}
                   </span>
                   <button
                     className={spaceControl}
-                    disabled={page >= data.meta.totalPages}
-                    onClick={() => void loadPage(page + 1)}
+                    disabled={data.meta.page >= data.meta.totalPages}
+                    onClick={() => void loadPage(data.meta.page + 1)}
                     type="button"
                   >
                     Siguiente
@@ -168,6 +176,20 @@ function SavedMaterials() {
           )
         }
       </ReadState>
+      <UnsaveCollectionConfirmation
+        count={warning?.count ?? null}
+        busy={removing !== null}
+        error={removeError}
+        onCancel={() => {
+          setWarning(null);
+          setRemoveError(false);
+        }}
+        onConfirm={() => {
+          if (warning) void remove(warning.id, warning.count);
+        }}
+        focusTargetId={warning ? `saved-bookmark-${warning.id}` : undefined}
+        fallbackFocusId="saved-title"
+      />
     </section>
   );
 }
@@ -222,6 +244,7 @@ function Dashboard({ name }: { name: string }) {
         <div className="min-w-0">
           <ContinueStudying />
           <SavedMaterials />
+          <Collections />
         </div>
         <aside className="grid min-w-0 content-start gap-6">
           <section aria-labelledby="events-title" className={styles.panel}>

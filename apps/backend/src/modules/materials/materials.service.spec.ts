@@ -41,6 +41,8 @@ describe('MaterialsService', () => {
       deleteMany: jest.fn(),
       findUnique: jest.fn(),
     },
+    materialCollectionItem: { count: jest.fn().mockResolvedValue(0) },
+    materialCollection: { updateMany: jest.fn() },
     subject: {
       findUnique: jest.fn(),
       update: jest.fn(),
