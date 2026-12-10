@@ -22,11 +22,11 @@ The system SHALL offer authenticated academic onboarding after registration and 
 - **THEN** they are directed to login with the current return path and no private data is requested
 
 ### Requirement: Real academic choices
-The screen SHALL show only published catalog data for universidad, facultad, carrera and materias. It MUST NOT show plan versions, plan selectors, invented counts or degree durations. Año SHALL only filter displayed materias, not be stored or described as a saved profile preference.
+The screen SHALL show only published catalog data for universidad, facultad, carrera and materias. It MUST NOT show plan versions, plan or year selectors, invented counts or degree durations. All catalog materias SHALL be available together; catalog year metadata MUST NOT be stored or described as a saved profile preference.
 
-#### Scenario: Choose a carrera and filter years
-- **WHEN** the student changes carrera or year
-- **THEN** choices and preview use that carrera's actual materias; year filtering preserves staged selections and changing carrera clears them
+#### Scenario: Choose a carrera without plan or year selectors
+- **WHEN** the student chooses a carrera
+- **THEN** all of that carrera's catalog materias are available together, no plan/year controls are shown, and changing carrera clears staged selections
 
 #### Scenario: Catalog failure or empty facultad
 - **WHEN** catalog reading fails or the selected facultad has no published carreras

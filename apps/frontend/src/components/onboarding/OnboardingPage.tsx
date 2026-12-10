@@ -231,7 +231,6 @@ function CareerSetup({
 }) {
   const [read, setRead] = useState<Remote<CareerPage | null>>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
-  const [year, setYear] = useState<number | 'all'>('all');
   const [selected, setSelected] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const universityCode = university?.shortName;
@@ -256,10 +255,6 @@ function CareerSetup({
 
   const data = read.status === 'ready' ? read.data : null;
   const subjects: SubjectChoice[] = data ? [...data.subjects, ...data.optativas] : [];
-  const years = [...new Set(data?.subjects.map((subject) => subject.year) ?? [])].sort(
-    (a, b) => a - b,
-  );
-  const visible = subjects.filter((subject) => year === 'all' || subject.year === year);
   const preview = subjects.filter((subject) => selected.includes(subject.id));
 
   async function save() {
@@ -311,57 +306,31 @@ function CareerSetup({
             }
           />
         ) : subjects.length ? (
-          <>
-            <div className={styles.years} role="group" aria-label="Filtrar materias por año">
-              <Button
-                variant="outline"
-                aria-pressed={year === 'all'}
-                disabled={saving}
-                onClick={() => setYear('all')}
-              >
-                Todos los años
-              </Button>
-              {years.map((value) => (
-                <Button
-                  key={value}
-                  variant="outline"
-                  aria-pressed={year === value}
-                  disabled={saving}
-                  onClick={() => setYear(value)}
-                >
-                  {value}.º año
-                </Button>
-              ))}
-            </div>
-            <p className={styles.filterHelp}>
-              El año solo filtra esta lista; no se guarda en tu perfil.
-            </p>
-            <fieldset className={styles.subjects} disabled={saving}>
-              <legend className="sr-only">Materias para seguir</legend>
-              {visible.map((subject) => (
-                <label className={styles.subject} key={subject.id}>
-                  <input
-                    type="checkbox"
-                    checked={selected.includes(subject.id)}
-                    onChange={(event) =>
-                      setSelected(
-                        event.target.checked
-                          ? [...selected, subject.id]
-                          : selected.filter((id) => id !== subject.id),
-                      )
-                    }
-                  />
+          <fieldset className={styles.subjects} disabled={saving}>
+            <legend className="sr-only">Materias para seguir</legend>
+            {subjects.map((subject) => (
+              <label className={styles.subject} key={subject.id}>
+                <input
+                  type="checkbox"
+                  checked={selected.includes(subject.id)}
+                  onChange={(event) =>
+                    setSelected(
+                      event.target.checked
+                        ? [...selected, subject.id]
+                        : selected.filter((id) => id !== subject.id),
+                    )
+                  }
+                />
+                <span>
+                  <strong>{subject.name}</strong>
                   <span>
-                    <strong>{subject.name}</strong>
-                    <span>
-                      {subject.code ? `${subject.code} · ` : ''}
-                      {subject.year ? `${subject.year}.º año` : 'Optativa'}
-                    </span>
+                    {subject.code ? `${subject.code} · ` : ''}
+                    {subject.year ? `${subject.year}.º año` : 'Optativa'}
                   </span>
-                </label>
-              ))}
-            </fieldset>
-          </>
+                </span>
+              </label>
+            ))}
+          </fieldset>
         ) : (
           <p className={styles.placeholder}>
             Esta carrera todavía no tiene materias cargadas. Podés guardar tu carrera igual.

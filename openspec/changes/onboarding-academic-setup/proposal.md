@@ -9,7 +9,7 @@ The canvas's «¿Qué estudiás?» screen is missing. New students can create an
 - Add an optional, authenticated `/onboarding` screen after registration and a way to reopen it from academic settings.
 - Choose a published carrera from the real institutional catalog and optionally follow its materias, with a live selection preview.
 - Preserve safe return paths, existing private careers and follows, and allow skipping without writes.
-- Adapt the canvas to the current domain: no plan versions, invented durations, counts, or persistent year claims. Año only filters catalog materias.
+- Adapt the canvas to the current domain: no plan versions, plan/year selectors, invented durations, counts, or persistent year claims. Show all catalog materias together.
 
 ## Capabilities
 

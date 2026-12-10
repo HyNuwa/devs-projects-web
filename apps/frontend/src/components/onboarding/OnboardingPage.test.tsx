@@ -115,11 +115,12 @@ describe('optional academic onboarding', () => {
     expect(saveAcademicSetup).not.toHaveBeenCalled();
   });
 
-  it('preserves selections across year filters and saves the preview choices', async () => {
+  it('shows every catalog subject without plan or year selectors and saves the preview choices', async () => {
     render(<OnboardingPage returnPath="/materiales/nuevo" />);
     const user = await chooseCareer();
     await user.click(screen.getByRole('checkbox', { name: /Álgebra/ }));
-    await user.click(screen.getByRole('button', { name: '2.º año' }));
+    expect(screen.queryByRole('group', { name: /Filtrar materias por año/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Todos los años|\d.*año/i })).toBeNull();
     await user.click(screen.getByRole('checkbox', { name: /Probabilidades/ }));
     const preview = screen.getByRole('complementary', { name: 'Tu selección' });
     expect(within(preview).getByText('Álgebra')).toBeInTheDocument();

@@ -194,27 +194,11 @@
   line-height: 1.6;
   color: var(--muted-foreground);
 }
-.years {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 20px;
-}
-.years button[aria-pressed='true'] {
-  background: var(--secondary);
-  border-color: var(--foreground);
-  color: var(--foreground);
-}
-.filterHelp {
-  margin: 10px 0 16px;
-  font-size: 0.75rem;
-  line-height: 1.5;
-  color: var(--muted-foreground);
-}
 .subjects {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+  margin-top: 16px;
 }
 .subject {
   display: flex;
