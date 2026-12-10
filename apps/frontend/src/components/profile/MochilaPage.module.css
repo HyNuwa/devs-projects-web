@@ -316,3 +316,27 @@
     padding: 16px;
   }
 }
+
+.newsPanel {
+  grid-column: 2;
+  grid-row: 1;
+}
+.mainColumn {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+.sideColumn {
+  grid-column: 2;
+  grid-row: 2;
+}
+@media (max-width: 767px) {
+  .columns {
+    display: flex;
+    flex-direction: column;
+  }
+  .newsPanel,
+  .mainColumn,
+  .sideColumn {
+    width: 100%;
+  }
+}
