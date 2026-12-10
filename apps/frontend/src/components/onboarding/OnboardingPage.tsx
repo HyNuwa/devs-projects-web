@@ -2,14 +2,17 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { ArrowRight, BookOpen, Check, GraduationCap, LockKeyhole } from 'lucide-react';
 import { AuthGuard } from '@/components/auth/AuthGuard';
 import { Illustration } from '@/components/home/home-ui';
 import { Button, ErrorState, LoadingState } from '@/components/ui/shadcn';
 import { safeReturnPath } from '@/lib/auth-return-path';
 import type { CareerPage, CareerOptativa } from '@/lib/catalog-client';
-import { getOnboardingCareer, saveAcademicSetup } from '@/lib/onboarding-client';
+import {
+  continueAfterOnboarding,
+  getOnboardingCareer,
+  saveAcademicSetup,
+} from '@/lib/onboarding-client';
 import { getInstitutions, type InstitutionTree } from '@/lib/study-plans-client';
 import { useAuthStore } from '@/stores/authStore';
 import styles from './OnboardingPage.module.css';
@@ -73,7 +76,7 @@ function CatalogSetup({ returnPath }: { returnPath: string }) {
         {saving ? (
           <span role="status">Guardando tu selección…</span>
         ) : (
-          <Link href={returnPath}>Completar después</Link>
+          <a href={returnPath}>Completar después</a>
         )}
       </div>
       <div className={styles.intro}>
@@ -226,7 +229,6 @@ function CareerSetup({
   saving: boolean;
   setSaving: (saving: boolean) => void;
 }) {
-  const router = useRouter();
   const [read, setRead] = useState<Remote<CareerPage | null>>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [year, setYear] = useState<number | 'all'>('all');
@@ -266,7 +268,7 @@ function CareerSetup({
     setError(null);
     try {
       await saveAcademicSetup(career.id, selected);
-      router.push(returnPath);
+      continueAfterOnboarding(returnPath);
     } catch (failure) {
       setError(
         failure instanceof Error

@@ -2,7 +2,11 @@ import { act, cleanup, render, screen, waitFor, within } from '@testing-library/
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getInstitutions, type InstitutionTree } from '@/lib/study-plans-client';
-import { getOnboardingCareer, saveAcademicSetup } from '@/lib/onboarding-client';
+import {
+  continueAfterOnboarding,
+  getOnboardingCareer,
+  saveAcademicSetup,
+} from '@/lib/onboarding-client';
 import type { CareerPage } from '@/lib/catalog-client';
 import { OnboardingPage } from './OnboardingPage';
 
@@ -20,6 +24,7 @@ vi.mock('@/stores/authStore', () => ({
 }));
 vi.mock('@/lib/study-plans-client', () => ({ getInstitutions: vi.fn() }));
 vi.mock('@/lib/onboarding-client', () => ({
+  continueAfterOnboarding: vi.fn(),
   getOnboardingCareer: vi.fn(),
   saveAcademicSetup: vi.fn(),
 }));
@@ -120,8 +125,18 @@ describe('optional academic onboarding', () => {
     expect(within(preview).getByText('Álgebra')).toBeInTheDocument();
     expect(within(preview).getByText('Probabilidades')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Guardar y entrar' }));
-    await waitFor(() => expect(session.push).toHaveBeenCalledWith('/materiales/nuevo'));
+    await waitFor(() => expect(continueAfterOnboarding).toHaveBeenCalledWith('/materiales/nuevo'));
     expect(saveAcademicSetup).toHaveBeenCalledWith('ii', ['s1', 's2']);
+  });
+
+  it('leaves onboarding through document navigation with one settings fragment', async () => {
+    render(<OnboardingPage returnPath="/mi-espacio/configuracion#mi-carrera" />);
+    const user = await chooseCareer();
+    await user.click(screen.getByRole('button', { name: 'Guardar y entrar' }));
+    await waitFor(() =>
+      expect(continueAfterOnboarding).toHaveBeenCalledWith('/mi-espacio/configuracion#mi-carrera'),
+    );
+    expect(session.push).not.toHaveBeenCalled();
   });
 
   it('clears subjects when the career changes and ignores the old response', async () => {
@@ -171,9 +186,9 @@ describe('optional academic onboarding', () => {
     await user.click(screen.getByRole('checkbox', { name: /Álgebra/ }));
     await user.click(screen.getByRole('button', { name: 'Guardar y entrar' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/carrera quedó guardada/);
-    expect(session.push).not.toHaveBeenCalled();
+    expect(continueAfterOnboarding).not.toHaveBeenCalled();
     expect(screen.getByRole('checkbox', { name: /Álgebra/ })).toBeChecked();
     await user.click(screen.getByRole('button', { name: 'Guardar y entrar' }));
-    await waitFor(() => expect(session.push).toHaveBeenCalledWith('/'));
+    await waitFor(() => expect(continueAfterOnboarding).toHaveBeenCalledWith('/'));
   });
 });

@@ -13,7 +13,12 @@
 
 - [ ] 3.1 Run frontend tests, lint, typecheck, token verification, production build and strict OpenSpec validation; preserve logs.
 - [ ] 3.2 Capture real browser before/after evidence at 1440 and 390, verify save/reload, skip and failure recovery; state untested gaps.
-- [ ] 3.3 Finish independent correctness review and resolve confirmed findings; record the outcome here.
+- [x] 3.3 Finish independent correctness review and resolve confirmed findings; record the outcome here.
+
+## Review outcome
+
+- Independent read-only review found no blocking defects; two edge cases were corrected with failing-then-passing tests: preserve career API validation errors and resolve one bounded local catalog rename. Scoped re-review confirmed both fixes without further findings.
+- The repository's CLI reviewer could not authenticate (`Login canceled`); a separate fresh-context Devin session performed the review instead.
 
 ## Workflow follow-up
 

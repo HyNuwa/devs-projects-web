@@ -12,6 +12,11 @@ export function onboardingHref(destination: string | null | undefined) {
   return path === '/' ? '/onboarding' : `/onboarding?redirect=${encodeURIComponent(path)}`;
 }
 
+/** Start a fresh private page with the exact destination, including its fragment. */
+export function continueAfterOnboarding(destination: string) {
+  window.location.assign(safeReturnPath(destination));
+}
+
 /** Client-side read of the same published catalog used by carrera browsing. */
 export async function getOnboardingCareer(university: string, faculty: string, career: string) {
   const path = [university, faculty, career]

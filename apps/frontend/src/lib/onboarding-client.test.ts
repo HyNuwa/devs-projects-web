@@ -2,7 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from './api';
 import { getMyCareers, replaceMyCareers, type DeclaredCareer } from './study-plans-client';
 import { setSubjectFollowed } from './subject-follows-client';
-import { getOnboardingCareer, onboardingHref, saveAcademicSetup } from './onboarding-client';
+import {
+  continueAfterOnboarding,
+  getOnboardingCareer,
+  onboardingHref,
+  saveAcademicSetup,
+} from './onboarding-client';
 
 vi.mock('./api', () => ({ api: { get: vi.fn() } }));
 vi.mock('./study-plans-client', () => ({ getMyCareers: vi.fn(), replaceMyCareers: vi.fn() }));
@@ -84,6 +89,19 @@ describe('academic onboarding persistence', () => {
 });
 
 describe('onboarding paths and catalog', () => {
+  it.each([
+    ['/mi-espacio/configuracion#mi-carrera', '/mi-espacio/configuracion#mi-carrera'],
+    ['https://evil.example', '/'],
+  ])('starts a fresh document at the safe destination %s', (destination, expected) => {
+    const assign = vi.fn();
+    vi.stubGlobal('window', { location: { assign } });
+    try {
+      continueAfterOnboarding(destination);
+      expect(assign).toHaveBeenCalledExactlyOnceWith(expected);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
   it.each(['https://evil.example', '//evil.example', '/safe/..//evil.example'])(
     'sanitizes %s',
     (path) => {
