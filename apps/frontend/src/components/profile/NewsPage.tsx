@@ -16,15 +16,23 @@ import {
   useSubjectNews,
 } from './SubjectNews';
 
-function NewsResults({ page, onPage }: { page: number; onPage: (page: number) => void }) {
+function NewsResults({
+  page,
+  onPage,
+  focusOnLoad,
+}: {
+  page: number;
+  onPage: (page: number) => void;
+  focusOnLoad: boolean;
+}) {
   const news = useSubjectNews(page, 12);
   const heading = useRef<HTMLHeadingElement>(null);
   const outOfRange =
     news.state.status === 'ready' && page > Math.max(1, news.state.data.meta.totalPages);
   useEffect(() => {
     if (outOfRange) onPage(1);
-    else if (news.state.status === 'ready') heading.current?.focus();
-  }, [outOfRange, onPage, news.state.status]);
+    else if (focusOnLoad && news.state.status === 'ready') heading.current?.focus();
+  }, [outOfRange, onPage, focusOnLoad, news.state.status]);
   return (
     <section
       aria-labelledby="subject-news-title"
@@ -107,7 +115,8 @@ function PrivateNewsPage() {
         <NewsResults
           key={`${view.page}:${view.revision}`}
           page={view.page}
-          onPage={(page) => setView((current) => ({ ...current, page }))}
+          focusOnLoad={view.revision > 0}
+          onPage={(page) => setView(({ revision }) => ({ page, revision: revision + 1 }))}
         />
         <aside
           aria-labelledby="news-explainer-title"

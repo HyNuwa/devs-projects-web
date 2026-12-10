@@ -159,6 +159,20 @@ it('shows loading, a shared error with retry, and an illustrated useful empty st
   );
 });
 
+it('does not steal focus from the return link when the initial news request finishes', async () => {
+  let resolve!: (value: ReturnType<typeof response>) => void;
+  vi.mocked(getMochilaNews).mockReturnValueOnce(
+    new Promise((done) => {
+      resolve = done;
+    }),
+  );
+  render(<NewsPage />);
+  const returnLink = screen.getByRole('link', { name: 'Mi mochila' });
+  returnLink.focus();
+  await act(async () => resolve(response()));
+  expect(returnLink).toHaveFocus();
+});
+
 it('restores results focus when keyboard pagination returns to page one', async () => {
   const user = userEvent.setup();
   render(<NewsPage />);
