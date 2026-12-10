@@ -2,6 +2,7 @@ import { AxiosError, type AxiosAdapter, type InternalAxiosRequestConfig } from '
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { api } from '@/lib/api';
+import { getMochilaNews } from '@/lib/mochila-news-client';
 import {
   loginHrefForCurrentLocation,
   redirectSuspended,
@@ -43,6 +44,32 @@ describe('api 401 interceptor', () => {
     ).rejects.toMatchObject({ response: { status: 401 } });
 
     expect(redirectToLogin).not.toHaveBeenCalled();
+  });
+
+  it('does not interrupt public browsing when the header news session has expired', async () => {
+    const adapter = api.defaults.adapter;
+    api.defaults.adapter = unauthorized;
+    try {
+      await expect(getMochilaNews(1, 3, { skipAuthRedirect: true })).rejects.toMatchObject({
+        response: { status: 401 },
+      });
+      expect(redirectToLogin).not.toHaveBeenCalled();
+    } finally {
+      api.defaults.adapter = adapter;
+    }
+  });
+
+  it('sends an expired private news page to login instead of an endless retry', async () => {
+    window.history.pushState({}, '', '/mi-espacio/novedades');
+    const adapter = api.defaults.adapter;
+    api.defaults.adapter = unauthorized;
+    try {
+      await expect(getMochilaNews(1, 12)).rejects.toMatchObject({ response: { status: 401 } });
+      expect(redirectToLogin).toHaveBeenCalledWith(true);
+      expect(loginHrefForCurrentLocation()).toBe('/auth/login?redirect=%2Fmi-espacio%2Fnovedades');
+    } finally {
+      api.defaults.adapter = adapter;
+    }
   });
 
   it('still sends a user-initiated mutation to login with a same-origin return path', async () => {

@@ -10,6 +10,7 @@ import { useAuthStore } from '@/stores/authStore';
 
 import { AccountMenu } from './AccountMenu';
 import { BrandMark } from './BrandMark';
+import { HeaderNews } from './HeaderNews';
 import { currentDestination, primaryDestinations } from './navigation';
 import { UbicacionChip } from './UbicacionChip';
 
@@ -24,11 +25,18 @@ export function SiteHeader() {
 
   return (
     <header className="relative z-30">
-      <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center justify-between gap-3 px-4 lg:h-[68px] lg:gap-8 lg:px-10 xl:px-16">
-        <div className="flex min-w-0 items-center gap-10">
-          <BrandMark />
+      <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center justify-between gap-3 px-4 lg:h-[68px] lg:gap-8 lg:px-10 lg:max-xl:h-auto lg:max-xl:flex-wrap lg:max-xl:gap-y-2 lg:max-xl:py-3 xl:px-16">
+        <div className="flex min-w-0 items-center gap-10 lg:max-xl:contents">
+          <BrandMark
+            className={
+              user ? 'max-sm:min-w-11 max-sm:justify-center max-sm:[&>span]:hidden' : undefined
+            }
+          />
 
-          <nav aria-label="Navegación principal" className="hidden lg:block">
+          <nav
+            aria-label="Navegación principal"
+            className="hidden lg:block lg:max-xl:order-3 lg:max-xl:basis-full"
+          >
             <ul className="flex items-center gap-6">
               {primaryDestinations.map(({ href, id, label }) => {
                 const isCurrent = current === id;
@@ -95,6 +103,7 @@ export function SiteHeader() {
 
           {user ? (
             <>
+              <HeaderNews key={`${user.id}:${pathname}`} />
               <div className="hidden lg:block">
                 <AccountMenu user={user} variant="desktop" />
               </div>
