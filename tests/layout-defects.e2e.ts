@@ -151,8 +151,8 @@ describe("layout defects", () => {
         controls: tops('select,input[type="number"],button[type="submit"]'),
       };
     });
-    expect(geometry.labels.length).toBe(3);
-    expect(geometry.controls.length).toBe(4);
+    expect(geometry.labels.length).toBe(4);
+    expect(geometry.controls.length).toBe(5);
     expect(Math.max(...geometry.labels) - Math.min(...geometry.labels)).toBe(0);
     expect(
       Math.max(...geometry.controls) - Math.min(...geometry.controls),
