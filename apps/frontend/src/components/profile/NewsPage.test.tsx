@@ -171,6 +171,21 @@ it('restores results focus when keyboard pagination returns to page one', async 
   expect(screen.getByRole('heading', { name: 'Tus materias' })).toHaveFocus();
 });
 
+it('recovers to page one when publications disappear and the current page is out of range', async () => {
+  const user = userEvent.setup();
+  vi.mocked(getMochilaNews)
+    .mockResolvedValueOnce(response(1, 12, 13))
+    .mockResolvedValueOnce({ ...response(2, 12, 12), data: [] })
+    .mockResolvedValueOnce(response(1, 12, 12));
+  render(<NewsPage />);
+  await user.click(await screen.findByRole('button', { name: 'Siguiente' }));
+  await waitFor(() => expect(getMochilaNews).toHaveBeenCalledTimes(3));
+  expect(getMochilaNews).toHaveBeenLastCalledWith(1, 12);
+  expect(await screen.findByRole('link', { name: /Parcial con grafos/ })).toBeInTheDocument();
+  expect(screen.getByText('12 publicaciones nuevas')).toBeInTheDocument();
+  expect(screen.queryByText('Estás al día con tus materias')).not.toBeInTheDocument();
+});
+
 it('discards old-account responses in both surfaces and drops them on sign-out', async () => {
   const pending: Array<(data: ReturnType<typeof response>) => void> = [];
   vi.mocked(getMochilaNews).mockImplementation(

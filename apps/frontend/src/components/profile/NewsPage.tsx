@@ -19,9 +19,12 @@ import {
 function NewsResults({ page, onPage }: { page: number; onPage: (page: number) => void }) {
   const news = useSubjectNews(page, 12);
   const heading = useRef<HTMLHeadingElement>(null);
+  const outOfRange =
+    news.state.status === 'ready' && page > Math.max(1, news.state.data.meta.totalPages);
   useEffect(() => {
-    if (news.state.status === 'ready') heading.current?.focus();
-  }, [news.state.status]);
+    if (outOfRange) onPage(1);
+    else if (news.state.status === 'ready') heading.current?.focus();
+  }, [outOfRange, onPage, news.state.status]);
   return (
     <section
       aria-labelledby="subject-news-title"
@@ -42,7 +45,7 @@ function NewsResults({ page, onPage }: { page: number; onPage: (page: number) =>
           </span>
         ) : null}
       </div>
-      <SubjectNewsState state={news.state} retry={news.retry}>
+      <SubjectNewsState state={outOfRange ? { status: 'loading' } : news.state} retry={news.retry}>
         {({ data, meta }) => (
           <>
             <SubjectNewsItems items={data} />
