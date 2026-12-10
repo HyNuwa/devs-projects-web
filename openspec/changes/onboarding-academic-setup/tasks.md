@@ -21,6 +21,7 @@
 - The repository's CLI reviewer could not authenticate (`Login canceled`); a separate fresh-context Devin session performed the review instead.
 - Production browser testing reproduced duplicated `#mi-carrera` after retry. Success and skip now use native document navigation; a failing-then-passing regression covers exact continuation and the independent reviewer found no remaining defect in this fix.
 - Owner clarified that year filters are forbidden too: removed the controls/state/styles, added a failing-then-passing no-selector regression, and updated all planning artifacts. Independent scoped review found no remaining defect.
+- Automated review confirmed that catalog materias with a null code cannot be followed. They now remain visible but disabled with an honest explanation; a failing-then-passing test covers both regular and optional materias and successful career-only save. Cross-tab full replacement is an existing API limitation (also in settings), not redesigned in this frontend-only change.
 
 ## Verification notes
 

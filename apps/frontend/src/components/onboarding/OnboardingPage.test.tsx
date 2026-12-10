@@ -140,6 +140,24 @@ describe('optional academic onboarding', () => {
     expect(session.push).not.toHaveBeenCalled();
   });
 
+  it('does not offer following unavailable catalog subjects and still saves the career', async () => {
+    vi.mocked(getOnboardingCareer).mockResolvedValue({
+      ...details,
+      subjects: [{ ...details.subjects[0], code: null }],
+      optativas: [
+        { id: 'opt', name: 'Optativa del catálogo', code: null, materialCount: 0, credits: null },
+      ],
+    });
+    render(<OnboardingPage returnPath="/" />);
+    const user = await chooseCareer();
+    expect(screen.getByRole('checkbox', { name: /Álgebra/ })).toBeDisabled();
+    expect(screen.getByRole('checkbox', { name: /Optativa del catálogo/ })).toBeDisabled();
+    expect(screen.getAllByText(/Todavía no disponible para seguir/)).toHaveLength(2);
+    await user.click(screen.getByRole('button', { name: 'Guardar y entrar' }));
+    await waitFor(() => expect(saveAcademicSetup).toHaveBeenCalledWith('ii', []));
+    expect(continueAfterOnboarding).toHaveBeenCalledWith('/');
+  });
+
   it('clears subjects when the career changes and ignores the old response', async () => {
     let resolveOld!: (data: CareerPage) => void;
     vi.mocked(getOnboardingCareer).mockReturnValueOnce(

@@ -312,6 +312,7 @@ function CareerSetup({
               <label className={styles.subject} key={subject.id}>
                 <input
                   type="checkbox"
+                  disabled={subject.code === null}
                   checked={selected.includes(subject.id)}
                   onChange={(event) =>
                     setSelected(
@@ -326,6 +327,7 @@ function CareerSetup({
                   <span>
                     {subject.code ? `${subject.code} · ` : ''}
                     {subject.year ? `${subject.year}.º año` : 'Optativa'}
+                    {subject.code === null ? ' · Todavía no disponible para seguir' : ''}
                   </span>
                 </span>
               </label>

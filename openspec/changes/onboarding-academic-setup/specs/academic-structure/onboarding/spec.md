@@ -32,6 +32,10 @@ The screen SHALL show only published catalog data for universidad, facultad, car
 - **WHEN** catalog reading fails or the selected facultad has no published carreras
 - **THEN** the screen shows a shared retry state or honest empty state, and completing later remains possible
 
+#### Scenario: Catalog materia is not available for following
+- **WHEN** a catalog materia has no code and therefore cannot be followed through the existing API
+- **THEN** it remains visible with an unavailable explanation, cannot be selected, and the career can still be saved
+
 #### Scenario: Late catalog response
 - **WHEN** an old carrera request finishes after a newer selection
 - **THEN** it does not replace the current carrera's materias
