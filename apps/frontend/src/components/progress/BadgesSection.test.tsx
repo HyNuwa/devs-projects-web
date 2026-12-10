@@ -7,6 +7,7 @@ import type { MyBadges } from '@/lib/badges-client';
 const mocks = vi.hoisted(() => ({
   badges: vi.fn(),
   seen: vi.fn(),
+  customization: vi.fn(),
   reducedMotion: false,
 }));
 
@@ -14,6 +15,10 @@ vi.mock('@/lib/badges-client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/badges-client')>()),
   getMyBadges: mocks.badges,
   markBadgesSeen: mocks.seen,
+}));
+vi.mock('@/lib/profile-client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/profile-client')>()),
+  getMyProfileCustomization: mocks.customization,
 }));
 vi.mock('@lottiefiles/dotlottie-react', () => ({
   DotLottieReact: (props: { src: string; marker?: string; loop?: boolean; autoplay?: boolean }) => (
@@ -31,6 +36,10 @@ import { BadgesSection } from './BadgesSection';
 
 it('filters earned and pending badges while retaining the existing gem artwork', async () => {
   const user = userEvent.setup();
+  mocks.badges.mockResolvedValue({
+    ...badges,
+    earned: badges.earned.map((badge) => ({ ...badge, seen: true })),
+  });
   render(<BadgesSection />);
   await screen.findByRole('list', { name: 'Insignias ganadas' });
   await user.click(screen.getByRole('button', { name: /^Ganadas/ }));
@@ -103,6 +112,34 @@ beforeEach(() => {
   mocks.reducedMotion = false;
   mocks.badges.mockResolvedValue(badges);
   mocks.seen.mockResolvedValue(undefined);
+  mocks.customization.mockResolvedValue({
+    choices: {
+      avatarCat: null,
+      accent: null,
+      background: null,
+      frame: null,
+      banner: null,
+      theme: null,
+      titleBadge: null,
+      featuredBadges: [],
+      pinned: [],
+      showLevelAndBadges: true,
+    },
+    options: [],
+    limits: { pins: 0, featured: 3, titleUnlocked: false },
+    eligibleBadges: [
+      { slug: 'primer-aporte', name: 'Primer aporte', rarity: 'COMUN', tier: null, edition: 0 },
+      { slug: 'trotamaterias', name: 'Trotamaterias', rarity: 'COMUN', tier: 'BRONCE', edition: 0 },
+      {
+        slug: 'mesa-de-diciembre',
+        name: 'Mesa de diciembre',
+        rarity: 'TEMPORADA',
+        tier: null,
+        edition: 2025,
+      },
+    ],
+    pinnedItems: [],
+  });
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
     matches: query.includes('reduce') ? mocks.reducedMotion : false,
     media: query,
@@ -164,6 +201,10 @@ describe('BadgesSection («Tu progreso»)', () => {
     expect(screen.queryByTestId('lottie')).not.toBeInTheDocument();
   });
   it('lists earned insignias with rarity, grado, edición and month', async () => {
+    mocks.badges.mockResolvedValue({
+      ...badges,
+      earned: badges.earned.map((badge) => ({ ...badge, seen: true })),
+    });
     render(<BadgesSection />);
 
     const earned = await screen.findByRole('list', { name: 'Insignias ganadas' });
@@ -178,6 +219,10 @@ describe('BadgesSection («Tu progreso»)', () => {
   });
 
   it('lists pending insignias with their criterion', async () => {
+    mocks.badges.mockResolvedValue({
+      ...badges,
+      earned: badges.earned.map((badge) => ({ ...badge, seen: true })),
+    });
     render(<BadgesSection />);
 
     const pending = await screen.findByRole('list', { name: 'Insignias por ganar' });
@@ -186,7 +231,27 @@ describe('BadgesSection («Tu progreso»)', () => {
     );
   });
 
+  it('opens the celebration dialog for unseen insignias and lets clicking any earned badge reopen it', async () => {
+    const user = userEvent.setup();
+    render(<BadgesSection />);
+
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('Nueva insignia');
+    expect(dialog).toHaveTextContent('Trotamaterias');
+    await user.click(within(dialog).getByRole('button', { name: 'Seguir' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Primer aporte/ }));
+    const reviewDialog = await screen.findByRole('dialog');
+    expect(reviewDialog).toHaveTextContent('Insignia ganada');
+    expect(reviewDialog).toHaveTextContent('Primer aporte');
+  });
+
   it('shows the closest insignias with their progress in words', async () => {
+    mocks.badges.mockResolvedValue({
+      ...badges,
+      earned: badges.earned.map((badge) => ({ ...badge, seen: true })),
+    });
     render(<BadgesSection />);
 
     const closest = await screen.findByRole('list', { name: 'Las más cercanas' });
