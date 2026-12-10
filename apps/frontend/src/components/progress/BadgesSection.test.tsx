@@ -249,10 +249,15 @@ describe('BadgesSection («Tu progreso»)', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Seguir' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /Primer aporte/ }));
+    const card = screen.getByRole('button', { name: /Primer aporte/ });
+    await user.click(card);
     const reviewDialog = await screen.findByRole('dialog');
     expect(reviewDialog).toHaveTextContent('Insignia ganada');
     expect(reviewDialog).toHaveTextContent('Primer aporte');
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await waitFor(() => expect(card).toHaveFocus());
   });
 
   it('shows the closest insignias with their progress in words', async () => {

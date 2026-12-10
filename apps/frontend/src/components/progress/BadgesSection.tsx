@@ -130,6 +130,7 @@ export function BadgesSection() {
   const [selectedBadge, setSelectedBadge] = useState<EarnedBadge | null>(null);
   const reducedMotion = usePrefersReducedMotion();
   const markedSeen = useRef(new Set<string>());
+  const returnFocusRef = useRef<HTMLButtonElement | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const inView = useInView(sectionRef, state.status === 'ready');
 
@@ -269,7 +270,10 @@ export function BadgesSection() {
                     <li key={`${badge.slug}-${badge.edition}`}>
                       <button
                         className="flex h-full w-full flex-col items-center gap-1.5 rounded-xl border-[1.5px] border-foreground bg-card p-3 text-center transition-colors hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                        onClick={() => setSelectedBadge(badge)}
+                        onClick={(event) => {
+                          returnFocusRef.current = event.currentTarget;
+                          setSelectedBadge(badge);
+                        }}
                         type="button"
                       >
                         <Gem animate={animates(badge)} size={72} slug={badge.slug} />
@@ -327,7 +331,12 @@ export function BadgesSection() {
         onBadgeShown={handleBadgeShown}
         onClose={() => {
           if (selectedBadge) {
+            const trigger = returnFocusRef.current;
+            returnFocusRef.current = null;
             setSelectedBadge(null);
+            queueMicrotask(() => {
+              if (trigger?.isConnected) trigger.focus();
+            });
             return;
           }
           setDismissedNew(true);
