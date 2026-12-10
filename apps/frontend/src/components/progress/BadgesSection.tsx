@@ -1,8 +1,9 @@
 'use client';
 
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
+import { BadgeEarnedDialog } from '@/components/progress/BadgeEarnedDialog';
 import { ErrorState, LoadingState } from '@/components/ui/shadcn';
 import { spaceControl } from '@/components/profile/SpaceTabs';
 import { cn } from '@/components/ui/shadcn/utils';
@@ -125,10 +126,27 @@ type State =
 export function BadgesSection() {
   const [filter, setFilter] = useState<'all' | 'earned' | 'pending'>('all');
   const [state, setState] = useState<State>({ status: 'loading' });
+  const [dismissedNew, setDismissedNew] = useState(false);
+  const [selectedBadge, setSelectedBadge] = useState<EarnedBadge | null>(null);
   const reducedMotion = usePrefersReducedMotion();
-  const markedSeen = useRef(false);
+  const markedSeen = useRef(new Set<string>());
+  const returnFocusRef = useRef<HTMLButtonElement | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const inView = useInView(sectionRef, state.status === 'ready');
+
+  const unseen = useMemo(
+    () =>
+      state.status === 'ready' && inView && filter !== 'pending'
+        ? state.badges.earned.filter((badge) => !badge.seen)
+        : [],
+    [state, inView, filter],
+  );
+
+  const dialogBadges = useMemo(
+    () => (selectedBadge ? [selectedBadge] : !dismissedNew && unseen.length > 0 ? unseen : []),
+    [selectedBadge, dismissedNew, unseen],
+  );
+  const dialogMode: 'new' | 'review' = selectedBadge ? 'review' : 'new';
 
   useEffect(() => {
     let active = true;
@@ -144,25 +162,24 @@ export function BadgesSection() {
     };
   }, []);
 
-  // Newly earned insignias animate once, when the section comes into view; only
-  // those are marked seen (another could have been earned since this read).
-  useEffect(() => {
-    if (state.status !== 'ready' || !inView || filter === 'pending' || markedSeen.current) return;
-    const unseen = state.badges.earned.filter((badge) => !badge.seen);
-    if (unseen.length > 0) {
-      markedSeen.current = true;
-      void markBadgesSeen(unseen.map(({ slug, edition }) => ({ slug, edition }))).catch(
-        () => undefined,
-      );
-    }
-  }, [state, inView, filter]);
+  // Mark each newly earned insignia seen only once its celebration is actually
+  // shown, so badges later in a multi-badge queue stay unseen if the student
+  // leaves before advancing to them.
+  const handleBadgeShown = useCallback((badge: EarnedBadge) => {
+    const key = `${badge.slug}:${badge.edition}`;
+    if (markedSeen.current.has(key)) return;
+    markedSeen.current.add(key);
+    void markBadgesSeen([{ slug: badge.slug, edition: badge.edition }]).catch(() => undefined);
+  }, []);
 
   if (state.status === 'loading') return <LoadingState heading="Cargando tus insignias" />;
   if (state.status === 'error') {
     return <ErrorState description={state.message} heading="No pudimos cargar tus insignias" />;
   }
   const { earned, pending, closest } = state.badges;
-  const animates = (badge: EarnedBadge) => !badge.seen && !reducedMotion && inView;
+  const dialogShowingNew = dialogMode === 'new' && dialogBadges.length > 0;
+  const animates = (badge: EarnedBadge) =>
+    !badge.seen && !reducedMotion && inView && !dialogShowingNew;
 
   return (
     <section aria-labelledby="progress-badges" ref={sectionRef} className="min-w-0">
@@ -250,22 +267,28 @@ export function BadgesSection() {
                   className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
                 >
                   {earned.map((badge) => (
-                    <li
-                      className="flex flex-col items-center gap-1.5 rounded-xl border-[1.5px] border-foreground bg-card p-3 text-center"
-                      key={`${badge.slug}-${badge.edition}`}
-                    >
-                      <Gem animate={animates(badge)} size={72} slug={badge.slug} />
-                      <p className="text-sm font-extrabold leading-tight">{badge.name}</p>
-                      <div className="flex flex-wrap justify-center gap-1">
-                        <Chip>{RARITY[badge.rarity]}</Chip>
-                        {badge.tier ? <Chip>{TIER[badge.tier]}</Chip> : null}
-                        {editionLabel(badge.edition) ? (
-                          <Chip>{editionLabel(badge.edition)}</Chip>
-                        ) : null}
-                      </div>
-                      <p className="text-sm font-bold text-success-ink">
-                        Ganada · {monthYear(badge.earnedAt)}
-                      </p>
+                    <li key={`${badge.slug}-${badge.edition}`}>
+                      <button
+                        className="flex h-full w-full flex-col items-center gap-1.5 rounded-xl border-[1.5px] border-foreground bg-card p-3 text-center transition-colors hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                        onClick={(event) => {
+                          returnFocusRef.current = event.currentTarget;
+                          setSelectedBadge(badge);
+                        }}
+                        type="button"
+                      >
+                        <Gem animate={animates(badge)} size={72} slug={badge.slug} />
+                        <p className="text-sm font-extrabold leading-tight">{badge.name}</p>
+                        <div className="flex flex-wrap justify-center gap-1">
+                          <Chip>{RARITY[badge.rarity]}</Chip>
+                          {badge.tier ? <Chip>{TIER[badge.tier]}</Chip> : null}
+                          {editionLabel(badge.edition) ? (
+                            <Chip>{editionLabel(badge.edition)}</Chip>
+                          ) : null}
+                        </div>
+                        <p className="text-sm font-bold text-success-ink">
+                          Ganada · {monthYear(badge.earnedAt)}
+                        </p>
+                      </button>
                     </li>
                   ))}
                 </ul>
@@ -301,6 +324,25 @@ export function BadgesSection() {
           ) : null}
         </div>
       </div>
+
+      <BadgeEarnedDialog
+        badges={dialogBadges}
+        mode={dialogMode}
+        onBadgeShown={handleBadgeShown}
+        onClose={() => {
+          if (selectedBadge) {
+            const trigger = returnFocusRef.current;
+            returnFocusRef.current = null;
+            setSelectedBadge(null);
+            queueMicrotask(() => {
+              if (trigger?.isConnected) trigger.focus();
+            });
+            return;
+          }
+          setDismissedNew(true);
+        }}
+        reducedMotion={reducedMotion}
+      />
     </section>
   );
 }

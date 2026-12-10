@@ -15,8 +15,10 @@ import {
 type Earned = {
   slug: string;
   name: string;
+  description: string;
   rarity: string;
   tier: string | null;
+  nextTier: { tier: string; target: number; unit: string } | null;
   edition: number;
   earnedAt: string;
   seen: boolean;
@@ -78,11 +80,33 @@ describe('GET /me/badges (e2e)', () => {
     expect(earned.find((badge) => badge.slug === 'primer-aporte')).toEqual(
       expect.objectContaining({
         name: 'Primer aporte',
+        description: 'Tu primer material publicado.',
         rarity: 'COMUN',
         tier: null,
+        nextTier: null,
         edition: 0,
         earnedAt: expect.any(String),
         seen: false,
+      }),
+    );
+  });
+
+  it('includes nextTier metadata for earned tiered insignias with a higher grado', async () => {
+    const author = await createUser(prisma);
+    for (let i = 0; i < 5; i += 1) {
+      await material(author);
+    }
+
+    const { body } = await get(author).expect(200);
+    const earned = body.earned as Earned[];
+
+    expect(earned.find((badge) => badge.slug === 'trotamaterias')).toEqual(
+      expect.objectContaining({
+        name: 'Trotamaterias',
+        description:
+          'Materiales publicados en 5 materias (plata: 10, oro: 20).',
+        tier: 'BRONCE',
+        nextTier: { tier: 'PLATA', target: 10, unit: 'materias' },
       }),
     );
   });

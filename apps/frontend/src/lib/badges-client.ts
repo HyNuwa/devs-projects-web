@@ -3,11 +3,21 @@ import { api } from '@/lib/api';
 export type BadgeRarity = 'COMUN' | 'RARA' | 'TEMPORADA' | 'EDICION_UNICA';
 export type BadgeTier = 'BRONCE' | 'PLATA' | 'ORO';
 
+export type BadgeNextTier = {
+  tier: BadgeTier;
+  target: number;
+  unit: string;
+};
+
 export type EarnedBadge = {
   slug: string;
   name: string;
+  /** Canonical catalog criterion; absent for older API responses. */
+  description?: string;
   rarity: BadgeRarity;
   tier: BadgeTier | null;
+  /** Higher grado target when the insignia is tiered and not yet at Oro. */
+  nextTier?: BadgeNextTier | null;
   /** 0 unless seasonal: the year or the exam period (YYYYMM). */
   edition: number;
   earnedAt: string;

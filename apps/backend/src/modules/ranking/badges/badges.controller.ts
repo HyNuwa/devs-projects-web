@@ -77,7 +77,9 @@ export class MyBadgesService {
           earnedAt: true,
           tierUpdatedAt: true,
           seenAt: true,
-          badge: { select: { slug: true, name: true, rarity: true } },
+          badge: {
+            select: { slug: true, name: true, description: true, rarity: true },
+          },
         },
       }),
     ]);
@@ -105,15 +107,28 @@ export class MyBadgesService {
       });
 
     return {
-      earned: rows.map((row) => ({
-        slug: row.badge.slug,
-        name: row.badge.name,
-        rarity: row.badge.rarity,
-        tier: row.tier,
-        edition: row.edition,
-        earnedAt: row.tierUpdatedAt ?? row.earnedAt,
-        seen: row.seenAt !== null,
-      })),
+      earned: rows.map((row) => {
+        const state = stateOf.get(row.badge.slug);
+        const upcoming = state ? nextTier(row.badge.slug, state) : null;
+        return {
+          slug: row.badge.slug,
+          name: row.badge.name,
+          description: row.badge.description,
+          rarity: row.badge.rarity,
+          tier: row.tier,
+          nextTier:
+            upcoming && state?.progress
+              ? {
+                  tier: upcoming,
+                  target: state.progress.target,
+                  unit: state.progress.unit,
+                }
+              : null,
+          edition: row.edition,
+          earnedAt: row.tierUpdatedAt ?? row.earnedAt,
+          seen: row.seenAt !== null,
+        };
+      }),
       pending: catalog.filter((badge) => !earnedSlugs.has(badge.slug)),
       closest,
     };
