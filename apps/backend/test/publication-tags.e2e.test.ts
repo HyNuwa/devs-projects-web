@@ -16,6 +16,13 @@ afterAll(async () => {
   await app?.close();
 });
 
+it('rejects unrecognized autocomplete query parameters', async () => {
+  await request(app.getHttpServer())
+    .get('/api/v1/tags')
+    .query({ q: 'limites', unexpected: '1' })
+    .expect(400);
+});
+
 it('publishes and discovers shared tags without treating hidden associations as public', async () => {
   const http = request(app.getHttpServer());
   const auth = bearer(app, await createUser(prisma));

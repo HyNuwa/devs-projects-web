@@ -1,7 +1,21 @@
-import { BadRequestException, Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Query } from '@nestjs/common';
+import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
 import { Public } from '../decorators/public.decorator';
 import { PrismaService } from '../../prisma/prisma.service';
 import { tagSearchKey } from './publication-tags';
+
+const invalidQuery = { message: 'Ingresá una búsqueda de etiquetas válida.' };
+
+class PublicationTagsQueryDto {
+  @IsOptional()
+  @IsString(invalidQuery)
+  @MaxLength(120, invalidQuery)
+  q?: string;
+
+  @IsOptional()
+  @IsIn(['classifieds', 'events'], invalidQuery)
+  scope?: 'classifieds' | 'events';
+}
 
 @Controller('tags')
 export class PublicationTagsController {
@@ -9,16 +23,8 @@ export class PublicationTagsController {
 
   @Public()
   @Get()
-  suggest(@Query('q') q: unknown, @Query('scope') scope: unknown) {
-    if (
-      (q !== undefined && (typeof q !== 'string' || q.length > 120)) ||
-      (scope !== undefined && scope !== 'classifieds' && scope !== 'events')
-    ) {
-      throw new BadRequestException(
-        'Ingresá una búsqueda de etiquetas válida.',
-      );
-    }
-    const prefix = tagSearchKey(typeof q === 'string' ? q : '');
+  suggest(@Query() { q, scope }: PublicationTagsQueryDto) {
+    const prefix = tagSearchKey(q ?? '');
     return this.prisma.$queryRaw<{ key: string; label: string }[]>`
       SELECT t.key, min(t.label) AS label
       FROM publication_tags t
