@@ -176,6 +176,7 @@ export function TagField({
                 <button
                   className={cn(chip, 'min-h-8 hover:border-link hover:text-link')}
                   type="button"
+                  onMouseDown={(event) => event.preventDefault()}
                   onClick={() => add(label)}
                 >
                   <Plus aria-hidden="true" className="size-3 shrink-0" />
