@@ -68,6 +68,7 @@ export function ProfilePage() {
         return;
       }
       if (window.location.hash === '#perfil-publico') queueMicrotask(() => setSection('public'));
+      if (window.location.hash === '#mi-carrera') queueMicrotask(() => setSection('studies'));
     };
     syncHash();
     window.addEventListener('hashchange', syncHash);

@@ -6,7 +6,8 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { authHrefForReturnPath, safeReturnPath } from '@/lib/auth-return-path';
+import { authHrefForReturnPath } from '@/lib/auth-return-path';
+import { onboardingHref } from '@/lib/onboarding-client';
 import { useAuthStore } from '@/stores/authStore';
 import {
   AuthHero,
@@ -61,7 +62,7 @@ export function RegisterForm() {
         email: data.email,
         password: data.password,
       });
-      router.push(safeReturnPath(searchParams.get('redirect')));
+      router.push(onboardingHref(searchParams.get('redirect')));
     } catch (err: unknown) {
       const message =
         err && typeof err === 'object' && 'response' in err

@@ -47,7 +47,9 @@ describe('RegisterForm return destination', () => {
     await user.click(screen.getByRole('button', { name: 'Crear cuenta' }));
     await waitFor(() =>
       expect(navigation.push).toHaveBeenCalledWith(
-        redirect.startsWith('/materiales/') ? redirect : '/',
+        redirect.startsWith('/materiales/')
+          ? `/onboarding?redirect=${encodeURIComponent(redirect)}`
+          : '/onboarding',
       ),
     );
   });

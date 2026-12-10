@@ -29,19 +29,22 @@ function AccessAction({ onRegister }: { onRegister: boolean }) {
 
 /** Reduced header for /auth/**: the logo and a link to the complementary access action. */
 export function AccessHeader() {
-  const onRegister = useSelectedLayoutSegments().includes('register');
+  const segments = useSelectedLayoutSegments();
+  const onRegister = segments.includes('register');
 
   return (
     <header className="mx-auto flex h-14 w-full max-w-[1440px] items-center justify-between gap-3 px-4 lg:h-[68px] lg:px-10 xl:px-16">
       <BrandMark />
-      <div className="flex items-center gap-3.5 text-sm font-semibold text-foreground/80">
-        <span className="hidden sm:inline">
-          {onRegister ? '¿Ya tenés cuenta?' : '¿No tenés cuenta?'}
-        </span>
-        <Suspense fallback={<span aria-hidden="true" className="h-8 w-24" />}>
-          <AccessAction onRegister={onRegister} />
-        </Suspense>
-      </div>
+      {segments.includes('onboarding') ? null : (
+        <div className="flex items-center gap-3.5 text-sm font-semibold text-foreground/80">
+          <span className="hidden sm:inline">
+            {onRegister ? '¿Ya tenés cuenta?' : '¿No tenés cuenta?'}
+          </span>
+          <Suspense fallback={<span aria-hidden="true" className="h-8 w-24" />}>
+            <AccessAction onRegister={onRegister} />
+          </Suspense>
+        </div>
+      )}
     </header>
   );
 }
