@@ -4,6 +4,8 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { Flag, LoaderCircle, X } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
+import { TagChips } from '@/components/tags/PublicationTags';
+import type { PublicationTag } from '@/lib/publication-tags';
 
 import { Button, Field, FieldError, FieldLabel } from '@/components/ui/shadcn';
 import { cn } from '@/components/ui/shadcn/utils';
@@ -22,6 +24,7 @@ import { useAccountRestriction } from '@/hooks/useAccountRestriction';
 type ReportDialogProps = {
   targetType: ModerationTargetType;
   targetId: string;
+  tags?: PublicationTag[];
   /** Where to send a visitor back after signing in. */
   returnPath: string;
   onReported?: (message: string) => void;
@@ -33,7 +36,13 @@ const controlClassName =
 const DEFAULT_REASON: ReportReason = 'SPAM_O_REPETIDO';
 
 /** «Reportar» for any published material, reseña, experiencia or evento (openspec moderation/cases). */
-export function ReportDialog({ onReported, returnPath, targetId, targetType }: ReportDialogProps) {
+export function ReportDialog({
+  onReported,
+  returnPath,
+  targetId,
+  targetType,
+  tags,
+}: ReportDialogProps) {
   const { blocked: restricted, message: restrictionMessage } = useAccountRestriction();
   const user = useAuthStore((state) => state.user);
   const isAuthLoading = useAuthStore((state) => state.isLoading);
@@ -127,6 +136,7 @@ export function ReportDialog({ onReported, returnPath, targetId, targetType }: R
               </Dialog.Close>
             </div>
 
+            <TagChips tags={tags} />
             <form className="grid gap-5" onSubmit={submit}>
               <Field>
                 <FieldLabel htmlFor="report-reason">Motivo</FieldLabel>

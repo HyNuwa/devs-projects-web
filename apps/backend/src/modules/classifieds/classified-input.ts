@@ -1,5 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { isEmail, isUUID } from 'class-validator';
+import { normalizeTags } from '../../common/tags/publication-tags';
 import {
   ClassifiedCategory,
   ClassifiedContactMethod,
@@ -68,6 +69,7 @@ export function parseClassifiedInput(input: unknown) {
     'contactValue',
     'confirmed',
     'subjectIds',
+    'tags',
     'price',
     ...(tutoring ? ['modality', 'schedule'] : ['category', 'delivery']),
     ...(intent === 'SELL' ? ['condition', 'priceMode'] : []),
@@ -111,7 +113,6 @@ export function parseClassifiedInput(input: unknown) {
   if (
     !Array.isArray(subjects) ||
     subjects.length > (tutoring ? 10 : 1) ||
-    (tutoring && subjects.length === 0) ||
     !subjects.every(
       (value): value is string => typeof value === 'string' && isUUID(value),
     ) ||
@@ -169,6 +170,7 @@ export function parseClassifiedInput(input: unknown) {
       ) ?? null,
     schedule: readText('schedule', 'Disponibilidad', 200) ?? null,
     subjectIds: subjects.map((value) => value.toLowerCase()),
+    tags: body.tags === undefined ? undefined : normalizeTags(body.tags),
   };
 }
 

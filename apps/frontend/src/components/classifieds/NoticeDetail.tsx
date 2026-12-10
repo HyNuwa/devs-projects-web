@@ -1,5 +1,7 @@
 'use client';
 
+import { TagChips } from '@/components/tags/PublicationTags';
+
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import {
@@ -518,6 +520,7 @@ function NoticeDetailContent({
           returnPath={returnPath}
           targetId={id}
           targetType="CLASSIFIED"
+          tags={notice.tags}
         />
       </div>
     ) : null;
@@ -563,6 +566,7 @@ function NoticeDetailContent({
                 <p className="mt-2.5 max-w-[68ch] whitespace-pre-wrap break-words font-sans text-base leading-relaxed text-secondary-foreground">
                   {notice.description}
                 </p>
+                <TagChips className="mt-3" href="/clasificados?tab=items" tags={notice.tags} />
               </section>
             </div>
             <div className="grid gap-4">
@@ -683,6 +687,7 @@ function NoticeDetailContent({
                 <p className="mt-2.5 max-w-[72ch] whitespace-pre-wrap break-words font-sans text-base leading-relaxed text-secondary-foreground">
                   {notice.description}
                 </p>
+                <TagChips className="mt-3" href="/clasificados?tab=tutoring" tags={notice.tags} />
               </section>
               {notice.subjects.length ? (
                 <section aria-labelledby="notice-subjects" className={cn(card, 'p-5 sm:p-6')}>

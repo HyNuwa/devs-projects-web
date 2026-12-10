@@ -1,5 +1,7 @@
 'use client';
 
+import { TagChips } from '@/components/tags/PublicationTags';
+
 import {
   ArrowLeft,
   CalendarDays,
@@ -359,6 +361,7 @@ function FichaActions({ ficha, returnPath }: { ficha: Ficha; returnPath: string 
             returnPath={returnPath}
             targetId={ficha.id}
             targetType="EVENT"
+            tags={ficha.tags}
           />
         </div>
       )}
@@ -502,6 +505,7 @@ function FichaContent({ dateId, ficha }: { dateId?: string; ficha: Ficha }) {
           <p className="max-w-[72ch] whitespace-pre-wrap font-sans text-base leading-relaxed text-secondary-foreground">
             {ficha.description}
           </p>
+          <TagChips href="/eventos" tags={ficha.tags} />
           <div className="grid gap-7 sm:grid-cols-2">
             {ficha.otherDates.length ? (
               <section aria-labelledby="ficha-other-dates">

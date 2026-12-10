@@ -1,3 +1,4 @@
+import { tagSelect } from '../../common/tags/publication-tags';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { isUUID } from 'class-validator';
 
@@ -42,6 +43,7 @@ export class EventFichaService {
         isFree: true,
         priceNote: true,
         description: true,
+        tags: tagSelect,
         modality: true,
         place: true,
         onlineUrl: true,
@@ -96,6 +98,7 @@ export class EventFichaService {
       priceNote: event.priceNote,
       faculty: { ...faculty, universityName: university.name },
       description: event.description,
+      tags: isAuthor || event.status === 'PUBLISHED' ? event.tags : [],
       organizer: event.author,
       ...(event.organization?.status === 'VERIFIED'
         ? {

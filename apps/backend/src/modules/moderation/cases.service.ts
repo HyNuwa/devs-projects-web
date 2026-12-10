@@ -1,3 +1,4 @@
+import { tagSelect } from '../../common/tags/publication-tags';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import * as path from 'path';
 import type { Actor } from './sanctions.service';
@@ -73,6 +74,7 @@ const caseInclude = {
       authorId: true,
       title: true,
       description: true,
+      tags: tagSelect,
       category: true,
       modality: true,
       place: true,
@@ -114,6 +116,7 @@ const caseInclude = {
       authorId: true,
       title: true,
       description: true,
+      tags: tagSelect,
       intent: true,
       status: true,
       hiddenAt: true,

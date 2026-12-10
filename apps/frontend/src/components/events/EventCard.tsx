@@ -1,5 +1,6 @@
 import { Heart, MapPin } from 'lucide-react';
 import Link from 'next/link';
+import { TagChips } from '@/components/tags/PublicationTags';
 
 import { cn } from '@/components/ui/shadcn/utils';
 import { eventImageUrl, jujuyEntryLabel } from '@/lib/events-client';
@@ -133,7 +134,12 @@ export function EventCard({ className, entry }: { className?: string; entry: Eve
         {' · '}
         <span>{entry.modality === 'VIRTUAL' ? 'Virtual' : entry.place}</span>
       </p>
-      <InterestCount className="mt-2" count={entry.interestCount} />
+      <TagChips
+        className="relative z-[1] col-start-2 mt-2 w-fit"
+        href="/eventos"
+        tags={entry.tags}
+      />
+      <InterestCount className="col-start-2 mt-2" count={entry.interestCount} />
     </article>
   );
 }

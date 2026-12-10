@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowUpDown, Bookmark, LayoutGrid, Plus, Search, SlidersHorizontal } from 'lucide-react';
 import { HandNote, Illustration, SectionEyebrow, focusRing } from '@/components/home/home-ui';
+import { TagFilter } from '@/components/tags/PublicationTags';
 import { Button, EmptyState, ErrorState, LoadingState, PageTitle } from '@/components/ui/shadcn';
 import { cn } from '@/components/ui/shadcn/utils';
 import { loginHrefForReturnPath } from '@/lib/auth-return-path';
@@ -219,8 +220,11 @@ export function ClassifiedsListing() {
       </option>
     ));
   const category = params.get('category') ?? '';
+  const tag = params.get('tag') ?? '';
+  const [pendingTag, setPendingTag] = useState<{ query: string; value: string }>();
   const intent = params.get('intent') ?? '';
   const rowFilters = [
+    'tag',
     'facultyId',
     'maxPrice',
     ...(tutoring ? ['subjectId', 'modality', 'availability'] : ['intent']),
@@ -343,6 +347,7 @@ export function ClassifiedsListing() {
                 const next = new URLSearchParams();
                 if (value) next.set('tab', value);
                 if (saved) next.set('saved', 'true');
+                if (tag) next.set('tag', tag);
                 return (
                   <BarLink active={tab === value} href={href(next)} key={label} tone="tab">
                     <span className="mx-auto whitespace-normal text-center leading-tight lg:mx-0 lg:whitespace-nowrap">
@@ -393,14 +398,27 @@ export function ClassifiedsListing() {
             className={cn(
               'mt-2.5 items-start gap-3 border-t-[1.5px] border-dashed border-line px-1 pb-1 pt-3 sm:grid-cols-2 lg:grid',
               tutoring
-                ? 'lg:grid-cols-3 xl:grid-cols-[repeat(5,minmax(0,1fr))_auto]'
-                : 'lg:grid-cols-[repeat(3,minmax(0,1fr))_auto]',
+                ? 'lg:grid-cols-3 xl:grid-cols-[repeat(6,minmax(0,1fr))_auto]'
+                : 'lg:grid-cols-[repeat(4,minmax(0,1fr))_auto]',
               filtersOpen ? 'grid' : 'hidden',
             )}
             id={FORM_ID}
             key={query}
             onSubmit={filter}
           >
+            <div className="grid content-start gap-1.5">
+              <label className={fieldLabel} htmlFor="classifieds-tag">
+                Etiqueta
+              </label>
+              <TagFilter
+                className={control}
+                id="classifieds-tag"
+                name="tag"
+                scope="classifieds"
+                value={pendingTag?.query === query ? pendingTag.value : tag}
+                onChange={(value) => setPendingTag({ query, value })}
+              />
+            </div>
             <CatalogFilter
               label="Facultad"
               name="facultyId"

@@ -1,5 +1,7 @@
 'use client';
 
+import { TagChips } from '@/components/tags/PublicationTags';
+
 import {
   BookOpen,
   CalendarClock,
@@ -322,6 +324,7 @@ function TargetPreview({ detail }: { detail: CaseDetail }) {
       <div className="grid gap-3">
         <p className="font-semibold">{intents[target.intent]}</p>
         <p className="whitespace-pre-wrap break-words">{target.description}</p>
+        <TagChips tags={target.tags} />
         {target.photos.map((photo) => (
           // eslint-disable-next-line @next/next/no-img-element
           <img

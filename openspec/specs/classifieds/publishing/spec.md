@@ -4,8 +4,23 @@ Define how students publish and manage classified notices, how risk checks apply
 
 ## Requirements
 
+### Requirement: Shared publication tags
+Avisos of all four intents and eventos SHALL use one shared optional tag mechanism. Trim, lowercase, strip a leading number sign and replace inner whitespace with hyphens. Retain accents in the display label and fold accents in the matching key. An item SHALL accept at most five distinct tags of two to thirty letters, digits or hyphens. Reject invalid tags with Spanish voseo. The common field SHALL turn entries into removable chips and suggest existing public tags most used first in a short list. Include tags in existing publication text checks and moderation/report views.
+
+#### Scenario: Enter equivalent labels
+- **WHEN** an author enters `#Límites` and `limites`
+- **THEN** one chip displays `límites` and matches both spellings
+
+#### Scenario: Try an invalid tag
+- **WHEN** the author sends an invalid or excessive tag
+- **THEN** the publication is rejected with a Spanish error
+
 ### Requirement: Publish a signed aviso
-A signed-in student allowed to contribute SHALL be able to create an aviso associated with their account and a facultad. One form SHALL accept exactly four intents: Vendo, Busco, Ofrezco tutoría and Busco tutor. It SHALL require the common title, description, direct contact method and confirmation of the rules, and validate the fields for the chosen intent. A thing notice SHALL carry a category, with the sale price mode and condition when selling, and can carry an optional materia. Tutor notices SHALL identify catalog materias and can describe availability and price; tutor offers SHALL identify modalidad. The form SHALL show a Spanish error for rejected values and explain that DevsProject does not handle transactions or conduct academic work for students.
+A signed-in student allowed to contribute SHALL be able to create an aviso associated with their account and a facultad. One form SHALL accept exactly four intents: Vendo, Busco, Ofrezco tutoría and Busco tutor. It SHALL require the common title, description, direct contact method and confirmation of the rules, and validate the fields for the chosen intent. A thing notice SHALL carry a category, with the sale price mode and condition when selling, and can carry an optional materia. Tutor notices can identify optional catalog materias and describe availability and price; tutor offers SHALL identify modalidad. The form SHALL show a Spanish error for rejected values and explain that DevsProject does not handle transactions or conduct academic work for students.
+
+#### Scenario: Skip materia on a tutor notice
+- **WHEN** a student leaves materia blank on either tutoring intent
+- **THEN** the notice can be published and remains discoverable in Tutorías and by tags and search, but not under a specific materia filter
 
 #### Scenario: Choose a different intent
 - **WHEN** the author switches from Vendo to Ofrezco tutoría

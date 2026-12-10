@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { TagChips } from '@/components/tags/PublicationTags';
 import { Heart } from 'lucide-react';
 import { Button } from '@/components/ui/shadcn';
 import { useId } from 'react';
@@ -59,6 +60,7 @@ export function FeaturedEvent({ entry }: { entry: EventEntry }) {
             </abbr>
             {entry.isFree ? ' · Gratis' : null}
           </p>
+          <TagChips className="mt-3" href="/eventos" tags={entry.tags} />
           <InterestCount className="mt-2 text-sm md:mt-4" count={entry.interestCount} />
           <Button asChild className="mt-3 hidden md:mt-4 md:inline-flex" variant="outline">
             <Link href={fichaHref(entry)}>Ver evento</Link>

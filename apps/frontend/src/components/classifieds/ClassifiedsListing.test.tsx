@@ -137,7 +137,8 @@ it('retries the failed notice list in place without applying draft filters or re
     [new URLSearchParams(filteredUrl)],
     [new URLSearchParams(filteredUrl)],
   ]);
-  expect(api.get).toHaveBeenCalledTimes(4);
+  expect(vi.mocked(api.get).mock.calls.filter(([path]) => path !== '/tags')).toHaveLength(4);
+  expect(vi.mocked(api.get).mock.calls.filter(([path]) => path === '/tags')).toHaveLength(1);
   expect(nav.push).not.toHaveBeenCalled();
 
   recover();

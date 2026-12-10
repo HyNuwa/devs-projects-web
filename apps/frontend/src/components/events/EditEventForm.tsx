@@ -68,6 +68,7 @@ function toEditing(event: EditableEvent): Editing {
     values: {
       title: event.title,
       description: event.description,
+      tags: event.tags?.map(({ label }) => label),
       category: event.category,
       facultyId: event.facultyId,
       audience: event.audience,

@@ -1,3 +1,4 @@
+import { tagSearchKey } from '../../common/tags/publication-tags';
 import {
   BadRequestException,
   Injectable,
@@ -15,6 +16,7 @@ import type {
 } from './dto/list-events-query.dto';
 import {
   filterConditions,
+  eventTagMatches,
   instantSql as at,
   nextUpcomingSql,
   ownFacultySql,
@@ -274,13 +276,17 @@ export class EventListingService {
     const own = ownFacultySql([]);
     const inTitle = Prisma.sql`(strpos(m.normalized_title, ${searchKey}::text) > 0)`;
     const inDescription = Prisma.sql`(strpos(${searchKeySql(Prisma.sql`m.description`)}, ${searchKey}::text) > 0)`;
+    const tag = tagSearchKey(query);
+    const inTags = tag
+      ? eventTagMatches(Prisma.sql`strpos(t.key, ${tag}) > 0`)
+      : Prisma.sql`false`;
     const rows = await selectEntries(this.prisma, {
       own,
       where: [
         ...filterConditions({}, { own, now }),
         upcomingSql(now),
         nextUpcomingSql(now),
-        Prisma.sql`(${inTitle} OR ${inDescription})`,
+        Prisma.sql`(${inTitle} OR ${inDescription} OR ${inTags})`,
         ...(facultyId ? [Prisma.sql`m.faculty_id = ${facultyId}::uuid`] : []),
       ],
       orderBy: Prisma.sql`${inTitle} DESC, d.starts_at, m.id`,

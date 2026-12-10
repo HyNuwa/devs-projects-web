@@ -4,6 +4,17 @@ Let students find things and tutoring, save useful notices privately, and contac
 
 ## Requirements
 
+### Requirement: Discover publications by shared tags
+Public listing cards and detail pages SHALL show each tag as a chip linking to the corresponding listing filtered by that tag. Preserve the tag as a URL-backed filter alongside existing filters. Shared search SHALL match tags by their folded keys. Suggestions SHALL rank matching public tags by actual usage with a short limit and never identify users. Hidden or removed items SHALL contribute no public tags.
+
+#### Scenario: Open a tag landing
+- **WHEN** a visitor follows a tag chip
+- **THEN** the listing opens with the tag filter applied and can be shared by URL
+
+#### Scenario: A tagged item is moderated
+- **WHEN** the only public item carrying a tag is hidden or removed
+- **THEN** this tag no longer appears in public results or suggestions
+
 ### Requirement: Discover available avisos
 Clasificados SHALL provide Todo, Compra y venta and Tutorías views. The feed SHALL distinguish all four intents; product filters SHALL include category and intent, and tutoring filters SHALL include materia, modalidad, availability, price and intent. Public list, shared search and detail SHALL include only publicly available notices. Matching SHALL fold case and accents consistently and an empty normalized search SHALL NOT match every notice. A tutor offer SHALL show materias, modalidad, availability and price if supplied, but no opinion scores. Avisos SHALL show guidance about meeting safely and contacting directly, with no platform payments or reservations.
 

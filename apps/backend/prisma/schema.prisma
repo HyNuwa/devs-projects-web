@@ -704,6 +704,7 @@ model Event {
   faculty         Faculty          @relation(fields: [facultyId], references: [id], onDelete: Restrict)
   organization    Organization?    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   dates           EventDate[]
+  tags            PublicationTag[]
   images          EventImage[]
   interests       EventInterest[]
   saves           EventSave[]
@@ -1045,6 +1046,7 @@ model ClassifiedNotice {
   author          User                @relation(fields: [authorId], references: [id], onDelete: Cascade)
   faculty         Faculty             @relation(fields: [facultyId], references: [id], onDelete: Restrict)
   subjects        ClassifiedSubject[]
+  tags            PublicationTag[]
   photos          ClassifiedPhoto[]
   saves           ClassifiedSave[]
   moderationCases ModerationCase[]
@@ -1053,6 +1055,24 @@ model ClassifiedNotice {
   @@index([authorId, createdAt])
   @@index([facultyId, status, availability, expiresAt])
   @@map("classified_notices")
+}
+
+model PublicationTag {
+  id        Int     @id @default(autoincrement())
+  eventId   String? @map("event_id") @db.Uuid
+  noticeId  String? @map("notice_id") @db.Uuid
+  key       String  @db.Text
+  label     String  @db.VarChar(30)
+  position  Int
+  event     Event? @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  notice    ClassifiedNotice? @relation(fields: [noticeId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, key])
+  @@unique([noticeId, key])
+  @@unique([eventId, position])
+  @@unique([noticeId, position])
+  @@index([key])
+  @@map("publication_tags")
 }
 
 model ClassifiedSubject {

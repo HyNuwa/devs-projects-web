@@ -153,7 +153,7 @@ export function EventsListing() {
       />
 
       <div className="mt-6 grid gap-10">
-        {featured && !filters.followed ? <FeaturedEvent entry={featured} /> : null}
+        {featured && !filters.followed && !filters.tag ? <FeaturedEvent entry={featured} /> : null}
 
         {needsSession ? (
           <SignInForList

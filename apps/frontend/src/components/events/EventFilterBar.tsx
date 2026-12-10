@@ -4,6 +4,7 @@ import { CalendarDays, ChevronDown, List, Plus } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useId, useState } from 'react';
+import { TagFilter } from '@/components/tags/PublicationTags';
 
 import { Button } from '@/components/ui/shadcn';
 import { cn } from '@/components/ui/shadcn/utils';
@@ -314,6 +315,13 @@ export function EventFilterBar({
         >
           Gratis
         </button>
+        <TagFilter
+          className={cn(pildora(Boolean(filters.tag)), 'max-w-full pr-3')}
+          id="events-tag"
+          scope="events"
+          value={filters.tag ?? ''}
+          onChange={(tag) => onApply({ ...filters, tag: tag || undefined })}
+        />
         <Link
           className="inline-flex min-h-11 shrink-0 items-center text-sm font-bold text-link underline underline-offset-4 focus-visible:ring-[3px] focus-visible:ring-ring sm:hidden"
           href="/eventos/organizadores"
