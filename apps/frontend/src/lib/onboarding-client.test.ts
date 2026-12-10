@@ -1,0 +1,93 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { api } from './api';
+import { getMyCareers, replaceMyCareers, type DeclaredCareer } from './study-plans-client';
+import { setSubjectFollowed } from './subject-follows-client';
+import { getOnboardingCareer, onboardingHref, saveAcademicSetup } from './onboarding-client';
+
+vi.mock('./api', () => ({ api: { get: vi.fn() } }));
+vi.mock('./study-plans-client', () => ({ getMyCareers: vi.fn(), replaceMyCareers: vi.fn() }));
+vi.mock('./subject-follows-client', () => ({ setSubjectFollowed: vi.fn() }));
+vi.mock('@/stores/ubicacionStore', () => ({
+  useUbicacionStore: { getState: () => ({ setMyCareers: vi.fn() }) },
+}));
+
+const declared = (id: string, status: DeclaredCareer['status'] = 'ACTIVE'): DeclaredCareer => ({
+  careerId: id,
+  status,
+  declaredAt: '2026-01-01',
+  career: { id, name: id, code: id },
+  faculty: { id: 'fi', name: 'Ingeniería', shortName: 'FI' },
+  university: { id: 'unju', name: 'Jujuy', shortName: 'UNJU' },
+});
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.mocked(getMyCareers).mockResolvedValue([]);
+  vi.mocked(replaceMyCareers).mockResolvedValue([declared('new')]);
+  vi.mocked(setSubjectFollowed).mockResolvedValue({ following: true });
+});
+
+describe('academic onboarding persistence', () => {
+  it('preserves freshly read careers and statuses and only adds selected follows', async () => {
+    vi.mocked(getMyCareers).mockResolvedValue([declared('finished', 'COMPLETED')]);
+    await saveAcademicSetup('new', ['subject-1', 'subject-2']);
+    expect(replaceMyCareers).toHaveBeenCalledWith([
+      { careerId: 'finished', status: 'COMPLETED' },
+      { careerId: 'new', status: 'ACTIVE' },
+    ]);
+    expect(vi.mocked(setSubjectFollowed).mock.calls).toEqual([
+      ['subject-1', true],
+      ['subject-2', true],
+    ]);
+  });
+
+  it('does not replace or reactivate an existing declaration', async () => {
+    vi.mocked(getMyCareers).mockResolvedValue([declared('new', 'DROPPED')]);
+    await saveAcademicSetup('new', []);
+    expect(replaceMyCareers).not.toHaveBeenCalled();
+    expect(setSubjectFollowed).not.toHaveBeenCalled();
+  });
+
+  it('blocks an eleventh career before any writes', async () => {
+    vi.mocked(getMyCareers).mockResolvedValue(
+      Array.from({ length: 10 }, (_, i) => declared(`${i}`)),
+    );
+    await expect(saveAcademicSetup('new', ['subject-1'])).rejects.toThrow(/10 carreras/);
+    expect(replaceMyCareers).not.toHaveBeenCalled();
+    expect(setSubjectFollowed).not.toHaveBeenCalled();
+  });
+
+  it('does not follow subjects after a career write fails', async () => {
+    vi.mocked(replaceMyCareers).mockRejectedValue(new Error('offline'));
+    await expect(saveAcademicSetup('new', ['subject-1'])).rejects.toThrow(/carrera/);
+    expect(setSubjectFollowed).not.toHaveBeenCalled();
+  });
+
+  it('reports partial success and safely retries against the saved declaration', async () => {
+    vi.mocked(setSubjectFollowed).mockRejectedValueOnce(new Error('offline'));
+    await expect(saveAcademicSetup('new', ['subject-1'])).rejects.toThrow(/carrera quedó guardada/);
+    vi.mocked(getMyCareers).mockResolvedValue([declared('new')]);
+    await saveAcademicSetup('new', ['subject-1']);
+    expect(replaceMyCareers).toHaveBeenCalledTimes(1);
+    expect(setSubjectFollowed).toHaveBeenLastCalledWith('subject-1', true);
+  });
+});
+
+describe('onboarding paths and catalog', () => {
+  it.each(['https://evil.example', '//evil.example', '/safe/..//evil.example'])(
+    'sanitizes %s',
+    (path) => {
+      expect(onboardingHref(path)).toBe('/onboarding');
+    },
+  );
+  it('carries a safe contribution destination', () => {
+    expect(onboardingHref('/materiales/nuevo?subjectId=abc#archivo')).toBe(
+      '/onboarding?redirect=%2Fmateriales%2Fnuevo%3FsubjectId%3Dabc%23archivo',
+    );
+  });
+  it('encodes the real catalog path and treats aliases as unavailable', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: { redirect: '/universidades/renamed' } });
+    expect(await getOnboardingCareer('UNJU', 'FI', 'II')).toBeNull();
+    expect(api.get).toHaveBeenCalledWith('/institutions/browse/unju/fi/ii');
+  });
+});

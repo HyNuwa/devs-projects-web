@@ -83,3 +83,9 @@ it('redirects the historical submissions anchor to its dedicated private page', 
   render(<ProfilePage />);
   await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith('/mi-espacio/aportes'));
 });
+
+it('opens academic settings when returning from onboarding', async () => {
+  window.history.replaceState(null, '', '/mi-espacio/configuracion#mi-carrera');
+  render(<ProfilePage />);
+  expect(await screen.findByRole('heading', { name: 'Mis carreras privadas' })).toBeInTheDocument();
+});

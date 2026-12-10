@@ -19,6 +19,13 @@ beforeEach(() => {
 });
 
 describe('AccessHeader contribution continuity', () => {
+  it('does not offer account creation inside authenticated onboarding', () => {
+    navigation.segments = ['onboarding'];
+    render(<AccessHeader />);
+    expect(screen.getByRole('link', { name: 'DevsProject, inicio' })).toHaveAttribute('href', '/');
+    expect(screen.queryByRole('link', { name: 'Crear cuenta' })).toBeNull();
+    expect(screen.queryByText('¿No tenés cuenta?')).toBeNull();
+  });
   it.each([
     [
       'login',

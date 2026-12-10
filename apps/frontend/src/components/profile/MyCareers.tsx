@@ -149,6 +149,12 @@ export function MyCareers() {
         <h2 className="text-2xl font-extrabold tracking-[-0.03em]" id="mi-carrera-heading">
           Mi carrera
         </h2>
+        <Link
+          className="inline-flex min-h-11 items-center font-bold text-link underline"
+          href="/onboarding?redirect=%2Fmi-espacio%2Fconfiguracion%23mi-carrera"
+        >
+          Configurar mis estudios y materias
+        </Link>
         <p className="text-sm text-muted-foreground">
           Tus carreras son privadas: no aparecen en tu perfil público.
         </p>

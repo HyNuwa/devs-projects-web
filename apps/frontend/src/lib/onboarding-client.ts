@@ -1,0 +1,53 @@
+import { api } from './api';
+import { safeReturnPath } from './auth-return-path';
+import type { CareerPage } from './catalog-client';
+import { MOCHILA_SUBJECTS_CHANGED } from './mochila-news-client';
+import { getMyCareers, replaceMyCareers } from './study-plans-client';
+import { setSubjectFollowed } from './subject-follows-client';
+import { useUbicacionStore } from '@/stores/ubicacionStore';
+
+export function onboardingHref(destination: string | null | undefined) {
+  const path = safeReturnPath(destination);
+  return path === '/' ? '/onboarding' : `/onboarding?redirect=${encodeURIComponent(path)}`;
+}
+
+/** Client-side read of the same published catalog used by carrera browsing. */
+export async function getOnboardingCareer(university: string, faculty: string, career: string) {
+  const path = [university, faculty, career]
+    .map((part) => encodeURIComponent(part.toLowerCase()))
+    .join('/');
+  const { data } = await api.get<CareerPage | { redirect: string }>(`/institutions/browse/${path}`);
+  return 'redirect' in data ? null : data;
+}
+
+/** Additive setup: existing declarations, statuses and follows are never removed. */
+export async function saveAcademicSetup(careerId: string, subjectIds: string[]) {
+  try {
+    // Read immediately before replacement, rather than overwriting a mount-time snapshot.
+    let careers = await getMyCareers();
+    if (!careers.some((entry) => entry.careerId === careerId)) {
+      if (careers.length >= 10) {
+        throw new Error('Ya tenés 10 carreras. Gestioná tus carreras desde Configuración.');
+      }
+      careers = await replaceMyCareers([
+        ...careers.map(({ careerId, status }) => ({ careerId, status })),
+        { careerId, status: 'ACTIVE' },
+      ]);
+    }
+    useUbicacionStore.getState().setMyCareers(careers);
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith('Ya tenés 10 carreras.')) throw error;
+    throw new Error('No pudimos guardar tu carrera. Revisá tu conexión y probá de nuevo.');
+  }
+
+  try {
+    for (const id of new Set(subjectIds)) await setSubjectFollowed(id, true);
+  } catch {
+    throw new Error(
+      'Tu carrera quedó guardada, pero no pudimos seguir todas las materias. Probá de nuevo: no se duplican.',
+    );
+  } finally {
+    // Also refresh cached news after a partial save; successful follows are already persisted.
+    if (subjectIds.length) window.dispatchEvent(new Event(MOCHILA_SUBJECTS_CHANGED));
+  }
+}
