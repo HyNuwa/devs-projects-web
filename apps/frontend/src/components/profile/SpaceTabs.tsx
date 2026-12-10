@@ -13,7 +13,7 @@ export function SpaceTabs({
   active,
   className,
 }: {
-  active: 'mochila' | 'profile' | 'progress' | 'contributions' | 'settings';
+  active: 'mochila' | 'profile' | 'progress' | 'contributions' | 'settings' | 'news';
   className?: string;
 }) {
   const user = useAuthStore((state) => state.user);
