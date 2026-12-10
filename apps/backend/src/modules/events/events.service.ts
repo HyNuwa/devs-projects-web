@@ -427,11 +427,11 @@ export class EventsService {
       },
     });
     if (!event) throw new NotFoundException('Evento no encontrado');
-    const { authorId: owner, ...fields } = event;
+    const { authorId: owner, tags, ...fields } = event;
     if (owner !== authorId) {
       throw new ForbiddenException('Solo el autor puede editar este evento');
     }
-    return fields;
+    return tags.length ? { ...fields, tags } : fields;
   }
 
   /**

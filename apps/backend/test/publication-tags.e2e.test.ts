@@ -86,6 +86,17 @@ it('publishes and discovers shared tags without treating hidden associations as 
       .send({ ...eventPayload, tags: [...tags, topic] })
       .expect(201)
   ).body;
+  const eventTags = normalized.concat({ key: topic, label: topic });
+  for (const path of [
+    `/api/v1/events/${event.id}`,
+    `/api/v1/events/${event.id}/edit`,
+  ]) {
+    await http
+      .get(path)
+      .set('Authorization', auth)
+      .expect(200)
+      .expect(({ body }) => expect(body.tags).toEqual(eventTags));
+  }
   await http
     .get('/api/v1/classifieds')
     .query({ tab: 'tutoring', tag: label })
@@ -101,7 +112,7 @@ it('publishes and discovers shared tags without treating hidden associations as 
       expect(body.items).toMatchObject([
         {
           eventId: event.id,
-          tags: normalized.concat({ key: topic, label: topic }),
+          tags: eventTags,
         },
       ]),
     );

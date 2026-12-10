@@ -98,7 +98,9 @@ export class EventFichaService {
       priceNote: event.priceNote,
       faculty: { ...faculty, universityName: university.name },
       description: event.description,
-      tags: isAuthor || event.status === 'PUBLISHED' ? event.tags : [],
+      ...(event.tags.length && (isAuthor || event.status === 'PUBLISHED')
+        ? { tags: event.tags }
+        : {}),
       organizer: event.author,
       ...(event.organization?.status === 'VERIFIED'
         ? {

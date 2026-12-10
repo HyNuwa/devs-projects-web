@@ -12,4 +12,4 @@
 ## 3. Verification
 
 - [ ] 3.1 Run unit, API, migration, build and UI checks.
-- [ ] 3.2 Capture before/after desktop and mobile viewports.
+- [x] 3.2 Capture before/after desktop and mobile viewports.

@@ -205,7 +205,7 @@ export function toEntry(row: EntryRow, facultyFirst: boolean) {
     startsAt: row.startsAt,
     endsAt: row.endsAt,
     title: row.title,
-    tags: row.tags,
+    ...(row.tags.length ? { tags: row.tags } : {}),
     category: row.category,
     faculty: {
       id: row.facultyId,

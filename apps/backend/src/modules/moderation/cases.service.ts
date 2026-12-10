@@ -162,7 +162,7 @@ function caseTarget(record: CaseRecord): CaseTarget {
     };
   }
   if (record.event) {
-    const { authorId, status, hiddenAt, images, ...rest } = record.event;
+    const { authorId, status, hiddenAt, images, tags, ...rest } = record.event;
     return {
       type: 'EVENT',
       id: rest.id,
@@ -173,7 +173,12 @@ function caseTarget(record: CaseRecord): CaseTarget {
       hiddenAt,
       subject: null,
       // Without flyers the cover is null and the panel draws the generated one.
-      content: { cover: images[0]?.path ?? null, images, ...rest },
+      content: {
+        cover: images[0]?.path ?? null,
+        images,
+        ...rest,
+        ...(tags.length ? { tags } : {}),
+      },
     };
   }
   if (record.material) {
