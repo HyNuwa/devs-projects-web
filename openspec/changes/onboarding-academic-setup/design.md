@@ -24,7 +24,7 @@ See proposal.md. The approved Onboarding canvas uses the established Figtree/cre
 
 - Separate career/follow endpoints are not transactional → explain partial success and use idempotent retries; never claim rollback.
 - Career replacement can race with a different tab → re-read immediately before saving and preserve existing choices; atomic concurrency control remains an existing API limitation.
-- Large career catalogs → use simple native institutional selects and actual placement years; no extra data model or synthetic pagination.
+- Large career catalogs → use simple native institutional selects and actual subject year labels, never year controls; no extra data model or synthetic pagination.
 
 ## Migration Plan
 
