@@ -60,6 +60,14 @@ describe('SiteFooter', () => {
     }
   });
 
+  it('reserves a readable desktop brand column while allowing navigation to shrink', () => {
+    render(<SiteFooter />);
+
+    const nav = screen.getByRole('navigation', { name: 'Explorar DevsProject' });
+    expect(nav.parentElement).toHaveClass('lg:grid-cols-[minmax(12rem,1fr)_minmax(0,auto)]');
+    expect(within(nav).getByRole('list')).toHaveClass('sm:flex-wrap');
+  });
+
   it('shows the copyright year', () => {
     render(<SiteFooter />);
 
