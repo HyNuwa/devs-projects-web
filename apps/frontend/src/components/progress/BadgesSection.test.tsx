@@ -189,7 +189,15 @@ describe('BadgesSection («Tu progreso»)', () => {
         },
       ],
     });
+    const user = userEvent.setup();
     render(<BadgesSection />);
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog.querySelector('img')).toHaveAttribute(
+      'src',
+      '/assets/insignias/gema/anfitrion.svg',
+    );
+    expect(screen.queryByTestId('lottie')).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Seguir' }));
     const item = within(await screen.findByRole('list', { name: 'Insignias ganadas' })).getByRole(
       'listitem',
     );
@@ -292,5 +300,31 @@ describe('BadgesSection («Tu progreso»)', () => {
 
     await screen.findByRole('list', { name: 'Insignias ganadas' });
     expect(mocks.seen).not.toHaveBeenCalled();
+  });
+
+  it('marks each unseen insignia seen only as its celebration is shown', async () => {
+    const user = userEvent.setup();
+    mocks.badges.mockResolvedValue({
+      ...badges,
+      earned: [
+        { ...badges.earned[0], seen: false },
+        { ...badges.earned[1], seen: false },
+      ],
+    });
+    render(<BadgesSection />);
+
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByRole('heading', { name: 'Primer aporte' })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(mocks.seen).toHaveBeenCalledWith([{ slug: 'primer-aporte', edition: 0 }]),
+    );
+    expect(mocks.seen).toHaveBeenCalledTimes(1);
+
+    await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
+    expect(within(dialog).getByRole('heading', { name: 'Trotamaterias' })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(mocks.seen).toHaveBeenCalledWith([{ slug: 'trotamaterias', edition: 0 }]),
+    );
+    expect(mocks.seen).toHaveBeenCalledTimes(2);
   });
 });

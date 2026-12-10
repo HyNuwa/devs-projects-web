@@ -71,11 +71,13 @@ export function BadgeEarnedDialog({
   mode,
   reducedMotion,
   onClose,
+  onBadgeShown,
 }: {
   badges: EarnedBadge[];
   mode: 'new' | 'review';
   reducedMotion: boolean;
   onClose: () => void;
+  onBadgeShown?: (badge: EarnedBadge) => void;
 }) {
   if (badges.length === 0) return null;
   const dialogKey = badges.map((badge) => `${badge.slug}:${badge.edition}`).join(',');
@@ -84,6 +86,7 @@ export function BadgeEarnedDialog({
       badges={badges}
       key={dialogKey}
       mode={mode}
+      onBadgeShown={onBadgeShown}
       onClose={onClose}
       reducedMotion={reducedMotion}
     />
@@ -95,11 +98,13 @@ function BadgeEarnedDialogContent({
   mode,
   reducedMotion,
   onClose,
+  onBadgeShown,
 }: {
   badges: EarnedBadge[];
   mode: 'new' | 'review';
   reducedMotion: boolean;
   onClose: () => void;
+  onBadgeShown?: (badge: EarnedBadge) => void;
 }) {
   const [index, setIndex] = useState(0);
   const [customization, setCustomization] = useState<CustomizationState>({ status: 'loading' });
@@ -109,6 +114,12 @@ function BadgeEarnedDialogContent({
 
   const badge = badges[index] ?? badges[0];
   const hasMore = index < badges.length - 1;
+
+  useEffect(() => {
+    if (mode === 'new' && badge) {
+      onBadgeShown?.(badge);
+    }
+  }, [mode, badge, onBadgeShown]);
 
   useEffect(() => {
     let active = true;

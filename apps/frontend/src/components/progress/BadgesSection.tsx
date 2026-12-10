@@ -1,7 +1,7 @@
 'use client';
 
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
 import { BadgeEarnedDialog } from '@/components/progress/BadgeEarnedDialog';
 import { ErrorState, LoadingState } from '@/components/ui/shadcn';
@@ -129,7 +129,7 @@ export function BadgesSection() {
   const [dismissedNew, setDismissedNew] = useState(false);
   const [selectedBadge, setSelectedBadge] = useState<EarnedBadge | null>(null);
   const reducedMotion = usePrefersReducedMotion();
-  const markedSeen = useRef(false);
+  const markedSeen = useRef(new Set<string>());
   const sectionRef = useRef<HTMLElement>(null);
   const inView = useInView(sectionRef, state.status === 'ready');
 
@@ -161,15 +161,15 @@ export function BadgesSection() {
     };
   }, []);
 
-  // Newly earned insignias animate once, when the section comes into view; only
-  // those are marked seen (another could have been earned since this read).
-  useEffect(() => {
-    if (unseen.length === 0 || markedSeen.current) return;
-    markedSeen.current = true;
-    void markBadgesSeen(unseen.map(({ slug, edition }) => ({ slug, edition }))).catch(
-      () => undefined,
-    );
-  }, [unseen]);
+  // Mark each newly earned insignia seen only once its celebration is actually
+  // shown, so badges later in a multi-badge queue stay unseen if the student
+  // leaves before advancing to them.
+  const handleBadgeShown = useCallback((badge: EarnedBadge) => {
+    const key = `${badge.slug}:${badge.edition}`;
+    if (markedSeen.current.has(key)) return;
+    markedSeen.current.add(key);
+    void markBadgesSeen([{ slug: badge.slug, edition: badge.edition }]).catch(() => undefined);
+  }, []);
 
   if (state.status === 'loading') return <LoadingState heading="Cargando tus insignias" />;
   if (state.status === 'error') {
@@ -324,6 +324,7 @@ export function BadgesSection() {
       <BadgeEarnedDialog
         badges={dialogBadges}
         mode={dialogMode}
+        onBadgeShown={handleBadgeShown}
         onClose={() => {
           if (selectedBadge) {
             setSelectedBadge(null);
