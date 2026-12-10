@@ -19,11 +19,12 @@ export type MochilaImpact = { items: MaterialImpact[]; total: number };
 export const getMochilaNews = async (
   page = 1,
   limit: 3 | 12 = 3,
+  { skipAuthRedirect = false }: { skipAuthRedirect?: boolean } = {},
 ): Promise<Paginated<MochilaNewsItem>> =>
   (
     await api.get<Paginated<MochilaNewsItem>>('/me/mochila/news', {
       params: { page, limit },
-      skipAuthRedirect: true,
+      skipAuthRedirect,
     })
   ).data;
 export const recordMochilaVisit = async (): Promise<MochilaImpact> =>

@@ -9,7 +9,7 @@ it('uses bounded session-owned news and sends no owner or count in the snapshot 
   expect(await getMochilaNews(2)).toEqual({ data: [], meta: { page: 2 } });
   expect(api.get).toHaveBeenCalledWith('/me/mochila/news', {
     params: { page: 2, limit: 3 },
-    skipAuthRedirect: true,
+    skipAuthRedirect: false,
   });
   expect(await recordMochilaVisit()).toEqual({ items: [], total: 0 });
   expect(api.post).toHaveBeenCalledWith('/me/mochila/visit', {});
@@ -19,6 +19,15 @@ it('supports a full news page without changing the compact default or sending ac
   await getMochilaNews(2, 12);
   expect(api.get).toHaveBeenCalledWith('/me/mochila/news', {
     params: { page: 2, limit: 12 },
+    skipAuthRedirect: false,
+  });
+});
+
+it('opts the background header read out of login redirects without changing private page reads', async () => {
+  vi.mocked(api.get).mockResolvedValue({ data: { data: [], meta: { page: 1 } } });
+  await getMochilaNews(1, 3, { skipAuthRedirect: true });
+  expect(api.get).toHaveBeenCalledWith('/me/mochila/news', {
+    params: { page: 1, limit: 3 },
     skipAuthRedirect: true,
   });
 });

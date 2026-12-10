@@ -50,8 +50,23 @@ describe('api 401 interceptor', () => {
     const adapter = api.defaults.adapter;
     api.defaults.adapter = unauthorized;
     try {
-      await expect(getMochilaNews()).rejects.toMatchObject({ response: { status: 401 } });
+      await expect(getMochilaNews(1, 3, { skipAuthRedirect: true })).rejects.toMatchObject({
+        response: { status: 401 },
+      });
       expect(redirectToLogin).not.toHaveBeenCalled();
+    } finally {
+      api.defaults.adapter = adapter;
+    }
+  });
+
+  it('sends an expired private news page to login instead of an endless retry', async () => {
+    window.history.pushState({}, '', '/mi-espacio/novedades');
+    const adapter = api.defaults.adapter;
+    api.defaults.adapter = unauthorized;
+    try {
+      await expect(getMochilaNews(1, 12)).rejects.toMatchObject({ response: { status: 401 } });
+      expect(redirectToLogin).toHaveBeenCalledWith(true);
+      expect(loginHrefForCurrentLocation()).toBe('/auth/login?redirect=%2Fmi-espacio%2Fnovedades');
     } finally {
       api.defaults.adapter = adapter;
     }

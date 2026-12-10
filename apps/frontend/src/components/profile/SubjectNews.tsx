@@ -37,8 +37,15 @@ export function publicationCount(total: number) {
   return `${total} ${total === 1 ? 'publicación nueva' : 'publicaciones nuevas'}`;
 }
 
-export function useSubjectNews(page = 1, limit: 3 | 12 = 3) {
-  const load = useCallback(() => getMochilaNews(page, limit), [page, limit]);
+export function useSubjectNews(
+  page = 1,
+  limit: 3 | 12 = 3,
+  { skipAuthRedirect = false }: { skipAuthRedirect?: boolean } = {},
+) {
+  const load = useCallback(
+    () => getMochilaNews(page, limit, { skipAuthRedirect }),
+    [page, limit, skipAuthRedirect],
+  );
   return usePrivateRead(load, MOCHILA_SUBJECTS_CHANGED);
 }
 

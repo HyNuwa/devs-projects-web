@@ -76,7 +76,7 @@ it('shows an honest header total and an accessible preview without consuming vis
     '/mi-espacio/novedades',
   );
   expect(within(panel).queryByText(/Sin leer|Marcar todo/)).not.toBeInTheDocument();
-  expect(getMochilaNews).toHaveBeenCalledWith(1, 3);
+  expect(getMochilaNews).toHaveBeenCalledWith(1, 3, { skipAuthRedirect: true });
   expect(recordMochilaVisit).not.toHaveBeenCalled();
   await user.keyboard('{Escape}');
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -121,11 +121,13 @@ it('renders the full private page with all three real destinations and bounded p
     'href',
     '/finales/exam-1',
   );
-  expect(getMochilaNews).toHaveBeenCalledWith(1, 12);
+  expect(getMochilaNews).toHaveBeenCalledWith(1, 12, { skipAuthRedirect: false });
   expect(screen.getByText('15 publicaciones nuevas')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Anterior' })).toBeDisabled();
   await user.click(screen.getByRole('button', { name: 'Siguiente' }));
-  await waitFor(() => expect(getMochilaNews).toHaveBeenLastCalledWith(2, 12));
+  await waitFor(() =>
+    expect(getMochilaNews).toHaveBeenLastCalledWith(2, 12, { skipAuthRedirect: false }),
+  );
   expect(await screen.findByText('Página 2 de 2')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Siguiente' })).toBeDisabled();
   act(() => window.dispatchEvent(new Event('private-subjects-changed')));
@@ -180,7 +182,7 @@ it('recovers to page one when publications disappear and the current page is out
   render(<NewsPage />);
   await user.click(await screen.findByRole('button', { name: 'Siguiente' }));
   await waitFor(() => expect(getMochilaNews).toHaveBeenCalledTimes(3));
-  expect(getMochilaNews).toHaveBeenLastCalledWith(1, 12);
+  expect(getMochilaNews).toHaveBeenLastCalledWith(1, 12, { skipAuthRedirect: false });
   expect(await screen.findByRole('link', { name: /Parcial con grafos/ })).toBeInTheDocument();
   expect(screen.getByText('12 publicaciones nuevas')).toBeInTheDocument();
   expect(screen.queryByText('Estás al día con tus materias')).not.toBeInTheDocument();

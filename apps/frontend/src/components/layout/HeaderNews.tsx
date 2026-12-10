@@ -16,7 +16,7 @@ import {
 /** Mounted with an account/route key by SiteHeader, so private data never crosses sessions. */
 export function HeaderNews() {
   const [open, setOpen] = useState(false);
-  const news = useSubjectNews();
+  const news = useSubjectNews(1, 3, { skipAuthRedirect: true });
   const total = news.state.status === 'ready' ? news.state.data.meta.total : 0;
   const close = () => setOpen(false);
 
