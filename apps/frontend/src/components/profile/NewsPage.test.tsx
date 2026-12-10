@@ -157,6 +157,20 @@ it('shows loading, a shared error with retry, and an illustrated useful empty st
   );
 });
 
+it('restores results focus when keyboard pagination returns to page one', async () => {
+  const user = userEvent.setup();
+  render(<NewsPage />);
+  const next = await screen.findByRole('button', { name: 'Siguiente' });
+  next.focus();
+  await user.keyboard('{Enter}');
+  expect(await screen.findByText('Página 2 de 2')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Tus materias' })).toHaveFocus();
+  screen.getByRole('button', { name: 'Anterior' }).focus();
+  await user.keyboard('{Enter}');
+  expect(await screen.findByText('Página 1 de 2')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Tus materias' })).toHaveFocus();
+});
+
 it('discards old-account responses in both surfaces and drops them on sign-out', async () => {
   const pending: Array<(data: ReturnType<typeof response>) => void> = [];
   vi.mocked(getMochilaNews).mockImplementation(

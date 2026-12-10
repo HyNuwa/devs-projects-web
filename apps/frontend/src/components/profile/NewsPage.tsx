@@ -20,8 +20,8 @@ function NewsResults({ page, onPage }: { page: number; onPage: (page: number) =>
   const news = useSubjectNews(page, 12);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    if (page > 1 && news.state.status === 'ready') heading.current?.focus();
-  }, [page, news.state.status]);
+    if (news.state.status === 'ready') heading.current?.focus();
+  }, [news.state.status]);
   return (
     <section
       aria-labelledby="subject-news-title"
