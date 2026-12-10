@@ -194,30 +194,38 @@ export function TagFilter({
   id,
   name,
   value,
+  defaultValue,
   scope,
   className,
   onChange,
 }: {
   id: string;
   name?: string;
-  value: string;
+  value?: string;
+  defaultValue?: string;
   scope: TagScope;
   className?: string;
-  onChange: (value: string) => void;
+  onChange?: (value: string) => void;
 }) {
   const tags = useSuggestions('', true, scope);
+  const [draft, setDraft] = useState(defaultValue ?? '');
+  const selected = value ?? draft;
   return (
     <select
       aria-label="Etiqueta"
       className={className}
       id={id}
       name={name}
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
+      value={selected}
+      onChange={(event) => {
+        const next = event.target.value;
+        if (value === undefined) setDraft(next);
+        onChange?.(next);
+      }}
     >
       <option value="">Todas las etiquetas</option>
-      {value && !tags.some(({ key }) => key === value) ? (
-        <option value={value}>#{value}</option>
+      {selected && !tags.some(({ key }) => key === selected) ? (
+        <option value={selected}>#{selected}</option>
       ) : null}
       {tags.map(({ key, label }) => (
         <option key={key} value={key}>

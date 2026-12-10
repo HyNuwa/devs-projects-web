@@ -221,7 +221,6 @@ export function ClassifiedsListing() {
     ));
   const category = params.get('category') ?? '';
   const tag = params.get('tag') ?? '';
-  const [pendingTag, setPendingTag] = useState<{ query: string; value: string }>();
   const intent = params.get('intent') ?? '';
   const rowFilters = [
     'tag',
@@ -415,8 +414,7 @@ export function ClassifiedsListing() {
                 id="classifieds-tag"
                 name="tag"
                 scope="classifieds"
-                value={pendingTag?.query === query ? pendingTag.value : tag}
-                onChange={(value) => setPendingTag({ query, value })}
+                defaultValue={tag}
               />
             </div>
             <CatalogFilter

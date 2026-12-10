@@ -40,6 +40,29 @@ function mockEmptyResponses() {
   });
 }
 
+it('restores the URL tag when going back after applying a different tag', async () => {
+  nav.params = new URLSearchParams('tag=limites');
+  mockEmptyResponses();
+  const get = vi.mocked(api.get).getMockImplementation()!;
+  vi.mocked(api.get).mockImplementation((path, config) =>
+    path === '/tags'
+      ? Promise.resolve({ data: [{ key: 'calculo', label: 'cálculo' }] })
+      : get(path, config),
+  );
+  const { rerender } = render(<ClassifiedsListing />);
+  const user = userEvent.setup();
+  await screen.findByRole('option', { name: '#cálculo' });
+  await user.selectOptions(screen.getByRole('combobox', { name: 'Etiqueta' }), 'calculo');
+  await user.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
+  expect(nav.push).toHaveBeenCalledWith('/clasificados?tag=calculo');
+
+  nav.params = new URLSearchParams('tag=calculo');
+  rerender(<ClassifiedsListing />);
+  nav.params = new URLSearchParams('tag=limites');
+  rerender(<ClassifiedsListing />);
+  expect(screen.getByRole('combobox', { name: 'Etiqueta' })).toHaveValue('limites');
+});
+
 function delayCatalogs() {
   const faculties = Promise.withResolvers<{ data: typeof institutions }>();
   const materias = Promise.withResolvers<{ data: typeof subjects }>();
