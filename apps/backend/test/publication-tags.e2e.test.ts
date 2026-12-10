@@ -136,6 +136,24 @@ it('publishes and discovers shared tags without treating hidden associations as 
       );
     });
   await http.get('/api/v1/tags').query({ q: key }).expect(200, normalized);
+  await http
+    .get('/api/v1/classifieds')
+    .query({ q: '%', tab: 'tutoring' })
+    .expect(200)
+    .expect(({ body }) =>
+      expect(body.items).not.toContainEqual(
+        expect.objectContaining({ id: notice.id }),
+      ),
+    );
+  await http
+    .get('/api/v1/discovery/suggestions')
+    .query({ q: '%' })
+    .expect(200)
+    .expect(({ body }) =>
+      expect(body.events).not.toContainEqual(
+        expect.objectContaining({ id: event.id }),
+      ),
+    );
 
   await prisma.classifiedNotice.update({
     where: { id: notice.id },

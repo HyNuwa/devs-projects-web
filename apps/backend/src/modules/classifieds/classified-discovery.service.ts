@@ -58,7 +58,7 @@ function number(value: unknown, name: string, max: number) {
 
 function queryMatch(q: string): Prisma.ClassifiedNoticeWhereInput {
   const folded = normalizeClassifiedText(q);
-  const tag = tagSearchKey(q);
+  const tag = tagSearchKey(q).replace(/[\\%_]/g, '\\$&');
   return folded || tag
     ? {
         OR: [
