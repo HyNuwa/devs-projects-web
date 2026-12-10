@@ -90,4 +90,13 @@ describe('public help', () => {
     );
     expect(container.querySelectorAll('details').length).toBeGreaterThan(8);
   });
+
+  it('links to Términos y privacidad from the FAQ related help', () => {
+    render(<FAQ />);
+    const related = screen.getByRole('navigation', { name: 'También te puede servir' });
+    expect(within(related).getByRole('link', { name: 'Términos y privacidad' })).toHaveAttribute(
+      'href',
+      '/ayuda/terminos',
+    );
+  });
 });

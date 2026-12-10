@@ -18,7 +18,7 @@ beforeEach(() => {
 });
 
 describe('SiteFooter', () => {
-  it('links only to the primary destinations and the upload form', () => {
+  it('links only to the primary destinations, upload form and supported help pages', () => {
     render(<SiteFooter />);
 
     const footer = screen.getByRole('contentinfo');
@@ -34,6 +34,7 @@ describe('SiteFooter', () => {
       ['Subir material', '/materiales/nuevo'],
       ['Normas', '/normas'],
       ['Preguntas frecuentes', '/ayuda/preguntas-frecuentes'],
+      ['Términos y privacidad', '/ayuda/terminos'],
     ]);
     expect(within(footer).queryByRole('link', { name: /Foro/ })).not.toBeInTheDocument();
   });

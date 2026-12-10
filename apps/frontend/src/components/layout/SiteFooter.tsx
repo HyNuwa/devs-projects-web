@@ -9,7 +9,7 @@ const linkClassName = `inline-flex min-h-11 min-w-11 items-center rounded-sm und
 
 /**
  * The concept's blue wave footer. It keeps the content the app shell requires:
- * brand, community description, destinations, Subir material, Normas and the year.
+ * brand, community description, destinations, Subir material, help links and the year.
  */
 export function SiteFooter() {
   return (
@@ -77,6 +77,11 @@ export function SiteFooter() {
               <li>
                 <Link className={linkClassName} href="/ayuda/preguntas-frecuentes">
                   Preguntas frecuentes
+                </Link>
+              </li>
+              <li>
+                <Link className={linkClassName} href="/ayuda/terminos">
+                  Términos y privacidad
                 </Link>
               </li>
             </ul>
