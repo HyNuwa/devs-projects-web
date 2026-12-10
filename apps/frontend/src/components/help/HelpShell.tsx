@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import type { LucideIcon } from 'lucide-react';
-import { ArrowRight, BookOpen, CircleHelp, ShieldCheck, Star } from 'lucide-react';
+import { ArrowRight, BookOpen, CircleHelp, FileText, ShieldCheck, Star } from 'lucide-react';
 
 import { focusRing, Illustration, illustrations, SectionEyebrow } from '@/components/home/home-ui';
 import { Breadcrumb, PageTitle } from '@/components/ui/shadcn';
@@ -20,14 +20,16 @@ export function HelpShell({
   title: string;
   lead: string;
   accent: string;
-  art: keyof typeof illustrations;
+  art?: keyof typeof illustrations;
   description: string;
   children: ReactNode;
 }) {
   return (
     <article className="page-container grid min-w-0 gap-8 pb-16 pt-4 font-sans sm:pt-5 [&_a]:touch-manipulation [&_button]:touch-manipulation [&_input]:touch-manipulation [&_summary]:touch-manipulation [&_h1]:text-balance [&_h2]:text-balance [&_h3]:text-balance">
       <Breadcrumb items={[{ label: 'Inicio', href: '/' }, { label: title }]} />
-      <header className="grid min-w-0 grid-cols-[minmax(0,1fr)_88px] items-end gap-4 lg:grid-cols-[minmax(0,1fr)_230px] lg:gap-x-10 lg:gap-y-4">
+      <header
+        className={`grid min-w-0 items-end gap-4 ${art ? 'grid-cols-[minmax(0,1fr)_88px] lg:grid-cols-[minmax(0,1fr)_230px] lg:gap-x-10' : 'grid-cols-1'}`}
+      >
         <div className="min-w-0">
           <SectionEyebrow className="text-sm">
             {title === 'Normas de la comunidad' ? title : 'Ayuda'}
@@ -39,13 +41,17 @@ export function HelpShell({
             breakBeforeAccent={title === 'Normas de la comunidad'}
           />
         </div>
-        <Illustration
-          name={art}
-          className={`h-auto w-full justify-self-end lg:col-start-2 lg:row-span-2 lg:row-start-1 ${art === 'gatoChecklist' ? 'lg:w-[230px]' : art === 'gatoTrofeo' ? 'lg:w-[190px]' : 'lg:w-[170px]'}`}
-          sizes="(max-width: 1023px) 88px, 230px"
-          preload
-        />
-        <p className="col-span-2 max-w-[68ch] text-base font-medium leading-relaxed text-secondary-foreground lg:col-span-1">
+        {art && (
+          <Illustration
+            name={art}
+            className={`h-auto w-full justify-self-end lg:col-start-2 lg:row-span-2 lg:row-start-1 ${art === 'gatoChecklist' ? 'lg:w-[230px]' : art === 'gatoTrofeo' ? 'lg:w-[190px]' : 'lg:w-[170px]'}`}
+            sizes="(max-width: 1023px) 88px, 230px"
+            preload
+          />
+        )}
+        <p
+          className={`max-w-[68ch] text-base font-medium leading-relaxed text-secondary-foreground ${art ? 'col-span-2 lg:col-span-1' : ''}`}
+        >
           {description}
         </p>
       </header>
@@ -114,7 +120,7 @@ export function HelpSection({
   );
 }
 
-export function RelatedHelp() {
+export function RelatedHelp({ includeTerms = false }: { includeTerms?: boolean }) {
   return (
     <nav
       aria-label="También te puede servir"
@@ -126,6 +132,9 @@ export function RelatedHelp() {
           { href: '/normas', label: 'Normas de la comunidad', icon: ShieldCheck },
           { href: '/puntos', label: 'Cómo funcionan los puntos', icon: Star },
           { href: '/ayuda/preguntas-frecuentes', label: 'Preguntas frecuentes', icon: CircleHelp },
+          ...(includeTerms
+            ? [{ href: '/ayuda/terminos', label: 'Términos y privacidad', icon: FileText }]
+            : []),
         ].map(({ href, label, icon: Icon }) => (
           <li key={href}>
             <Link href={href} className={helpLink}>

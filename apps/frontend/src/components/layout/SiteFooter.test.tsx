@@ -18,7 +18,7 @@ beforeEach(() => {
 });
 
 describe('SiteFooter', () => {
-  it('links only to the primary destinations and the upload form', () => {
+  it('links only to the primary destinations, upload form and supported help pages', () => {
     render(<SiteFooter />);
 
     const footer = screen.getByRole('contentinfo');
@@ -34,6 +34,7 @@ describe('SiteFooter', () => {
       ['Subir material', '/materiales/nuevo'],
       ['Normas', '/normas'],
       ['Preguntas frecuentes', '/ayuda/preguntas-frecuentes'],
+      ['Términos y privacidad', '/ayuda/terminos'],
     ]);
     expect(within(footer).queryByRole('link', { name: /Foro/ })).not.toBeInTheDocument();
   });
@@ -57,6 +58,14 @@ describe('SiteFooter', () => {
     for (const link of within(screen.getByRole('contentinfo')).getAllByRole('link')) {
       expect(link).toHaveClass('min-h-11');
     }
+  });
+
+  it('reserves a readable desktop brand column while allowing navigation to shrink', () => {
+    render(<SiteFooter />);
+
+    const nav = screen.getByRole('navigation', { name: 'Explorar DevsProject' });
+    expect(nav.parentElement).toHaveClass('lg:grid-cols-[minmax(12rem,1fr)_minmax(0,auto)]');
+    expect(within(nav).getByRole('list')).toHaveClass('sm:flex-wrap');
   });
 
   it('shows the copyright year', () => {

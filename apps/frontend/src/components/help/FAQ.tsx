@@ -215,7 +215,7 @@ export function FAQ() {
           )}
         </div>
         <aside className="grid gap-4">
-          <RelatedHelp />
+          <RelatedHelp includeTerms />
           <div className="grid grid-cols-[minmax(0,1fr)_100px] items-end gap-3 overflow-hidden rounded-2xl border-[1.5px] border-foreground bg-pastel-pink p-5">
             <div>
               <h2 className="text-xl font-extrabold text-balance">Antes de compartir</h2>

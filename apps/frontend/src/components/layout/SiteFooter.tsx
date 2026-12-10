@@ -9,7 +9,7 @@ const linkClassName = `inline-flex min-h-11 min-w-11 items-center rounded-sm und
 
 /**
  * The concept's blue wave footer. It keeps the content the app shell requires:
- * brand, community description, destinations, Subir material, Normas and the year.
+ * brand, community description, destinations, Subir material, help links and the year.
  */
 export function SiteFooter() {
   return (
@@ -28,7 +28,7 @@ export function SiteFooter() {
         />
       </svg>
       <div className="bg-primary text-primary-foreground" data-slot="footer-body">
-        <div className="page-container grid gap-6 pb-8 pt-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-x-10">
+        <div className="page-container grid gap-6 pb-8 pt-2 lg:grid-cols-[minmax(12rem,1fr)_minmax(0,auto)] lg:items-center lg:gap-x-10">
           <div className="min-w-0">
             <Link
               className={`gap-2.5 text-xl font-extrabold tracking-[-0.035em] ${linkClassName} hover:no-underline`}
@@ -77,6 +77,11 @@ export function SiteFooter() {
               <li>
                 <Link className={linkClassName} href="/ayuda/preguntas-frecuentes">
                   Preguntas frecuentes
+                </Link>
+              </li>
+              <li>
+                <Link className={linkClassName} href="/ayuda/terminos">
+                  Términos y privacidad
                 </Link>
               </li>
             </ul>
