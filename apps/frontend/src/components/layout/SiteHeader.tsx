@@ -27,7 +27,11 @@ export function SiteHeader() {
     <header className="relative z-30">
       <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center justify-between gap-3 px-4 lg:h-[68px] lg:gap-8 lg:px-10 lg:max-xl:h-auto lg:max-xl:flex-wrap lg:max-xl:gap-y-2 lg:max-xl:py-3 xl:px-16">
         <div className="flex min-w-0 items-center gap-10 lg:max-xl:contents">
-          <BrandMark className={user ? 'max-sm:[&>span]:hidden' : undefined} />
+          <BrandMark
+            className={
+              user ? 'max-sm:min-w-11 max-sm:justify-center max-sm:[&>span]:hidden' : undefined
+            }
+          />
 
           <nav
             aria-label="Navegación principal"
