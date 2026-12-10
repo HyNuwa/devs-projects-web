@@ -1,4 +1,5 @@
 import { api } from './api';
+import { getApiError } from './apiHelpers';
 import { safeReturnPath } from './auth-return-path';
 import type { CareerPage } from './catalog-client';
 import { MOCHILA_SUBJECTS_CHANGED } from './mochila-news-client';
@@ -16,7 +17,15 @@ export async function getOnboardingCareer(university: string, faculty: string, c
   const path = [university, faculty, career]
     .map((part) => encodeURIComponent(part.toLowerCase()))
     .join('/');
-  const { data } = await api.get<CareerPage | { redirect: string }>(`/institutions/browse/${path}`);
+  let { data } = await api.get<CareerPage | { redirect: string }>(`/institutions/browse/${path}`);
+  // Catalog renames keep their aliases. Resolve one known local career target,
+  // never an arbitrary URL or an unbounded redirect chain.
+  if ('redirect' in data && /^\/universidades\/[^/?#]+\/[^/?#]+\/[^/?#]+$/.test(data.redirect)) {
+    const response = await api.get<CareerPage | { redirect: string }>(
+      data.redirect.replace('/universidades/', '/institutions/browse/'),
+    );
+    data = response.data;
+  }
   return 'redirect' in data ? null : data;
 }
 
@@ -37,6 +46,9 @@ export async function saveAcademicSetup(careerId: string, subjectIds: string[]) 
     useUbicacionStore.getState().setMyCareers(careers);
   } catch (error) {
     if (error instanceof Error && error.message.startsWith('Ya tenés 10 carreras.')) throw error;
+    if (error && typeof error === 'object' && 'response' in error && error.response) {
+      throw new Error(getApiError(error));
+    }
     throw new Error('No pudimos guardar tu carrera. Revisá tu conexión y probá de nuevo.');
   }
 

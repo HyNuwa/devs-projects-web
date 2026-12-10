@@ -63,6 +63,16 @@ describe('academic onboarding persistence', () => {
     expect(setSubjectFollowed).not.toHaveBeenCalled();
   });
 
+  it('preserves a catalog validation error instead of suggesting a connection retry', async () => {
+    vi.mocked(replaceMyCareers).mockRejectedValue({
+      response: { status: 400, data: { message: 'Alguna de las carreras no existe.' } },
+    });
+    await expect(saveAcademicSetup('new', ['subject-1'])).rejects.toThrow(
+      'Alguna de las carreras no existe.',
+    );
+    expect(setSubjectFollowed).not.toHaveBeenCalled();
+  });
+
   it('reports partial success and safely retries against the saved declaration', async () => {
     vi.mocked(setSubjectFollowed).mockRejectedValueOnce(new Error('offline'));
     await expect(saveAcademicSetup('new', ['subject-1'])).rejects.toThrow(/carrera quedó guardada/);
@@ -85,9 +95,22 @@ describe('onboarding paths and catalog', () => {
       '/onboarding?redirect=%2Fmateriales%2Fnuevo%3FsubjectId%3Dabc%23archivo',
     );
   });
-  it('encodes the real catalog path and treats aliases as unavailable', async () => {
+  it('follows a renamed catalog entry without leaving the career endpoint', async () => {
+    vi.mocked(api.get)
+      .mockResolvedValueOnce({ data: { redirect: '/universidades/unju/fi/nueva' } })
+      .mockResolvedValueOnce({ data: { career: { id: 'new' }, subjects: [], optativas: [] } });
+    expect(await getOnboardingCareer('UNJU', 'FI', 'II')).toMatchObject({ career: { id: 'new' } });
+    expect(api.get).toHaveBeenNthCalledWith(1, '/institutions/browse/unju/fi/ii');
+    expect(api.get).toHaveBeenNthCalledWith(2, '/institutions/browse/unju/fi/nueva');
+  });
+
+  it('does not follow malformed aliases or loop on repeated redirects', async () => {
     vi.mocked(api.get).mockResolvedValue({ data: { redirect: '/universidades/renamed' } });
     expect(await getOnboardingCareer('UNJU', 'FI', 'II')).toBeNull();
-    expect(api.get).toHaveBeenCalledWith('/institutions/browse/unju/fi/ii');
+    expect(api.get).toHaveBeenCalledTimes(1);
+    vi.mocked(api.get).mockClear();
+    vi.mocked(api.get).mockResolvedValue({ data: { redirect: '/universidades/unju/fi/ii' } });
+    expect(await getOnboardingCareer('UNJU', 'FI', 'II')).toBeNull();
+    expect(api.get).toHaveBeenCalledTimes(2);
   });
 });
