@@ -106,6 +106,27 @@ it('keeps Compra y venta filters closed by default and hides the retired choices
   expect(screen.queryByRole('button', { name: 'Aplicar filtros' })).not.toBeInTheDocument();
 });
 
+it('uses Enter to choose a match, but does not submit unmatched filter text', async () => {
+  const loadCatalogs = delayCatalogs();
+  const user = userEvent.setup();
+  render(<ClassifiedsListing />);
+  await loadCatalogs();
+  const subject = screen.getByRole('combobox', { name: 'Materia' });
+
+  await user.click(subject);
+  await user.keyboard('{Control>}a{/Control}inexistente{Enter}');
+  expect(nav.push).not.toHaveBeenCalled();
+  expect(subject).toHaveValue('inexistente');
+
+  await user.keyboard('{Control>}a{/Control}fisica{Enter}');
+  expect(nav.push).not.toHaveBeenCalled();
+  expect(subject).toHaveValue('Física');
+  await user.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
+  expect(new URLSearchParams(nav.push.mock.lastCall?.[0].split('?')[1]).get('subjectId')).toBe(
+    'physics',
+  );
+});
+
 it('associates reserved catalog feedback with the control while loading and after recovery', async () => {
   const resolve = delayCatalogs();
   const { container } = render(<ClassifiedsListing />);

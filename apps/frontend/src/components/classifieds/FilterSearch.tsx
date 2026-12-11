@@ -28,11 +28,11 @@ export function FilterSearch({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const results = useTagSuggestions(draft ?? '', tags && open, 'classifieds');
-  const matches = (
-    tags
-      ? results.map(({ key, label }) => ({ id: key, label: `#${label}` }))
-      : options.filter(({ label }) => normalize(label).includes(normalize(draft ?? '')))
-  ).slice(0, 6);
+  const query = tags ? normalize(draft ?? '').replace(/^#/, '') : normalize(draft ?? '');
+  const candidates = tags
+    ? results.map(({ key, label }) => ({ id: key, label: `#${label}` }))
+    : options.filter(({ label }) => normalize(label).includes(query));
+  const matches = candidates.slice(0, 6);
   const label = selected.id
     ? selected.label ||
       (tags ? matches : options).find(({ id }) => id === selected.id)?.label ||
@@ -72,6 +72,7 @@ export function FilterSearch({
         }}
         onFocus={() => setOpen(true)}
         onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing) return;
           if (event.key === 'Escape') {
             close();
           } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -79,9 +80,18 @@ export function FilterSearch({
             setOpen(true);
             const step = event.key === 'ArrowDown' ? 1 : -1;
             setActive((index) => Math.min(Math.max(index + step, 0), matches.length - 1));
-          } else if (event.key === 'Enter' && expanded && matches[active]) {
+          } else if (event.key === 'Enter') {
             event.preventDefault();
-            choose(matches[active]);
+            if (!expanded) return;
+            const match =
+              matches[active] ??
+              candidates.find(
+                ({ id, label }) =>
+                  normalize(id) === query ||
+                  normalize(label).replace(tags ? /^#/ : / · .*$/, '') === query,
+              ) ??
+              matches[0];
+            choose(match);
           }
         }}
         placeholder="Buscá o elegí…"
