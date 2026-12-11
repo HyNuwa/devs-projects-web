@@ -107,13 +107,17 @@ An evento SHALL accept up to 3 images, each a JPG, PNG or WebP file of at most 5
 - **THEN** its card and ficha show a cover with its title on its tipo's color
 
 ### Requirement: Publishing an evento
-A signed-in account in good standing (not silenced or suspended) SHALL publish an evento from `/eventos/nuevo`. The form SHALL require confirming «Es un evento real y relacionado con la vida universitaria. No es publicidad de un negocio.» before publishing. It SHALL state that the evento is published immediately unless it needs revisión previa, that DevsProject takes no registrations and charges nothing, and that the cupo is informative. It SHALL link to `/normas`. A signed-out visitor who opens Crear evento SHALL be asked to sign in and returned to the form.
+A signed-in account in good standing (not silenced or suspended) SHALL publish an evento from `/eventos/nuevo`. The form SHALL require confirming «Es un evento real y relacionado con la vida universitaria. No es publicidad de un negocio.» before publishing. It SHALL state that the evento is published immediately, that DevsProject takes no registrations and charges nothing, and that the cupo is informative. It SHALL link to `/normas`. A signed-out visitor who opens Crear evento SHALL be asked to sign in and returned to the form.
 
 A refusal from the server SHALL be shown in plain words, without the internal field name. When the facultades cannot be loaded, the form SHALL say so and offer «Reintentar» instead of an empty selector.
 
 #### Scenario: Established student publishes
-- **WHEN** an account that meets no revisión previa condition publishes a valid evento with the confirmation checked
-- **THEN** the evento is `Publicado` and appears in the listing at once
+- **WHEN** an established account in good standing publishes a valid evento with the confirmation checked
+- **THEN** the evento is `Publicado` and appears in the listing at once without opening a revisión previa caso
+
+#### Scenario: New event with former prior-review triggers
+- **WHEN** an eligible account publishes a valid evento with an unverified email, previous retiros or a shortened link
+- **THEN** the evento is `Publicado` immediately and no revisión previa caso is opened
 
 #### Scenario: Confirmation unchecked
 - **WHEN** a student tries to publish without checking the confirmation
@@ -155,25 +159,8 @@ Before accepting a new evento, the system SHALL refuse it when:
 - **WHEN** a student publishes «Taller de Git» on Sat 17 Oct 17:30, and already has «taller de  git» published for that same fecha
 - **THEN** it is refused, and the response points to the existing evento
 
-### Requirement: Revisión previa for eventos
-Besides the shared conditions (see moderation/publication), an evento SHALL enter `En revisión previa` when:
-- its author has 2 or more eventos `Retirado`;
-- its online or registration link uses a known URL shortener (such as bit.ly, tinyurl.com, cutt.ly or goo.gl).
-
-The author SHALL be told why in plain words.
-
-#### Scenario: Author with removed eventos
-- **WHEN** an account with 2 eventos retirados publishes a valid evento
-- **THEN** it is `En revisión previa`, and the confirmation says it will be visible after review because earlier eventos were removed
-
-#### Scenario: Shortened registration link
-- **WHEN** an established student publishes an evento with the registration link `https://bit.ly/abc`
-- **THEN** it is `En revisión previa`, and the confirmation names the shortened link as the reason
-
 ### Requirement: Editing an evento
-The author SHALL edit any field of their evento, including adding, changing and removing fechas and images, from `/eventos/[id]/editar`, with the same rules as publishing. Fechas that already passed MAY stay unchanged; whether a fecha already started SHALL be judged when the edit is saved, not when the form was opened. A fecha whose start and end are unchanged SHALL keep its identity, so a shared link to it keeps selecting it. An edit SHALL NOT put a `Publicado` evento back into revisión previa, unless the author's account meets a revisión previa condition at that moment or the edit adds a shortened link. Editing SHALL NOT change the evento's Me interesa count. Only the author SHALL edit an evento.
-
-An edit SHALL NOT overwrite a moderation decision or a deletion that happened while the author was editing: it SHALL be refused, asking to reload, when the evento's status changed, and answered as not found when the evento was deleted.
+Only the author SHALL edit an evento, at `/eventos/[id]/editar`. All fields, including fechas and images, SHALL be editable under the same validation rules as publishing. Editing SHALL NOT change the Me interesa count. An edit SHALL NOT overwrite a concurrent moderation status change or deletion.
 
 #### Scenario: Author changes the place
 - **WHEN** the author of a published evento changes the place from «Aula 15» to «Aula 8»
@@ -185,11 +172,11 @@ An edit SHALL NOT overwrite a moderation decision or a deletion that happened wh
 
 #### Scenario: Shared fecha link after an edit
 - **WHEN** someone shared the link to the 14 Nov fecha of an evento, and the author then changes its place and adds a fecha
-- **THEN** the shared link still opens the ficha with 14 Nov as «Esta fecha»
+- **THEN** unchanged start and end times keep the same fecha identity and the shared link still opens the ficha with 14 Nov as «Esta fecha»
 
 #### Scenario: Fecha starts while the form is open
 - **WHEN** the author opens the edit form, one fecha starts while the form is open, and the author saves without touching that fecha
-- **THEN** the edit is saved and that fecha stays unchanged
+- **THEN** the edit is saved and that fecha stays unchanged; whether a fecha has started is determined when saving
 
 #### Scenario: Moderation decides during the edit
 - **WHEN** a moderator's retiro of the evento is saved while its author's edit is being saved
@@ -197,7 +184,7 @@ An edit SHALL NOT overwrite a moderation decision or a deletion that happened wh
 
 #### Scenario: Deleted during a resubmission
 - **WHEN** a rejected evento is deleted while its author's resubmission is being saved
-- **THEN** no caso is opened for the deleted evento
+- **THEN** the edit answers as not found and no caso is opened for the deleted evento
 
 ### Requirement: Deleting an evento
 The author SHALL delete their evento after confirming. A deleted evento SHALL disappear from every public surface, search and the author's Mis envíos. Its casos, reportes and history entries SHALL keep referring to it. Its ficha URL SHALL answer as not found.
@@ -243,7 +230,7 @@ The author is shown because eventos are never anonymous. The decisions available
 - **THEN** its row reads «Taller de Git», not «Evento»
 
 ### Requirement: Publishing on behalf of an agrupación
-On creation, the responsible account or a publishing member MAY choose the backing of their verified agrupación. The server SHALL refuse unverified or unauthorized backing and SHALL NOT allow it to be changed after creation. The existing publication and revisión previa rules SHALL still apply.
+On creation, the responsible account or a publishing member MAY choose the backing of their verified agrupación. The server SHALL refuse unverified or unauthorized backing and SHALL NOT allow it to be changed after creation. The same immediate-publication rules for new eventos SHALL still apply.
 
 #### Scenario: Member publishes for a verified organizer
 - **WHEN** Max submits an evento choosing the verified Club de Programación, as an authorized member
@@ -252,3 +239,10 @@ On creation, the responsible account or a publishing member MAY choose the backi
 #### Scenario: Revocation races event creation
 - **WHEN** a form was opened with an eligible organizer choice and the verification or membership is withdrawn before the creation commits
 - **THEN** a creation ordered after withdrawal is refused without creating an evento under that organizer
+
+### Requirement: Prior review after an event edit
+A published evento SHALL enter revisión previa on edit only when the author meets the shared account conditions, has at least two eventos retirados, or introduces a shortened link in a checked field. Editing an evento already in revisión previa SHALL leave it there. Saving a correction to a rejected evento SHALL send it back to revisión previa.
+
+#### Scenario: Author corrects a rejected evento
+- **WHEN** the author saves a valid correction to an evento rejected in revisión previa
+- **THEN** it returns to revisión previa and is not published by saving the edit
