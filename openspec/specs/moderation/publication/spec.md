@@ -26,7 +26,7 @@ Every material, reseña de cursada, experiencia de final, evento and aviso de Cl
 - **THEN** it appears publicly again and its caso stays open and flagged as overdue
 
 ### Requirement: Immediate publication
-A contribution from an account that does not meet any revisión previa condition SHALL become `Publicado` as soon as it passes the automatic checks, without moderator action. A published material's file SHALL be downloadable and previewable immediately. Being published SHALL NOT be presented as an academic-correctness or verification claim.
+A new evento SHALL become `Publicado` immediately after passing its automatic checks, without moderator action. A contribution of any other type from an account that does not meet any revisión previa condition SHALL become `Publicado` as soon as it passes the automatic checks, without moderator action. A published material's file SHALL be downloadable and previewable immediately. Being published SHALL NOT be presented as an academic-correctness or verification claim.
 
 #### Scenario: Established student uploads a material
 - **WHEN** an account older than 7 days with a verified email and no retiro in the last 90 days uploads a valid material
@@ -56,7 +56,7 @@ Before accepting a material, the system SHALL reject it with an explanatory mess
 - **THEN** the upload is refused before any storage
 
 ### Requirement: Revisión previa for risky accounts
-A contribution SHALL enter `En revisión previa` instead of being published when its author's account is younger than 7 days, has not verified its email, or had content `Retirado` within the last 90 days. A capability MAY add conditions for its own content type (see events/publishing). The author SHALL be told at submission that the contribution is waiting for review and why, in plain words. A moderator SHALL either approve it (it becomes `Publicado`) or reject it with a required reason (it becomes `Rechazado en revisión previa`).
+New eventos are exempt. Other contributions SHALL enter revisión previa when the author has a new account (7 days or less), unverified email, or a retiro in the last 90 days. A capability MAY define additional conditions. At submission the author SHALL be told in plain words why the contribution is waiting. A moderator SHALL either approve and publish it or reject it with a required reason.
 
 #### Scenario: New account uploads a material
 - **WHEN** an account created 2 days ago uploads a valid material
@@ -67,8 +67,8 @@ A contribution SHALL enter `En revisión previa` instead of being published when
 - **THEN** the reseña is accepted as `En revisión previa` and the confirmation says why
 
 #### Scenario: New account publishes an evento
-- **WHEN** an account created 2 days ago publishes a valid evento
-- **THEN** the evento is `En revisión previa` and the confirmation says it will be visible after review because the account is new
+- **WHEN** an account in good standing created 2 days ago submits a valid evento
+- **THEN** the evento is `Publicado` immediately and no revisión previa caso is opened
 
 #### Scenario: Moderator approves a revisión previa
 - **WHEN** a moderator approves content `En revisión previa`
@@ -116,7 +116,7 @@ Mis envíos SHALL also have a Sanciones section listing the account's sanciones 
 ### Requirement: Contributors are told the publication rules
 Subir material, the reseña and experiencia forms, the evento form and the aviso form SHALL say that contributions are published immediately and that publication does not mean the content is correct, and SHALL link to the community rules. A public `/normas` page SHALL present the community rules in force for:
 - materials, reseñas and experiencias
-- eventos: real and related to university life, not business advertising; DevsProject takes no registrations or payments; revisión previa for authors with 2 or more eventos retirados and for shortened links
+- eventos: real and related to university life, not business advertising; DevsProject takes no registrations or payments; new eventos are published immediately and can be reported
 - Clasificados: direct contact with no payments or reservations through DevsProject; no offering to do assignments or exams for others; report suspicious notices
 - convivencia
 - what happens when something breaks them: retiro, sanciones (advertencia, silenciamiento and suspensión, with the suggested escalera) and appeals (once, within 14 days, reviewed by someone else, final answer)
@@ -138,7 +138,7 @@ It SHALL NOT describe features or processes that do not exist yet (such as tutor
 
 #### Scenario: Student opens Crear evento
 - **WHEN** a signed-in student opens `/eventos/nuevo`
-- **THEN** the form states that the evento is published immediately unless it needs revisión previa, and links to `/normas`
+- **THEN** the form states that a new evento is published immediately, and links to `/normas`
 
 #### Scenario: Student opens Publicar aviso
 - **WHEN** a signed-in student opens `/clasificados/nuevo`
