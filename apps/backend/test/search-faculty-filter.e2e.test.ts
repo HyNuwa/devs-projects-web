@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { normalizeSearchKey } from '../src/common/search/search-key';
 import type { PrismaService } from '../src/prisma/prisma.service';
 import { createE2eApp, createUser } from './support/e2e-app';
 
@@ -61,6 +62,18 @@ describe('Search by facultad (e2e)', () => {
         },
       });
     }
+    await prisma.material.createMany({
+      data: ['Guía 50%', 'Guía 50x', 'Apunte a_b'].map((title) => ({
+        title,
+        searchKey: normalizeSearchKey(title),
+        fileUrl: 'https://drive.example.com/search',
+        fileType: 'pdf',
+        fileSize: 10,
+        authorId: author.id,
+        subjectId: subjectIds[0],
+        resourceType: 'PARCIAL',
+      })),
+    });
   });
 
   afterAll(async () => {
@@ -91,6 +104,20 @@ describe('Search by facultad (e2e)', () => {
       `Parcial ${tag} FA`,
       `Parcial ${tag} FB`,
     ]);
+  });
+
+  it.each([
+    ['%', 'Guía 50%'],
+    ['_', 'Apunte a_b'],
+    ['50%', 'Guía 50%'],
+  ])('counts only literal material matches for %j', async (search, title) => {
+    const res = await http()
+      .get('/api/v1/materials')
+      .query({ search, facultyId: facultyA, limit: 1 })
+      .expect(200);
+
+    expect(titles(res.body)).toEqual([title]);
+    expect(res.body.meta).toMatchObject({ total: 1, totalPages: 1 });
   });
 
   it('limits the materia and material suggestions to the facultad', async () => {

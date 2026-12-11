@@ -1,3 +1,4 @@
+import { escapeLikePattern } from '../../common/search/search-key';
 import { MaterialResourceType, Prisma } from '../../generated/prisma';
 import { publicVisibilitySql } from '../moderation/visibility';
 import { MaterialSort } from './dto/materials-query.dto';
@@ -16,10 +17,6 @@ export type MaterialRankingQueryInput = {
 };
 
 export type RankedMaterialId = { id: string };
-
-function escapeLikePattern(value: string): string {
-  return value.replace(/[\\%_]/g, '\\$&');
-}
 
 export function buildMaterialRankingQuery(
   input: MaterialRankingQueryInput,
