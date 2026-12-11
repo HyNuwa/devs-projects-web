@@ -9,14 +9,11 @@ import { useUbicacionStore } from '@/stores/ubicacionStore';
 
 import { type ListingFilters, listingSearch, readListingFilters } from './listing-filters';
 
-/** The device «¿Qué estudiás?» choice reaches the API only for a UNJu facultad. */
-const UNJU_SHORT_NAME = 'UNJU';
-
 /**
  * Who views the eventos: signed in or not, and the facultad the API is told
  * about. The signed-in student's facultades are their carreras, which the API
  * reads itself; anyone without carreras (signed out, or signed in without
- * any) has the «¿Qué estudiás?» choice, sent as `faculty` (`deviceFaculty`).
+ * any) has the «¿Qué estudiás?» choice, sent as `faculty` (`deviceFaculty`, the facultad id).
  * Nothing should be requested before `viewerReady`.
  */
 export function useEventViewer() {
@@ -33,10 +30,7 @@ export function useEventViewer() {
 
   const signedIn = Boolean(user);
   const hasCareers = signedIn && myCareers.length > 0;
-  const deviceFaculty =
-    !hasCareers && ubicacion?.universityShortName.toUpperCase() === UNJU_SHORT_NAME
-      ? ubicacion.facultyShortName
-      : undefined;
+  const deviceFaculty = hasCareers ? undefined : ubicacion?.facultyId;
 
   return {
     signedIn,

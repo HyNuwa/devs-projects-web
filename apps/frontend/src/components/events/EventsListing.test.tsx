@@ -438,8 +438,8 @@ describe('EventsListing (/eventos)', () => {
       rememberDeviceFaculty();
       serve({
         pages: {
-          '/events?faculty=FI': page([entry(1)]),
-          '/events?mine=true&faculty=FI': page([entry(2)]),
+          '/events?faculty=faculty-fi': page([entry(1)]),
+          '/events?mine=true&faculty=faculty-fi': page([entry(2)]),
         },
       });
       const user = userEvent.setup();
@@ -450,8 +450,13 @@ describe('EventsListing (/eventos)', () => {
 
       expect(await screen.findByRole('heading', { name: 'Evento 2' })).toBeInTheDocument();
       expect(nav.replace.mock.calls).toEqual([['/eventos?mine=true', { scroll: false }]]);
-      expect(listingRequests()).toEqual(['/events?faculty=FI', '/events?mine=true&faculty=FI']);
-      expect(featuredRequests()).toEqual([['/events/featured', { params: { faculty: 'FI' } }]]);
+      expect(listingRequests()).toEqual([
+        '/events?faculty=faculty-fi',
+        '/events?mine=true&faculty=faculty-fi',
+      ]);
+      expect(featuredRequests()).toEqual([
+        ['/events/featured', { params: { faculty: 'faculty-fi' } }],
+      ]);
     });
 
     it('uses the «¿Qué estudiás?» facultad of a signed-in student without carreras', async () => {
@@ -460,8 +465,8 @@ describe('EventsListing (/eventos)', () => {
       serve({
         careers: [],
         pages: {
-          '/events?faculty=FI': page([entry(1)]),
-          '/events?mine=true&faculty=FI': page([entry(2)]),
+          '/events?faculty=faculty-fi': page([entry(1)]),
+          '/events?mine=true&faculty=faculty-fi': page([entry(2)]),
         },
       });
       const user = userEvent.setup();
@@ -472,19 +477,24 @@ describe('EventsListing (/eventos)', () => {
 
       expect(await screen.findByRole('heading', { name: 'Evento 2' })).toBeInTheDocument();
       expect(nav.replace.mock.calls).toEqual([['/eventos?mine=true', { scroll: false }]]);
-      expect(listingRequests()).toEqual(['/events?faculty=FI', '/events?mine=true&faculty=FI']);
-      expect(featuredRequests()).toEqual([['/events/featured', { params: { faculty: 'FI' } }]]);
+      expect(listingRequests()).toEqual([
+        '/events?faculty=faculty-fi',
+        '/events?mine=true&faculty=faculty-fi',
+      ]);
+      expect(featuredRequests()).toEqual([
+        ['/events/featured', { params: { faculty: 'faculty-fi' } }],
+      ]);
     });
 
-    it('ignores a device facultad of another universidad', async () => {
-      rememberDeviceFaculty('UNSA');
-      serve({ pages: { '/events': page([entry(1)]) } });
+    it('uses a device facultad of any universidad', async () => {
+      rememberDeviceFaculty('UBA');
+      serve({ pages: { '/events?faculty=faculty-fi': page([entry(1)]) } });
 
       render(<EventsListing />);
 
       await screen.findByRole('heading', { name: 'Evento 1' });
-      expect(queryChip('Mi facultad')).not.toBeInTheDocument();
-      expect(listingRequests()).toEqual(['/events']);
+      expect(chip('Mi facultad')).toBeInTheDocument();
+      expect(listingRequests()).toEqual(['/events?faculty=faculty-fi']);
     });
   });
 
@@ -673,8 +683,8 @@ describe('EventsListing (/eventos)', () => {
       rememberDeviceFaculty();
       serve({
         pages: {
-          '/events?faculty=FI': page([entry(1)], 'cursor-1'),
-          '/events?faculty=FI&cursor=cursor-1': page([entry(2)]),
+          '/events?faculty=faculty-fi': page([entry(1)], 'cursor-1'),
+          '/events?faculty=faculty-fi&cursor=cursor-1': page([entry(2)]),
         },
       });
       const user = userEvent.setup();
@@ -685,8 +695,8 @@ describe('EventsListing (/eventos)', () => {
 
       await screen.findByRole('heading', { name: 'Evento 2' });
       expect(listingRequests()).toEqual([
-        '/events?faculty=FI',
-        '/events?faculty=FI&cursor=cursor-1',
+        '/events?faculty=faculty-fi',
+        '/events?faculty=faculty-fi&cursor=cursor-1',
       ]);
     });
 

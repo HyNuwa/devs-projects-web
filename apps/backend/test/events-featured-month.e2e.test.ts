@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -271,13 +273,15 @@ describe('GET /events/featured and /events/month (e2e)', () => {
       expect(await nearby({})).toBe(false);
       expect(await nearby({}, student)).toBe(false);
       expect(await nearby({}, elsewhere)).toBe(true);
-      expect(await nearby({ faculty: fiUnju.shortName })).toBe(true);
+      expect(await nearby({ faculty: fiUnju.id })).toBe(true);
     });
 
     it('takes no filters, and refuses an unknown facultad', async () => {
       expect((await get('featured', { category: 'TALK' })).status).toBe(400);
       expect((await get('featured', { cursor: 'x' })).status).toBe(400);
-      expect((await get('featured', { faculty: 'ZZ-none' })).status).toBe(400);
+      expect((await get('featured', { faculty: randomUUID() })).status).toBe(
+        400,
+      );
     });
 
     /**
@@ -638,7 +642,7 @@ describe('GET /events/featured and /events/month (e2e)', () => {
         [otherEvent.id, false],
         [ownEvent.id, false],
       ]);
-      expect(await nearbyOf({ faculty: fiUnju.shortName })).toEqual([
+      expect(await nearbyOf({ faculty: fiUnju.id })).toEqual([
         [otherEvent.id, true],
         [ownEvent.id, true],
       ]);
@@ -788,7 +792,7 @@ describe('GET /events/featured and /events/month (e2e)', () => {
             await get('month', {
               month,
               mine: 'true',
-              faculty: fiUnju.shortName,
+              faculty: fiUnju.id,
             })
           ).status,
         ).toBe(200);
@@ -822,9 +826,9 @@ describe('GET /events/featured and /events/month (e2e)', () => {
       });
 
       it('refuses an unknown facultad, a cursor and unknown parameters', async () => {
-        expect((await get('month', { month, faculty: 'ZZ-none' })).status).toBe(
-          400,
-        );
+        expect(
+          (await get('month', { month, faculty: randomUUID() })).status,
+        ).toBe(400);
         expect((await get('month', { month, cursor: 'x' })).status).toBe(400);
         expect((await get('month', { month, order: 'title' })).status).toBe(
           400,
