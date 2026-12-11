@@ -727,8 +727,15 @@ export function EventForm({
                 label="¿Para quiénes es?"
                 requirement="required"
               >
-                <div className="grid gap-2 sm:grid-cols-3">
-                  {EVENT_AUDIENCES.map((option) => (
+                <div
+                  className={cn(
+                    'grid gap-2',
+                    initialValues.audience === 'UNIVERSITY' ? 'sm:grid-cols-3' : 'sm:grid-cols-2',
+                  )}
+                >
+                  {EVENT_AUDIENCES.filter(
+                    (option) => option !== 'UNIVERSITY' || initialValues.audience === option,
+                  ).map((option) => (
                     <label className="cursor-pointer" key={option}>
                       <input
                         className="peer sr-only"

@@ -4,6 +4,13 @@ Define how students publish and manage classified notices, how risk checks apply
 
 ## Requirements
 
+### Requirement: Retired item category stays compatible
+The new aviso form SHALL omit Electrónica from its category choices. Existing Electrónica notices SHALL remain editable without changing their category.
+
+#### Scenario: Edit an existing Electrónica notice
+- **WHEN** the author edits an existing Electrónica notice
+- **THEN** the current category is available and can be saved unchanged
+
 ### Requirement: Shared publication tags
 Avisos of all four intents and eventos SHALL use one shared optional tag mechanism. Trim, lowercase, strip a leading number sign and replace inner whitespace with hyphens. Retain accents in the display label and fold accents in the matching key. An item SHALL accept at most five distinct tags of two to thirty letters, digits or hyphens. Reject invalid tags with Spanish voseo. The common field SHALL turn entries into removable chips and suggest existing public tags most used first in a short list. Include tags in existing publication text checks and moderation/report views.
 

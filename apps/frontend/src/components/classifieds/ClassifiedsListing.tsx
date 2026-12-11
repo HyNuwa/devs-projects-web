@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowUpDown, Bookmark, LayoutGrid, Plus, Search, SlidersHorizontal } from 'lucide-react';
 import { HandNote, Illustration, SectionEyebrow, focusRing } from '@/components/home/home-ui';
-import { TagFilter } from '@/components/tags/PublicationTags';
 import { Button, EmptyState, ErrorState, LoadingState, PageTitle } from '@/components/ui/shadcn';
 import { cn } from '@/components/ui/shadcn/utils';
 import { loginHrefForReturnPath } from '@/lib/auth-return-path';
@@ -21,6 +20,7 @@ import { useFacultyOptions } from '@/lib/use-faculty-options';
 import { useAuthStore } from '@/stores/authStore';
 import { useUbicacionStore } from '@/stores/ubicacionStore';
 import { CatalogFeedback } from './CatalogFeedback';
+import { FilterSearch } from './FilterSearch';
 import {
   CompactNoticeCard,
   HelpBand,
@@ -71,31 +71,21 @@ function CatalogFilter({
   retry?: () => void;
 }) {
   const id = `classifieds-${name}`;
-  const [value, setValue] = useState(initialValue);
 
   return (
     <div className="grid content-start gap-1.5">
       <label className={fieldLabel} htmlFor={id}>
         {label}
       </label>
-      <select
-        aria-describedby={`${id}-feedback`}
+      <FilterSearch
+        describedBy={`${id}-feedback`}
         className={control}
         id={id}
+        initialValue={initialValue}
         name={name}
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
-      >
-        <option value="">Todas</option>
-        {value && !options.some(({ id }) => id === value) ? (
-          <option value={value}>{selectedLabel}</option>
-        ) : null}
-        {options.map(({ id, label }) => (
-          <option key={id} value={id}>
-            {label}
-          </option>
-        ))}
-      </select>
+        options={options}
+        selectedLabel={selectedLabel}
+      />
       <div className="min-h-5 [&_[role=status]]:py-0" id={`${id}-feedback`}>
         <CatalogFeedback catalog={catalog} status={status} retry={retry} />
       </div>
@@ -148,7 +138,7 @@ export function ClassifiedsListing() {
   const { subjects, subjectStatus, retrySubjects } = useClassifiedSubjects(tutoring);
   const saved = params.get('saved') === 'true';
   const [attempt, setAttempt] = useState(0);
-  const [filtersOpenFor, setFiltersOpenFor] = useState<string | null>(null);
+  const [filterDisclosure, setFilterDisclosure] = useState<{ query: string; open: boolean }>();
   const key = JSON.stringify([viewer, preferredFacultyId, query, attempt]);
   const [result, setResult] = useState<
     | { key: string; status: 'ready'; items: Notice[]; nextOffset: number | null }
@@ -229,7 +219,7 @@ export function ClassifiedsListing() {
     ...(tutoring ? ['subjectId', 'modality', 'availability'] : ['intent']),
   ];
   const rowActive = rowFilters.some((name) => params.get(name));
-  const filtersOpen = rowActive || filtersOpenFor === query;
+  const filtersOpen = filterDisclosure?.query === query ? filterDisclosure.open : rowActive;
   const publishHref = viewer ? PUBLISH_PATH : loginHrefForReturnPath(PUBLISH_PATH);
   const myNoticesHref = viewer ? MY_NOTICES_PATH : loginHrefForReturnPath('/profile/me');
   const heading = saved
@@ -359,7 +349,7 @@ export function ClassifiedsListing() {
             <span aria-hidden="true" className="hidden h-7 w-px bg-line lg:block" />
             <nav
               aria-label={tutoring ? 'Tipo de tutoría' : 'Categorías'}
-              className="-mx-2.5 flex gap-1 overflow-x-auto px-2.5 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0"
+              className="-mx-2.5 flex min-w-0 gap-1 overflow-x-auto px-2.5 lg:mx-0 lg:px-0"
             >
               <BarLink
                 active={tutoring ? !intent : !category}
@@ -379,54 +369,64 @@ export function ClassifiedsListing() {
                 </BarLink>
               ))}
             </nav>
-            <button
+            <Button
               aria-controls={FORM_ID}
               aria-expanded={filtersOpen}
-              className={cn(
-                'inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-foreground bg-card px-3.5 font-sans text-sm font-bold text-foreground lg:hidden',
-                focusRing,
-              )}
-              onClick={() => setFiltersOpenFor(filtersOpen ? null : query)}
+              className="self-start whitespace-nowrap rounded-[10px] lg:ml-auto lg:self-center"
+              onClick={() => setFilterDisclosure({ query, open: !filtersOpen })}
+              size="sm"
               type="button"
+              variant="outline"
             >
               <SlidersHorizontal aria-hidden="true" className="size-4" strokeWidth={2} />
-              Filtros
-            </button>
+              {filtersOpen ? 'Ocultar filtros' : 'Mostrar filtros'}
+            </Button>
           </div>
           <form
             className={cn(
-              'mt-2.5 items-start gap-3 border-t-[1.5px] border-dashed border-line px-1 pb-1 pt-3 sm:grid-cols-2 lg:grid',
+              'mt-2.5 items-start gap-3 border-t-[1.5px] border-dashed border-line px-1 pb-1 pt-3 sm:grid-cols-2',
               tutoring
                 ? 'lg:grid-cols-3 xl:grid-cols-[repeat(6,minmax(0,1fr))_auto]'
-                : 'lg:grid-cols-[repeat(4,minmax(0,1fr))_auto]',
-              filtersOpen ? 'grid' : 'hidden',
+                : 'lg:grid-cols-[repeat(2,minmax(0,1fr))_auto]',
+              filtersOpen && 'grid',
             )}
+            hidden={!filtersOpen}
             id={FORM_ID}
             key={query}
             onSubmit={filter}
           >
-            <div className="grid content-start gap-1.5">
-              <label className={fieldLabel} htmlFor="classifieds-tag">
-                Etiqueta
-              </label>
-              <TagFilter
-                className={control}
-                id="classifieds-tag"
-                name="tag"
-                scope="classifieds"
-                defaultValue={tag}
-              />
-            </div>
-            <CatalogFilter
-              label="Facultad"
-              name="facultyId"
-              initialValue={params.get('facultyId') ?? ''}
-              options={faculties}
-              selectedLabel="Facultad seleccionada"
-              catalog="facultades"
-              status={facultyStatus}
-              retry={retryFaculties}
-            />
+            {tutoring ? (
+              <>
+                <div className="grid content-start gap-1.5">
+                  <label className={fieldLabel} htmlFor="classifieds-tag">
+                    Etiqueta
+                  </label>
+                  <FilterSearch
+                    className={control}
+                    id="classifieds-tag"
+                    initialValue={tag}
+                    name="tag"
+                    selectedLabel={`#${tag}`}
+                    tags
+                  />
+                </div>
+                <CatalogFilter
+                  label="Facultad"
+                  name="facultyId"
+                  initialValue={params.get('facultyId') ?? ''}
+                  options={faculties}
+                  selectedLabel="Facultad seleccionada"
+                  catalog="facultades"
+                  status={facultyStatus}
+                  retry={retryFaculties}
+                />
+              </>
+            ) : (
+              <>
+                <input name="tag" type="hidden" value={tag} />
+                <input name="facultyId" type="hidden" value={params.get('facultyId') ?? ''} />
+              </>
+            )}
             {tutoring ? (
               <input name="intent" type="hidden" value={intent} />
             ) : (

@@ -23,7 +23,7 @@ An evento SHALL have:
 - a description of 20 to 2000 characters;
 - exactly one tipo: Competencia, Taller, Charla, Institucional, Centro de estudiantes, Deportes y cultura or Tutoría grupal;
 - exactly one facultad;
-- an audiencia: «Mi facultad» (the evento's facultad), «Toda la UNJu» or «Abierto a todos»;
+- an audiencia: «Mi facultad» (the evento's facultad) or «Abierto a todos» in the creation form. Existing `UNIVERSITY` eventos SHALL remain valid and editable as «Toda la universidad»;
 - a modalidad: Presencial, Virtual or Presencial y virtual;
 - between 1 and 10 fechas.
 

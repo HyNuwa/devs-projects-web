@@ -1203,10 +1203,9 @@ function NoticeFields({ notice }: { notice?: EditableNotice }) {
               {title}
               <FormField {...field('category')} group id="notice-category" label="Categoría">
                 <ChoiceChips
-                  choices={Object.entries(categories).map(([value, text]) => ({
-                    value,
-                    label: text,
-                  }))}
+                  choices={Object.entries(categories)
+                    .filter(([value]) => value !== 'ELECTRONICS' || notice?.category === value)
+                    .map(([value, label]) => ({ value, label }))}
                   describedBy={describedBy('category')}
                   name="category"
                   onChange={set('category')}

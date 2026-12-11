@@ -192,7 +192,7 @@ describe('EditEventForm', () => {
     expect(screen.getByLabelText('Presencial')).toBeChecked();
     expect(screen.getByLabelText('Facultad')).toHaveValue(FI.id);
     expect(screen.getByLabelText('Aula o espacio')).toHaveValue('Aula 15');
-    expect(screen.getByLabelText('Toda la UNJu')).toBeChecked();
+    expect(screen.getByLabelText('Toda la universidad')).toBeChecked();
     expect(screen.getByLabelText('Link de inscripción')).toHaveValue(
       'https://forms.example.com/git',
     );

@@ -110,7 +110,7 @@ export function HomeStatsBand() {
           <ArrowRight aria-hidden="true" className="size-4" strokeWidth={2.4} />
         </Link>
         <HandNote className="hidden w-[100px] shrink-0 -rotate-[4deg] text-right text-[1.3125rem] text-background xl:block">
-          UNJu siempre
+          Entre estudiantes
         </HandNote>
       </div>
     </section>

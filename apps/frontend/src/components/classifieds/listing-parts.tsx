@@ -4,7 +4,6 @@ import {
   BookOpen,
   Calculator,
   CalendarDays,
-  Cpu,
   Flag,
   GraduationCap,
   Info,
@@ -50,7 +49,6 @@ export const categoryChips = [
   { value: 'BOOKS', label: 'Libros', Icon: BookOpen },
   { value: 'CALCULATORS', label: 'Calculadoras', Icon: Calculator },
   { value: 'TECHNOLOGY', label: 'Tecnología', Icon: Monitor },
-  { value: 'ELECTRONICS', label: 'Electrónica', Icon: Cpu },
   { value: 'UNIVERSITY', label: 'Para la facultad', Icon: GraduationCap },
   { value: 'OTHER', label: 'Otros', Icon: MoreHorizontal },
 ] as const;

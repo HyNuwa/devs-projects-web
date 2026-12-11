@@ -29,7 +29,7 @@ describe('concept access composition', () => {
         <LoginForm />
       </ToastProvider>,
     );
-    expect(screen.getByText('COMUNIDAD FI · UNJU')).toBeInTheDocument();
+    expect(screen.getByText('COMUNIDAD ESTUDIANTIL')).toBeInTheDocument();
     const passwordLabel = screen.getByText('Contraseña', { selector: 'label' });
     expect(passwordLabel.parentElement).toContainElement(
       screen.getByRole('link', { name: '¿La olvidaste?' }),

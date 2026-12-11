@@ -67,7 +67,7 @@ export class EventFiltersQueryDto extends ViewerFacultyQueryDto {
 
   @ApiPropertyOptional({
     description:
-      'Mi facultad: eventos «Mi facultad» de tus facultades, y todos los de «Toda la UNJu» o «Abierto a todos». Necesita una facultad.',
+      'Mi facultad: eventos «Mi facultad» de tus facultades, y todos los de «Toda la universidad» o «Abierto a todos». Necesita una facultad.',
   })
   @IsOptional()
   @Transform(queryBoolean)

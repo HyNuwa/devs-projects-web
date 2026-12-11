@@ -135,7 +135,8 @@ describe("layout defects", () => {
     await browser.route("**/institutions", (route) =>
       route.fulfill({ status: 503, json: { message: "Catalog unavailable" } }),
     );
-    await app.open("/clasificados");
+    await app.open("/clasificados?tab=tutoring");
+    await screen.getByRole("button", { name: "Mostrar filtros" }).click();
     await expect(
       screen.getByText("No pudimos cargar las facultades."),
     ).toBeVisible();
@@ -148,11 +149,11 @@ describe("layout defects", () => {
         );
       return {
         labels: tops("label"),
-        controls: tops('select,input[type="number"],button[type="submit"]'),
+        controls: tops('select,input[role="combobox"],input[type="number"],button[type="submit"]'),
       };
     });
-    expect(geometry.labels.length).toBe(4);
-    expect(geometry.controls.length).toBe(5);
+    expect(geometry.labels.length).toBe(6);
+    expect(geometry.controls.length).toBe(7);
     expect(Math.max(...geometry.labels) - Math.min(...geometry.labels)).toBe(0);
     expect(
       Math.max(...geometry.controls) - Math.min(...geometry.controls),

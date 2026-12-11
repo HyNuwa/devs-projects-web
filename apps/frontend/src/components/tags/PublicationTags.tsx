@@ -52,7 +52,7 @@ export function TagChips({
   );
 }
 
-function useSuggestions(q: string, enabled: boolean, scope?: TagScope) {
+export function useTagSuggestions(q: string, enabled: boolean, scope?: TagScope) {
   const [result, setResult] = useState<{ q: string; tags: PublicationTag[] }>();
   useEffect(() => {
     if (!enabled) return;
@@ -89,7 +89,9 @@ export function TagField({
   const [error, setError] = useState('');
   const keys = new Set(values.map(tagSearchKey));
   const full = values.length >= TAG_LIMIT;
-  const suggestions = useSuggestions(entry, focused && !full).filter(({ key }) => !keys.has(key));
+  const suggestions = useTagSuggestions(entry, focused && !full).filter(
+    ({ key }) => !keys.has(key),
+  );
   const add = (value: string) => {
     const tag = readTag(value);
     if (!tag || (full && !keys.has(tag.key))) {
@@ -195,38 +197,30 @@ export function TagFilter({
   id,
   name,
   value,
-  defaultValue,
   scope,
   className,
   onChange,
 }: {
   id: string;
   name?: string;
-  value?: string;
-  defaultValue?: string;
+  value: string;
   scope: TagScope;
   className?: string;
-  onChange?: (value: string) => void;
+  onChange: (value: string) => void;
 }) {
-  const tags = useSuggestions('', true, scope);
-  const [draft, setDraft] = useState(defaultValue ?? '');
-  const selected = value ?? draft;
+  const tags = useTagSuggestions('', true, scope);
   return (
     <select
       aria-label="Etiqueta"
       className={className}
       id={id}
       name={name}
-      value={selected}
-      onChange={(event) => {
-        const next = event.target.value;
-        if (value === undefined) setDraft(next);
-        onChange?.(next);
-      }}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
     >
       <option value="">Todas las etiquetas</option>
-      {selected && !tags.some(({ key }) => key === selected) ? (
-        <option value={selected}>#{selected}</option>
+      {value && !tags.some(({ key }) => key === value) ? (
+        <option value={value}>#{value}</option>
       ) : null}
       {tags.map(({ key, label }) => (
         <option key={key} value={key}>

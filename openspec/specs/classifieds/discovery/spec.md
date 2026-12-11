@@ -108,11 +108,13 @@ Cards SHALL show the notice intent as a chip and its publication time from the n
 - **THEN** tutor cards show who publishes, the materias and the modality, with no stars or review counts
 
 ### Requirement: Listing guidance per view
-Todo and Compra y venta SHALL show the safety panel and Tutorías SHALL show how tutoring works. On phones, the filters other than search and chips SHALL stay collapsed until opened or until one of them is active.
+Todo and Compra y venta SHALL show the safety panel and Tutorías SHALL show how tutoring works.
 
-#### Scenario: Open Tutorías on a phone
-- **WHEN** a visitor opens Tutorías at 390px without active filters
-- **THEN** the list follows the chips directly and «Filtros» opens the remaining filters
+The additional filters SHALL be collapsed by default at all widths, with «Mostrar filtros» and «Ocultar filtros». A listing with active URL filters MAY open the panel automatically. Tutorías SHALL offer searchable Etiqueta, Facultad and Materia inputs with short lists rather than catalog dropdowns. Todo and Compra y venta SHALL omit the Facultad and Etiqueta controls and the Electrónica category chip without disabling shared URLs or hiding existing Electrónica notices from Todas.
+
+#### Scenario: Open Clasificados with no active filters
+- **WHEN** a visitor opens Clasificados without active filters
+- **THEN** the list follows the chips and «Mostrar filtros» opens the additional filters
 
 ### Requirement: Aviso ficha by intent
 The ficha of an item aviso SHALL show a breadcrumb to its category, its photos with thumbnails, its description, price, facts and publication time, who publishes with a link to their profile, and the safety advice. The ficha of a tutoring aviso SHALL show the author, title, facultad, modality, price, the materias with links to each materia, and the availability. Neither SHALL show ratings, review counts or a contact channel before the contact request.

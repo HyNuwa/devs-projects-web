@@ -59,7 +59,7 @@ const LIST_LIMIT = 20;
 
 type Placement = SubjectHubType['studyPlans'][number];
 
-/** «FI (UNJU) · Ingeniería Informática · Año 2 · Cuatrimestre 1 · 6 créditos» */
+/** «Facultad · Universidad · Carrera · Año 2 · Cuatrimestre 1 · 6 créditos» */
 function placementLabel(plan: Placement): string {
   const { career } = plan.studyPlan;
   return [

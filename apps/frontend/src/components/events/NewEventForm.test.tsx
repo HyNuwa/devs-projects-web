@@ -143,7 +143,7 @@ describe('NewEventForm', () => {
       title: 'Taller de Git',
       category: 'WORKSHOP',
       facultyId: FI.id,
-      audience: 'UNIVERSITY',
+      audience: 'OPEN',
       modality: 'IN_PERSON',
       place: 'Aula 15',
       dates: [{ startsAt: `${jujuyDay(7)}T17:30:00-03:00` }],
@@ -396,7 +396,9 @@ describe('NewEventForm', () => {
       expect(screen.getByLabelText('Presencial')).toBeChecked();
       expect(screen.getByLabelText('Facultad')).toHaveValue(FI.id);
       expect(screen.getByLabelText('Aula o espacio')).toHaveValue('Aula 15');
-      expect(screen.getByLabelText('Toda la UNJu')).toBeChecked();
+      expect(screen.queryByRole('radio', { name: 'Toda la universidad' })).not.toBeInTheDocument();
+      expect(screen.getByRole('radio', { name: 'Mi facultad' })).not.toBeChecked();
+      expect(screen.getByRole('radio', { name: 'Abierto a todos' })).not.toBeChecked();
       expect(screen.getByLabelText('Link de inscripción')).toHaveValue(
         'https://forms.example.com/git',
       );

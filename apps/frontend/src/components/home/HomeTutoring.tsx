@@ -208,7 +208,7 @@ export function HomeTutoring() {
       </HandNote>
 
       <div className="relative xl:w-[620px]">
-        <SectionEyebrow className="mb-2.5">Tutorías · UNJu</SectionEyebrow>
+        <SectionEyebrow className="mb-2.5">Tutorías entre estudiantes</SectionEyebrow>
         <h2
           className="font-sans text-[1.625rem] font-extrabold leading-tight tracking-[-0.035em] text-foreground sm:text-[3.25rem] sm:leading-[0.94] sm:tracking-[-0.05em]"
           id="home-tutoring"

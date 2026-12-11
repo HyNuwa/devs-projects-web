@@ -32,7 +32,7 @@ export const eventCategoryStyles: Record<
 
 export const eventAudienceLabels: Record<EventAudience, string> = {
   FACULTY: 'Mi facultad',
-  UNIVERSITY: 'Toda la UNJu',
+  UNIVERSITY: 'Toda la universidad',
   OPEN: 'Abierto a todos',
 };
 
