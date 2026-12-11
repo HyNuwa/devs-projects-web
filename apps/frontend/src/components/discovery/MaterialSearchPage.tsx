@@ -714,14 +714,6 @@ function SearchContent({
                 subjects={filterOptions.status === 'ready' ? filterOptions.subjects : []}
                 onChange={(patch) => updateSearch({ ...state, ...patch, page: 1 })}
               />
-              <div className="hidden w-[168px] shrink-0 lg:block">
-                <ProfessorFilter
-                  className={filterControlClassName}
-                  id="compact-filter-professor"
-                  onChange={(professorId) => updateSearch({ ...state, professorId, page: 1 })}
-                  value={state.professorId}
-                />
-              </div>
               <div className="shrink-0 lg:hidden">
                 <FilterSheet
                   onApply={applyFilters}

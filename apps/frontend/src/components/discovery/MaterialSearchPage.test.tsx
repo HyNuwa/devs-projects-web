@@ -221,6 +221,15 @@ describe('MaterialSearchPage', () => {
     render(<MaterialSearchPage />);
     await screen.findByRole('heading', { name: 'Parcial resuelto de complejidad' });
     const input = screen.getByRole('combobox', { name: /^Profesor/ });
+    const filters = within(screen.getByRole('region', { name: 'Filtros de materiales' }));
+    expect(filters.getAllByRole('combobox')).toEqual([
+      screen.getByRole('combobox', { name: 'Materia' }),
+      screen.getByRole('combobox', { name: 'Tipo de recurso' }),
+      input,
+      screen.getByRole('combobox', { name: 'Ciclo lectivo' }),
+      screen.getByRole('combobox', { name: 'Ordenar por' }),
+    ]);
+    expect(input).toHaveAttribute('placeholder', 'Buscá un profesor…');
     expect(screen.queryByRole('option', { name: /Zoe Navarro/ })).not.toBeInTheDocument();
     fireEvent.change(input, { target: { value: 'navarro' } });
     expect(await screen.findByRole('option', { name: 'Zoe Navarro' })).toBeInTheDocument();
