@@ -94,7 +94,9 @@ function material(overrides: Partial<Material> = {}): Material {
 }
 
 function materialPage(data: Material[], page = 1): Paginated<Material> {
-  return { data, meta: { page, limit: 10, total: data.length, totalPages: 1 } };
+  const limit = 10;
+  const total = data.length > 0 ? (page - 1) * limit + data.length : 0;
+  return { data, meta: { page, limit, total, totalPages: Math.ceil(total / limit) } };
 }
 
 function suggestions(subjects: GroupedDiscoverySuggestions['subjects'] = []) {
@@ -158,6 +160,65 @@ describe('MaterialSearchPage', () => {
     expect(screen.getByRole('button', { name: 'Quitar filtro Tipo: Final' })).toBeInTheDocument();
   });
 
+  it('replaces an out-of-range page with the last page without dropping query parameters', async () => {
+    const query = 'q=grafos&resourceType=FINAL&sort=RECENT&facultad=todas&ref=a&ref=b';
+    navigation.searchParams = new URLSearchParams(`${query}&page=999`);
+    vi.mocked(getGroupedSuggestions).mockResolvedValue(suggestions());
+    const lastPage = materialPage([material({ resourceType: 'FINAL' })], 2);
+    vi.mocked(getMaterialDiscovery)
+      .mockResolvedValueOnce({ data: [], meta: { ...lastPage.meta, page: 999 } })
+      .mockResolvedValueOnce(lastPage);
+
+    const view = render(<MaterialSearchPage />);
+
+    await waitFor(() => {
+      expect(navigation.replace).toHaveBeenCalledWith(`/buscar?${query}&page=2`, {
+        scroll: false,
+      });
+    });
+    expect(screen.queryByText('No hay resultados con estos filtros')).not.toBeInTheDocument();
+
+    navigation.searchParams = new URLSearchParams(`${query}&page=2`);
+    view.rerender(<MaterialSearchPage />);
+
+    expect(await screen.findByText('Página 2 de 2')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Anterior' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Parcial resuelto de complejidad' }),
+    ).toBeInTheDocument();
+    expect(navigation.replace).toHaveBeenCalledTimes(1);
+  });
+
+  it('omits the page when the only valid page is the first and keeps an open preview', async () => {
+    navigation.searchParams = new URLSearchParams('q=grafos&page=999&archivo=material-1');
+    vi.mocked(getGroupedSuggestions).mockResolvedValue(suggestions());
+    vi.mocked(getMaterialDiscovery).mockResolvedValueOnce({
+      data: [],
+      meta: { ...materialPage([material()]).meta, page: 999 },
+    });
+
+    render(<MaterialSearchPage />);
+
+    await waitFor(() => {
+      expect(navigation.replace).toHaveBeenCalledWith('/buscar?q=grafos&archivo=material-1', {
+        scroll: false,
+      });
+    });
+  });
+
+  it('keeps the no-matches state when there is no valid page', async () => {
+    navigation.searchParams = new URLSearchParams('q=sin-resultados&page=999');
+    vi.mocked(getGroupedSuggestions).mockResolvedValue(suggestions());
+    vi.mocked(getMaterialDiscovery).mockResolvedValueOnce(materialPage([], 999));
+
+    render(<MaterialSearchPage />);
+
+    expect(
+      await screen.findByRole('heading', { name: 'No encontramos coincidencias' }),
+    ).toBeInTheDocument();
+    expect(navigation.replace).not.toHaveBeenCalled();
+  });
+
   it('renders compact comparison evidence without a public moderation badge', async () => {
     navigation.searchParams = new URLSearchParams('q=estructuras');
     vi.mocked(getGroupedSuggestions).mockResolvedValue(suggestions());
@@ -188,7 +249,7 @@ describe('MaterialSearchPage', () => {
       `q=grafos&facultad=${subjectId}&sort=RECENT&page=2`,
     );
     vi.mocked(getGroupedSuggestions).mockResolvedValue(suggestions());
-    vi.mocked(getMaterialDiscovery).mockResolvedValue(materialPage([material()]));
+    vi.mocked(getMaterialDiscovery).mockResolvedValue(materialPage([material()], 2));
     render(<MaterialSearchPage />);
     await screen.findByRole('heading', { name: 'Parcial resuelto de complejidad' });
     fireEvent.change(screen.getByRole('combobox', { name: 'Tipo de recurso' }), {
