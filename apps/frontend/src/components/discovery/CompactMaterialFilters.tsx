@@ -6,6 +6,8 @@ import type { Subject } from '@/types/subject';
 
 import { ProfessorFilter } from './ProfessorFilter';
 
+export const compactProfessorFilterId = 'compact-filter-professor';
+
 type Patch = Partial<
   Pick<MaterialSearchState, 'subjectId' | 'resourceType' | 'professorId' | 'academicYear' | 'sort'>
 >;
@@ -70,7 +72,7 @@ export function CompactMaterialFilters({
         <div className="hidden w-[168px] shrink-0 lg:block">
           <ProfessorFilter
             className={cn(pill, 'h-11 w-full')}
-            id="compact-filter-professor"
+            id={compactProfessorFilterId}
             onChange={(professorId) => onChange({ professorId })}
             value={state.professorId}
           />

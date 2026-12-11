@@ -263,6 +263,33 @@ describe('MaterialSearchPage', () => {
     expect(navigation.push).toHaveBeenLastCalledWith('/buscar?q=grafos');
   });
 
+  it('returns keyboard focus to the compact professor input when clearing the URL filter', async () => {
+    const user = userEvent.setup();
+    const professor = { id: '20000000-0000-4000-8000-000000000101', name: 'Zoe Navarro' };
+    navigation.searchParams = new URLSearchParams(`q=grafos&professorId=${professor.id}`);
+    vi.mocked(api.get).mockImplementation(async (path) => ({
+      data: path === `/professors/${professor.id}` ? professor : [],
+    }));
+    vi.mocked(getGroupedSuggestions).mockResolvedValue(suggestions());
+    vi.mocked(getMaterialDiscovery).mockResolvedValue(materialPage([material()]));
+
+    const { rerender } = render(<MaterialSearchPage />);
+    const input = await screen.findByDisplayValue(professor.name);
+    input.focus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Borrar selección de profesor/a' })).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(navigation.push).toHaveBeenLastCalledWith('/buscar?q=grafos');
+    expect(input).toHaveFocus();
+
+    navigation.searchParams = new URLSearchParams('q=grafos');
+    rerender(<MaterialSearchPage />);
+    const replacement = screen.getByRole('combobox', { name: 'Profesor/a' });
+    expect(replacement).toHaveFocus();
+    await user.keyboard('Otro');
+    expect(replacement).toHaveValue('Otro');
+  });
+
   it('dismisses professor suggestions before closing the mobile filter sheet on Escape', async () => {
     const user = userEvent.setup();
     vi.mocked(api.get).mockImplementation(async (path) => ({

@@ -14,7 +14,7 @@ import {
   Tag,
   Upload,
 } from 'lucide-react';
-import { type FormEvent, useEffect, useMemo, useState } from 'react';
+import { type FormEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { PageTitle } from '@/components/ui/shadcn/page-title';
 import { Illustration, focusRing } from '@/components/home/home-ui';
@@ -31,7 +31,7 @@ import { FilterSheet, FilterSheetFieldSet } from '@/components/ui/shadcn/filter-
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/shadcn/state';
 import { Input } from '@/components/ui/shadcn/input';
 import { ProfessorFilter } from './ProfessorFilter';
-import { CompactMaterialFilters } from './CompactMaterialFilters';
+import { CompactMaterialFilters, compactProfessorFilterId } from './CompactMaterialFilters';
 import { MaterialPreviewDialog } from './MaterialPreviewDialog';
 import { eventSuggestionDetail, eventSuggestionHref } from '@/components/events/event-search';
 import { api } from '@/lib/api';
@@ -270,9 +270,11 @@ function PartialContextNotice({
 function SearchContent({
   state,
   selectedFileId,
+  onCompactProfessorClear,
 }: {
   state: MaterialSearchState;
   selectedFileId?: string;
+  onCompactProfessorClear: (href: string) => void;
 }) {
   const router = useRouter();
   const [group, setGroup] = useState('all');
@@ -712,7 +714,13 @@ function SearchContent({
               <CompactMaterialFilters
                 state={state}
                 subjects={filterOptions.status === 'ready' ? filterOptions.subjects : []}
-                onChange={(patch) => updateSearch({ ...state, ...patch, page: 1 })}
+                onChange={(patch) => {
+                  const nextState = { ...state, ...patch, page: 1 };
+                  if ('professorId' in patch && !patch.professorId) {
+                    onCompactProfessorClear(toMaterialSearchHref(nextState));
+                  }
+                  updateSearch(nextState);
+                }}
               />
               <div className="shrink-0 lg:hidden">
                 <FilterSheet
@@ -1036,6 +1044,14 @@ export function MaterialSearchPage() {
     [rawSearch],
   );
   const needsFaculty = ubicacionReady && Boolean(ubicacion) && !state.facultad;
+  const professorClearHref = useRef<string>(undefined);
+
+  useLayoutEffect(() => {
+    if (professorClearHref.current === toMaterialSearchHref(state)) {
+      document.getElementById(compactProfessorFilterId)?.focus();
+    }
+    professorClearHref.current = undefined;
+  }, [state]);
 
   // Search starts at the ubicación, written into the URL so a shared link keeps it.
   useEffect(() => {
@@ -1046,5 +1062,14 @@ export function MaterialSearchPage() {
   }, [needsFaculty, router, searchParams, ubicacion]);
 
   if (needsFaculty) return null;
-  return <SearchContent key={rawSearch} state={state} selectedFileId={selectedFileId} />;
+  return (
+    <SearchContent
+      key={rawSearch}
+      onCompactProfessorClear={(href) => {
+        professorClearHref.current = href;
+      }}
+      selectedFileId={selectedFileId}
+      state={state}
+    />
+  );
 }

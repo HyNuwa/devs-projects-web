@@ -1,5 +1,5 @@
 import { X } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useTagSuggestions } from '@/components/tags/PublicationTags';
 import { cn } from '@/components/ui/shadcn/utils';
 import { tagSearchKey } from '@/lib/publication-tags';
@@ -39,6 +39,7 @@ export function FilterSearch({
     feedback?: ReactNode;
   };
 }) {
+  const inputRef = useRef<HTMLInputElement>(null);
   const [selected, setSelected] = useState({ id: initialValue, label: '' });
   const [draft, setDraft] = useState<string>();
   const [open, setOpen] = useState(false);
@@ -131,6 +132,7 @@ export function FilterSearch({
             }
           }}
           placeholder={placeholder}
+          ref={inputRef}
           role="combobox"
           type={remote ? 'text' : 'search'}
           value={draft ?? label}
@@ -140,8 +142,9 @@ export function FilterSearch({
             aria-label="Borrar selección de profesor/a"
             className="absolute inset-y-0 right-0 flex w-9 items-center justify-center rounded-r-lg hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
             onClick={() => {
-              remote.onSelect(undefined);
+              inputRef.current?.focus();
               close();
+              remote.onSelect(undefined);
             }}
             type="button"
           >
