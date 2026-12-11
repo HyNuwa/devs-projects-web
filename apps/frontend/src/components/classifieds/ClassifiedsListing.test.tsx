@@ -127,6 +127,50 @@ it('uses Enter to choose a match, but does not submit unmatched filter text', as
   );
 });
 
+it.each([
+  ['keeps an unchanged tag', 'tab=tutoring&tag=limites', '', 'limites'],
+  [
+    'matches the normalized tag over a more popular prefix',
+    'tab=tutoring',
+    '#Límite lateral',
+    'limite-lateral',
+  ],
+  [
+    'keeps the selection after typing a non-exact prefix',
+    'tab=tutoring&tag=limites',
+    'limite',
+    'limites',
+  ],
+])('%s on Enter', async (_name, url, draft, expected) => {
+  nav.params = new URLSearchParams(url);
+  mockEmptyResponses();
+  const get = vi.mocked(api.get).getMockImplementation()!;
+  vi.mocked(api.get).mockImplementation((path, config) =>
+    path === '/tags'
+      ? Promise.resolve({
+          data: [
+            { key: 'limite-lateral-extra', label: 'límite-lateral-extra' },
+            { key: 'limite-lateral', label: 'límite-lateral' },
+            { key: 'limites', label: 'límites' },
+          ],
+        })
+      : get(path, config),
+  );
+  render(<ClassifiedsListing />);
+  if (!nav.params.has('tag')) {
+    await userEvent.click(screen.getByRole('button', { name: 'Mostrar filtros' }));
+  }
+  const user = userEvent.setup();
+  const tag = screen.getByRole('combobox', { name: 'Etiqueta' });
+  await user.click(tag);
+  if (draft) await user.keyboard(`{Control>}a{/Control}${draft}`);
+  await screen.findByRole('option', { name: '#límite-lateral-extra' });
+  await user.keyboard('{Enter}');
+  expect(nav.push).not.toHaveBeenCalled();
+  await user.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
+  expect(new URLSearchParams(nav.push.mock.lastCall?.[0].split('?')[1]).get('tag')).toBe(expected);
+});
+
 it.each(['', 'tab=items&'])('makes URL-only filters individually removable (%s)', async (tab) => {
   const loadCatalogs = delayCatalogs();
   nav.params = new URLSearchParams(`${tab}tag=calculo&facultyId=engineering&q=libro&offset=24`);

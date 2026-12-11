@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTagSuggestions } from '@/components/tags/PublicationTags';
+import { tagSearchKey } from '@/lib/publication-tags';
 
 const normalize = (value: string) =>
   value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
@@ -28,7 +29,7 @@ export function FilterSearch({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const results = useTagSuggestions(draft ?? '', tags && open, 'classifieds');
-  const query = tags ? normalize(draft ?? '').replace(/^#/, '') : normalize(draft ?? '');
+  const query = tags ? tagSearchKey(draft ?? '') : normalize(draft ?? '');
   const candidates = tags
     ? results.map(({ key, label }) => ({ id: key, label: `#${label}` }))
     : options.filter(({ label }) => normalize(label).includes(query));
@@ -83,15 +84,20 @@ export function FilterSearch({
           } else if (event.key === 'Enter') {
             event.preventDefault();
             if (!expanded) return;
-            const match =
-              matches[active] ??
-              candidates.find(
-                ({ id, label }) =>
-                  normalize(id) === query ||
-                  normalize(label).replace(tags ? /^#/ : / · .*$/, '') === query,
-              ) ??
-              matches[0];
-            choose(match);
+            const highlighted = matches[active];
+            if (highlighted) {
+              choose(highlighted);
+              return;
+            }
+            if (draft === undefined || draft === label || !query) return;
+            const exact = candidates.find(({ id, label }) =>
+              tags
+                ? id === query
+                : normalize(id) === query ||
+                  normalize(label) === query ||
+                  normalize(label).split(' · ')[0] === query,
+            );
+            if (exact) choose(exact);
           }
         }}
         placeholder="Buscá o elegí…"
