@@ -5,6 +5,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { isUUID } from 'class-validator';
+import { tagFilterKey, tagSearchKey } from '../../common/tags/publication-tags';
 import {
   ClassifiedCategory,
   ClassifiedIntent,
@@ -57,11 +58,24 @@ function number(value: unknown, name: string, max: number) {
 
 function queryMatch(q: string): Prisma.ClassifiedNoticeWhereInput {
   const folded = normalizeClassifiedText(q);
-  return folded
+  const tag = tagSearchKey(q).replace(/[\\%_]/g, '\\$&');
+  return folded || tag
     ? {
         OR: [
-          { normalizedTitle: { contains: folded } },
-          { normalizedDescription: { contains: folded } },
+          ...(folded
+            ? [
+                { normalizedTitle: { contains: folded } },
+                { normalizedDescription: { contains: folded } },
+              ]
+            : []),
+          ...(tag
+            ? [
+                {
+                  status: 'PUBLISHED' as const,
+                  tags: { some: { key: { contains: tag } } },
+                },
+              ]
+            : []),
         ],
       }
     : { id: { in: [] } };
@@ -90,6 +104,7 @@ export class ClassifiedDiscoveryService {
       maxPrice,
       saved,
       offset,
+      tag,
     } = query;
     if (q !== undefined && (typeof q !== 'string' || q.length > 120)) {
       throw new BadRequestException(
@@ -125,6 +140,7 @@ export class ClassifiedDiscoveryService {
     const school = uuid(facultyId, 'Facultad');
     const preferred = uuid(preferredFacultyId, 'Facultad de referencia');
     const subject = uuid(subjectId, 'Materia');
+    const tagKey = tagFilterKey(tag);
     const schedule = choice(
       availability,
       ['specified'] as const,
@@ -152,6 +168,9 @@ export class ClassifiedDiscoveryService {
       category: selectedCategory,
       modality: selectedModality,
       facultyId: school,
+      ...(tagKey
+        ? { status: 'PUBLISHED', tags: { some: { key: tagKey } } }
+        : {}),
       ...(schedule ? { schedule: { not: null } } : {}),
       ...(subject ? { subjects: { some: { subjectId: subject } } } : {}),
       ...(saved ? { saves: { some: { userId: viewer } } } : {}),
@@ -177,6 +196,7 @@ export class ClassifiedDiscoveryService {
     return {
       items: items.map((notice) => ({
         ...notice,
+        tags: notice.status === 'PUBLISHED' ? notice.tags : [],
         saved: savedIds.has(notice.id),
       })),
       nextOffset:
@@ -266,7 +286,11 @@ export class ClassifiedDiscoveryService {
           select: { noticeId: true },
         })
       : null;
-    return { ...notice, saved: !!saved };
+    return {
+      ...notice,
+      tags: notice.status === 'PUBLISHED' ? notice.tags : [],
+      saved: !!saved,
+    };
   }
 
   async contact(id: string) {

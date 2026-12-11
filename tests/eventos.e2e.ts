@@ -127,7 +127,7 @@ describe('eventos', () => {
       await form.getByLabel('Aula o espacio').fill('Aula 15');
       await form
         .getByRole('group', '¿Para quiénes es?')
-        .getByText('Toda la UNJu', { exact: true })
+        .getByText('Abierto a todos', { exact: true })
         .tap();
       await form.getByRole('checkbox', CONFIRMATION).check();
       await form.getByRole('button', 'Publicar evento').tap();
@@ -184,7 +184,7 @@ describe('eventos', () => {
       await form.getByRole('option', eventos.facultyOption).waitFor({ state: 'attached' });
       await form.getByLabel('Facultad').selectOption({ label: eventos.facultyOption });
       await form.getByLabel('Aula o espacio').fill('Aula 15');
-      await choose('¿Para quiénes es?', 'Toda la UNJu');
+      await choose('¿Para quiénes es?', 'Abierto a todos');
       await form.getByRole('checkbox', CONFIRMATION).check();
 
       await form.getByRole('button', 'Publicar evento').tap();
@@ -215,7 +215,7 @@ describe('eventos', () => {
         title,
         status: 'PUBLISHED',
         category: 'WORKSHOP',
-        audience: 'UNIVERSITY',
+        audience: 'OPEN',
         modality: 'IN_PERSON',
         place: 'Aula 15',
       });

@@ -42,7 +42,7 @@ export async function fillValidEvent(user: User, { confirm = true } = {}) {
   await screen.findByRole('option', { name: FI.label });
   await user.selectOptions(screen.getByLabelText('Facultad'), FI.id);
   await user.type(screen.getByLabelText('Aula o espacio'), 'Aula 15');
-  await user.click(screen.getByLabelText('Toda la UNJu'));
+  await user.click(screen.getByLabelText('Abierto a todos'));
   if (confirm) await user.click(screen.getByRole('checkbox', { name: /Es un evento real/ }));
 }
 

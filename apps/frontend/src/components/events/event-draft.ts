@@ -51,7 +51,7 @@ const isDateRow = (row: unknown): row is EventDateRow =>
 /** The draft's fields of `source`, or null when it does not have their shape. */
 function draftValues(source: unknown): EventDraftValues | null {
   if (!isRecord(source)) return null;
-  const { cost, dates, organizationId } = source;
+  const { cost, dates, organizationId, tags } = source;
   if (!TEXT_FIELDS.every((field) => typeof source[field] === 'string')) return null;
   const knownCost = COSTS.find((option) => option === cost);
   if (knownCost === undefined || !Array.isArray(dates) || dates.length === 0) return null;
@@ -63,6 +63,7 @@ function draftValues(source: unknown): EventDraftValues | null {
     >),
     cost: knownCost,
     ...(typeof organizationId === 'string' && organizationId ? { organizationId } : {}),
+    ...(Array.isArray(tags) && tags.every((tag) => typeof tag === 'string') ? { tags } : {}),
     dates: dates.map(({ date, startTime, endTime }) => ({ date, startTime, endTime })),
   };
 }

@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma, type Role } from '../../generated/prisma';
+import { tagSelect } from '../../common/tags/publication-tags';
 import { PrismaService } from '../../prisma/prisma.service';
 import { PublicationPolicy } from '../moderation/publication-policy.service';
 import { lockClassifiedNotice } from '../moderation/targets';
@@ -30,6 +31,7 @@ export const noticeSelect = {
   intent: true,
   title: true,
   description: true,
+  tags: tagSelect,
   category: true,
   condition: true,
   delivery: true,
@@ -69,7 +71,7 @@ export class ClassifiedsService {
     input: unknown,
     files: Express.Multer.File[] = [],
   ) {
-    const { subjectIds, ...fields } = parseClassifiedInput(input);
+    const { subjectIds, tags, ...fields } = parseClassifiedInput(input);
     await this.assertCreationLimit(this.prisma, authorId, new Date());
     const images = await this.preparePhotos(fields.intent, files);
     try {
@@ -79,7 +81,12 @@ export class ClassifiedsService {
         await this.assertCreationLimit(tx, authorId, now);
         await this.validateCatalog(tx, fields.facultyId, subjectIds);
         await this.assertUnique(tx, authorId, fields, now);
-        const reason = await this.reviewReason(tx, authorId, fields, now);
+        const reason = await this.reviewReason(
+          tx,
+          authorId,
+          { ...fields, tags },
+          now,
+        );
         const notice = await tx.classifiedNotice.create({
           data: {
             ...fields,
@@ -87,6 +94,7 @@ export class ClassifiedsService {
             expiresAt: new Date(now.getTime() + noticeLifetime),
             status: reason ? 'PENDING_REVIEW' : 'PUBLISHED',
             reviewReason: reason,
+            tags: { create: tags },
             subjects: {
               create: subjectIds.map((subjectId) => ({ subjectId })),
             },
@@ -127,7 +135,7 @@ export class ClassifiedsService {
     files: Express.Multer.File[] = [],
     replace = false,
   ) {
-    const { subjectIds, ...fields } = parseClassifiedInput(input);
+    const { subjectIds, tags, ...fields } = parseClassifiedInput(input);
     const images = await this.preparePhotos(fields.intent, files);
     let replaced: { storageKey: string }[] = [];
     let result;
@@ -152,7 +160,7 @@ export class ClassifiedsService {
         const reason = resubmits
           ? 'RESUBMITTED'
           : current.status === 'PUBLISHED'
-            ? await this.reviewReason(tx, authorId, fields, now)
+            ? await this.reviewReason(tx, authorId, { ...fields, tags }, now)
             : null;
         if (
           reason &&
@@ -177,6 +185,8 @@ export class ClassifiedsService {
           where: { id },
           data: {
             ...fields,
+            tags:
+              tags === undefined ? undefined : { deleteMany: {}, create: tags },
             subjects: {
               deleteMany: {},
               create: subjectIds.map((subjectId) => ({ subjectId })),
@@ -400,6 +410,7 @@ export class ClassifiedsService {
         fields.condition,
         fields.schedule,
         fields.delivery,
+        ...(fields.tags ?? []).map(({ label }) => label),
       )
         ? 'URL_SHORTENER'
         : null)

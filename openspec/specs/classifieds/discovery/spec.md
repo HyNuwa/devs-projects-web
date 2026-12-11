@@ -4,6 +4,17 @@ Let students find things and tutoring, save useful notices privately, and contac
 
 ## Requirements
 
+### Requirement: Discover publications by shared tags
+Public listing cards and detail pages SHALL show each tag as a chip linking to the corresponding listing filtered by that tag. Preserve the tag as a URL-backed filter alongside existing filters. Shared search SHALL match tags by their folded keys. Suggestions SHALL rank matching public tags by actual usage with a short limit and never identify users. Hidden or removed items SHALL contribute no public tags.
+
+#### Scenario: Open a tag landing
+- **WHEN** a visitor follows a tag chip
+- **THEN** the listing opens with the tag filter applied and can be shared by URL
+
+#### Scenario: A tagged item is moderated
+- **WHEN** the only public item carrying a tag is hidden or removed
+- **THEN** this tag no longer appears in public results or suggestions
+
 ### Requirement: Discover available avisos
 Clasificados SHALL provide Todo, Compra y venta and Tutorías views. The feed SHALL distinguish all four intents; product filters SHALL include category and intent, and tutoring filters SHALL include materia, modalidad, availability, price and intent. Public list, shared search and detail SHALL include only publicly available notices. Matching SHALL fold case and accents consistently and an empty normalized search SHALL NOT match every notice. A tutor offer SHALL show materias, modalidad, availability and price if supplied, but no opinion scores. Avisos SHALL show guidance about meeting safely and contacting directly, with no platform payments or reservations.
 
@@ -97,11 +108,13 @@ Cards SHALL show the notice intent as a chip and its publication time from the n
 - **THEN** tutor cards show who publishes, the materias and the modality, with no stars or review counts
 
 ### Requirement: Listing guidance per view
-Todo and Compra y venta SHALL show the safety panel and Tutorías SHALL show how tutoring works. On phones, the filters other than search and chips SHALL stay collapsed until opened or until one of them is active.
+Todo and Compra y venta SHALL show the safety panel and Tutorías SHALL show how tutoring works.
 
-#### Scenario: Open Tutorías on a phone
-- **WHEN** a visitor opens Tutorías at 390px without active filters
-- **THEN** the list follows the chips directly and «Filtros» opens the remaining filters
+The additional filters SHALL be collapsed by default at all widths, with «Mostrar filtros» and «Ocultar filtros». A listing with active URL filters MAY open the panel automatically. Tutorías SHALL offer searchable Etiqueta, Facultad and Materia inputs with short lists rather than catalog dropdowns. Todo and Compra y venta SHALL omit the Facultad and Etiqueta controls and the Electrónica category chip without disabling shared URLs or hiding existing Electrónica notices from Todas.
+
+#### Scenario: Open Clasificados with no active filters
+- **WHEN** a visitor opens Clasificados without active filters
+- **THEN** the list follows the chips and «Mostrar filtros» opens the additional filters
 
 ### Requirement: Aviso ficha by intent
 The ficha of an item aviso SHALL show a breadcrumb to its category, its photos with thumbnails, its description, price, facts and publication time, who publishes with a link to their profile, and the safety advice. The ficha of a tutoring aviso SHALL show the author, title, facultad, modality, price, the materias with links to each materia, and the availability. Neither SHALL show ratings, review counts or a contact channel before the contact request.

@@ -27,6 +27,7 @@ import { CorrectionsModule } from './modules/corrections/corrections.module';
 import { TrustModule } from './modules/trust/trust.module';
 import { UsersModule } from './modules/users/users.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
+import { PublicationTagsController } from './common/tags/publication-tags.controller';
 import { appConfig } from './config/app.config';
 import { jwtConfig } from './config/jwt.config';
 import { mailConfig } from './config/mail.config';
@@ -99,7 +100,7 @@ import { validate } from './config/env.validation';
     CorrectionsModule,
     UsersModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, PublicationTagsController],
   providers: [
     AppService,
     {

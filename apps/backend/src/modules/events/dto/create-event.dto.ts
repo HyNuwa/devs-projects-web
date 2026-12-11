@@ -158,6 +158,10 @@ export class EventFieldsDto {
   @MaxLength(2000)
   description: string;
 
+  @ApiPropertyOptional({ type: [String], maxItems: 5 })
+  @IsOptional()
+  tags?: unknown;
+
   @ApiProperty({ enum: EventCategory })
   @IsEnum(EventCategory)
   category: EventCategory;

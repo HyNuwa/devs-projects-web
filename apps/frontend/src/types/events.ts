@@ -1,3 +1,4 @@
+import type { PublicationTag } from '@/lib/publication-tags';
 import type { PriorReviewReason, PublicationOutcome } from '@/lib/publication-outcome';
 
 /** The tipos of an evento, in the order the form offers them (openspec events/publishing). */
@@ -25,6 +26,7 @@ export type EventDateInput = { startsAt: string; endsAt?: string };
 export type EventInput = {
   title: string;
   description: string;
+  tags?: string[];
   category: EventCategory;
   facultyId: string;
   audience: EventAudience;
@@ -63,6 +65,7 @@ export type EventEntry = {
   startsAt: string;
   endsAt: string | null;
   title: string;
+  tags?: PublicationTag[];
   category: EventCategory;
   faculty: { id: string; name: string; shortName: string };
   /** The first flyer's stored path, or `null` for the generated cover. */
@@ -133,6 +136,7 @@ export type EventFicha = {
   priceNote: string | null;
   faculty: { id: string; name: string; shortName: string; universityName: string };
   description: string;
+  tags?: PublicationTag[];
   organizer: EventOrganizer;
   backing?: EventBacking & { eventCount: number; followerCount: number; following: boolean };
   modality: EventModality;
@@ -170,6 +174,7 @@ export type EditableEvent = {
   id: string;
   title: string;
   description: string;
+  tags?: PublicationTag[];
   category: EventCategory;
   facultyId: string;
   audience: EventAudience;

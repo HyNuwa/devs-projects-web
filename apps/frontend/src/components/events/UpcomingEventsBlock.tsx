@@ -57,7 +57,7 @@ function ThisWeekCard({ count, more }: { count: number; more: boolean }) {
 
 /**
  * The Portada block (openspec events/discovery «Portada block»), from the
- * canvas `bloque_portada()`: «Próximamente en la <facultad>», or «en la UNJu»
+ * canvas `bloque_portada()`: «Próximamente en la <facultad>», or «Próximos eventos»
  * when no facultad is known, with up to 3 upcoming eventos and «Ver
  * calendario». Nothing is rendered while loading, without eventos or when the
  * API fails.
@@ -115,11 +115,11 @@ export function UpcomingEventsBlock() {
             className="font-sans text-[1.625rem] font-extrabold leading-tight tracking-[-0.035em] text-foreground sm:text-[1.9375rem]"
             id={labelId}
           >
-            Próximamente en la {facultad ?? 'UNJu'}
+            {facultad ? `Próximamente en la ${facultad}` : 'Próximos eventos'}
           </h2>
           <p className="mt-1.5 hidden font-sans text-[0.96875rem] font-medium text-muted-foreground sm:block">
-            Charlas, talleres y fechas de la {facultad ? 'facultad' : 'universidad'}. Marcá los que
-            te interesan y te avisamos.
+            Charlas, talleres y fechas de {facultad ? 'la facultad' : 'la comunidad estudiantil'}.
+            Marcá los que te interesan y te avisamos.
           </p>
         </div>
         <Link

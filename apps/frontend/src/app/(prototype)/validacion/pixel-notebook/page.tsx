@@ -18,7 +18,7 @@ export default function PixelNotebookValidationHomePage() {
       <section className={styles.homeHero} aria-labelledby="validation-home-title">
         <HeroArtwork />
         <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}>Comunidad FI · UNJu</p>
+          <p className={styles.eyebrow}>Comunidad estudiantil</p>
           <h1 id="validation-home-title" className={styles.displayTitle}>
             Tu <em>mochila de estudio</em>.
           </h1>

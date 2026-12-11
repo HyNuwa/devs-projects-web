@@ -51,8 +51,8 @@ export function SiteFooter() {
               DevsProject
             </Link>
             <p className="mt-1 max-w-md text-sm font-medium leading-relaxed">
-              Parciales, apuntes y experiencias de la comunidad FI · UNJu. Entre todos, llegamos más
-              lejos.
+              Parciales, apuntes y experiencias de la comunidad estudiantil. Entre todos, llegamos
+              más lejos.
             </p>
           </div>
           <nav aria-label="Explorar DevsProject">

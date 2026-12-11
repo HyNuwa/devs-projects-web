@@ -23,8 +23,8 @@ const caveat = Caveat({
 });
 
 export const metadata: Metadata = {
-  title: 'DevsProject · Comunidad FI UNJu',
-  description: 'Parciales, apuntes y experiencias de estudiantes de FI · UNJu.',
+  title: 'DevsProject · Comunidad estudiantil',
+  description: 'Parciales, apuntes y experiencias compartidos por estudiantes.',
 };
 
 export default function RootLayout({

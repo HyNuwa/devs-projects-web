@@ -4,6 +4,7 @@ import { CalendarDays, ChevronDown, List, Plus } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useId, useState } from 'react';
+import { TagFilter } from '@/components/tags/PublicationTags';
 
 import { Button } from '@/components/ui/shadcn';
 import { cn } from '@/components/ui/shadcn/utils';
@@ -49,7 +50,7 @@ export function EventsHeader() {
     <header className="grid grid-cols-[minmax(0,1fr)_144px] items-center gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(260px,38%)] sm:items-end sm:gap-8">
       <div>
         <p className="font-sans text-sm font-extrabold uppercase tracking-[0.12em] text-primary">
-          Eventos · UNJu
+          Agenda estudiantil
         </p>
         <h1 className="mt-3 text-balance font-sans text-[2.5rem] font-extrabold leading-[0.96] tracking-[-0.05em] sm:text-[4.25rem]">
           <span className="sm:hidden">
@@ -314,6 +315,13 @@ export function EventFilterBar({
         >
           Gratis
         </button>
+        <TagFilter
+          className={cn(pildora(Boolean(filters.tag)), 'max-w-full pr-3')}
+          id="events-tag"
+          scope="events"
+          value={filters.tag ?? ''}
+          onChange={(tag) => onApply({ ...filters, tag: tag || undefined })}
+        />
         <Link
           className="inline-flex min-h-11 shrink-0 items-center text-sm font-bold text-link underline underline-offset-4 focus-visible:ring-[3px] focus-visible:ring-ring sm:hidden"
           href="/eventos/organizadores"

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Camera, Check, ImagePlus, Lock, MapPin, Package, Search, X } from 'lucide-react';
 import { FormField } from '@/components/experiences/forms/FormSection';
+import { TagField } from '@/components/tags/PublicationTags';
 import { Illustration, focusRing } from '@/components/home/home-ui';
 import { Breadcrumb, Button, Input, LoadingState } from '@/components/ui/shadcn';
 import { cn } from '@/components/ui/shadcn/utils';
@@ -88,8 +89,7 @@ function validateNotice(
 
   if (tutoringIntent(intent)) {
     const subjects = form.getAll('subjectIds');
-    if (!subjects.length) errors.subjectIds = 'Elegí al menos una materia.';
-    else if (subjects.length > MAX_SUBJECTS) errors.subjectIds = 'Elegí hasta diez materias.';
+    if (subjects.length > MAX_SUBJECTS) errors.subjectIds = 'Elegí hasta diez materias.';
     if (intent === 'OFFER_TUTORING' && !text('modality')) errors.modality = 'Elegí una modalidad.';
     if (text('schedule').length > MAX_SCHEDULE)
       errors.schedule = 'La disponibilidad puede tener hasta 200 caracteres.';
@@ -479,6 +479,7 @@ function SubjectPicker({
       help={`Hasta ${MAX_SUBJECTS} materias.`}
       id="notice-subjectIds"
       label="Materias"
+      requirement="optional"
     >
       {selected.map((id) => (
         <input key={id} name="subjectIds" type="hidden" value={id} />
@@ -667,6 +668,7 @@ function NoticeFields({ notice }: { notice?: EditableNotice }) {
   const tutoring = tutoringIntent(intent);
   const { subjects, subjectStatus, retrySubjects } = useClassifiedSubjects(tutoring);
   const [priceMode, setPriceMode] = useState(notice?.priceMode ?? 'FIXED');
+  const [tags, setTags] = useState(() => notice?.tags?.map(({ label }) => label) ?? []);
   const [draft, setDraft] = useState({
     title: notice?.title ?? '',
     description: notice?.description ?? '',
@@ -780,6 +782,7 @@ function NoticeFields({ notice }: { notice?: EditableNotice }) {
       fields[key] = key === 'price' ? Number(value) : value.trim();
     }
     if (tutoring) fields.subjectIds = form.getAll('subjectIds');
+    if (tags.length || notice?.tags?.length) fields.tags = tags;
     setBusy(true);
     try {
       const saved = await saveNoticeForm(
@@ -1156,6 +1159,7 @@ function NoticeFields({ notice }: { notice?: EditableNotice }) {
             </Section>
             <Section id="notice-about" step={5} title="Sobre la tutoría">
               {description}
+              <TagField id="notice-tags" onChange={setTags} values={tags} />
             </Section>
             <Section id="notice-publish" step={6} title="Contacto y publicación">
               {contact}
@@ -1199,10 +1203,9 @@ function NoticeFields({ notice }: { notice?: EditableNotice }) {
               {title}
               <FormField {...field('category')} group id="notice-category" label="Categoría">
                 <ChoiceChips
-                  choices={Object.entries(categories).map(([value, text]) => ({
-                    value,
-                    label: text,
-                  }))}
+                  choices={Object.entries(categories)
+                    .filter(([value]) => value !== 'ELECTRONICS' || notice?.category === value)
+                    .map(([value, label]) => ({ value, label }))}
                   describedBy={describedBy('category')}
                   name="category"
                   onChange={set('category')}
@@ -1221,6 +1224,7 @@ function NoticeFields({ notice }: { notice?: EditableNotice }) {
                 </FormField>
               ) : null}
               {description}
+              <TagField id="notice-tags" onChange={setTags} values={tags} />
               {faculty}
             </Section>
             <Section id="notice-price" step={4} title="Precio">

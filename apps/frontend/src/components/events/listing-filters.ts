@@ -1,3 +1,4 @@
+import { readTag } from '@/lib/publication-tags';
 import {
   EVENT_CATEGORIES,
   EVENT_LISTING_TIME,
@@ -22,6 +23,7 @@ export type ListingFilters = {
   saved: boolean;
   interested: boolean;
   followed?: boolean;
+  tag?: string;
 };
 
 export const NO_LISTING_FILTERS: ListingFilters = {
@@ -45,6 +47,7 @@ export function readListingFilters(
 ): ListingFilters {
   const when = params.get('when');
   const time = params.get('time');
+  const tag = readTag(params.get('tag'))?.key;
   return {
     when: isOneOf(EVENT_LISTING_WHEN, when) ? when : null,
     categories: [...new Set(params.getAll('category'))].filter((category) =>
@@ -56,6 +59,7 @@ export function readListingFilters(
     saved: params.get('saved') === 'true',
     interested: params.get('interested') === 'true',
     ...(params.get('followed') === 'true' ? { followed: true } : {}),
+    ...(tag ? { tag } : {}),
   };
 }
 
@@ -65,6 +69,7 @@ export function listingSearch(filters: ListingFilters) {
   if (filters.when) params.set('when', filters.when);
   for (const category of filters.categories) params.append('category', category);
   if (filters.time) params.set('time', filters.time);
+  if (filters.tag) params.set('tag', filters.tag);
   for (const key of BOOLEAN_FILTERS) if (filters[key]) params.set(key, 'true');
   return params;
 }

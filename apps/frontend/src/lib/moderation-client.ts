@@ -1,3 +1,4 @@
+import type { PublicationTag } from '@/lib/publication-tags';
 import { api } from '@/lib/api';
 import type { ModerationTargetType, ReportReason } from '@/lib/report-client';
 import type { PublicationStatus } from '@/lib/submissions-client';
@@ -82,6 +83,7 @@ export type EventCaseTarget = {
   cover: string | null;
   title: string;
   description: string;
+  tags?: PublicationTag[];
   category: EventCategory;
   modality: EventModality;
   place: string | null;
@@ -107,6 +109,7 @@ export type ClassifiedCaseTarget = {
   isAnonymous: false;
   title: string;
   description: string;
+  tags?: PublicationTag[];
   intent: Intent;
   faculty: { id: string; name: string; shortName: string };
   photos: { id: string; position: number }[];

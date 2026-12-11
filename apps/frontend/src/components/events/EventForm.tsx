@@ -1,5 +1,8 @@
 'use client';
 
+import { TagField } from '@/components/tags/PublicationTags';
+import { TAG_LIMIT } from '@/lib/publication-tags';
+
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Check, Eye, LoaderCircle } from 'lucide-react';
 import Image from 'next/image';
@@ -178,6 +181,7 @@ const eventSchemaFor = (stored: readonly StoredFecha[]) =>
         .trim()
         .min(20, 'Escribí una descripción de al menos 20 caracteres.')
         .max(MAX_DESCRIPTION, `La descripción puede tener hasta ${MAX_DESCRIPTION} caracteres.`),
+      tags: z.array(z.string()).max(TAG_LIMIT).optional(),
       category: oneOf(EVENT_CATEGORIES, 'Elegí el tipo de evento.'),
       facultyId: z.string().min(1, 'Elegí la facultad.'),
       audience: oneOf(EVENT_AUDIENCES, 'Elegí para quiénes es.'),
@@ -253,6 +257,7 @@ function toEventInput(values: EventFormOutput, stored: readonly StoredFecha[]): 
   const input: EventInput = {
     title: values.title,
     description: values.description,
+    ...(values.tags !== undefined ? { tags: values.tags } : {}),
     category: values.category as EventCategory,
     facultyId: values.facultyId,
     audience: values.audience as EventAudience,
@@ -545,6 +550,11 @@ export function EventForm({
                   </span>
                 </div>
               </FormField>
+              <TagField
+                id="event-tags"
+                values={watched.tags ?? []}
+                onChange={(values) => setValue('tags', values, { shouldDirty: true })}
+              />
             </div>
           </FormSection>
 
@@ -717,8 +727,15 @@ export function EventForm({
                 label="¿Para quiénes es?"
                 requirement="required"
               >
-                <div className="grid gap-2 sm:grid-cols-3">
-                  {EVENT_AUDIENCES.map((option) => (
+                <div
+                  className={cn(
+                    'grid gap-2',
+                    initialValues.audience === 'UNIVERSITY' ? 'sm:grid-cols-3' : 'sm:grid-cols-2',
+                  )}
+                >
+                  {EVENT_AUDIENCES.filter(
+                    (option) => option !== 'UNIVERSITY' || initialValues.audience === option,
+                  ).map((option) => (
                     <label className="cursor-pointer" key={option}>
                       <input
                         className="peer sr-only"

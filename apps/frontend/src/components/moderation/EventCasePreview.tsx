@@ -1,6 +1,7 @@
 import { TipoPill } from '@/components/events/EventCard';
 import { EventCover } from '@/components/events/EventCover';
 import { eventAudienceLabels, eventModalityLabels } from '@/components/events/event-labels';
+import { TagChips } from '@/components/tags/PublicationTags';
 import { eventImageUrl, jujuyDateParts, jujuyEntryLabel } from '@/lib/events-client';
 import type { EventCaseTarget } from '@/lib/moderation-client';
 
@@ -107,6 +108,11 @@ export function EventCasePreview({ target }: { target: EventCaseTarget }) {
         <Field label="Descripción">
           <span className="whitespace-pre-line leading-relaxed">{target.description}</span>
         </Field>
+        {target.tags?.length ? (
+          <Field label="Etiquetas">
+            <TagChips tags={target.tags} />
+          </Field>
+        ) : null}
       </dl>
     </div>
   );

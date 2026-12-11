@@ -1,4 +1,5 @@
 import { Prisma } from '../../generated/prisma';
+import { tagFilterKey } from '../../common/tags/publication-tags';
 import type { PrismaService } from '../../prisma/prisma.service';
 import { publicVisibilitySql } from '../moderation/visibility';
 import type { EventFiltersQueryDto } from './dto/list-events-query.dto';
@@ -23,6 +24,7 @@ export type EntryRow = {
   startsAt: Date;
   endsAt: Date | null;
   title: string;
+  tags: { key: string; label: string }[];
   category: string;
   modality: string;
   place: string | null;
@@ -87,6 +89,12 @@ export function searchKeySql(column: Prisma.Sql) {
 export const ownFacultySql = (faculties: string[]) =>
   Prisma.sql`(m.faculty_id = ANY(${faculties}::uuid[]))`;
 
+export function eventTagMatches(condition: Prisma.Sql) {
+  return Prisma.sql`(m.status = 'PUBLISHED' AND EXISTS (
+    SELECT 1 FROM publication_tags t WHERE t.event_id = m.id AND ${condition}
+  ))`;
+}
+
 const HORARIOS: Record<NonNullable<EventFiltersQueryDto['time']>, Horario> = {
   morning: 'MORNING',
   afternoon: 'AFTERNOON',
@@ -102,6 +110,8 @@ export function filterConditions(
   { viewerId, own, now }: { viewerId?: string; own: Prisma.Sql; now: Date },
 ): Prisma.Sql[] {
   const conditions = [publicVisibilitySql(now)];
+  const tag = tagFilterKey(query.tag);
+  if (tag) conditions.push(eventTagMatches(Prisma.sql`t.key = ${tag}`));
   if (query.when) {
     const range =
       query.when === 'week' ? thisWeekRange(now) : weekendRange(now);
@@ -164,6 +174,10 @@ export function selectEntries(
     SELECT d.id AS "dateId", m.id AS "eventId",
       d.starts_at AS "startsAt", d.ends_at AS "endsAt",
       m.title, m.category::text AS category, m.modality::text AS modality,
+      COALESCE((
+        SELECT jsonb_agg(jsonb_build_object('key', t.key, 'label', t.label) ORDER BY t.position)
+        FROM publication_tags t WHERE t.event_id = m.id AND m.status = 'PUBLISHED'
+      ), '[]'::jsonb) AS tags,
       m.place, m.interest_count AS "interestCount", m.is_free AS "isFree",
       f.id AS "facultyId", f.name AS "facultyName", f.short_name AS "facultyShortName",
       cover.path AS cover, ${own} AS own,
@@ -191,6 +205,7 @@ export function toEntry(row: EntryRow, facultyFirst: boolean) {
     startsAt: row.startsAt,
     endsAt: row.endsAt,
     title: row.title,
+    ...(row.tags.length ? { tags: row.tags } : {}),
     category: row.category,
     faculty: {
       id: row.facultyId,

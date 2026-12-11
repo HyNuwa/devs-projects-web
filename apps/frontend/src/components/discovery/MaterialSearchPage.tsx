@@ -987,7 +987,7 @@ function SearchContent({
   );
 }
 
-/** «en FI · UNJU» or «en todas las facultades», with the switch to the other. */
+/** «en tu facultad» or «en todas las facultades», with the switch to the other. */
 function FacultyScope({ state }: { state: MaterialSearchState }) {
   const router = useRouter();
   const ubicacion = useUbicacionStore((store) => store.ubicacion);

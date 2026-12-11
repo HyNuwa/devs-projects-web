@@ -132,7 +132,7 @@ async function signOut() {
   });
 }
 
-const block = () => screen.getByRole('region', { name: /Próximamente en la/ });
+const block = () => screen.getByRole('region', { name: /Próximamente en la|Próximos eventos/ });
 const cardTitles = () =>
   within(block())
     .getAllByRole('heading', { level: 3 })
@@ -201,7 +201,7 @@ describe('UpcomingEventsBlock (Portada «Próximamente»)', () => {
     render(<UpcomingEventsBlock />);
 
     expect(
-      await screen.findByRole('heading', { level: 2, name: 'Próximamente en la UNJu' }),
+      await screen.findByRole('heading', { level: 2, name: 'Próximos eventos' }),
     ).toBeInTheDocument();
     expect(portadaRequests()).toEqual([
       '/discovery/upcoming-events?faculty=FI',
@@ -215,7 +215,7 @@ describe('UpcomingEventsBlock (Portada «Próximamente»)', () => {
     render(<UpcomingEventsBlock />);
 
     expect(
-      await screen.findByRole('heading', { level: 2, name: 'Próximamente en la UNJu' }),
+      await screen.findByRole('heading', { level: 2, name: 'Próximos eventos' }),
     ).toBeInTheDocument();
     expect(cardTitles()).toEqual(['Evento 1', 'Evento 2']);
     expect(portadaRequests()).toEqual(['/discovery/upcoming-events']);
@@ -269,7 +269,7 @@ describe('UpcomingEventsBlock (Portada «Próximamente»)', () => {
       '/events?when=week': { items: [], nextCursor: null } as unknown as Answer,
     });
     render(<UpcomingEventsBlock />);
-    await screen.findByRole('heading', { level: 2, name: 'Próximamente en la UNJu' });
+    await screen.findByRole('heading', { level: 2, name: 'Próximos eventos' });
     await act(async () => {});
     expect(screen.queryByRole('link', { name: /Esta semana/ })).not.toBeInTheDocument();
   });
@@ -281,7 +281,7 @@ describe('UpcomingEventsBlock (Portada «Próximamente»)', () => {
       render(<UpcomingEventsBlock />);
 
       expect(
-        await screen.findByRole('heading', { level: 2, name: 'Próximamente en la UNJu' }),
+        await screen.findByRole('heading', { level: 2, name: 'Próximos eventos' }),
       ).toBeInTheDocument();
       expect(cardTitles()).toEqual(['Evento 7', 'Evento 8']);
 
@@ -312,7 +312,7 @@ describe('UpcomingEventsBlock (Portada «Próximamente»)', () => {
       await signOut();
 
       expect(
-        await screen.findByRole('heading', { level: 2, name: 'Próximamente en la UNJu' }),
+        await screen.findByRole('heading', { level: 2, name: 'Próximos eventos' }),
       ).toBeInTheDocument();
       expect(cardTitles()).toEqual(['Evento 7', 'Evento 8']);
       const afterSignOut = portadaRequests().slice(1);
@@ -338,7 +338,7 @@ describe('UpcomingEventsBlock (Portada «Próximamente»)', () => {
       await signOut();
 
       expect(
-        await screen.findByRole('heading', { level: 2, name: 'Próximamente en la UNJu' }),
+        await screen.findByRole('heading', { level: 2, name: 'Próximos eventos' }),
       ).toBeInTheDocument();
       expect(cardTitles()).toEqual(['Evento 7', 'Evento 8']);
       expect(portadaRequests()).toEqual([

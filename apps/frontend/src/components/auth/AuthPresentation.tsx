@@ -21,7 +21,7 @@ export function AuthHero({ registration = false }: { registration?: boolean }) {
     <aside className={styles.hero}>
       <div className={styles.heroIntro}>
         <SectionEyebrow className="mb-4 text-sm">
-          {registration ? 'PASO 1 DE 3' : 'COMUNIDAD FI · UNJU'}
+          {registration ? 'PASO 1 DE 3' : 'COMUNIDAD ESTUDIANTIL'}
         </SectionEyebrow>
         <h1 className={styles.heroTitle}>
           {registration ? (

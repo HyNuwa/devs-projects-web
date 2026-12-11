@@ -172,7 +172,11 @@ export function NewEventForm() {
           }}
           onRestore={() => {
             const { organizationId, ...values } = offeredDraft;
-            setRestoredValues({ ...values, confirmed: false });
+            setRestoredValues({
+              ...values,
+              audience: values.audience === 'UNIVERSITY' ? '' : values.audience,
+              confirmed: false,
+            });
             setSelected(organizationId ? { ownerId, id: organizationId } : undefined);
             closeOffer();
           }}

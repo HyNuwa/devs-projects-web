@@ -8,6 +8,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { normalizeTags, tagSelect } from '../../common/tags/publication-tags';
 
 import type { Prisma, PublicationStatus } from '../../generated/prisma';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -42,6 +43,7 @@ const eventSelect = {
   facultyId: true,
   title: true,
   description: true,
+  tags: tagSelect,
   category: true,
   audience: true,
   modality: true,
@@ -163,6 +165,7 @@ export class EventsService {
     files: Express.Multer.File[] = [],
     now = new Date(),
   ) {
+    const tags = normalizeTags(dto.tags);
     const problems = fechaProblems(dto.dates, now);
     if (problems.length > 0) throw new BadRequestException(problems);
     await this.assertFacultyExists(dto.facultyId);
@@ -182,7 +185,7 @@ export class EventsService {
 
     const reason = await this.priorReviewFor(
       authorId,
-      [dto.onlineUrl, dto.registrationUrl],
+      [dto.onlineUrl, dto.registrationUrl, ...tags.map(({ label }) => label)],
       now,
     );
 
@@ -209,6 +212,7 @@ export class EventsService {
           organizationId: dto.organizationId,
           status: reason ? 'PENDING_REVIEW' : 'PUBLISHED',
           reviewReason: reason,
+          tags: { create: tags },
           dates: { create: dateRows(dto.dates) },
           images: {
             create: images.map(({ position, path }) => ({ position, path })),
@@ -254,6 +258,7 @@ export class EventsService {
     files: Express.Multer.File[] = [],
     now = new Date(),
   ) {
+    const tags = dto.tags === undefined ? undefined : normalizeTags(dto.tags);
     const current = await this.findOwnEvent(authorId, id, 'editar');
     if (current.status === 'REMOVED') {
       throw new ConflictException({
@@ -282,9 +287,11 @@ export class EventsService {
       : current.status === 'PUBLISHED'
         ? await this.priorReviewFor(
             authorId,
-            [dto.onlineUrl, dto.registrationUrl].filter(
-              (url) => url !== undefined && !known.includes(url),
-            ),
+            [
+              dto.onlineUrl,
+              dto.registrationUrl,
+              ...(tags ?? []).map(({ label }) => label),
+            ].filter((url) => url !== undefined && !known.includes(url)),
             now,
           )
         : null;
@@ -338,6 +345,8 @@ export class EventsService {
         where: { id },
         data: {
           ...fields,
+          tags:
+            tags === undefined ? undefined : { deleteMany: {}, create: tags },
           // A resubmission stores RESUBMITTED as its reason (design 3).
           ...(reason
             ? { status: 'PENDING_REVIEW' as const, reviewReason: reason }
@@ -394,6 +403,7 @@ export class EventsService {
         authorId: true,
         title: true,
         description: true,
+        tags: tagSelect,
         category: true,
         facultyId: true,
         audience: true,
@@ -417,11 +427,11 @@ export class EventsService {
       },
     });
     if (!event) throw new NotFoundException('Evento no encontrado');
-    const { authorId: owner, ...fields } = event;
+    const { authorId: owner, tags, ...fields } = event;
     if (owner !== authorId) {
       throw new ForbiddenException('Solo el autor puede editar este evento');
     }
-    return fields;
+    return tags.length ? { ...fields, tags } : fields;
   }
 
   /**

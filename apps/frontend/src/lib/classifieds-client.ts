@@ -1,4 +1,5 @@
 import { api } from '@/lib/api';
+import type { PublicationTag } from '@/lib/publication-tags';
 import { priorReviewReasonText, type PriorReviewReason } from '@/lib/publication-outcome';
 import type { PublicationStatus } from '@/lib/submissions-client';
 
@@ -25,6 +26,7 @@ export type Notice = {
   id: string;
   title: string;
   description: string;
+  tags?: PublicationTag[];
   intent: Intent;
   category: keyof typeof categories | null;
   condition: string | null;

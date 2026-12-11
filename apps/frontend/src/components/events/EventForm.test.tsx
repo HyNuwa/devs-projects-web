@@ -51,7 +51,7 @@ const validValues = (dates: EventDateRow[]): EventFormValues => ({
   description: DESCRIPTION,
   category: 'WORKSHOP',
   facultyId: FI.id,
-  audience: 'UNIVERSITY',
+  audience: 'OPEN',
   modality: 'IN_PERSON',
   place: 'Aula 15',
   dates,
@@ -355,7 +355,7 @@ describe('EventForm', () => {
         description: DESCRIPTION,
         category: 'WORKSHOP',
         facultyId: FI.id,
-        audience: 'UNIVERSITY',
+        audience: 'OPEN',
         modality: 'IN_PERSON',
         place: 'Aula 15',
         registrationUrl: 'https://forms.example.com/git',
@@ -583,7 +583,7 @@ describe('EventForm', () => {
   it('shows keyboard focus on the Modalidad, audience and Costo radios', () => {
     renderForm();
 
-    for (const label of ['Presencial', 'Virtual', 'Toda la UNJu', 'Gratis', 'Con costo']) {
+    for (const label of ['Presencial', 'Virtual', 'Abierto a todos', 'Gratis', 'Con costo']) {
       const radio = screen.getByLabelText(label);
       expect(radio).toHaveClass('peer', 'sr-only');
       expect(radio.nextElementSibling).toHaveClass(

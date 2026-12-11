@@ -40,6 +40,32 @@ function mockEmptyResponses() {
   });
 }
 
+it('restores the URL tag when going back after applying a different tag', async () => {
+  nav.params = new URLSearchParams('tab=tutoring&tag=limites');
+  mockEmptyResponses();
+  const get = vi.mocked(api.get).getMockImplementation()!;
+  vi.mocked(api.get).mockImplementation((path, config) =>
+    path === '/tags'
+      ? Promise.resolve({ data: [{ key: 'calculo', label: 'cálculo' }] })
+      : get(path, config),
+  );
+  const { rerender } = render(<ClassifiedsListing />);
+  const user = userEvent.setup();
+  const tag = screen.getByRole('combobox', { name: 'Etiqueta' });
+  await user.clear(tag);
+  await user.type(tag, 'cal');
+  await screen.findByRole('option', { name: '#cálculo' });
+  await user.keyboard('{ArrowDown}{Enter}');
+  await user.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
+  expect(nav.push).toHaveBeenCalledWith('/clasificados?tab=tutoring&tag=calculo');
+
+  nav.params = new URLSearchParams('tab=tutoring&tag=calculo');
+  rerender(<ClassifiedsListing />);
+  nav.params = new URLSearchParams('tab=tutoring&tag=limites');
+  rerender(<ClassifiedsListing />);
+  expect(screen.getByRole('combobox', { name: 'Etiqueta' })).toHaveValue('#limites');
+});
+
 function delayCatalogs() {
   const faculties = Promise.withResolvers<{ data: typeof institutions }>();
   const materias = Promise.withResolvers<{ data: typeof subjects }>();
@@ -66,11 +92,106 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
+it('keeps Compra y venta filters closed by default and hides the retired choices', async () => {
+  nav.params = new URLSearchParams('tab=items');
+  mockEmptyResponses();
+  render(<ClassifiedsListing />);
+  expect(screen.queryByRole('button', { name: 'Aplicar filtros' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Electrónica' })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Mostrar filtros' }));
+  expect(screen.getByRole('button', { name: 'Aplicar filtros' })).toBeVisible();
+  expect(screen.queryByLabelText('Etiqueta')).not.toBeInTheDocument();
+  expect(screen.queryByLabelText('Facultad')).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Ocultar filtros' }));
+  expect(screen.queryByRole('button', { name: 'Aplicar filtros' })).not.toBeInTheDocument();
+});
+
+it('uses Enter to choose a match, but does not submit unmatched filter text', async () => {
+  const loadCatalogs = delayCatalogs();
+  const user = userEvent.setup();
+  render(<ClassifiedsListing />);
+  await loadCatalogs();
+  const subject = screen.getByRole('combobox', { name: 'Materia' });
+
+  await user.click(subject);
+  await user.keyboard('{Control>}a{/Control}inexistente{Enter}');
+  expect(nav.push).not.toHaveBeenCalled();
+  expect(subject).toHaveValue('inexistente');
+
+  await user.keyboard('{Control>}a{/Control}fisica{Enter}');
+  expect(nav.push).not.toHaveBeenCalled();
+  expect(subject).toHaveValue('Física');
+  await user.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
+  expect(new URLSearchParams(nav.push.mock.lastCall?.[0].split('?')[1]).get('subjectId')).toBe(
+    'physics',
+  );
+});
+
+it.each([
+  ['keeps an unchanged tag', 'tab=tutoring&tag=limites', '', 'limites'],
+  [
+    'matches the normalized tag over a more popular prefix',
+    'tab=tutoring',
+    '#Límite lateral',
+    'limite-lateral',
+  ],
+  [
+    'keeps the selection after typing a non-exact prefix',
+    'tab=tutoring&tag=limites',
+    'limite',
+    'limites',
+  ],
+])('%s on Enter', async (_name, url, draft, expected) => {
+  nav.params = new URLSearchParams(url);
+  mockEmptyResponses();
+  const get = vi.mocked(api.get).getMockImplementation()!;
+  vi.mocked(api.get).mockImplementation((path, config) =>
+    path === '/tags'
+      ? Promise.resolve({
+          data: [
+            { key: 'limite-lateral-extra', label: 'límite-lateral-extra' },
+            { key: 'limite-lateral', label: 'límite-lateral' },
+            { key: 'limites', label: 'límites' },
+          ],
+        })
+      : get(path, config),
+  );
+  render(<ClassifiedsListing />);
+  if (!nav.params.has('tag')) {
+    await userEvent.click(screen.getByRole('button', { name: 'Mostrar filtros' }));
+  }
+  const user = userEvent.setup();
+  const tag = screen.getByRole('combobox', { name: 'Etiqueta' });
+  await user.click(tag);
+  if (draft) await user.keyboard(`{Control>}a{/Control}${draft}`);
+  await screen.findByRole('option', { name: '#límite-lateral-extra' });
+  await user.keyboard('{Enter}');
+  expect(nav.push).not.toHaveBeenCalled();
+  await user.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
+  expect(new URLSearchParams(nav.push.mock.lastCall?.[0].split('?')[1]).get('tag')).toBe(expected);
+});
+
+it.each(['', 'tab=items&'])('makes URL-only filters individually removable (%s)', async (tab) => {
+  const loadCatalogs = delayCatalogs();
+  nav.params = new URLSearchParams(`${tab}tag=calculo&facultyId=engineering&q=libro&offset=24`);
+  render(<ClassifiedsListing />);
+  await loadCatalogs();
+  await userEvent.click(screen.getByRole('button', { name: 'Ocultar filtros' }));
+  expect(screen.getByRole('link', { name: 'Quitar #calculo' })).toHaveAttribute(
+    'href',
+    `/clasificados?${tab}facultyId=engineering&q=libro`,
+  );
+  expect(screen.getByRole('link', { name: 'Quitar facultad: Ingeniería · UNJU' })).toHaveAttribute(
+    'href',
+    `/clasificados?${tab}tag=calculo&q=libro`,
+  );
+});
+
 it('associates reserved catalog feedback with the control while loading and after recovery', async () => {
   const resolve = delayCatalogs();
   const { container } = render(<ClassifiedsListing />);
   for (const name of ['facultyId', 'subjectId']) {
-    const select = container.querySelector(`select[name="${name}"]`)!;
+    const select = container.querySelector(`#classifieds-${name}`)!;
     expect(select).toHaveAttribute('aria-describedby', `classifieds-${name}-feedback`);
     expect(container.querySelector(`#classifieds-${name}-feedback`)).toHaveClass('min-h-5');
   }
@@ -137,7 +258,8 @@ it('retries the failed notice list in place without applying draft filters or re
     [new URLSearchParams(filteredUrl)],
     [new URLSearchParams(filteredUrl)],
   ]);
-  expect(api.get).toHaveBeenCalledTimes(4);
+  expect(vi.mocked(api.get).mock.calls.filter(([path]) => path !== '/tags')).toHaveLength(4);
+  expect(vi.mocked(api.get).mock.calls.filter(([path]) => path === '/tags')).toHaveLength(0);
   expect(nav.push).not.toHaveBeenCalled();
 
   recover();
@@ -178,7 +300,9 @@ it.each(['', 'tab=items'])(
     rerender(<ClassifiedsListing />);
     await loadCatalogs();
     expect(api.get).toHaveBeenCalledWith('/subjects');
-    await userEvent.selectOptions(screen.getByLabelText('Materia'), 'algebra');
+    await userEvent.click(screen.getByRole('button', { name: 'Mostrar filtros' }));
+    await userEvent.type(screen.getByLabelText('Materia'), 'algebra');
+    await userEvent.click(screen.getByRole('option', { name: 'Álgebra · ALG' }));
     expect(screen.getByLabelText('Materia')).toHaveDisplayValue('Álgebra · ALG');
   },
 );
@@ -212,18 +336,20 @@ it('keeps edits made while loading and restores selection on back and forward', 
   const loadCatalogs = delayCatalogs();
   const { rerender } = render(<ClassifiedsListing />);
 
-  await userEvent.selectOptions(screen.getByLabelText('Facultad'), '');
+  await userEvent.clear(screen.getByLabelText('Facultad'));
   await loadCatalogs();
   expect(screen.getByLabelText('Facultad')).toHaveValue('');
-  await userEvent.selectOptions(screen.getByLabelText('Materia'), 'physics');
+  await userEvent.clear(screen.getByLabelText('Materia'));
+  await userEvent.type(screen.getByLabelText('Materia'), 'fisica');
+  await userEvent.click(screen.getByRole('option', { name: 'Física' }));
   await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
   expect(nav.push).toHaveBeenCalledWith('/clasificados?tab=tutoring&subjectId=physics');
 
   const nextUrl = 'tab=tutoring&subjectId=physics';
   for (const [query, faculty, subject] of [
-    [nextUrl, '', 'physics'],
-    [filteredUrl, 'engineering', 'algebra'],
-    [nextUrl, '', 'physics'],
+    [nextUrl, '', 'Física'],
+    [filteredUrl, 'Ingeniería · UNJU', 'Álgebra · ALG'],
+    [nextUrl, '', 'Física'],
   ]) {
     nav.params = new URLSearchParams(query);
     rerender(<ClassifiedsListing />);
@@ -258,8 +384,7 @@ it('recovers faculty and subject filters independently without clearing the curr
   await userEvent.type(search, ' de álgebra');
   failFaculties = false;
   await userEvent.click(screen.getByRole('button', { name: 'Volver a cargar facultades' }));
-  expect(await screen.findByRole('option', { name: 'Ingeniería · UNJU' })).toBeInTheDocument();
-  expect(screen.getByLabelText('Facultad')).toHaveValue('engineering');
+  expect(await screen.findByDisplayValue('Ingeniería · UNJU')).toBeInTheDocument();
   expect(screen.getByText('No pudimos cargar las materias.')).toBeInTheDocument();
   expect(get.mock.calls.filter(([path]) => path === '/subjects')).toHaveLength(1);
   expect(nav.push).not.toHaveBeenCalled();
@@ -272,8 +397,7 @@ it('recovers faculty and subject filters independently without clearing the curr
 
   failSubjects = false;
   await userEvent.click(screen.getByRole('button', { name: 'Volver a cargar materias' }));
-  expect(await screen.findByRole('option', { name: 'Álgebra · ALG' })).toBeInTheDocument();
-  expect(screen.getByLabelText('Materia')).toHaveValue('algebra');
+  expect(await screen.findByDisplayValue('Álgebra · ALG')).toBeInTheDocument();
   expect(search).toHaveValue('apuntes de álgebra');
   expect(get.mock.calls.filter(([path]) => path === '/institutions')).toHaveLength(2);
   expect(nav.push).not.toHaveBeenCalled();
@@ -294,8 +418,8 @@ it('lets visitors clear an active filter while its catalog is unavailable', asyn
   await screen.findByText('No pudimos cargar las materias.');
 
   const subject = screen.getByRole('combobox', { name: 'Materia' });
-  expect(subject).toHaveValue('algebra');
-  await userEvent.selectOptions(subject, '');
+  expect(subject).toHaveValue('Materia seleccionada');
+  await userEvent.clear(subject);
   expect(nav.push).not.toHaveBeenCalled();
 
   const applyFilters = screen.getByRole('button', { name: 'Aplicar filtros' });
@@ -306,6 +430,7 @@ it('lets visitors clear an active filter while its catalog is unavailable', asyn
 
   failSubjects = false;
   await userEvent.click(screen.getByRole('button', { name: 'Volver a cargar materias' }));
+  await userEvent.click(subject);
   expect(await screen.findByRole('option', { name: 'Álgebra · ALG' })).toBeInTheDocument();
   expect(subject).toHaveValue('');
   await userEvent.click(applyFilters);
@@ -420,9 +545,9 @@ it('keeps the floating publish shortcut out of expanded filters and restores it 
   render(<ClassifiedsListing />);
   const shortcut = await screen.findByRole('link', { name: 'Publicar' });
   expect(shortcut).toHaveAttribute('href', '/auth/login?redirect=%2Fclasificados%2Fnuevo');
-  await userEvent.click(screen.getByRole('button', { name: 'Filtros' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Mostrar filtros' }));
   expect(screen.queryByRole('link', { name: 'Publicar' })).not.toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Filtros' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Ocultar filtros' }));
   expect(screen.getByRole('link', { name: 'Publicar' })).toBeInTheDocument();
 });
 

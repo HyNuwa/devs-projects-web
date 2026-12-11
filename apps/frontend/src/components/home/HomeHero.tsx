@@ -127,7 +127,7 @@ export function HomeHero() {
     <section aria-labelledby="home-hero-title" className="relative z-10">
       <div className="page-container grid gap-x-8 pt-6 lg:grid-cols-[minmax(0,591px)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:pt-5">
         <div className="pt-1.5 lg:col-start-1 lg:row-start-1">
-          <SectionEyebrow>Comunidad FI · UNJu</SectionEyebrow>
+          <SectionEyebrow>Comunidad estudiantil</SectionEyebrow>
           <div className="relative">
             <PageTitle
               accent="de estudio"

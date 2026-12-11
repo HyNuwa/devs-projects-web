@@ -60,9 +60,14 @@ export class ViewerFacultyQueryDto {
  * the month calendar. Every filter combines with the others.
  */
 export class EventFiltersQueryDto extends ViewerFacultyQueryDto {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString({ message: 'Ingresá una etiqueta válida.' })
+  tag?: string;
+
   @ApiPropertyOptional({
     description:
-      'Mi facultad: eventos «Mi facultad» de tus facultades, y todos los de «Toda la UNJu» o «Abierto a todos». Necesita una facultad.',
+      'Mi facultad: eventos «Mi facultad» de tus facultades, y todos los de «Toda la universidad» o «Abierto a todos». Necesita una facultad.',
   })
   @IsOptional()
   @Transform(queryBoolean)

@@ -4,7 +4,6 @@ import {
   BookOpen,
   Calculator,
   CalendarDays,
-  Cpu,
   Flag,
   GraduationCap,
   Info,
@@ -21,6 +20,7 @@ import {
 
 import { avatarSrc } from '@/components/layout/account';
 import { HandNote, Illustration, cardActionClassName, focusRing } from '@/components/home/home-ui';
+import { TagChips } from '@/components/tags/PublicationTags';
 import { cn } from '@/components/ui/shadcn/utils';
 import {
   categories,
@@ -49,7 +49,6 @@ export const categoryChips = [
   { value: 'BOOKS', label: 'Libros', Icon: BookOpen },
   { value: 'CALCULATORS', label: 'Calculadoras', Icon: Calculator },
   { value: 'TECHNOLOGY', label: 'Tecnología', Icon: Monitor },
-  { value: 'ELECTRONICS', label: 'Electrónica', Icon: Cpu },
   { value: 'UNIVERSITY', label: 'Para la facultad', Icon: GraduationCap },
   { value: 'OTHER', label: 'Otros', Icon: MoreHorizontal },
 ] as const;
@@ -158,6 +157,11 @@ export function CompactNoticeCard({ notice }: { notice: Notice }) {
             {topics.join(' · ')}
           </p>
         ) : null}
+        <TagChips
+          className="mt-2"
+          href={tutoring ? '/clasificados?tab=tutoring' : '/clasificados?tab=items'}
+          tags={notice.tags}
+        />
         {price ? (
           <p
             className={cn(
@@ -244,6 +248,7 @@ export function TutorCard({ notice }: { notice: Notice }) {
           ))}
         </ul>
       ) : null}
+      <TagChips className="mt-2.5" href="/clasificados?tab=tutoring" tags={notice.tags} />
       {price || details.length ? (
         <div className="mt-3.5 grid gap-2 border-t-[1.5px] border-line pt-3">
           {price ? (
