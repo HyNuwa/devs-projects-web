@@ -416,7 +416,7 @@ export class MaterialsService {
   async findAll(query: MaterialsQueryDto) {
     const page = query.page ?? 1;
     const limit = query.limit ?? 10;
-    const offset = (page - 1) * limit;
+    const offset = Math.min((page - 1) * limit, Number.MAX_SAFE_INTEGER);
     const searchKey = query.search
       ? normalizeSearchKey(query.search)
       : undefined;
