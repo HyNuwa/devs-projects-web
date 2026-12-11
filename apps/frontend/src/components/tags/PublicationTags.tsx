@@ -16,7 +16,7 @@ import {
   type TagScope,
 } from '@/lib/publication-tags';
 
-const chip =
+export const publicationChipClassName =
   'inline-flex max-w-full min-w-0 items-center gap-1 rounded-full border border-line bg-muted px-2.5 py-1 text-xs font-bold text-foreground';
 
 export function TagChips({
@@ -36,7 +36,7 @@ export function TagChips({
           {href ? (
             <Link
               className={cn(
-                chip,
+                publicationChipClassName,
                 'hover:border-link hover:text-link focus-visible:ring-2 focus-visible:ring-ring',
               )}
               href={`${href}${href.includes('?') ? '&' : '?'}tag=${encodeURIComponent(key)}`}
@@ -44,7 +44,9 @@ export function TagChips({
               <span className="[overflow-wrap:anywhere]">#{label}</span>
             </Link>
           ) : (
-            <span className={cn(chip, '[overflow-wrap:anywhere]')}>#{label}</span>
+            <span className={cn(publicationChipClassName, '[overflow-wrap:anywhere]')}>
+              #{label}
+            </span>
           )}
         </li>
       ))}
@@ -123,7 +125,10 @@ export function TagField({
             {values.map((label) => (
               <li className="min-w-0 max-w-full" key={tagSearchKey(label)}>
                 <button
-                  className={cn(chip, 'min-h-9 hover:border-link hover:text-link')}
+                  className={cn(
+                    publicationChipClassName,
+                    'min-h-9 hover:border-link hover:text-link',
+                  )}
                   type="button"
                   aria-label={`Quitar #${label}`}
                   onClick={() => {
@@ -176,7 +181,10 @@ export function TagField({
             {suggestions.map(({ key, label }) => (
               <li className="min-w-0 max-w-full" key={key}>
                 <button
-                  className={cn(chip, 'min-h-8 hover:border-link hover:text-link')}
+                  className={cn(
+                    publicationChipClassName,
+                    'min-h-8 hover:border-link hover:text-link',
+                  )}
                   type="button"
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => add(label)}

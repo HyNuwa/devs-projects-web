@@ -127,6 +127,22 @@ it('uses Enter to choose a match, but does not submit unmatched filter text', as
   );
 });
 
+it.each(['', 'tab=items&'])('makes URL-only filters individually removable (%s)', async (tab) => {
+  const loadCatalogs = delayCatalogs();
+  nav.params = new URLSearchParams(`${tab}tag=calculo&facultyId=engineering&q=libro&offset=24`);
+  render(<ClassifiedsListing />);
+  await loadCatalogs();
+  await userEvent.click(screen.getByRole('button', { name: 'Ocultar filtros' }));
+  expect(screen.getByRole('link', { name: 'Quitar #calculo' })).toHaveAttribute(
+    'href',
+    `/clasificados?${tab}facultyId=engineering&q=libro`,
+  );
+  expect(screen.getByRole('link', { name: 'Quitar facultad: Ingeniería · UNJU' })).toHaveAttribute(
+    'href',
+    `/clasificados?${tab}tag=calculo&q=libro`,
+  );
+});
+
 it('associates reserved catalog feedback with the control while loading and after recovery', async () => {
   const resolve = delayCatalogs();
   const { container } = render(<ClassifiedsListing />);

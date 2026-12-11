@@ -3,8 +3,17 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowUpDown, Bookmark, LayoutGrid, Plus, Search, SlidersHorizontal } from 'lucide-react';
+import {
+  ArrowUpDown,
+  Bookmark,
+  LayoutGrid,
+  Plus,
+  Search,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react';
 import { HandNote, Illustration, SectionEyebrow, focusRing } from '@/components/home/home-ui';
+import { publicationChipClassName } from '@/components/tags/PublicationTags';
 import { Button, EmptyState, ErrorState, LoadingState, PageTitle } from '@/components/ui/shadcn';
 import { cn } from '@/components/ui/shadcn/utils';
 import { loginHrefForReturnPath } from '@/lib/auth-return-path';
@@ -211,6 +220,15 @@ export function ClassifiedsListing() {
     ));
   const category = params.get('category') ?? '';
   const tag = params.get('tag') ?? '';
+  const facultyId = params.get('facultyId') ?? '';
+  const facultyLabel = faculties.find(({ id }) => id === facultyId)?.label;
+  const activeChips = [
+    { name: 'tag', label: tag ? `#${tag}` : '' },
+    {
+      name: 'facultyId',
+      label: facultyId ? `Facultad${facultyLabel ? `: ${facultyLabel}` : ''}` : '',
+    },
+  ].filter(({ label }) => label);
   const intent = params.get('intent') ?? '';
   const rowFilters = [
     'tag',
@@ -382,6 +400,26 @@ export function ClassifiedsListing() {
               {filtersOpen ? 'Ocultar filtros' : 'Mostrar filtros'}
             </Button>
           </div>
+          {!tutoring && activeChips.length > 0 ? (
+            <ul aria-label="Filtros activos" className="mt-2 flex min-w-0 flex-wrap gap-1.5 px-1">
+              {activeChips.map(({ name, label }) => (
+                <li className="min-w-0 max-w-full" key={name}>
+                  <Link
+                    aria-label={`Quitar ${name === 'facultyId' ? label.replace(/^Facultad/, 'facultad') : label}`}
+                    className={cn(
+                      publicationChipClassName,
+                      'min-h-9 hover:border-link hover:text-link',
+                      focusRing,
+                    )}
+                    href={withFilter(name, '')}
+                  >
+                    <span className="[overflow-wrap:anywhere]">{label}</span>
+                    <X aria-hidden="true" className="size-3.5 shrink-0" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
           <form
             className={cn(
               'mt-2.5 items-start gap-3 border-t-[1.5px] border-dashed border-line px-1 pb-1 pt-3 sm:grid-cols-2',
@@ -413,7 +451,7 @@ export function ClassifiedsListing() {
                 <CatalogFilter
                   label="Facultad"
                   name="facultyId"
-                  initialValue={params.get('facultyId') ?? ''}
+                  initialValue={facultyId}
                   options={faculties}
                   selectedLabel="Facultad seleccionada"
                   catalog="facultades"
@@ -424,7 +462,7 @@ export function ClassifiedsListing() {
             ) : (
               <>
                 <input name="tag" type="hidden" value={tag} />
-                <input name="facultyId" type="hidden" value={params.get('facultyId') ?? ''} />
+                <input name="facultyId" type="hidden" value={facultyId} />
               </>
             )}
             {tutoring ? (
