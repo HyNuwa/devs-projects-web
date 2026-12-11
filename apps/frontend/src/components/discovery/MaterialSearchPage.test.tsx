@@ -1,5 +1,6 @@
 import { fiUnju } from '@/test/institutions';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { api } from '@/lib/api';
@@ -260,6 +261,33 @@ describe('MaterialSearchPage', () => {
     expect(input).toHaveValue('Otro');
     fireEvent.click(screen.getByRole('button', { name: 'Borrar selección de profesor/a' }));
     expect(navigation.push).toHaveBeenLastCalledWith('/buscar?q=grafos');
+  });
+
+  it('dismisses professor suggestions before closing the mobile filter sheet on Escape', async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.get).mockImplementation(async (path) => ({
+      data: path === '/professors' ? { data: [{ id: 'professor', name: 'Zoe Navarro' }] } : [],
+    }));
+    vi.mocked(getGroupedSuggestions).mockResolvedValue(suggestions());
+    vi.mocked(getMaterialDiscovery).mockResolvedValue(materialPage([material()]));
+    navigation.searchParams = new URLSearchParams('q=grafos');
+    render(<MaterialSearchPage />);
+
+    const trigger = screen.getByRole('button', { name: 'Mostrar filtros' });
+    await user.click(trigger);
+    const sheet = screen.getByRole('dialog');
+    const input = within(sheet).getByRole('combobox', { name: 'Profesor/a' });
+    await user.type(input, 'navarro');
+    expect(await within(sheet).findByRole('option', { name: 'Zoe Navarro' })).toBeVisible();
+
+    await user.keyboard('{Escape}');
+    expect(sheet).toBeVisible();
+    expect(within(sheet).queryByRole('listbox')).not.toBeInTheDocument();
+    expect(input).toHaveFocus();
+
+    await user.keyboard('{Escape}');
+    expect(sheet).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
   });
 
   it('switches result groups without dropping filters or refetching resources', async () => {

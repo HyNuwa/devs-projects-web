@@ -105,7 +105,6 @@ export function FilterSearch({
           onKeyDown={(event) => {
             if (event.nativeEvent.isComposing) return;
             if (event.key === 'Escape') {
-              if (remote && open) event.stopPropagation();
               close();
             } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
               event.preventDefault();
