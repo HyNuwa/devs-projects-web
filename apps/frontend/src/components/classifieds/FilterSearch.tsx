@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTagSuggestions } from '@/components/tags/PublicationTags';
 import { tagSearchKey } from '@/lib/publication-tags';
 
@@ -14,15 +14,28 @@ export function FilterSearch({
   className,
   describedBy,
   tags = false,
+  remote,
+  ariaLabel,
+  placeholder = 'Buscá o elegí…',
+  maxLength,
 }: {
   id: string;
-  name: string;
+  name?: string;
   initialValue: string;
   selectedLabel: string;
   options?: { id: string; label: string }[];
   className: string;
   describedBy?: string;
   tags?: boolean;
+  ariaLabel?: string;
+  placeholder?: string;
+  maxLength?: number;
+  remote?: {
+    value?: string;
+    onSelect: (id: string | undefined) => void;
+    onQuery: (query: string) => void;
+    feedback?: ReactNode;
+  };
 }) {
   const [selected, setSelected] = useState({ id: initialValue, label: '' });
   const [draft, setDraft] = useState<string>();
@@ -30,13 +43,16 @@ export function FilterSearch({
   const [active, setActive] = useState(-1);
   const results = useTagSuggestions(draft ?? '', tags && open, 'classifieds');
   const query = tags ? tagSearchKey(draft ?? '') : normalize(draft ?? '');
-  const candidates = tags
-    ? results.map(({ key, label }) => ({ id: key, label: `#${label}` }))
-    : options.filter(({ label }) => normalize(label).includes(query));
+  const candidates = remote
+    ? options
+    : tags
+      ? results.map(({ key, label }) => ({ id: key, label: `#${label}` }))
+      : options.filter(({ label }) => normalize(label).includes(query));
   const matches = candidates.slice(0, 6);
-  const label = selected.id
-    ? selected.label ||
-      (tags ? matches : options).find(({ id }) => id === selected.id)?.label ||
+  const value = remote ? remote.value : selected.id;
+  const label = value
+    ? (selected.id === value ? selected.label : '') ||
+      (tags ? matches : options).find(({ id }) => id === value)?.label ||
       selectedLabel
     : '';
   const expanded = open && matches.length > 0;
@@ -45,29 +61,41 @@ export function FilterSearch({
     setOpen(false);
     setActive(-1);
     setDraft(undefined);
+    remote?.onQuery('');
   };
   const choose = (option: (typeof matches)[number]) => {
     setSelected(option);
+    remote?.onSelect(option.id);
     close();
   };
 
   return (
-    <div className="relative min-w-0">
-      <input type="hidden" name={name} value={selected.id} />
+    <div
+      className="relative min-w-0"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) close();
+      }}
+    >
+      {name ? <input type="hidden" name={name} value={value} /> : null}
       <input
         aria-activedescendant={expanded && matches[active] ? `${list}-${active}` : undefined}
         aria-autocomplete="list"
         aria-controls={expanded ? list : undefined}
         aria-describedby={describedBy}
         aria-expanded={expanded}
+        aria-label={ariaLabel}
         autoComplete="off"
         className={className}
         id={id}
-        onBlur={close}
+        maxLength={maxLength}
         onChange={(event) => {
           const value = event.target.value;
           setDraft(value);
-          if (!value) setSelected({ id: '', label: '' });
+          if (!value) {
+            setSelected({ id: '', label: '' });
+            if (remote?.value) remote.onSelect(undefined);
+          }
+          remote?.onQuery(value);
           setActive(-1);
           setOpen(true);
         }}
@@ -75,6 +103,7 @@ export function FilterSearch({
         onKeyDown={(event) => {
           if (event.nativeEvent.isComposing) return;
           if (event.key === 'Escape') {
+            if (remote && open) event.stopPropagation();
             close();
           } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault();
@@ -100,7 +129,7 @@ export function FilterSearch({
             if (exact) choose(exact);
           }
         }}
-        placeholder="Buscá o elegí…"
+        placeholder={placeholder}
         role="combobox"
         type="search"
         value={draft ?? label}
@@ -129,6 +158,7 @@ export function FilterSearch({
           ))}
         </ul>
       ) : null}
+      {open ? remote?.feedback : null}
     </div>
   );
 }

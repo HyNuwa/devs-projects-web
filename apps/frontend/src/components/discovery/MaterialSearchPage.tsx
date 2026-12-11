@@ -30,6 +30,7 @@ import { Button } from '@/components/ui/shadcn/button';
 import { FilterSheet, FilterSheetFieldSet } from '@/components/ui/shadcn/filter-sheet';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/shadcn/state';
 import { Input } from '@/components/ui/shadcn/input';
+import { ProfessorFilter } from './ProfessorFilter';
 import { CompactMaterialFilters } from './CompactMaterialFilters';
 import { MaterialPreviewDialog } from './MaterialPreviewDialog';
 import { eventSuggestionDetail, eventSuggestionHref } from '@/components/events/event-search';
@@ -49,7 +50,6 @@ import { getInstitutions } from '@/lib/study-plans-client';
 import { useUbicacionStore } from '@/stores/ubicacionStore';
 import type { DiscoverySubjectSuggestion, GroupedDiscoverySuggestions } from '@/types/discovery';
 import type { Material, MaterialResourceType, Paginated } from '@/types/material';
-import type { Professor } from '@/types/professor';
 import type { Subject } from '@/types/subject';
 
 const pageSize = 10;
@@ -66,9 +66,7 @@ type SearchRequestState =
   | { status: 'error' };
 
 type FilterOptionsState =
-  | { status: 'loading' }
-  | { status: 'ready'; subjects: Subject[]; professors: Professor[] }
-  | { status: 'error' };
+  { status: 'loading' } | { status: 'ready'; subjects: Subject[] } | { status: 'error' };
 
 type FilterDraft = Pick<
   MaterialSearchState,
@@ -99,7 +97,6 @@ function FilterFields({
   options: FilterOptionsState;
 }) {
   const subjects = options.status === 'ready' ? options.subjects : [];
-  const professors = options.status === 'ready' ? options.professors : [];
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <label className="grid gap-2 text-sm font-bold text-foreground" htmlFor={`${idPrefix}-type`}>
@@ -157,25 +154,15 @@ function FilterFields({
           value={draft.academicYear ?? ''}
         />
       </label>
-      <label
-        className="grid gap-2 text-sm font-bold text-foreground"
-        htmlFor={`${idPrefix}-professor`}
-      >
-        Profesor
-        <select
+      <div className="grid content-start gap-2 text-sm font-bold text-foreground">
+        <label htmlFor={`${idPrefix}-professor`}>Profesor/a</label>
+        <ProfessorFilter
           className={filterControlClassName}
           id={`${idPrefix}-professor`}
-          onChange={(event) => onChange({ ...draft, professorId: event.target.value || undefined })}
-          value={draft.professorId ?? ''}
-        >
-          <option value="">Todos los profesores</option>
-          {professors.map((professor) => (
-            <option key={professor.id} value={professor.id}>
-              {professor.name}
-            </option>
-          ))}
-        </select>
-      </label>
+          onChange={(professorId) => onChange({ ...draft, professorId })}
+          value={draft.professorId}
+        />
+      </div>
     </div>
   );
 }
@@ -307,17 +294,10 @@ function SearchContent({
 
   useEffect(() => {
     let current = true;
-    void Promise.all([
-      api.get<Subject[]>('/subjects'),
-      api.get<Paginated<Professor>>('/professors', { params: { page: 1, limit: 100 } }),
-    ])
-      .then(([subjects, professors]) => {
-        if (current)
-          setFilterOptions({
-            status: 'ready',
-            subjects: getData(subjects),
-            professors: getData(professors).data,
-          });
+    void api
+      .get<Subject[]>('/subjects')
+      .then((subjects) => {
+        if (current) setFilterOptions({ status: 'ready', subjects: getData(subjects) });
       })
       .catch(() => {
         if (current) setFilterOptions({ status: 'error' });
@@ -732,9 +712,16 @@ function SearchContent({
               <CompactMaterialFilters
                 state={state}
                 subjects={filterOptions.status === 'ready' ? filterOptions.subjects : []}
-                professors={filterOptions.status === 'ready' ? filterOptions.professors : []}
                 onChange={(patch) => updateSearch({ ...state, ...patch, page: 1 })}
               />
+              <div className="hidden w-[168px] shrink-0 lg:block">
+                <ProfessorFilter
+                  className={filterControlClassName}
+                  id="compact-filter-professor"
+                  onChange={(professorId) => updateSearch({ ...state, professorId, page: 1 })}
+                  value={state.professorId}
+                />
+              </div>
               <div className="shrink-0 lg:hidden">
                 <FilterSheet
                   onApply={applyFilters}
@@ -742,7 +729,7 @@ function SearchContent({
                   title="Filtrar materiales"
                   trigger={
                     <Button variant="outline" className="px-3">
-                      Filtros
+                      Mostrar filtros
                     </Button>
                   }
                 >

@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import type { Prisma } from '../../generated/prisma';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateProfessorDto } from './dto/create-professor.dto';
 import { UpdateProfessorDto } from './dto/update-professor.dto';
@@ -13,9 +14,20 @@ export class ProfessorsService {
     const limit = query.limit ?? 10;
     const skip = (page - 1) * limit;
 
-    const where = query.subjectId
-      ? { subjects: { some: { subjectId: query.subjectId } } }
-      : {};
+    const search = query.search?.trim();
+    const where: Prisma.ProfessorWhereInput = {
+      ...(query.subjectId
+        ? { subjects: { some: { subjectId: query.subjectId } } }
+        : {}),
+      ...(search
+        ? {
+            name: {
+              contains: search.replace(/[\\%_]/g, '\\$&'),
+              mode: 'insensitive',
+            },
+          }
+        : {}),
+    };
 
     const [data, total] = await this.prisma.$transaction([
       this.prisma.professor.findMany({

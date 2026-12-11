@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, ArrowRight, CalendarDays, Filter, SlidersHorizontal } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
+import { ProfessorFilter, useProfessorName } from '@/components/discovery/ProfessorFilter';
 import { Button, FilterSheet, FilterSheetFieldSet, Input } from '@/components/ui/shadcn';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/shadcn/state';
 import { api } from '@/lib/api';
@@ -18,8 +19,6 @@ import {
 } from '@/lib/exam-experience-discovery-state';
 import { examFormatLabel, examOutcomeLabel, examPeriodLabel } from '@/lib/presentation-labels';
 import type { DiscoveryExamExperienceList } from '@/types/discovery';
-import type { Paginated } from '@/types/material';
-import type { Professor } from '@/types/professor';
 import type { ExamFormat, ExamOutcome, ExamSession, Subject } from '@/types/subject';
 
 import { ExperienceCard } from '@/components/experiences/ExperienceCard';
@@ -44,9 +43,7 @@ type ExperienceRequestState =
   | { status: 'error' };
 
 type FilterOptionsState =
-  | { status: 'loading' }
-  | { professors: Professor[]; status: 'ready'; subjects: Subject[] }
-  | { status: 'error' };
+  { status: 'loading' } | { status: 'ready'; subjects: Subject[] } | { status: 'error' };
 
 type FilterDraft = Pick<
   ExamExperienceDiscoveryState,
@@ -86,7 +83,6 @@ function FilterFields({
   onChange: (draft: FilterDraft) => void;
   options: FilterOptionsState;
 }) {
-  const professors = options.status === 'ready' ? options.professors : [];
   const subjects = options.status === 'ready' ? options.subjects : [];
 
   return (
@@ -202,25 +198,15 @@ function FilterFields({
         </select>
       </label>
 
-      <label
-        className="grid gap-2 text-sm font-bold text-foreground"
-        htmlFor={`${idPrefix}-professor`}
-      >
-        Profesor
-        <select
+      <div className="grid content-start gap-2 text-sm font-bold text-foreground">
+        <label htmlFor={`${idPrefix}-professor`}>Profesor/a</label>
+        <ProfessorFilter
           className={filterControlClassName}
           id={`${idPrefix}-professor`}
-          onChange={(event) => onChange({ ...draft, professorId: event.target.value || undefined })}
-          value={draft.professorId ?? ''}
-        >
-          <option value="">Todos los profesores</option>
-          {professors.map((professor) => (
-            <option key={professor.id} value={professor.id}>
-              {professor.name}
-            </option>
-          ))}
-        </select>
-      </label>
+          onChange={(professorId) => onChange({ ...draft, professorId })}
+          value={draft.professorId}
+        />
+      </div>
     </div>
   );
 }
@@ -237,17 +223,10 @@ function FinalExperienceListContent({ state }: { state: ExamExperienceDiscoveryS
   useEffect(() => {
     let current = true;
 
-    void Promise.all([
-      api.get<Subject[]>('/subjects'),
-      api.get<Paginated<Professor>>('/professors', { params: { limit: 100, page: 1 } }),
-    ])
-      .then(([subjects, professors]) => {
-        if (!current) return;
-        setFilterOptions({
-          professors: getData(professors).data,
-          status: 'ready',
-          subjects: getData(subjects),
-        });
+    void api
+      .get<Subject[]>('/subjects')
+      .then((subjects) => {
+        if (current) setFilterOptions({ status: 'ready', subjects: getData(subjects) });
       })
       .catch(() => {
         if (current) setFilterOptions({ status: 'error' });
@@ -299,11 +278,8 @@ function FinalExperienceListContent({ state }: { state: ExamExperienceDiscoveryS
   const retryOptions = () => setOptionsRetryKey((value) => value + 1);
 
   const knownSubjects = filterOptions.status === 'ready' ? filterOptions.subjects : [];
-  const knownProfessors = filterOptions.status === 'ready' ? filterOptions.professors : [];
   const subjectName = knownSubjects.find((subject) => subject.id === state.subjectId)?.name;
-  const professorName = knownProfessors.find(
-    (professor) => professor.id === state.professorId,
-  )?.name;
+  const professorName = useProfessorName(state.professorId);
   const results = requestState.status === 'ready' ? requestState.results : null;
   const [now] = useState(() => new Date());
 
@@ -370,7 +346,7 @@ function FinalExperienceListContent({ state }: { state: ExamExperienceDiscoveryS
               trigger={
                 <Button variant="outline">
                   <Filter aria-hidden="true" className="size-4" />
-                  Filtros
+                  Mostrar filtros
                 </Button>
               }
             >

@@ -3,10 +3,9 @@ import { focusRing } from '@/components/home/home-ui';
 import { resourceTypeOptions } from '@/lib/presentation-labels';
 import type { MaterialSearchState } from '@/lib/material-search-state';
 import type { Subject } from '@/types/subject';
-import type { Professor } from '@/types/professor';
 
 type Patch = Partial<
-  Pick<MaterialSearchState, 'subjectId' | 'resourceType' | 'professorId' | 'academicYear' | 'sort'>
+  Pick<MaterialSearchState, 'subjectId' | 'resourceType' | 'academicYear' | 'sort'>
 >;
 const pill = cn(
   'min-h-11 min-w-0 touch-manipulation rounded-[10px] border-[1.5px] border-foreground bg-card px-2.5 text-sm font-bold text-foreground',
@@ -17,12 +16,10 @@ const pill = cn(
 export function CompactMaterialFilters({
   state,
   subjects,
-  professors,
   onChange,
 }: {
   state: MaterialSearchState;
   subjects: Subject[];
-  professors: Professor[];
   onChange: (patch: Patch) => void;
 }) {
   const newestYear = new Date().getUTCFullYear() + 1;
@@ -65,23 +62,6 @@ export function CompactMaterialFilters({
           {resourceTypeOptions.map(({ label, value }) => (
             <option key={value} value={value}>
               Tipo: {label}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Profesor"
-          className={cn(pill, 'hidden w-[168px] shrink-0 lg:block')}
-          value={state.professorId ?? ''}
-          onChange={(event) => onChange({ professorId: event.target.value || undefined })}
-        >
-          <option value="">Profesor/a: todos</option>
-          {state.professorId &&
-          !professors.some((professor) => professor.id === state.professorId) ? (
-            <option value={state.professorId}>Profesor/a: seleccionado</option>
-          ) : null}
-          {professors.map((professor) => (
-            <option key={professor.id} value={professor.id}>
-              Profesor/a: {professor.name}
             </option>
           ))}
         </select>

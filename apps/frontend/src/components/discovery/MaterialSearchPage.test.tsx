@@ -2,6 +2,7 @@ import { fiUnju } from '@/test/institutions';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { api } from '@/lib/api';
 import { getGroupedSuggestions, getMaterialDiscovery } from '@/lib/discovery-client';
 import type { GroupedDiscoverySuggestions } from '@/types/discovery';
 import type { Material, Paginated } from '@/types/material';
@@ -199,6 +200,36 @@ describe('MaterialSearchPage', () => {
     );
     expect(screen.queryByRole('button', { name: 'Aplicar filtros' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Recientes' })).not.toBeInTheDocument();
+  });
+
+  it('finds and applies a professor beyond the first 100 without dropping other filters', async () => {
+    const professor = { id: '20000000-0000-4000-8000-000000000101', name: 'Zoe Navarro' };
+    const firstPage = Array.from({ length: 100 }, (_, index) => ({
+      id: String(index),
+      name: `Ana ${index}`,
+    }));
+    vi.mocked(api.get).mockImplementation(async (path, config) => ({
+      data:
+        path === '/professors'
+          ? { data: config?.params?.search === 'navarro' ? [professor] : firstPage }
+          : [],
+    }));
+    navigation.searchParams = new URLSearchParams('q=grafos&resourceType=FINAL&page=2');
+    vi.mocked(getGroupedSuggestions).mockResolvedValue(suggestions());
+    vi.mocked(getMaterialDiscovery).mockResolvedValue(materialPage([material()]));
+
+    render(<MaterialSearchPage />);
+    await screen.findByRole('heading', { name: 'Parcial resuelto de complejidad' });
+    const input = screen.getByRole('combobox', { name: /^Profesor/ });
+    expect(screen.queryByRole('option', { name: /Zoe Navarro/ })).not.toBeInTheDocument();
+    fireEvent.change(input, { target: { value: 'navarro' } });
+    expect(await screen.findByRole('option', { name: 'Zoe Navarro' })).toBeInTheDocument();
+    expect(navigation.push).not.toHaveBeenCalled();
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(navigation.push).toHaveBeenLastCalledWith(
+      `/buscar?q=grafos&resourceType=FINAL&professorId=${professor.id}`,
+    );
   });
 
   it('switches result groups without dropping filters or refetching resources', async () => {

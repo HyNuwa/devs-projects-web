@@ -66,13 +66,13 @@ function resultPage(
 }
 
 function mockFilterOptions() {
-  vi.mocked(api.get).mockImplementation((path) => {
+  vi.mocked(api.get).mockImplementation((path, config) => {
     if (path === '/subjects') {
       return Promise.resolve({
         data: [{ code: 'ED-01', description: null, id: subjectId, name: 'Estructuras de Datos' }],
       });
     }
-    if (path === '/professors') {
+    if (path === '/professors' && config?.params?.search === 'quiroga') {
       return Promise.resolve({
         data: { data: [{ id: professorId, name: 'Ing. Laura Quiroga' }] },
       });
@@ -91,6 +91,26 @@ describe('CourseReviewDiscoveryPage', () => {
   });
 
   afterEach(cleanup);
+
+  it('applies a professor suggestion only after confirming the draft filters', async () => {
+    navigation.searchParams = new URLSearchParams('academicYear=2026&page=2');
+    vi.mocked(getCourseReviewDiscovery).mockResolvedValue(resultPage([review()], 2));
+    render(<CourseReviewDiscoveryPage />);
+
+    const input = screen.getByRole('combobox', { name: 'Profesor/a' });
+    fireEvent.change(input, { target: { value: 'quiroga' } });
+    fireEvent.click(await screen.findByRole('option', { name: 'Ing. Laura Quiroga' }));
+    expect(input).toHaveValue('Ing. Laura Quiroga');
+    expect(navigation.push).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
+    expect(navigation.push).toHaveBeenLastCalledWith(
+      expect.stringMatching(
+        new RegExp(
+          `^/resenas\\?(?=.*academicYear=2026)(?=.*professorId=${professorId})(?!.*page=)`,
+        ),
+      ),
+    );
+  });
 
   it('loads URL-backed filters and presents scoped average/count with anonymous identity', async () => {
     navigation.searchParams = new URLSearchParams(
