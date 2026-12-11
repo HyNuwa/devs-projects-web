@@ -80,8 +80,8 @@ type SeedOptions = {
 
 /**
  * `POST /events` checks (openspec events/publishing «Automatic checks before
- * publishing an evento» and «Revisión previa for eventos», moderation/publication
- * «Revisión previa»). Each probe uses a fresh account, so its eventos are exactly
+ * publishing an evento» and «Publishing an evento»).
+ * Each probe uses a fresh account, so its eventos are exactly
  * the ones the test seeded or published.
  */
 describe('POST /events checks (e2e)', () => {
@@ -196,59 +196,14 @@ describe('POST /events checks (e2e)', () => {
     expect(
       await prisma.moderationCase.count({ where: { eventId: row.id } }),
     ).toBe(0);
-    return row;
-  }
-
-  async function expectPendingReview(
-    response: request.Response,
-    author: E2eUser,
-    reason: string,
-  ) {
-    expect(response.status).toBe(201);
-    expect(response.body).toMatchObject({
-      outcome: 'PENDING_REVIEW',
-      reason,
-      event: { authorId: author.id, status: 'PENDING_REVIEW' },
-    });
-    const row = await prisma.event.findUniqueOrThrow({
-      where: { id: response.body.event.id as string },
-    });
-    expect(row).toMatchObject({
-      authorId: author.id,
-      status: 'PENDING_REVIEW',
-      reviewReason: reason,
-    });
-
-    const cases = await prisma.moderationCase.findMany({
-      where: { eventId: row.id },
-    });
-    expect(cases).toEqual([
-      expect.objectContaining({
-        kind: 'PRIOR_REVIEW',
-        status: 'OPEN',
-        targetType: 'EVENT',
-        eventId: row.id,
-        materialId: null,
-        courseReviewId: null,
-        examExperienceId: null,
-        targetAuthorId: author.id,
+    expect(
+      await prisma.moderationEvent.count({ where: { eventId: row.id } }),
+    ).toBe(0);
+    expect(
+      await prisma.pointTransaction.count({
+        where: { referenceId: row.id, reason: 'EVENT_PUBLISHED', amount: 5 },
       }),
-    ]);
-    const history = await prisma.moderationEvent.findMany({
-      where: { eventId: row.id },
-    });
-    expect(history).toEqual([
-      expect.objectContaining({
-        action: 'PRIOR_REVIEW_OPENED',
-        targetType: 'EVENT',
-        eventId: row.id,
-        caseId: cases[0].id,
-        actorId: null,
-        targetUserId: author.id,
-        reason,
-        metadata: { label: row.title },
-      }),
-    ]);
+    ).toBe(1);
     return row;
   }
 
@@ -630,33 +585,25 @@ describe('POST /events checks (e2e)', () => {
     });
   });
 
-  describe('Revisión previa for eventos', () => {
+  describe('Immediate publication for eventos', () => {
     describe('shared conditions', () => {
-      it('holds the evento of an account younger than 7 days', async () => {
+      it('publishes the evento of an account younger than 7 days', async () => {
         const author = await createUser(prisma, 'USER', {
           createdAt: daysAgo(2),
         });
 
-        await expectPendingReview(
-          await post(author, validEvent()),
-          author,
-          'NEW_ACCOUNT',
-        );
+        await expectPublished(await post(author, validEvent()), author);
       });
 
-      it('holds the evento of an account that has not verified its email', async () => {
+      it('publishes the evento of an account that has not verified its email', async () => {
         const author = await createUser(prisma, 'USER', {
           emailVerified: false,
         });
 
-        await expectPendingReview(
-          await post(author, validEvent()),
-          author,
-          'UNVERIFIED_EMAIL',
-        );
+        await expectPublished(await post(author, validEvent()), author);
       });
 
-      it('holds the evento of an account with a reseña retirada 10 days ago', async () => {
+      it('publishes the evento of an account with a reseña retirada 10 days ago', async () => {
         const author = await createUser(prisma);
         const subject = await createSubject(prisma);
         await prisma.courseReview.create({
@@ -669,27 +616,19 @@ describe('POST /events checks (e2e)', () => {
           },
         });
 
-        await expectPendingReview(
-          await post(author, validEvent()),
-          author,
-          'RECENT_REMOVAL',
-        );
+        await expectPublished(await post(author, validEvent()), author);
       });
 
       it.each([
         ['still listed', null],
         ['deleted afterwards', hoursAgo(1)],
       ])(
-        'holds the evento of an account with an evento retirado 10 days ago, %s',
+        'publishes the evento of an account with an evento retirado 10 days ago, %s',
         async (_case, deletedAt) => {
           const author = await createUser(prisma);
           await seedRetiredEvent(author, daysAgo(10), { deletedAt });
 
-          await expectPendingReview(
-            await post(author, validEvent()),
-            author,
-            'RECENT_REMOVAL',
-          );
+          await expectPublished(await post(author, validEvent()), author);
         },
       );
 
@@ -718,18 +657,14 @@ describe('POST /events checks (e2e)', () => {
     });
 
     describe('eventos retirados', () => {
-      it('holds the evento of an account with 2 eventos retirados', async () => {
+      it('publishes the evento of an account with 2 eventos retirados', async () => {
         const author = await createUser(prisma);
         await seedRetiredEvent(author, daysAgo(120));
         await seedRetiredEvent(author, daysAgo(100), {
           deletedAt: daysAgo(99),
         });
 
-        await expectPendingReview(
-          await post(author, validEvent()),
-          author,
-          'REPEATED_EVENT_REMOVALS',
-        );
+        await expectPublished(await post(author, validEvent()), author);
       });
 
       it('publishes for an account with a single evento retirado long ago', async () => {
@@ -741,23 +676,22 @@ describe('POST /events checks (e2e)', () => {
     });
 
     describe('shortened links', () => {
-      it('holds an evento whose registration link is https://bit.ly/abc', async () => {
+      it('publishes an evento whose registration link is https://bit.ly/abc', async () => {
         const author = await createUser(prisma);
 
-        await expectPendingReview(
+        await expectPublished(
           await post(
             author,
             validEvent({ registrationUrl: 'https://bit.ly/abc' }),
           ),
           author,
-          'URL_SHORTENER',
         );
       });
 
-      it('holds an evento whose online link goes through a shortener subdomain', async () => {
+      it('publishes an evento whose online link goes through a shortener subdomain', async () => {
         const author = await createUser(prisma);
 
-        await expectPendingReview(
+        await expectPublished(
           await post(
             author,
             validEvent({
@@ -766,7 +700,6 @@ describe('POST /events checks (e2e)', () => {
             }),
           ),
           author,
-          'URL_SHORTENER',
         );
       });
 
@@ -787,41 +720,38 @@ describe('POST /events checks (e2e)', () => {
     describe('when several reasons apply', () => {
       const shortened = { registrationUrl: 'https://cutt.ly/taller' };
 
-      it('names the shared reason first', async () => {
+      it('publishes for a new account with multiple removals and a shortened link', async () => {
         const author = await createUser(prisma, 'USER', {
           createdAt: daysAgo(1),
         });
         await seedRetiredEvent(author, daysAgo(120));
         await seedRetiredEvent(author, daysAgo(100));
 
-        await expectPendingReview(
+        await expectPublished(
           await post(author, validEvent(shortened)),
           author,
-          'NEW_ACCOUNT',
         );
       });
 
-      it('names a recent retiro before the eventos retirados', async () => {
+      it('publishes with recent and older removals and a shortened link', async () => {
         const author = await createUser(prisma);
         await seedRetiredEvent(author, daysAgo(120));
         await seedRetiredEvent(author, daysAgo(10));
 
-        await expectPendingReview(
+        await expectPublished(
           await post(author, validEvent(shortened)),
           author,
-          'RECENT_REMOVAL',
         );
       });
 
-      it('names the eventos retirados before the shortened link', async () => {
+      it('publishes with older removals and a shortened link', async () => {
         const author = await createUser(prisma);
         await seedRetiredEvent(author, daysAgo(120));
         await seedRetiredEvent(author, daysAgo(100));
 
-        await expectPendingReview(
+        await expectPublished(
           await post(author, validEvent(shortened)),
           author,
-          'REPEATED_EVENT_REMOVALS',
         );
       });
     });
