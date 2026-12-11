@@ -241,6 +241,27 @@ describe('MaterialSearchPage', () => {
     );
   });
 
+  it('keeps the applied professor and input focus while replacing the search text', async () => {
+    const professor = { id: '20000000-0000-4000-8000-000000000101', name: 'Zoe Navarro' };
+    navigation.searchParams = new URLSearchParams(`q=grafos&professorId=${professor.id}`);
+    vi.mocked(api.get).mockImplementation(async (path) => ({
+      data: path === `/professors/${professor.id}` ? professor : [],
+    }));
+    vi.mocked(getGroupedSuggestions).mockResolvedValue(suggestions());
+    vi.mocked(getMaterialDiscovery).mockResolvedValue(materialPage([material()]));
+
+    render(<MaterialSearchPage />);
+    const input = await screen.findByDisplayValue(professor.name);
+    input.focus();
+    fireEvent.change(input, { target: { value: '' } });
+    expect(navigation.push).not.toHaveBeenCalled();
+    fireEvent.change(input, { target: { value: 'Otro' } });
+    expect(input).toHaveFocus();
+    expect(input).toHaveValue('Otro');
+    fireEvent.click(screen.getByRole('button', { name: 'Borrar selección de profesor/a' }));
+    expect(navigation.push).toHaveBeenLastCalledWith('/buscar?q=grafos');
+  });
+
   it('switches result groups without dropping filters or refetching resources', async () => {
     navigation.searchParams = new URLSearchParams('q=algebra&resourceType=PARCIAL&sort=RECENT');
     vi.mocked(getGroupedSuggestions).mockResolvedValue(

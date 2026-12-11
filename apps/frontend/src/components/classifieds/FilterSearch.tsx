@@ -1,5 +1,7 @@
+import { X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTagSuggestions } from '@/components/tags/PublicationTags';
+import { cn } from '@/components/ui/shadcn/utils';
 import { tagSearchKey } from '@/lib/publication-tags';
 
 const normalize = (value: string) =>
@@ -77,63 +79,77 @@ export function FilterSearch({
       }}
     >
       {name ? <input type="hidden" name={name} value={value} /> : null}
-      <input
-        aria-activedescendant={expanded && matches[active] ? `${list}-${active}` : undefined}
-        aria-autocomplete="list"
-        aria-controls={expanded ? list : undefined}
-        aria-describedby={describedBy}
-        aria-expanded={expanded}
-        aria-label={ariaLabel}
-        autoComplete="off"
-        className={className}
-        id={id}
-        maxLength={maxLength}
-        onChange={(event) => {
-          const value = event.target.value;
-          setDraft(value);
-          if (!value) {
-            setSelected({ id: '', label: '' });
-            if (remote?.value) remote.onSelect(undefined);
-          }
-          remote?.onQuery(value);
-          setActive(-1);
-          setOpen(true);
-        }}
-        onFocus={() => setOpen(true)}
-        onKeyDown={(event) => {
-          if (event.nativeEvent.isComposing) return;
-          if (event.key === 'Escape') {
-            if (remote && open) event.stopPropagation();
-            close();
-          } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-            event.preventDefault();
-            setOpen(true);
-            const step = event.key === 'ArrowDown' ? 1 : -1;
-            setActive((index) => Math.min(Math.max(index + step, 0), matches.length - 1));
-          } else if (event.key === 'Enter') {
-            event.preventDefault();
-            if (!expanded) return;
-            const highlighted = matches[active];
-            if (highlighted) {
-              choose(highlighted);
-              return;
+      <div className="relative">
+        <input
+          aria-activedescendant={expanded && matches[active] ? `${list}-${active}` : undefined}
+          aria-autocomplete="list"
+          aria-controls={expanded ? list : undefined}
+          aria-describedby={describedBy}
+          aria-expanded={expanded}
+          aria-label={ariaLabel}
+          autoComplete="off"
+          className={cn(className, remote?.value && 'pr-9')}
+          id={id}
+          maxLength={maxLength}
+          onChange={(event) => {
+            const value = event.target.value;
+            setDraft(value);
+            if (!value && !remote) {
+              setSelected({ id: '', label: '' });
             }
-            if (draft === undefined || draft === label || !query) return;
-            const exact = candidates.find(({ id, label }) =>
-              tags
-                ? id === query
-                : normalize(id) === query ||
-                  normalize(label) === query ||
-                  normalize(label).split(' · ')[0] === query,
-            );
-            if (exact) choose(exact);
-          }
-        }}
-        placeholder={placeholder}
-        role="combobox"
-        type="search"
-        value={draft ?? label}
-      />
+            remote?.onQuery(value);
+            setActive(-1);
+            setOpen(true);
+          }}
+          onFocus={() => setOpen(true)}
+          onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing) return;
+            if (event.key === 'Escape') {
+              if (remote && open) event.stopPropagation();
+              close();
+            } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+              event.preventDefault();
+              setOpen(true);
+              const step = event.key === 'ArrowDown' ? 1 : -1;
+              setActive((index) => Math.min(Math.max(index + step, 0), matches.length - 1));
+            } else if (event.key === 'Enter') {
+              event.preventDefault();
+              if (!expanded) return;
+              const highlighted = matches[active];
+              if (highlighted) {
+                choose(highlighted);
+                return;
+              }
+              if (draft === undefined || draft === label || !query) return;
+              const exact = candidates.find(({ id, label }) =>
+                tags
+                  ? id === query
+                  : normalize(id) === query ||
+                    normalize(label) === query ||
+                    normalize(label).split(' · ')[0] === query,
+              );
+              if (exact) choose(exact);
+            }
+          }}
+          placeholder={placeholder}
+          role="combobox"
+          type={remote ? 'text' : 'search'}
+          value={draft ?? label}
+        />
+        {remote?.value ? (
+          <button
+            aria-label="Borrar selección de profesor/a"
+            className="absolute inset-y-0 right-0 flex w-9 items-center justify-center rounded-r-lg hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+            onClick={() => {
+              remote.onSelect(undefined);
+              close();
+            }}
+            type="button"
+          >
+            <X aria-hidden="true" className="size-4" />
+          </button>
+        ) : null}
+      </div>
       {expanded ? (
         <ul
           className="absolute inset-x-0 top-full z-40 mt-1.5 rounded-xl border-[1.5px] border-foreground bg-card py-1 shadow-pop"
