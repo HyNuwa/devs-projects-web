@@ -287,26 +287,21 @@ describe('Evento casos in the Casos API (e2e)', () => {
       expect(detail.author).toMatchObject({ hidden: false, id: author.id });
     });
 
-    it('shows the shortened link of a revisión previa caso from POST /events as text', async () => {
+    it('shows the shortened link of an existing revisión previa caso as text', async () => {
       const author = await createUser(prisma);
       const startsAt = inDays(9);
-      const response = await post(author, '/events', {
-        title: `Taller de Git ${randomUUID().slice(0, 8)}`,
-        description: DESCRIPTION,
+      const event = await seedEvent(author, {
         category: 'WORKSHOP',
-        facultyId: faculty.id,
-        audience: 'UNIVERSITY',
-        modality: 'IN_PERSON',
-        place: 'Aula 15',
+        status: 'PENDING_REVIEW',
+        reviewReason: 'URL_SHORTENER',
         registrationUrl: 'https://bit.ly/abc',
-        dates: [{ startsAt: iso(startsAt) }],
-        confirmed: true,
+        dates: { create: [{ startsAt }] },
       });
-      expect(response.status).toBe(201);
-      expect(response.body).toMatchObject({ outcome: 'PENDING_REVIEW' });
-      const caso = await prisma.moderationCase.findFirstOrThrow({
-        where: {
-          eventId: response.body.event.id as string,
+      const caso = await prisma.moderationCase.create({
+        data: {
+          targetType: 'EVENT',
+          targetAuthorId: author.id,
+          eventId: event.id,
           kind: 'PRIOR_REVIEW',
           status: 'OPEN',
         },

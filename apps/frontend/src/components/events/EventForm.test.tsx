@@ -313,13 +313,11 @@ describe('EventForm', () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
   });
 
-  it('says it is published at once unless it needs revisión previa, and links to the normas', () => {
+  it('says a new event is published at once, and links to the normas', () => {
     renderForm();
 
     const publication = screen.getByRole('region', { name: 'Publicación' });
-    expect(
-      within(publication).getByText(/Se publica al instante, salvo que necesite revisión previa\./),
-    ).toBeInTheDocument();
+    expect(within(publication).getByText(/Se publica al instante\./)).toBeInTheDocument();
     expect(within(publication).getByText(/no significa que sea correcto/)).toBeInTheDocument();
     expect(within(publication).getByRole('link', { name: 'normas' })).toHaveAttribute(
       'href',
@@ -329,6 +327,14 @@ describe('EventForm', () => {
       screen.getByText(/DevsProject no toma inscripciones ni cobra entradas\./),
     ).toBeInTheDocument();
     expect(screen.getByText('Informativo: lo controla el organizador.')).toBeInTheDocument();
+  });
+
+  it('does not promise immediate publication when editing', () => {
+    renderForm({ formLabel: 'Editar evento', submitLabel: 'Guardar cambios' });
+
+    const publication = screen.getByRole('region', { name: 'Publicación' });
+    expect(within(publication).queryByText(/Se publica al instante/)).not.toBeInTheDocument();
+    expect(within(publication).getByText(/se puede reportar/)).toBeInTheDocument();
   });
 
   it('hands every field, with the fechas on the Jujuy clock, and the flyers in order', async () => {

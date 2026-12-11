@@ -226,34 +226,21 @@ describe('GET /me/submissions with eventos (e2e)', () => {
     it('«Evento waiting for review»: En revisión previa, with the reason code', async () => {
       const author = await createUser(prisma);
       const startsAt = inDays(6);
-      const response = await api()
-        .post('/api/v1/events')
-        .set('Authorization', bearer(app, author))
-        .send({
-          title: `Taller de Git ${randomUUID().slice(0, 8)}`,
-          description:
-            'Un taller práctico para aprender ramas, merges y pull requests con Git.',
-          category: 'WORKSHOP',
-          facultyId: FI_UNJU_FACULTY_ID,
-          audience: 'UNIVERSITY',
-          modality: 'IN_PERSON',
-          place: 'Aula 15',
-          registrationUrl: 'https://bit.ly/abc',
-          dates: [{ startsAt: iso(startsAt) }],
-          confirmed: true,
-        });
-      expect(response.status).toBe(201);
-      expect(response.body).toMatchObject({
-        outcome: 'PENDING_REVIEW',
-        reason: 'URL_SHORTENER',
+      const event = await seedEvent(author, {
+        status: 'PENDING_REVIEW',
+        reviewReason: 'URL_SHORTENER',
+        dates: [{ startsAt }],
       });
-      const id = response.body.event.id as string;
-      const event = await prisma.event.findUniqueOrThrow({ where: { id } });
-      const priorReview = await prisma.moderationCase.findFirstOrThrow({
-        where: { eventId: id, kind: 'PRIOR_REVIEW' },
+      const priorReview = await prisma.moderationCase.create({
+        data: {
+          targetType: 'EVENT',
+          targetAuthorId: author.id,
+          eventId: event.id,
+          kind: 'PRIOR_REVIEW',
+        },
       });
 
-      expect(await entryOf(author, id)).toEqual(
+      expect(await entryOf(author, event.id)).toEqual(
         eventEntry(event, {
           status: 'PENDING_REVIEW',
           reason: 'URL_SHORTENER',

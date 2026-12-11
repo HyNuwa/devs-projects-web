@@ -4,7 +4,11 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { FI_UNJU_FACULTY_ID } from '../src/modules/institutions/institutions.constants';
-import { jujuyMonth, monthKey } from '../src/modules/events/event-rules';
+import {
+  jujuyMonth,
+  monthKey,
+  normalizeEventTitle,
+} from '../src/modules/events/event-rules';
 import { PointLedger } from '../src/modules/ranking/point-ledger';
 import { rebuildPoints } from '../src/modules/ranking/rebuild-points';
 import type { PrismaService } from '../src/prisma/prisma.service';
@@ -528,15 +532,33 @@ describe('Organizadores (e2e)', () => {
     };
     const events = '/api/v1/events';
     await api('post', events, outsider).send(payload).expect(403);
-    const prior = await api('post', events, member)
-      .send({
-        ...payload,
-        title: 'Taller para revisar',
+    const priorTitle = 'Taller para revisar';
+    const { id: priorId } = await prisma.event.create({
+      data: {
+        authorId: member.id,
+        facultyId: payload.facultyId,
+        title: priorTitle,
+        normalizedTitle: normalizeEventTitle(priorTitle),
+        description: payload.description,
+        category: 'WORKSHOP',
+        audience: 'FACULTY',
+        modality: 'IN_PERSON',
+        place: payload.place,
+        organizationId: id,
+        status: 'PENDING_REVIEW',
+        reviewReason: 'URL_SHORTENER',
         registrationUrl: 'https://bit.ly/taller',
-      })
-      .expect(201);
-    expect(prior.body.outcome).toBe('PENDING_REVIEW');
-    const priorId = prior.body.event.id as string;
+        dates: { create: [{ startsAt }] },
+      },
+    });
+    const review = await prisma.moderationCase.create({
+      data: {
+        targetType: 'EVENT',
+        targetAuthorId: member.id,
+        eventId: priorId,
+        kind: 'PRIOR_REVIEW',
+      },
+    });
     expect(
       (await api('get', `${events}/${priorId}`, member).expect(200)).body,
     ).toMatchObject({
@@ -619,9 +641,6 @@ describe('Organizadores (e2e)', () => {
       (await api('get', `${events}?followed=true`, outsider).expect(200)).body
         .items,
     ).toEqual([]);
-    const review = await prisma.moderationCase.findFirstOrThrow({
-      where: { eventId: priorId, status: 'OPEN' },
-    });
     await api(
       'post',
       `/api/v1/moderation/cases/${review.id}/decision`,

@@ -214,9 +214,8 @@ export default function NormasPage() {
               se hacen en el link de quien organiza.
             </p>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Se publica al instante, salvo que necesite revisión previa: por ejemplo, si quien lo
-              publica tiene 2 o más eventos retirados o si usa un link acortado (como bit.ly o
-              tinyurl.com). Podés publicar hasta 5 eventos cada 24 horas; las ediciones no cuentan.
+              Se publica al instante. Podés publicar hasta 5 eventos cada 24 horas; las ediciones no
+              cuentan.
             </p>
           </Section>
 

@@ -90,15 +90,65 @@ function spiedImages(tx: unknown) {
 
 function service(prisma: ReturnType<typeof fakePrisma>) {
   const images = spiedImages(prisma);
-  const policy = { priorReviewFor: vi.fn(async () => null) };
+  const policy = {
+    priorReviewFor: vi.fn<PublicationPolicy['priorReviewFor']>(
+      async () => null,
+    ),
+    openPriorReview: vi.fn(),
+  };
+  const points = { published: vi.fn(), withdrawn: vi.fn() };
   const events = new EventsService(
     prisma as unknown as PrismaService,
     images as unknown as EventImageService,
     policy as unknown as PublicationPolicy,
-    { published: vi.fn(), withdrawn: vi.fn() } as unknown as ContributionPoints,
+    points as unknown as ContributionPoints,
   );
-  return { events, images };
+  return { events, images, policy, points };
 }
+
+describe('EventsService publishes new events immediately', () => {
+  it.each([
+    ['new account', 'NEW_ACCOUNT', 0, undefined],
+    ['unverified email', 'UNVERIFIED_EMAIL', 0, undefined],
+    ['recent removal', 'RECENT_REMOVAL', 0, undefined],
+    ['repeated event removals', null, 2, undefined],
+    ['shortened link', null, 0, 'https://bit.ly/taller'],
+  ] as const)(
+    'publishes despite %s',
+    async (_case, reason, removals, registrationUrl) => {
+      const prisma = fakePrisma();
+      const { events, policy, points } = service(prisma);
+      policy.priorReviewFor.mockResolvedValue(reason);
+      prisma.event.count.mockResolvedValue(removals);
+      const created = { title: dto.title, status: 'PUBLISHED' };
+      prisma.event.create.mockResolvedValue(created);
+
+      await expect(
+        events.create('author', { ...dto, registrationUrl }, [], NOW),
+      ).resolves.toEqual({
+        event: created,
+        outcome: 'PUBLISHED',
+        reason: null,
+      });
+      expect(prisma.event.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            status: 'PUBLISHED',
+            reviewReason: null,
+          }),
+        }),
+      );
+      expect(policy.priorReviewFor).not.toHaveBeenCalled();
+      expect(policy.openPriorReview).not.toHaveBeenCalled();
+      expect(points.published).toHaveBeenCalledExactlyOnceWith(prisma, {
+        type: 'EVENT',
+        id: expect.any(String),
+        authorId: 'author',
+        isAnonymous: false,
+      });
+    },
+  );
+});
 
 async function refusal(promise: Promise<unknown>) {
   const error = await promise.then(

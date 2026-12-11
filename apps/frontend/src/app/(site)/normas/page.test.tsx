@@ -57,9 +57,8 @@ describe('/normas', () => {
     expect(section).toHaveTextContent(/publicidad de un negocio/i);
     expect(section).toHaveTextContent(/no toma inscripciones ni cobra/);
     expect(section).toHaveTextContent(/link de quien organiza/);
-    expect(section).toHaveTextContent(/Se publica al instante/);
-    expect(section).toHaveTextContent(/2 o más eventos retirados/);
-    expect(section).toHaveTextContent(/link acortado/);
+    expect(section).toHaveTextContent(/Se publica al instante\./);
+    expect(section).not.toHaveTextContent(/revisión previa/);
     expect(section).toHaveTextContent(/mismo título y la misma primera fecha/);
     expect(section).toHaveTextContent(/5 eventos cada 24 horas/);
   });

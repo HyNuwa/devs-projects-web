@@ -183,12 +183,6 @@ export class EventsService {
     const id = randomUUID();
     const images = await this.images.prepare(id, files);
 
-    const reason = await this.priorReviewFor(
-      authorId,
-      [dto.onlineUrl, dto.registrationUrl, ...tags.map(({ label }) => label)],
-      now,
-    );
-
     // Every check runs after validation and before any flyer is written, under
     // the author's lock: parallel requests cannot pass the limit or the
     // duplicate check together. A refusal discards the prepared flyers.
@@ -210,8 +204,8 @@ export class EventsService {
           authorId,
           ...fields,
           organizationId: dto.organizationId,
-          status: reason ? 'PENDING_REVIEW' : 'PUBLISHED',
-          reviewReason: reason,
+          status: 'PUBLISHED',
+          reviewReason: null,
           tags: { create: tags },
           dates: { create: dateRows(dto.dates) },
           images: {
@@ -220,28 +214,16 @@ export class EventsService {
         },
         select: eventSelect,
       });
-      if (reason) {
-        await this.publicationPolicy.openPriorReview(
-          tx,
-          { type: 'EVENT', id },
-          authorId,
-          reason,
-          created.title,
-        );
-      } else {
-        await this.points.published(tx, {
-          type: 'EVENT',
-          id,
-          authorId,
-          isAnonymous: false,
-        });
-      }
+      await this.points.published(tx, {
+        type: 'EVENT',
+        id,
+        authorId,
+        isAnonymous: false,
+      });
       return created;
     });
 
-    return reason
-      ? { event, outcome: 'PENDING_REVIEW' as const, reason }
-      : { event, outcome: 'PUBLISHED' as const, reason: null };
+    return { event, outcome: 'PUBLISHED' as const, reason: null };
   }
 
   /**

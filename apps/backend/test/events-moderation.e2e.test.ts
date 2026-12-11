@@ -133,7 +133,7 @@ describe('Moderation of evento casos (e2e)', () => {
   async function seedEvent(
     author: E2eUser,
     faculty: Faculty,
-    extra: { status?: PublicationStatus } = {},
+    extra: { status?: PublicationStatus; reviewReason?: string } = {},
   ) {
     const title = `Charla de seguridad ${randomUUID().slice(0, 8)}`;
     return prisma.event.create({
@@ -171,29 +171,20 @@ describe('Moderation of evento casos (e2e)', () => {
     return { author, event, caso };
   }
 
-  /** An evento published through the API that waits for revisión previa. */
+  /** An existing evento that still waits for revisión previa. */
   async function heldForReview(faculty: Faculty) {
     const author = await createUser(prisma);
-    const response = await post(author, '/events', {
-      title: `Taller de Git ${randomUUID().slice(0, 8)}`,
-      description: DESCRIPTION,
-      category: 'WORKSHOP',
-      facultyId: faculties[faculty],
-      audience: 'UNIVERSITY',
-      modality: 'IN_PERSON',
-      place: 'Aula 15',
-      registrationUrl: 'https://bit.ly/abc',
-      dates: [{ startsAt: iso(startsAt) }],
-      confirmed: true,
+    const { id: eventId } = await seedEvent(author, faculty, {
+      status: 'PENDING_REVIEW',
+      reviewReason: 'URL_SHORTENER',
     });
-    expect(response.status).toBe(201);
-    expect(response.body).toMatchObject({
-      outcome: 'PENDING_REVIEW',
-      reason: 'URL_SHORTENER',
-    });
-    const eventId = response.body.event.id as string;
-    const caso = await prisma.moderationCase.findFirstOrThrow({
-      where: { eventId, kind: 'PRIOR_REVIEW', status: 'OPEN' },
+    const caso = await prisma.moderationCase.create({
+      data: {
+        targetType: 'EVENT',
+        targetAuthorId: author.id,
+        eventId,
+        kind: 'PRIOR_REVIEW',
+      },
     });
     return { author, eventId, caso };
   }
@@ -560,7 +551,7 @@ describe('Moderation of evento casos (e2e)', () => {
       });
     });
 
-    it('approve: the revisión previa caso opened on publish publishes the evento', async () => {
+    it('approve: an existing revisión previa caso publishes the evento', async () => {
       const { author, eventId, caso } = await heldForReview('FI');
       expect(await queueIds(modFI)).toContain(caso.id);
       expect(await queueIds(modFCE)).not.toContain(caso.id);

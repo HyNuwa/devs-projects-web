@@ -897,8 +897,8 @@ export function EventForm({
 
           <FormSection number={7} title="Publicación">
             <p className="rounded-xl border-[1.5px] border-primary bg-secondary px-4 py-3 font-sans text-sm font-semibold leading-relaxed text-secondary-foreground">
-              Se publica al instante, salvo que necesite revisión previa. Que esté publicado no
-              significa que sea correcto: si no cumple las{' '}
+              {formLabel === 'Crear evento' && 'Se publica al instante. '}
+              Que esté publicado no significa que sea correcto: si no cumple las{' '}
               <Link className="text-link underline underline-offset-4" href="/normas">
                 normas
               </Link>
