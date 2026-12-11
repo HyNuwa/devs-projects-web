@@ -7,7 +7,6 @@ import {
 
 import { Prisma } from '../../generated/prisma';
 import { PrismaService } from '../../prisma/prisma.service';
-import { UNJU_UNIVERSITY_ID } from '../institutions/institutions.constants';
 import type {
   EventFiltersQueryDto,
   ListEventsQueryDto,
@@ -334,11 +333,11 @@ export class EventListingService {
 
   /**
    * The facultades of the viewer's carreras, in the order the carreras were
-   * declared; without carreras, the UNJu facultad chosen on the device, if any.
+   * declared; without carreras, the facultad chosen on the device, if any.
    */
   private async viewerFaculties(
     userId: string | undefined,
-    shortName?: string,
+    deviceFacultyId?: string,
   ) {
     if (userId) {
       const plans = await this.prisma.userStudyPlan.findMany({
@@ -353,11 +352,9 @@ export class EventListingService {
       ];
       if (ids.length > 0) return ids;
     }
-    if (shortName === undefined) return [];
+    if (deviceFacultyId === undefined) return [];
     const faculty = await this.prisma.faculty.findUnique({
-      where: {
-        universityId_shortName: { universityId: UNJU_UNIVERSITY_ID, shortName },
-      },
+      where: { id: deviceFacultyId },
       select: { id: true },
     });
     if (!faculty) {

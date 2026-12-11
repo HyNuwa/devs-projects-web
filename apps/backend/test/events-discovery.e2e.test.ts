@@ -452,7 +452,7 @@ describe('Eventos in discovery (e2e)', () => {
       await fx.seedEvent(fiUnju, { dates: [{ startsAt: inDays(0.5) }] });
 
       const { faculty, entries } = await portadaOf({
-        faculty: fiUnju.shortName,
+        faculty: fiUnju.id,
       });
       expect(faculty).toEqual(fiUnju);
       expect(entries.length).toBeGreaterThan(0);
@@ -489,7 +489,7 @@ describe('Eventos in discovery (e2e)', () => {
 
     it('refuses an unknown facultad', async () => {
       const response = await portada({
-        faculty: `ZZ${randomUUID().slice(0, 8)}`,
+        faculty: randomUUID(),
       });
       expect(response.status).toBe(400);
     });
