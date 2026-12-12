@@ -21,7 +21,10 @@ import { ContributionPoints } from '../ranking/contribution-points';
 import { HelpfulPoints } from '../ranking/helpful-points';
 import { PioneerBonus } from '../ranking/pioneer-bonus';
 import { closeObsolete } from '../corrections/close-obsolete';
-import { normalizeSearchKey } from '../../common/search/search-key';
+import {
+  escapeLikePattern,
+  normalizeSearchKey,
+} from '../../common/search/search-key';
 import {
   buildMaterialRankingQuery,
   RankedMaterialId,
@@ -427,7 +430,9 @@ export class MaterialsService {
       ...publicVisibility(now),
       ...(query.subjectId ? { subjectId: query.subjectId } : {}),
       ...(query.facultyId ? { subject: { facultyId: query.facultyId } } : {}),
-      ...(searchKey ? { searchKey: { contains: searchKey } } : {}),
+      ...(searchKey
+        ? { searchKey: { contains: escapeLikePattern(searchKey) } }
+        : {}),
       ...(query.resourceType ? { resourceType: query.resourceType } : {}),
       ...(query.academicYear ? { academicYear: query.academicYear } : {}),
       ...(query.professorId ? { professorId: query.professorId } : {}),
