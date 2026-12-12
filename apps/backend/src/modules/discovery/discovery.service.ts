@@ -1,6 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma';
-import { normalizeSearchKey } from '../../common/search/search-key';
+import {
+  escapeLikePattern,
+  normalizeSearchKey,
+} from '../../common/search/search-key';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { ViewerFacultyQueryDto } from '../events/dto/list-events-query.dto';
 import { EventListingService } from '../events/event-listing.service';
@@ -164,11 +167,12 @@ export class DiscoveryService {
     query: DiscoverySuggestionsQueryDto,
   ): Promise<DiscoverySuggestionsResponseDto> {
     const normalizedQuery = normalizeSearchKey(query.q);
+    const searchPattern = escapeLikePattern(normalizedQuery);
     const limit = query.limit ?? DEFAULT_DISCOVERY_SUGGESTION_LIMIT;
 
     const subjectResults = this.prisma.subject.findMany({
       where: {
-        searchKey: { contains: normalizedQuery },
+        searchKey: { contains: searchPattern },
         ...(query.facultyId ? { facultyId: query.facultyId } : {}),
       },
       orderBy: [{ searchKey: 'asc' }, { id: 'asc' }],
@@ -196,7 +200,7 @@ export class DiscoveryService {
       subjectResults,
       this.prisma.material.findMany({
         where: {
-          searchKey: { contains: normalizedQuery },
+          searchKey: { contains: searchPattern },
           ...publicMaterialWhere(),
           ...(query.facultyId
             ? { subject: { facultyId: query.facultyId } }
