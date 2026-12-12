@@ -218,3 +218,13 @@ Material preview subtitles SHALL join present subject, file format, cycle and pr
 #### Scenario: Complete preview context
 - **WHEN** subject, format, cycle and professor are available
 - **THEN** the subtitle retains those values in the same order with exactly one separator between each
+
+### Requirement: Literal material search totals
+
+The public materials search SHALL treat `%` and `_` in the search term as literal characters and compute the total matches and page count using the same matching criteria as the ranked results.
+
+#### Scenario: Materials contain literal LIKE wildcards
+
+- **WHEN** a visitor searches for a term containing `%` or `_`
+- **THEN** only materials matching the literal term are returned
+- **AND** the total and number of pages reflect those matches under the active filters
