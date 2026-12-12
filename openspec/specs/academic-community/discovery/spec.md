@@ -184,6 +184,14 @@ The `/finales` entrance SHALL order by exact exam date descending when known and
 - **WHEN** some matching experiences include an exact exam date and others do not
 - **THEN** the system applies the documented date fallback deterministically and preserves stable pagination
 
+### Requirement: Community discovery offers professor name suggestions
+Reseñas and Finales SHALL let users search the professor catalog by name rather than restrict selection to the first page. Only an applied professor ID SHALL filter the listing.
+
+#### Scenario: The professor is beyond the first page
+- **WHEN** the user types a name matching a professor beyond the first catalog page
+- **THEN** the listing offers the matching professor without changing the URL until the selected filter is applied
+- **AND** the applied professor can be restored by ID from a shared URL
+
 ### Requirement: Community summaries lead to shareable details
 Aggregate lists, the Experiencias landing and the materia page SHALL present every entry with the experiencia card of academic-community/experiences: a bounded narrative excerpt, compact academic facts, and one explicit `Leer completa` action. Full entries SHALL be available at `/resenas/:id` and `/finales/:id`, with a visible link back to their materia context. A final's detail SHALL present every declared fact, including the mesa, tiempo, preparación and temas que tomaron; the card SHALL NOT list the temas.
 
