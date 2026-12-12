@@ -442,7 +442,7 @@ describe('GET /events (e2e)', () => {
     it('takes the facultad from the device parameter when signed out', async () => {
       await seedEvent(fiUnju, { dates: [{ startsAt: inDays(1) }] });
 
-      const { items } = await list({ faculty: fiUnju.shortName });
+      const { items } = await list({ faculty: fiUnju.id });
 
       expect(items.length).toBeGreaterThan(0);
       expect(items[0].faculty.id).toBe(fiUnju.id);
@@ -450,6 +450,17 @@ describe('GET /events (e2e)', () => {
       for (const entry of items) {
         expect(entry.nearby).toBe(entry.faculty.id !== fiUnju.id);
       }
+    });
+
+    it('takes a facultad of any universidad from the device parameter', async () => {
+      const fiuba = await newFaculty('FIUBA');
+      const event = await seedEvent(fiuba, {
+        dates: [{ startsAt: inDays(5) }],
+      });
+
+      const own = ownSection((await list({ faculty: fiuba.id })).items);
+
+      expect(entryIds(own)).toEqual(dateIds(event));
     });
 
     it('takes the device parameter for a signed-in viewer without carreras', async () => {
@@ -464,7 +475,7 @@ describe('GET /events (e2e)', () => {
       await saveAll(viewer, [otherEvent, fiEvent]);
 
       const { items } = await list(
-        { saved: 'true', faculty: fiUnju.shortName },
+        { saved: 'true', faculty: fiUnju.id },
         viewer,
       );
 
@@ -486,7 +497,7 @@ describe('GET /events (e2e)', () => {
       await saveAll(viewer, [fiEvent, ownEvent]);
 
       const { items } = await list(
-        { saved: 'true', faculty: fiUnju.shortName },
+        { saved: 'true', faculty: fiUnju.id },
         viewer,
       );
 
@@ -497,9 +508,8 @@ describe('GET /events (e2e)', () => {
     });
 
     it('refuses an unknown facultad and unknown parameters', async () => {
-      expect(
-        (await get({ faculty: `ZZ${randomUUID().slice(0, 8)}` })).status,
-      ).toBe(400);
+      expect((await get({ faculty: randomUUID() })).status).toBe(400);
+      expect((await get({ faculty: 'FI' })).status).toBe(400);
       expect((await get({ order: 'title' })).status).toBe(400);
     });
   });
@@ -672,9 +682,9 @@ describe('GET /events (e2e)', () => {
       expect(
         (await get({ mine: 'true' }, await createUser(prisma))).status,
       ).toBe(400);
-      expect(
-        (await get({ mine: 'true', faculty: fiUnju.shortName })).status,
-      ).toBe(200);
+      expect((await get({ mine: 'true', faculty: fiUnju.id })).status).toBe(
+        200,
+      );
     });
 
     it('Guardados: only the eventos the viewer saved that are still public', async () => {
