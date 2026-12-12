@@ -77,14 +77,14 @@ afterEach(() => {
 // facultades of their carreras when signed in, otherwise the device choice.
 describe('useEventViewer', () => {
   describe('a signed-in viewer without carreras', () => {
-    it('uses the UNJu facultad chosen on this device', async () => {
+    it('uses the facultad chosen on this device', async () => {
       useAuthStore.setState({ isLoading: false, user: student });
       rememberDevice('UNJU', 'FI');
       serveCareers([]);
 
       expect(await viewer()).toMatchObject({
         signedIn: true,
-        deviceFaculty: 'FI',
+        deviceFaculty: 'faculty-FI',
         hasFaculty: true,
       });
     });
@@ -100,12 +100,12 @@ describe('useEventViewer', () => {
       });
     });
 
-    it('ignores a device facultad of another universidad', async () => {
+    it('uses a device facultad of any universidad', async () => {
       useAuthStore.setState({ isLoading: false, user: student });
-      rememberDevice('UNSA', 'FCE');
+      rememberDevice('UBA', 'FIUBA');
       serveCareers([]);
 
-      expect(await viewer()).toMatchObject({ deviceFaculty: undefined, hasFaculty: false });
+      expect(await viewer()).toMatchObject({ deviceFaculty: 'faculty-FIUBA', hasFaculty: true });
     });
   });
 
@@ -122,12 +122,12 @@ describe('useEventViewer', () => {
   });
 
   describe('a signed-out visitor', () => {
-    it('uses the UNJu facultad chosen on this device', async () => {
+    it('uses the facultad chosen on this device', async () => {
       rememberDevice('UNJU', 'FI');
 
       expect(await viewer()).toMatchObject({
         signedIn: false,
-        deviceFaculty: 'FI',
+        deviceFaculty: 'faculty-FI',
         hasFaculty: true,
       });
     });

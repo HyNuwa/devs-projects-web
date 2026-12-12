@@ -87,6 +87,27 @@ describe('ProfessorsService', () => {
         }),
       );
     });
+
+    it('filtra por nombre antes de paginar, sin interpretar comodines y sin perder la materia', async () => {
+      prisma.$transaction.mockResolvedValue([[mockProfessor], 1]);
+      const query = {
+        page: 1,
+        limit: 100,
+        subjectId: 'sub-1',
+        search: '  pérez_%  ',
+      };
+      const where = {
+        name: { contains: 'pérez\\_\\%', mode: 'insensitive' },
+        subjects: { some: { subjectId: 'sub-1' } },
+      };
+
+      await service.findAll(query);
+
+      expect(prisma.professor.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where, skip: 0, take: 100 }),
+      );
+      expect(prisma.professor.count).toHaveBeenCalledWith({ where });
+    });
   });
 
   describe('findById', () => {
