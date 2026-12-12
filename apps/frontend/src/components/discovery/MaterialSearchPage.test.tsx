@@ -451,6 +451,45 @@ describe('MaterialSearchPage', () => {
     expect(await screen.findByRole('heading', { name: 'Apunte de álgebra' })).toBeInTheDocument();
   });
 
+  it('reloads only the resources when the sort or page changes', async () => {
+    navigation.searchParams = new URLSearchParams('q=grafos&resourceType=FINAL&page=2');
+    vi.mocked(api.get).mockClear();
+    vi.mocked(getGroupedSuggestions).mockResolvedValue(suggestions());
+    vi.mocked(getMaterialDiscovery).mockResolvedValueOnce(
+      materialPage([material({ title: 'Guía de grafos' })], 2),
+    );
+
+    const view = render(<MaterialSearchPage />);
+    await screen.findByRole('heading', { name: 'Guía de grafos' });
+
+    let resolveSorted: (page: Paginated<Material>) => void = () => undefined;
+    vi.mocked(getMaterialDiscovery).mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveSorted = resolve;
+      }),
+    );
+    navigation.searchParams = new URLSearchParams('q=grafos&resourceType=FINAL&sort=RECENT');
+    view.rerender(<MaterialSearchPage />);
+
+    expect(await screen.findByText('Buscando recursos…')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Guía de grafos' })).not.toBeInTheDocument();
+    resolveSorted(materialPage([material({ title: 'Final reciente de grafos' })]));
+    expect(
+      await screen.findByRole('heading', { name: 'Final reciente de grafos' }),
+    ).toBeInTheDocument();
+
+    expect(getMaterialDiscovery).toHaveBeenLastCalledWith({
+      search: 'grafos',
+      resourceType: 'FINAL',
+      sort: 'RECENT',
+      page: 1,
+      limit: 10,
+    });
+    expect(getMaterialDiscovery).toHaveBeenCalledTimes(2);
+    expect(getGroupedSuggestions).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(api.get).mock.calls.map(([path]) => path)).toEqual(['/subjects']);
+  });
+
   it('keeps resource results available when the optional subject suggestions fail', async () => {
     navigation.searchParams = new URLSearchParams('q=grafos&resourceType=FINAL');
     vi.mocked(getGroupedSuggestions).mockRejectedValueOnce(new Error('suggestions unavailable'));

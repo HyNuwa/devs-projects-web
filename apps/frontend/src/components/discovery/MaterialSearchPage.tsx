@@ -66,12 +66,15 @@ type SearchRequestState =
   | { status: 'loading' }
   | {
       status: 'ready';
+      state: MaterialSearchState;
       suggestions: GroupedDiscoverySuggestions;
       suggestionsStatus: 'ready' | 'error';
       strongSubject: DiscoverySubjectSuggestion | null;
       results: Paginated<Material>;
     }
-  | { status: 'error' };
+  | { status: 'error'; state: MaterialSearchState };
+
+type SuggestionsCache = { key: string; suggestions: GroupedDiscoverySuggestions };
 
 type FilterOptionsState =
   { status: 'loading' } | { status: 'ready'; subjects: Subject[] } | { status: 'error' };
@@ -289,11 +292,17 @@ function SearchContent({
   const router = useRouter();
   const [group, setGroup] = useState('all');
   const [queryInput, setQueryInput] = useState(state.q);
-  const [requestState, setRequestState] = useState<SearchRequestState>({ status: 'loading' });
+  const [loadedSearch, setLoadedSearch] = useState<SearchRequestState>({ status: 'loading' });
+  const suggestionsCache = useRef<SuggestionsCache | null>(null);
   const [draftFilters, setDraftFilters] = useState<FilterDraft>(() => filterDraftFrom(state));
   const [filterOptions, setFilterOptions] = useState<FilterOptionsState>({ status: 'loading' });
   const [searchRetryKey, setSearchRetryKey] = useState(0);
   const [filterOptionsRetryKey, setFilterOptionsRetryKey] = useState(0);
+  // A new sort or page keeps this mounted; results loaded for the previous one are stale.
+  const requestState: SearchRequestState =
+    loadedSearch.status !== 'loading' && loadedSearch.state !== state
+      ? { status: 'loading' }
+      : loadedSearch;
   const selectedMaterial =
     requestState.status === 'ready'
       ? requestState.results.data.find((material) => material.id === selectedFileId)
@@ -333,14 +342,18 @@ function SearchContent({
       let suggestions: GroupedDiscoverySuggestions = { subjects: [], materials: [] };
       let suggestionsStatus: 'ready' | 'error' = 'ready';
 
-      if (state.q) {
+      const facultyId = facultyOf(state);
+      const suggestionsKey = JSON.stringify([state.q, facultyId]);
+      if (suggestionsCache.current?.key === suggestionsKey) {
+        suggestions = suggestionsCache.current.suggestions;
+      } else if (state.q) {
         try {
-          const facultyId = facultyOf(state);
           suggestions = await getGroupedSuggestions({
             q: state.q,
             limit: 10,
             ...(facultyId ? { facultyId } : {}),
           });
+          suggestionsCache.current = { key: suggestionsKey, suggestions };
         } catch {
           suggestionsStatus = 'error';
         }
@@ -361,8 +374,9 @@ function SearchContent({
             return;
           }
 
-          setRequestState({
+          setLoadedSearch({
             status: 'ready',
+            state,
             suggestions,
             suggestionsStatus,
             strongSubject,
@@ -371,7 +385,7 @@ function SearchContent({
         }
       } catch {
         if (isCurrentRequest) {
-          setRequestState({ status: 'error' });
+          setLoadedSearch({ status: 'error', state });
         }
       }
     }
@@ -391,7 +405,7 @@ function SearchContent({
   const clearFilter = (key: keyof FilterDraft) =>
     updateSearch({ ...state, [key]: undefined, page: 1 });
   const retrySearch = () => {
-    setRequestState({ status: 'loading' });
+    setLoadedSearch({ status: 'loading' });
     setSearchRetryKey((value) => value + 1);
   };
   const retryFilterOptions = () => {
@@ -1063,6 +1077,10 @@ export function MaterialSearchPage() {
   const resultParams = new URLSearchParams(rawQuery);
   resultParams.delete('archivo');
   const rawSearch = resultParams.toString();
+  // Sort and page only reorder the resources, so they reload results without a remount.
+  resultParams.delete('sort');
+  resultParams.delete('page');
+  const searchContextKey = resultParams.toString();
   const state = useMemo(
     () => parseMaterialSearchState(new URLSearchParams(rawSearch)),
     [rawSearch],
@@ -1088,7 +1106,7 @@ export function MaterialSearchPage() {
   if (needsFaculty) return null;
   return (
     <SearchContent
-      key={rawSearch}
+      key={searchContextKey}
       onCompactProfessorClear={(href) => {
         professorClearHref.current = href;
       }}
