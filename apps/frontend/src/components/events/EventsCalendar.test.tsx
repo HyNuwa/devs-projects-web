@@ -372,9 +372,9 @@ describe('EventsCalendar (/eventos/calendario)', () => {
       rememberDeviceFaculty();
       openAt('?month=2026-11&category=TALK&category=WORKSHOP&time=night&free=true');
       serve({
-        '/events/month?month=2026-11&category=TALK&category=WORKSHOP&time=night&free=true&faculty=FI':
+        '/events/month?month=2026-11&category=TALK&category=WORKSHOP&time=night&free=true&faculty=faculty-fi':
           monthOf('2026-11'),
-        '/events/month?month=2026-11&category=TALK&category=WORKSHOP&time=night&free=true&mine=true&faculty=FI':
+        '/events/month?month=2026-11&category=TALK&category=WORKSHOP&time=night&free=true&mine=true&faculty=faculty-fi':
           monthOf('2026-11'),
       });
       const user = userEvent.setup();
@@ -393,8 +393,8 @@ describe('EventsCalendar (/eventos/calendario)', () => {
         ],
       ]);
       expect(monthRequests()).toEqual([
-        '/events/month?month=2026-11&category=TALK&category=WORKSHOP&time=night&free=true&faculty=FI',
-        '/events/month?month=2026-11&category=TALK&category=WORKSHOP&time=night&free=true&mine=true&faculty=FI',
+        '/events/month?month=2026-11&category=TALK&category=WORKSHOP&time=night&free=true&faculty=faculty-fi',
+        '/events/month?month=2026-11&category=TALK&category=WORKSHOP&time=night&free=true&mine=true&faculty=faculty-fi',
       ]);
     });
 

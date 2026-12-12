@@ -1,6 +1,14 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsOptional, IsInt, Min, Max, IsUUID } from 'class-validator';
+import {
+  IsOptional,
+  IsInt,
+  Min,
+  Max,
+  IsUUID,
+  IsString,
+  MaxLength,
+} from 'class-validator';
 
 export class ProfessorsQueryDto {
   @ApiPropertyOptional({ example: 1, minimum: 1 })
@@ -25,4 +33,14 @@ export class ProfessorsQueryDto {
   @IsOptional()
   @IsUUID()
   subjectId?: string;
+
+  @ApiPropertyOptional({
+    example: 'Navarro',
+    description: 'Buscar profesores por nombre',
+    maxLength: 150,
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(150)
+  search?: string;
 }

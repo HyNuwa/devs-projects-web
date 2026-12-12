@@ -7,6 +7,7 @@ import {
   IsIn,
   IsOptional,
   IsString,
+  IsUUID,
   Matches,
   MaxLength,
 } from 'class-validator';
@@ -45,13 +46,12 @@ const queryList = ({
 /** The viewer's facultad when the device knows it; `GET /events/featured` takes only this. */
 export class ViewerFacultyQueryDto {
   @ApiPropertyOptional({
-    example: 'FI',
+    format: 'uuid',
     description:
-      'Nombre corto de la facultad elegida en «¿Qué estudiás?» en este dispositivo. Se ignora si la cuenta tiene carreras.',
+      'Id de la facultad elegida en «¿Qué estudiás?» en este dispositivo, de cualquier universidad. Se ignora si la cuenta tiene carreras.',
   })
   @IsOptional()
-  @IsString()
-  @MaxLength(20)
+  @IsUUID()
   faculty?: string;
 }
 

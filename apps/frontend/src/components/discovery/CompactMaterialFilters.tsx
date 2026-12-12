@@ -3,7 +3,10 @@ import { focusRing } from '@/components/home/home-ui';
 import { resourceTypeOptions } from '@/lib/presentation-labels';
 import type { MaterialSearchState } from '@/lib/material-search-state';
 import type { Subject } from '@/types/subject';
-import type { Professor } from '@/types/professor';
+
+import { ProfessorFilter } from './ProfessorFilter';
+
+export const compactProfessorFilterId = 'compact-filter-professor';
 
 type Patch = Partial<
   Pick<MaterialSearchState, 'subjectId' | 'resourceType' | 'professorId' | 'academicYear' | 'sort'>
@@ -17,20 +20,18 @@ const pill = cn(
 export function CompactMaterialFilters({
   state,
   subjects,
-  professors,
   onChange,
 }: {
   state: MaterialSearchState;
   subjects: Subject[];
-  professors: Professor[];
   onChange: (patch: Patch) => void;
 }) {
   const newestYear = new Date().getUTCFullYear() + 1;
   // These are supported calendar filter values, not claims that records exist in each year.
   const years = Array.from({ length: newestYear - 1900 + 1 }, (_, index) => newestYear - index);
   return (
-    <div className="min-w-0 flex-1 overflow-x-auto py-1">
-      <div className="flex w-max min-w-full items-center gap-2">
+    <div className="min-w-0 flex-1 overflow-x-auto py-1 lg:overflow-visible">
+      <div className="flex w-max min-w-full items-center gap-2 lg:w-full lg:flex-wrap">
         <span className="hidden shrink-0 text-sm font-extrabold tracking-[0.12em] text-muted-foreground lg:block">
           FILTRAR
         </span>
@@ -68,23 +69,14 @@ export function CompactMaterialFilters({
             </option>
           ))}
         </select>
-        <select
-          aria-label="Profesor"
-          className={cn(pill, 'hidden w-[168px] shrink-0 lg:block')}
-          value={state.professorId ?? ''}
-          onChange={(event) => onChange({ professorId: event.target.value || undefined })}
-        >
-          <option value="">Profesor/a: todos</option>
-          {state.professorId &&
-          !professors.some((professor) => professor.id === state.professorId) ? (
-            <option value={state.professorId}>Profesor/a: seleccionado</option>
-          ) : null}
-          {professors.map((professor) => (
-            <option key={professor.id} value={professor.id}>
-              Profesor/a: {professor.name}
-            </option>
-          ))}
-        </select>
+        <div className="hidden w-[168px] shrink-0 lg:block">
+          <ProfessorFilter
+            className={cn(pill, 'h-11 w-full')}
+            id={compactProfessorFilterId}
+            onChange={(professorId) => onChange({ professorId })}
+            value={state.professorId}
+          />
+        </div>
         <select
           aria-label="Ciclo lectivo"
           className={cn(pill, 'w-[128px] shrink-0')}

@@ -96,7 +96,7 @@ const universityFeed: Feed = { faculty: null, entries: [entry(7), entry(8)] };
 /**
  * Answers the Portada request for whoever is signed in when it is made: the FI
  * feed for the student, `signedOutFeed` for a visitor without a device facultad,
- * and the FI feed when a visitor sends `faculty=FI`. The student's carreras are
+ * and the FI feed when a visitor sends `faculty=faculty-fi`. The student's carreras are
  * `careers`, or that request fails.
  */
 function serveByViewer(
@@ -112,7 +112,7 @@ function serveByViewer(
     if (path === '/discovery/upcoming-events') {
       return { data: useAuthStore.getState().user ? fiFeed : await signedOutFeed };
     }
-    if (path === '/discovery/upcoming-events?faculty=FI' && !useAuthStore.getState().user) {
+    if (path === '/discovery/upcoming-events?faculty=faculty-fi' && !useAuthStore.getState().user) {
       return { data: fiFeed };
     }
     throw new Error(`Unexpected request: ${path}`);
@@ -180,7 +180,9 @@ describe('UpcomingEventsBlock (Portada «Próximamente»)', () => {
 
   it('sends the device facultad of a signed-out visitor, as the listing does', async () => {
     rememberDeviceFaculty();
-    serve({ '/discovery/upcoming-events?faculty=FI': { faculty: fi, entries: [entry(1)] } });
+    serve({
+      '/discovery/upcoming-events?faculty=faculty-fi': { faculty: fi, entries: [entry(1)] },
+    });
 
     render(<UpcomingEventsBlock />);
 
@@ -188,13 +190,13 @@ describe('UpcomingEventsBlock (Portada «Próximamente»)', () => {
       await screen.findByRole('heading', { level: 2, name: 'Próximamente en la FI' }),
     ).toBeInTheDocument();
     expect(cardTitles()).toEqual(['Evento 1']);
-    expect(portadaRequests()).toEqual(['/discovery/upcoming-events?faculty=FI']);
+    expect(portadaRequests()).toEqual(['/discovery/upcoming-events?faculty=faculty-fi']);
   });
 
   it('reads again without the device facultad when the API refuses it', async () => {
     rememberDeviceFaculty();
     serve({
-      '/discovery/upcoming-events?faculty=FI': badRequest(),
+      '/discovery/upcoming-events?faculty=faculty-fi': badRequest(),
       '/discovery/upcoming-events': { faculty: null, entries: [entry(1)] },
     });
 
@@ -204,7 +206,7 @@ describe('UpcomingEventsBlock (Portada «Próximamente»)', () => {
       await screen.findByRole('heading', { level: 2, name: 'Próximos eventos' }),
     ).toBeInTheDocument();
     expect(portadaRequests()).toEqual([
-      '/discovery/upcoming-events?faculty=FI',
+      '/discovery/upcoming-events?faculty=faculty-fi',
       '/discovery/upcoming-events',
     ]);
   });
@@ -319,7 +321,9 @@ describe('UpcomingEventsBlock (Portada «Próximamente»)', () => {
       expect(afterSignOut.at(-1)).toBe('/discovery/upcoming-events');
       expect(
         afterSignOut.every((path) =>
-          ['/discovery/upcoming-events', '/discovery/upcoming-events?faculty=FI'].includes(path),
+          ['/discovery/upcoming-events', '/discovery/upcoming-events?faculty=faculty-fi'].includes(
+            path,
+          ),
         ),
       ).toBe(true);
     });

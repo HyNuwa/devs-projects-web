@@ -43,6 +43,14 @@ export function FilterSheet({
         <Dialog.Content
           className="fixed inset-x-0 bottom-0 z-50 grid max-h-[min(85dvh,48rem)] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden rounded-t-2xl border-[1.5px] border-border bg-card text-card-foreground outline-none lg:inset-y-0 lg:left-auto lg:right-0 lg:max-h-none lg:w-full lg:max-w-lg lg:rounded-tr-none lg:rounded-l-2xl"
           data-slot="filter-sheet"
+          onEscapeKeyDown={(event) => {
+            if (
+              event.target instanceof HTMLElement &&
+              event.target.matches('[role="combobox"][aria-expanded="true"]')
+            ) {
+              event.preventDefault();
+            }
+          }}
         >
           <header className="flex items-start justify-between gap-4 border-b border-border px-4 py-4">
             <div className="grid gap-1">
