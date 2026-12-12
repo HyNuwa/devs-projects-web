@@ -89,6 +89,11 @@ The results experience SHALL support filters for facultad, resource type, materi
 - **WHEN** a user filters by FI-UNJU
 - **THEN** only resources of FI-UNJU materias are listed, and the URL keeps the facultad
 
+#### Scenario: Buscar opens past the last page
+- **WHEN** a Buscar URL requests a page beyond the last page and matching materials exist
+- **THEN** Buscar replaces the URL with the last valid page and shows its matching materials instead of an empty state
+- **AND** all other query parameters are preserved
+
 ### Requirement: Deterministic default ordering
 The default resource ordering SHALL evaluate textual relevance first, followed by academic-context completeness, recency, helpfulness, and a stable identifier tie-breaker.
 
