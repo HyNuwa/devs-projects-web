@@ -94,6 +94,14 @@ The results experience SHALL support filters for facultad, resource type, materi
 - **THEN** Buscar replaces the URL with the last valid page and shows its matching materials instead of an empty state
 - **AND** all other query parameters are preserved
 
+### Requirement: Material discovery offers professor name suggestions
+Buscar SHALL let users search the professor catalog by name rather than restrict selection to the first page. Only an applied professor ID SHALL filter materials.
+
+#### Scenario: The professor is beyond the first page
+- **WHEN** the user types a name matching a professor beyond the first catalog page
+- **THEN** Buscar offers the matching professor and applies their ID on selection in the compact row or on applying the sheet
+- **AND** existing query and other filters are preserved while pagination is reset
+
 ### Requirement: Deterministic default ordering
 The default resource ordering SHALL evaluate textual relevance first, followed by academic-context completeness, recency, helpfulness, and a stable identifier tie-breaker.
 
