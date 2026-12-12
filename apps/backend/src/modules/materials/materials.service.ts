@@ -21,7 +21,10 @@ import { ContributionPoints } from '../ranking/contribution-points';
 import { HelpfulPoints } from '../ranking/helpful-points';
 import { PioneerBonus } from '../ranking/pioneer-bonus';
 import { closeObsolete } from '../corrections/close-obsolete';
-import { normalizeSearchKey } from '../../common/search/search-key';
+import {
+  escapeLikePattern,
+  normalizeSearchKey,
+} from '../../common/search/search-key';
 import {
   buildMaterialRankingQuery,
   RankedMaterialId,
@@ -416,7 +419,7 @@ export class MaterialsService {
   async findAll(query: MaterialsQueryDto) {
     const page = query.page ?? 1;
     const limit = query.limit ?? 10;
-    const offset = (page - 1) * limit;
+    const offset = Math.min((page - 1) * limit, Number.MAX_SAFE_INTEGER);
     const searchKey = query.search
       ? normalizeSearchKey(query.search)
       : undefined;
@@ -427,7 +430,9 @@ export class MaterialsService {
       ...publicVisibility(now),
       ...(query.subjectId ? { subjectId: query.subjectId } : {}),
       ...(query.facultyId ? { subject: { facultyId: query.facultyId } } : {}),
-      ...(searchKey ? { searchKey: { contains: searchKey } } : {}),
+      ...(searchKey
+        ? { searchKey: { contains: escapeLikePattern(searchKey) } }
+        : {}),
       ...(query.resourceType ? { resourceType: query.resourceType } : {}),
       ...(query.academicYear ? { academicYear: query.academicYear } : {}),
       ...(query.professorId ? { professorId: query.professorId } : {}),

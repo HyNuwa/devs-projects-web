@@ -89,6 +89,11 @@ The results experience SHALL support filters for facultad, resource type, materi
 - **WHEN** a user filters by FI-UNJU
 - **THEN** only resources of FI-UNJU materias are listed, and the URL keeps the facultad
 
+#### Scenario: Buscar opens past the last page
+- **WHEN** a Buscar URL requests a page beyond the last page and matching materials exist
+- **THEN** Buscar replaces the URL with the last valid page and shows its matching materials instead of an empty state
+- **AND** all other query parameters are preserved
+
 ### Requirement: Material discovery offers professor name suggestions
 Buscar SHALL let users search the professor catalog by name rather than restrict selection to the first page. Only an applied professor ID SHALL filter materials.
 
@@ -226,3 +231,13 @@ Material preview subtitles SHALL join present subject, file format, cycle and pr
 #### Scenario: Complete preview context
 - **WHEN** subject, format, cycle and professor are available
 - **THEN** the subtitle retains those values in the same order with exactly one separator between each
+
+### Requirement: Literal material search totals
+
+The public materials search SHALL treat `%` and `_` in the search term as literal characters and compute the total matches and page count using the same matching criteria as the ranked results.
+
+#### Scenario: Materials contain literal LIKE wildcards
+
+- **WHEN** a visitor searches for a term containing `%` or `_`
+- **THEN** only materials matching the literal term are returned
+- **AND** the total and number of pages reflect those matches under the active filters

@@ -192,6 +192,23 @@ describe('MaterialsService', () => {
       expect(prisma.material.findFirst).not.toHaveBeenCalled();
     });
 
+    it('mantiene un offset serializable para páginas muy grandes sin perder el total', async () => {
+      prisma.$queryRaw.mockResolvedValue([]);
+      prisma.material.count.mockResolvedValue(12);
+
+      const page = Number.MAX_SAFE_INTEGER;
+      const result = await service.findAll({ page, limit: 10 });
+
+      const rankingQuery = prisma.$queryRaw.mock.calls[0][0] as {
+        values: unknown[];
+      };
+      expect(rankingQuery.values).toContain(Number.MAX_SAFE_INTEGER);
+      expect(result).toEqual({
+        data: [],
+        meta: { page, limit: 10, total: 12, totalPages: 2 },
+      });
+    });
+
     it('aplica cada filtro público y mantiene la materia como alcance obligatorio', async () => {
       prisma.material.findMany.mockResolvedValue([publicMaterialRecord]);
       prisma.material.count.mockResolvedValue(1);
