@@ -131,6 +131,25 @@ describe('DiscoveryService exam-experience discovery', () => {
     expect(prisma.examExperience.findFirst).not.toHaveBeenCalled();
   });
 
+  it('mantiene un offset serializable para páginas muy grandes sin perder el total', async () => {
+    prisma.examExperience.findMany.mockResolvedValue([]);
+    prisma.examExperience.count.mockResolvedValue(12);
+
+    const page = Number.MAX_SAFE_INTEGER;
+    const result = await service.getExamExperiences({ page, limit: 10 });
+
+    expect(prisma.examExperience.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        skip: 2_147_483_647,
+        take: 10,
+      }),
+    );
+    expect(result).toEqual({
+      data: [],
+      meta: { page, limit: 10, total: 12, totalPages: 2 },
+    });
+  });
+
   it('expone el detalle visible sin nota no declarada ni identidad privada', async () => {
     prisma.examExperience.findFirst.mockResolvedValue({
       ...experience,
