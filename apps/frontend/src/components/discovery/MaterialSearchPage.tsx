@@ -14,7 +14,15 @@ import {
   Tag,
   Upload,
 } from 'lucide-react';
-import { type FormEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  type FormEvent,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import { PageTitle } from '@/components/ui/shadcn/page-title';
 import { Illustration, focusRing } from '@/components/home/home-ui';
@@ -271,10 +279,12 @@ function PartialContextNotice({
 }
 
 function SearchContent({
+  rawQuery,
   state,
   selectedFileId,
   onCompactProfessorClear,
 }: {
+  rawQuery: string;
   state: MaterialSearchState;
   selectedFileId?: string;
   onCompactProfessorClear: (href: string) => void;
@@ -302,6 +312,13 @@ function SearchContent({
     params.set('archivo', fileId);
     return `/buscar?${params.toString()}`;
   };
+  const replacePage = useEffectEvent((page: number) => {
+    const params = new URLSearchParams(rawQuery);
+    if (page === 1) params.delete('page');
+    else params.set('page', String(page));
+    const query = params.toString();
+    router.replace(query ? `/buscar?${query}` : '/buscar', { scroll: false });
+  });
 
   useEffect(() => {
     let current = true;
@@ -351,6 +368,12 @@ function SearchContent({
         const results = await getMaterialDiscovery(materialQueryFor(state, strongSubject));
 
         if (isCurrentRequest) {
+          const { total, totalPages } = results.meta;
+          if (total > 0 && state.page > totalPages) {
+            replacePage(totalPages);
+            return;
+          }
+
           setLoadedSearch({
             status: 'ready',
             state,
@@ -1050,7 +1073,8 @@ export function MaterialSearchPage() {
   const ubicacion = useUbicacionStore((store) => store.ubicacion);
   const ubicacionReady = useUbicacionStore((store) => store.ready);
   const selectedFileId = searchParams.get('archivo') || undefined;
-  const resultParams = new URLSearchParams(searchParams.toString());
+  const rawQuery = searchParams.toString();
+  const resultParams = new URLSearchParams(rawQuery);
   resultParams.delete('archivo');
   const rawSearch = resultParams.toString();
   // Sort and page only reorder the resources, so they reload results without a remount.
@@ -1086,6 +1110,7 @@ export function MaterialSearchPage() {
       onCompactProfessorClear={(href) => {
         professorClearHref.current = href;
       }}
+      rawQuery={rawQuery}
       selectedFileId={selectedFileId}
       state={state}
     />
