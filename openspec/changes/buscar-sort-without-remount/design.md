@@ -1,6 +1,6 @@
 ## Context
 
-`MaterialSearchPage` renders `SearchContent` with `key={rawSearch}`, so any URL change remounts it and reruns every effect: `/subjects`, `/professors`, `/discovery/suggestions` and the facultad lookup. Suggestions depend only on `q` and the facultad; filter catalogs depend on nothing in the URL.
+`MaterialSearchPage` renders `SearchContent` with `key={rawSearch}`, so any URL change remounts it and reruns every effect: `/subjects`, `/discovery/suggestions` and the facultad lookup. Suggestions depend only on `q` and the facultad; the materias catalog depends on nothing in the URL.
 
 ## Decisions
 

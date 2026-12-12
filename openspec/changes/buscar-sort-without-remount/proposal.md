@@ -1,6 +1,6 @@
 ## Why
 
-Changing only the sort (or page) on `/buscar` remounts the whole search view, because it is keyed on the full query string. Every sort change refetches the filter catalogs (materias, profesores), the grouped suggestions and the facultad name, although only the resource order changed.
+Changing only the sort (or page) on `/buscar` remounts the whole search view, because it is keyed on the full query string. Every sort change refetches the materias filter catalog, the grouped suggestions and the facultad name, although only the resource order changed.
 
 ## What Changes
 
