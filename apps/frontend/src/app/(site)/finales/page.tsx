@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
 import { Suspense } from 'react';
 
 import { ExamExperienceDiscoveryPage } from '@/components/community/ExamExperienceDiscoveryPage';
@@ -8,7 +9,8 @@ export const metadata: Metadata = {
   description: 'Explorá mesas de final compartidas por la comunidad.',
 };
 
-export default function FinalsPage() {
+export default async function FinalsPage() {
+  await connection();
   return (
     <Suspense
       fallback={

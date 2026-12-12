@@ -1,8 +1,10 @@
+import { connection } from 'next/server';
 import { Suspense } from 'react';
 
 import { MaterialSearchPage } from '@/components/discovery/MaterialSearchPage';
 
-export default function SearchPage() {
+export default async function SearchPage() {
+  await connection();
   return (
     <Suspense
       fallback={
