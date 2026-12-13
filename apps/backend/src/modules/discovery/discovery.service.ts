@@ -235,6 +235,7 @@ export class DiscoveryService {
   ): Promise<DiscoveryCourseReviewListDto> {
     const page = query.page ?? 1;
     const limit = query.limit ?? DEFAULT_DISCOVERY_COURSE_REVIEW_LIMIT;
+    const skip = Math.min((page - 1) * limit, 2_147_483_647);
     const where: Prisma.CourseReviewWhereInput = {
       ...publicCourseReviewWhere(),
       ...(query.subjectId ? { subjectId: query.subjectId } : {}),
@@ -249,7 +250,7 @@ export class DiscoveryService {
       this.prisma.courseReview.findMany({
         where,
         orderBy: this.getCourseReviewOrderBy(query.sort),
-        skip: (page - 1) * limit,
+        skip,
         take: limit,
         select: publicCourseReviewSelect,
       }),
@@ -293,6 +294,7 @@ export class DiscoveryService {
   ): Promise<DiscoveryExamExperienceListDto> {
     const page = query.page ?? 1;
     const limit = query.limit ?? DEFAULT_DISCOVERY_EXAM_EXPERIENCE_LIMIT;
+    const skip = Math.min((page - 1) * limit, 2_147_483_647);
     const where: Prisma.ExamExperienceWhereInput = {
       ...publicExamExperienceWhere(),
       ...(query.subjectId ? { subjectId: query.subjectId } : {}),
@@ -306,7 +308,7 @@ export class DiscoveryService {
       this.prisma.examExperience.findMany({
         where,
         orderBy: this.getExamExperienceOrderBy(),
-        skip: (page - 1) * limit,
+        skip,
         take: limit,
         select: publicExamExperienceSelect,
       }),

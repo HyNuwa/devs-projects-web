@@ -9,11 +9,12 @@ import { ExamExperienceDiscoveryPage } from './ExamExperienceDiscoveryPage';
 
 const navigation = vi.hoisted(() => ({
   push: vi.fn(),
+  replace: vi.fn(),
   searchParams: new URLSearchParams(),
 }));
 
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: navigation.push }),
+  useRouter: () => ({ push: navigation.push, replace: navigation.replace }),
   useSearchParams: () => navigation.searchParams,
 }));
 
@@ -56,11 +57,12 @@ function experience(overrides: Partial<DiscoveryExamExperience> = {}): Discovery
 function resultPage(
   data: DiscoveryExamExperience[],
   page = 1,
-  totalPages = 1,
+  totalPages = data.length > 0 ? page : 0,
 ): DiscoveryExamExperienceList {
+  const total = data.length > 0 ? Math.max(totalPages * 10, data.length) : 0;
   return {
     data,
-    meta: { limit: 10, page, total: totalPages * 10, totalPages },
+    meta: { limit: 10, page, total, totalPages },
   };
 }
 
@@ -83,6 +85,7 @@ function mockFilterOptions() {
 describe('ExamExperienceDiscoveryPage', () => {
   beforeEach(() => {
     navigation.push.mockReset();
+    navigation.replace.mockReset();
     navigation.searchParams = new URLSearchParams();
     vi.mocked(api.get).mockReset();
     vi.mocked(getExamExperienceDiscovery).mockReset();
@@ -178,5 +181,65 @@ describe('ExamExperienceDiscoveryPage', () => {
     );
     expect(getExamExperienceDiscovery).toHaveBeenCalledTimes(2);
     expect(navigation.push).not.toHaveBeenCalled();
+  });
+
+  it('replaces an out-of-range page with the last page without dropping query parameters', async () => {
+    const query = 'session=JULIO&format=ORAL&ref=a&ref=b';
+    navigation.searchParams = new URLSearchParams(`${query}&page=999`);
+    const lastPage = resultPage([experience()], 2, 2);
+    vi.mocked(getExamExperienceDiscovery)
+      .mockResolvedValueOnce({
+        ...lastPage,
+        data: [],
+        meta: { ...lastPage.meta, page: 999 },
+      })
+      .mockResolvedValueOnce(lastPage);
+
+    const view = render(<ExamExperienceDiscoveryPage />);
+
+    await waitFor(() => {
+      expect(navigation.replace).toHaveBeenCalledWith(`/finales?${query}&page=2`, {
+        scroll: false,
+      });
+    });
+    expect(screen.queryByText('No hay finales con estos filtros')).not.toBeInTheDocument();
+
+    navigation.searchParams = new URLSearchParams(`${query}&page=2`);
+    view.rerender(<ExamExperienceDiscoveryPage />);
+
+    expect(await screen.findByText('Página 2 de 2')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Anterior' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Estructuras de Datos' })).toBeInTheDocument();
+    expect(navigation.replace).toHaveBeenCalledTimes(1);
+  });
+
+  it('omits the page when the only valid page is the first', async () => {
+    navigation.searchParams = new URLSearchParams('format=ORAL&page=999');
+    const firstPage = resultPage([experience()], 1, 1);
+    vi.mocked(getExamExperienceDiscovery).mockResolvedValueOnce({
+      ...firstPage,
+      data: [],
+      meta: { ...firstPage.meta, page: 999 },
+    });
+
+    render(<ExamExperienceDiscoveryPage />);
+
+    await waitFor(() => {
+      expect(navigation.replace).toHaveBeenCalledWith('/finales?format=ORAL', {
+        scroll: false,
+      });
+    });
+  });
+
+  it('keeps the empty state when there is no valid page', async () => {
+    navigation.searchParams = new URLSearchParams('outcome=DESAPROBADO&page=999');
+    vi.mocked(getExamExperienceDiscovery).mockResolvedValueOnce(resultPage([], 999, 0));
+
+    render(<ExamExperienceDiscoveryPage />);
+
+    expect(
+      await screen.findByRole('heading', { name: 'No hay finales con estos filtros' }),
+    ).toBeInTheDocument();
+    expect(navigation.replace).not.toHaveBeenCalled();
   });
 });

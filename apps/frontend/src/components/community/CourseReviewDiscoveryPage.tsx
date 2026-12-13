@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, ArrowRight, Filter, SlidersHorizontal, Star } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 
 import { ProfessorFilter, useProfessorName } from '@/components/discovery/ProfessorFilter';
 import { Button, FilterSheet, FilterSheetFieldSet, Input } from '@/components/ui/shadcn';
@@ -207,7 +207,13 @@ function AverageEvidence({ average, count }: { average: number | null; count: nu
   );
 }
 
-function ReviewListContent({ state }: { state: CourseReviewDiscoveryState }) {
+function ReviewListContent({
+  rawSearch,
+  state,
+}: {
+  rawSearch: string;
+  state: CourseReviewDiscoveryState;
+}) {
   const router = useRouter();
   const [requestState, setRequestState] = useState<ReviewRequestState>({ status: 'loading' });
   const [filterOptions, setFilterOptions] = useState<FilterOptionsState>({ status: 'loading' });
@@ -215,6 +221,13 @@ function ReviewListContent({ state }: { state: CourseReviewDiscoveryState }) {
   const [requestRetryKey, setRequestRetryKey] = useState(0);
   const [optionsRetryKey, setOptionsRetryKey] = useState(0);
   const filtersAreActive = hasActiveFilters(state);
+  const replacePage = useEffectEvent((page: number) => {
+    const params = new URLSearchParams(rawSearch);
+    if (page === 1) params.delete('page');
+    else params.set('page', String(page));
+    const query = params.toString();
+    router.replace(query ? `/resenas?${query}` : '/resenas', { scroll: false });
+  });
 
   useEffect(() => {
     let current = true;
@@ -238,7 +251,13 @@ function ReviewListContent({ state }: { state: CourseReviewDiscoveryState }) {
 
     void getCourseReviewDiscovery({ ...state, limit: pageSize })
       .then((results) => {
-        if (current) setRequestState({ results, status: 'ready' });
+        if (!current) return;
+        const { total, totalPages } = results.meta;
+        if (total > 0 && state.page > totalPages) {
+          replacePage(totalPages);
+          return;
+        }
+        setRequestState({ results, status: 'ready' });
       })
       .catch(() => {
         if (current) setRequestState({ status: 'error' });
@@ -592,5 +611,5 @@ export function CourseReviewDiscoveryPage() {
     [rawSearch],
   );
 
-  return <ReviewListContent key={rawSearch} state={state} />;
+  return <ReviewListContent key={rawSearch} rawSearch={rawSearch} state={state} />;
 }

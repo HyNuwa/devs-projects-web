@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, ArrowRight, CalendarDays, Filter, SlidersHorizontal } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 
 import { ProfessorFilter, useProfessorName } from '@/components/discovery/ProfessorFilter';
 import { Button, FilterSheet, FilterSheetFieldSet, Input } from '@/components/ui/shadcn';
@@ -211,7 +211,13 @@ function FilterFields({
   );
 }
 
-function FinalExperienceListContent({ state }: { state: ExamExperienceDiscoveryState }) {
+function FinalExperienceListContent({
+  rawSearch,
+  state,
+}: {
+  rawSearch: string;
+  state: ExamExperienceDiscoveryState;
+}) {
   const router = useRouter();
   const [requestState, setRequestState] = useState<ExperienceRequestState>({ status: 'loading' });
   const [filterOptions, setFilterOptions] = useState<FilterOptionsState>({ status: 'loading' });
@@ -219,6 +225,13 @@ function FinalExperienceListContent({ state }: { state: ExamExperienceDiscoveryS
   const [requestRetryKey, setRequestRetryKey] = useState(0);
   const [optionsRetryKey, setOptionsRetryKey] = useState(0);
   const filtersAreActive = hasActiveFilters(state);
+  const replacePage = useEffectEvent((page: number) => {
+    const params = new URLSearchParams(rawSearch);
+    if (page === 1) params.delete('page');
+    else params.set('page', String(page));
+    const query = params.toString();
+    router.replace(query ? `/finales?${query}` : '/finales', { scroll: false });
+  });
 
   useEffect(() => {
     let current = true;
@@ -242,7 +255,13 @@ function FinalExperienceListContent({ state }: { state: ExamExperienceDiscoveryS
 
     void getExamExperienceDiscovery({ ...state, limit: pageSize })
       .then((results) => {
-        if (current) setRequestState({ results, status: 'ready' });
+        if (!current) return;
+        const { total, totalPages } = results.meta;
+        if (total > 0 && state.page > totalPages) {
+          replacePage(totalPages);
+          return;
+        }
+        setRequestState({ results, status: 'ready' });
       })
       .catch(() => {
         if (current) setRequestState({ status: 'error' });
@@ -577,5 +596,5 @@ export function ExamExperienceDiscoveryPage() {
     [rawSearch],
   );
 
-  return <FinalExperienceListContent key={rawSearch} state={state} />;
+  return <FinalExperienceListContent key={rawSearch} rawSearch={rawSearch} state={state} />;
 }

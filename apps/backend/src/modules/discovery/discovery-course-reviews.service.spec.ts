@@ -210,6 +210,30 @@ describe('DiscoveryService course-review discovery', () => {
     expect(prisma.courseReview.findFirst).not.toHaveBeenCalled();
   });
 
+  it('mantiene un offset serializable para páginas muy grandes sin perder el total', async () => {
+    prisma.courseReview.findMany.mockResolvedValue([]);
+    prisma.courseReview.count.mockResolvedValue(12);
+    prisma.courseReview.aggregate.mockResolvedValue({
+      _avg: { recommendation: 4 },
+      _count: 12,
+    });
+
+    const page = Number.MAX_SAFE_INTEGER;
+    const result = await service.getCourseReviews({ page, limit: 10 });
+
+    expect(prisma.courseReview.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        skip: 2_147_483_647,
+        take: 10,
+      }),
+    );
+    expect(result).toEqual({
+      data: [],
+      aggregate: { averageRecommendation: 4, reviewCount: 12 },
+      meta: { page, limit: 10, total: 12, totalPages: 2 },
+    });
+  });
+
   it('expone el detalle visible sin identidad privada y oculta retiradas como no encontradas', async () => {
     prisma.courseReview.findFirst.mockResolvedValue({
       ...review,
