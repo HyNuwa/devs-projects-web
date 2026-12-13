@@ -162,6 +162,48 @@ describe('MaterialSearchPage', () => {
     expect(screen.getByRole('button', { name: 'Quitar filtro Tipo: Final' })).toBeInTheDocument();
   });
 
+  it('applies a picked Materia in scope=all without promoting an exact text match', async () => {
+    const selectedSubject = {
+      id: '20000000-0000-4000-8000-000000000002',
+      name: 'Geometría',
+      code: 'GEO-01',
+    };
+    vi.mocked(api.get).mockResolvedValueOnce({ data: [selectedSubject] });
+    navigation.searchParams = new URLSearchParams('q=ALG-01&scope=all');
+    vi.mocked(getGroupedSuggestions).mockResolvedValue(
+      suggestions([
+        { kind: 'SUBJECT', id: subjectId, name: 'Álgebra I', code: 'ALG-01', faculty: fiUnju },
+      ]),
+    );
+    vi.mocked(getMaterialDiscovery).mockResolvedValue(materialPage([material()]));
+
+    const view = render(<MaterialSearchPage />);
+    await screen.findByRole('option', { name: 'Materia: Geometría' });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Materia' }), {
+      target: { value: selectedSubject.id },
+    });
+    const href = `/buscar?q=ALG-01&subjectId=${selectedSubject.id}&scope=all`;
+    expect(navigation.push).toHaveBeenLastCalledWith(href);
+    navigation.searchParams = new URL(href, 'http://localhost').searchParams;
+    view.rerender(<MaterialSearchPage />);
+
+    expect(
+      await screen.findByRole('button', { name: 'Quitar filtro Materia' }),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Resultados para “ALG-01”' }),
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(getMaterialDiscovery).toHaveBeenLastCalledWith({
+        search: 'ALG-01',
+        subjectId: selectedSubject.id,
+        sort: 'RELEVANCE',
+        page: 1,
+        limit: 10,
+      });
+    });
+  });
+
   it('replaces an out-of-range page with the last page without dropping query parameters', async () => {
     const query = 'q=grafos&resourceType=FINAL&sort=RECENT&facultad=todas&ref=a&ref=b';
     navigation.searchParams = new URLSearchParams(`${query}&page=999`);

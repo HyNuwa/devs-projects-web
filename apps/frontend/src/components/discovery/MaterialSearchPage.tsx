@@ -213,7 +213,8 @@ function materialQueryFor(
   state: MaterialSearchState,
   strongSubject: DiscoverySubjectSuggestion | null,
 ) {
-  const subjectId = state.scope === 'all' ? undefined : (strongSubject?.id ?? state.subjectId);
+  const subjectId =
+    state.scope === 'all' ? state.subjectId : (strongSubject?.id ?? state.subjectId);
   const search = strongSubject && state.scope !== 'all' ? undefined : state.q || undefined;
 
   const facultyId = facultyOf(state);
