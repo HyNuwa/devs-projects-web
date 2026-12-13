@@ -125,11 +125,13 @@ describe('api expired-session refresh', () => {
   const defaultAdapter = api.defaults.adapter;
 
   beforeEach(() => {
+    localStorage.clear();
     vi.mocked(redirectToLogin).mockReset();
     window.history.pushState({}, '', '/mi-espacio');
   });
 
   afterEach(() => {
+    localStorage.clear();
     api.defaults.adapter = defaultAdapter;
     window.history.pushState({}, '', '/');
   });
@@ -229,6 +231,162 @@ describe('api expired-session refresh', () => {
     expect(calls).toBe(2);
     expect(refreshes).toBe(1);
     expect(redirectToLogin).toHaveBeenCalledTimes(1);
+  });
+});
+
+/** In-memory FIFO Web Locks implementation shared by simulated browser tabs. */
+function installMockWebLocks() {
+  const tails = new Map<string, Promise<unknown>>();
+  const locks = {
+    request: <T>(name: string, callback: () => Promise<T>): Promise<T> => {
+      const prev = tails.get(name) ?? Promise.resolve();
+      const next = prev.then(callback, callback);
+      tails.set(
+        name,
+        next.then(
+          () => undefined,
+          () => undefined,
+        ),
+      );
+      return next;
+    },
+  };
+  Object.defineProperty(navigator, 'locks', {
+    value: locks,
+    configurable: true,
+    writable: true,
+  });
+}
+
+type RotatingSession = {
+  authorized: boolean;
+  refreshToken: string | null;
+  refreshes: number;
+};
+
+/** Simulates a shared browser cookie jar against single-use refresh token rotation. */
+const rotatingSessionApi =
+  (session: RotatingSession, refreshDelayMs = 15): AxiosAdapter =>
+  async (config: InternalAxiosRequestConfig) => {
+    if (config.url === '/auth/refresh') {
+      const sentToken = session.refreshToken;
+      session.refreshes += 1;
+      await new Promise((resolve) => setTimeout(resolve, refreshDelayMs));
+      if (!sentToken || sentToken !== session.refreshToken) {
+        return unauthorized(config);
+      }
+      session.refreshToken = `rt-${session.refreshes + 1}`;
+      session.authorized = true;
+      return {
+        config,
+        data: { user: { id: 'user-1' } },
+        headers: {},
+        status: 201,
+        statusText: 'Created',
+      };
+    }
+    if (!session.authorized) return unauthorized(config);
+    return { config, data: { url: config.url }, headers: {}, status: 200, statusText: 'OK' };
+  };
+
+describe('api cross-tab concurrent refresh', () => {
+  const originalLocks = Object.getOwnPropertyDescriptor(navigator, 'locks');
+
+  beforeEach(() => {
+    localStorage.clear();
+    installMockWebLocks();
+    vi.mocked(redirectToLogin).mockReset();
+    window.history.pushState({}, '', '/mi-espacio/novedades');
+  });
+
+  afterEach(() => {
+    localStorage.clear();
+    if (originalLocks) {
+      Object.defineProperty(navigator, 'locks', originalLocks);
+    } else {
+      delete (navigator as { locks?: unknown }).locks;
+    }
+    window.history.pushState({}, '', '/');
+  });
+
+  async function loadTwoTabs(adapter: AxiosAdapter) {
+    vi.resetModules();
+    const { api: tabA } = await import('@/lib/api');
+    vi.resetModules();
+    const { api: tabB } = await import('@/lib/api');
+    tabA.defaults.adapter = adapter;
+    tabB.defaults.adapter = adapter;
+    return { tabA, tabB };
+  }
+
+  it('keeps both tabs signed in when they refresh the same expired session at the same moment', async () => {
+    const session: RotatingSession = {
+      authorized: false,
+      refreshToken: 'rt-1',
+      refreshes: 0,
+    };
+    const { tabA, tabB } = await loadTwoTabs(rotatingSessionApi(session));
+
+    const [resA, resB] = await Promise.all([tabA.get('/auth/me'), tabB.get('/auth/me')]);
+
+    expect(resA.status).toBe(200);
+    expect(resB.status).toBe(200);
+    expect(session.refreshes).toBe(1);
+    expect(redirectToLogin).not.toHaveBeenCalled();
+  });
+
+  it('keeps both tabs on private pages without redirecting the second tab to login', async () => {
+    const session: RotatingSession = {
+      authorized: false,
+      refreshToken: 'rt-1',
+      refreshes: 0,
+    };
+    const { tabA, tabB } = await loadTwoTabs(rotatingSessionApi(session));
+
+    const [resA, resB] = await Promise.all([tabA.get('/mochila/news'), tabB.get('/mochila/news')]);
+
+    expect(resA.status).toBe(200);
+    expect(resB.status).toBe(200);
+    expect(session.refreshes).toBe(1);
+    expect(redirectToLogin).not.toHaveBeenCalled();
+  });
+
+  it('still signs out both tabs when the refresh token itself is invalid', async () => {
+    const session: RotatingSession = {
+      authorized: false,
+      refreshToken: null,
+      refreshes: 0,
+    };
+    const { tabA, tabB } = await loadTwoTabs(rotatingSessionApi(session));
+
+    const results = await Promise.allSettled([
+      tabA.get('/mochila/news'),
+      tabB.get('/mochila/news'),
+    ]);
+
+    expect(results.every((r) => r.status === 'rejected')).toBe(true);
+    expect(redirectToLogin).toHaveBeenCalledTimes(2);
+  });
+
+  it('refreshes again on a later expiry cycle after an earlier cross-tab refresh', async () => {
+    const session: RotatingSession = {
+      authorized: false,
+      refreshToken: 'rt-1',
+      refreshes: 0,
+    };
+    const { tabA, tabB } = await loadTwoTabs(rotatingSessionApi(session, 5));
+
+    await Promise.all([tabA.get('/auth/me'), tabB.get('/auth/me')]);
+    expect(session.refreshes).toBe(1);
+
+    // Simulate access token expiring again later
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    session.authorized = false;
+
+    const [resA, resB] = await Promise.all([tabA.get('/auth/me'), tabB.get('/auth/me')]);
+    expect(resA.status).toBe(200);
+    expect(resB.status).toBe(200);
+    expect(session.refreshes).toBe(2);
   });
 });
 

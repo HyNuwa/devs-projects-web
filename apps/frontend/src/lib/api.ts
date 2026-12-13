@@ -12,6 +12,8 @@ declare module 'axios' {
     skipAuthRedirect?: boolean;
     /** Marks the replay after a session refresh, so a second 401 ends the session. */
     retriedAfterRefresh?: boolean;
+    /** Timestamp when the request left this tab, used to skip redundant cross-tab refreshes. */
+    startedAt?: number;
   }
 }
 
@@ -23,22 +25,60 @@ const api = axios.create({
   },
 });
 
+api.interceptors.request.use((config) => {
+  config.startedAt = Date.now();
+  return config;
+});
+
 // A 401 from these means wrong credentials, not an expired access token.
 const credentialPaths = ['/auth/login', '/auth/register', '/auth/refresh'];
 
+const REFRESH_LOCK_NAME = 'devs-projects-auth-refresh';
+const REFRESH_TIMESTAMP_KEY = 'devs-projects:auth-refreshed-at';
+
 let pendingRefresh: Promise<boolean> | null = null;
 
-/** Rotates the session cookies once for every request that expired together. */
-function refreshSession(): Promise<boolean> {
-  pendingRefresh ??= api
-    .post('/auth/refresh', undefined, { skipAuthRedirect: true })
-    .then(
-      () => true,
-      () => false,
-    )
-    .finally(() => {
-      pendingRefresh = null;
-    });
+function readLastRefreshedAt(): number {
+  try {
+    const raw = window.localStorage.getItem(REFRESH_TIMESTAMP_KEY);
+    const parsed = raw ? Number(raw) : 0;
+    return Number.isFinite(parsed) ? parsed : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function writeLastRefreshedAt(timestamp: number): void {
+  try {
+    window.localStorage.setItem(REFRESH_TIMESTAMP_KEY, String(timestamp));
+  } catch {
+    // Storage may be unavailable in restricted contexts; degrade to per-tab refresh.
+  }
+}
+
+async function withRefreshLock(task: () => Promise<boolean>): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.locks?.request) {
+    return Boolean(await navigator.locks.request(REFRESH_LOCK_NAME, task));
+  }
+  return task();
+}
+
+/** Rotates the session cookies once across all requests and tabs that expired together. */
+function refreshSession(failedRequestStartedAt: number): Promise<boolean> {
+  pendingRefresh ??= withRefreshLock(async () => {
+    if (readLastRefreshedAt() >= failedRequestStartedAt) {
+      return true;
+    }
+    try {
+      await api.post('/auth/refresh', undefined, { skipAuthRedirect: true });
+      writeLastRefreshedAt(Date.now());
+      return true;
+    } catch {
+      return false;
+    }
+  }).finally(() => {
+    pendingRefresh = null;
+  });
   return pendingRefresh;
 }
 
@@ -53,7 +93,7 @@ api.interceptors.response.use(
       config.retriedAfterRefresh !== true &&
       typeof window !== 'undefined' &&
       !credentialPaths.includes(requestPath) &&
-      (await refreshSession())
+      (await refreshSession(config.startedAt ?? Date.now()))
     ) {
       return api.request({ ...config, retriedAfterRefresh: true });
     }
