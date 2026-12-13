@@ -136,6 +136,19 @@ describe('LoginForm', () => {
     expect(screen.getByRole('button', { name: 'Iniciar sesión' })).toBeEnabled();
   });
 
+  it('checks the session once, not again when sign-in navigation drops the return path', async () => {
+    const { rerender } = render(<LoginForm />);
+    await waitFor(() => expect(checkAuth).toHaveBeenCalledTimes(1));
+
+    useAuthStore.setState({ user: student });
+    navigation.searchParams = new URLSearchParams();
+    rerender(<LoginForm />);
+    await act(async () => {});
+
+    expect(checkAuth).toHaveBeenCalledTimes(1);
+    expect(navigation.replace).not.toHaveBeenCalled();
+  });
+
   it('navigates once after signing in with credentials', async () => {
     login.mockImplementation(async () => useAuthStore.setState({ user: student }));
     const user = userEvent.setup();

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -44,17 +44,20 @@ export function LoginForm() {
   // The /admin proxy guard cannot see the refresh cookie, so an expired session lands
   // here. Check it on this page, which renews it, and send it back without credentials.
   // Sign-in waits for the check so a renewal cannot overwrite the cookies it sets.
+  const finishSessionCheck = useEffectEvent(() => {
+    if (useAuthStore.getState().user) router.replace(safeReturnPath(redirect));
+    else setCheckingSession(false);
+  });
+
   useEffect(() => {
     let active = true;
     void checkAuth().then(() => {
-      if (!active) return;
-      if (useAuthStore.getState().user) router.replace(safeReturnPath(redirect));
-      else setCheckingSession(false);
+      if (active) finishSessionCheck();
     });
     return () => {
       active = false;
     };
-  }, [checkAuth, redirect, router]);
+  }, [checkAuth]);
 
   const onSubmit = async (data: LoginFormData) => {
     setServerError(null);
