@@ -1,13 +1,15 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAuthStore } from '@/stores/authStore';
+import type { User } from '@/types/auth';
 import { TOO_MANY_REQUESTS_MESSAGE, tooManyRequests } from '@/test/too-many-requests';
 import { LoginForm } from './LoginForm';
 
 const navigation = vi.hoisted(() => ({
   push: vi.fn(),
+  replace: vi.fn(),
   searchParams: new URLSearchParams(),
 }));
 
@@ -18,12 +20,26 @@ vi.mock('@/lib/account-restriction', async (importOriginal) => ({
 }));
 
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: navigation.push }),
+  useRouter: () => ({ push: navigation.push, replace: navigation.replace }),
   useSearchParams: () => navigation.searchParams,
 }));
 
+const student: User = {
+  id: 'user-1',
+  username: 'estudiante',
+  email: 'estudiante@example.com',
+  role: 'USER',
+  displayName: null,
+  bio: null,
+  avatarUrl: null,
+  emailVerified: true,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+};
+
 describe('LoginForm', () => {
   const login = vi.fn();
+  const checkAuth = vi.fn();
 
   it('offers no sign-in provider the backend does not support', () => {
     render(<LoginForm />);
@@ -57,10 +73,94 @@ describe('LoginForm', () => {
     login.mockReset();
     login.mockResolvedValue(undefined);
     navigation.push.mockReset();
+    navigation.replace.mockReset();
     navigation.searchParams = new URLSearchParams(
       'redirect=%2Fmateriales%2Fingenieria-informatica%3Farchivo%3Dmaterial-2',
     );
-    useAuthStore.setState({ login });
+    checkAuth.mockReset();
+    checkAuth.mockImplementation(async () =>
+      useAuthStore.setState({ user: null, isLoading: false }),
+    );
+    useAuthStore.setState({ login, checkAuth, user: null, isLoading: true });
+  });
+
+  it('returns a session the sign-in page renews to its return path instead of asking for credentials', async () => {
+    checkAuth.mockImplementation(async () =>
+      useAuthStore.setState({ user: student, isLoading: false }),
+    );
+    render(<LoginForm />);
+
+    await waitFor(() =>
+      expect(navigation.replace).toHaveBeenCalledWith(
+        '/materiales/ingenieria-informatica?archivo=material-2',
+      ),
+    );
+  });
+
+  it('ignores a user left in memory when the session check finds the session gone', async () => {
+    useAuthStore.setState({ user: student, isLoading: false });
+    render(<LoginForm />);
+
+    await waitFor(() => expect(checkAuth).toHaveBeenCalled());
+    await act(async () => {});
+    expect(navigation.replace).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Iniciar sesión' })).toBeInTheDocument();
+  });
+
+  it('keeps the form when the session check finds no session', async () => {
+    render(<LoginForm />);
+
+    await waitFor(() => expect(checkAuth).toHaveBeenCalled());
+    await act(async () => {});
+    expect(navigation.replace).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Iniciar sesión' })).toBeInTheDocument();
+  });
+
+  it('holds sign-in until the session check finishes so it cannot race the renewal', async () => {
+    let finishCheck = () => {};
+    checkAuth.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finishCheck = () => {
+            useAuthStore.setState({ user: null, isLoading: false });
+            resolve();
+          };
+        }),
+    );
+    render(<LoginForm />);
+
+    expect(screen.getByRole('button', { name: 'Iniciar sesión' })).toBeDisabled();
+
+    await act(async () => finishCheck());
+
+    expect(screen.getByRole('button', { name: 'Iniciar sesión' })).toBeEnabled();
+  });
+
+  it('checks the session once, not again when sign-in navigation drops the return path', async () => {
+    const { rerender } = render(<LoginForm />);
+    await waitFor(() => expect(checkAuth).toHaveBeenCalledTimes(1));
+
+    useAuthStore.setState({ user: student });
+    navigation.searchParams = new URLSearchParams();
+    rerender(<LoginForm />);
+    await act(async () => {});
+
+    expect(checkAuth).toHaveBeenCalledTimes(1);
+    expect(navigation.replace).not.toHaveBeenCalled();
+  });
+
+  it('navigates once after signing in with credentials', async () => {
+    login.mockImplementation(async () => useAuthStore.setState({ user: student }));
+    const user = userEvent.setup();
+    render(<LoginForm />);
+    await waitFor(() => expect(checkAuth).toHaveBeenCalled());
+
+    await user.type(screen.getByLabelText('Email'), 'estudiante@example.com');
+    await user.type(screen.getByLabelText('Contraseña'), 'segura');
+    await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
+
+    await waitFor(() => expect(navigation.push).toHaveBeenCalledTimes(1));
+    expect(navigation.replace).not.toHaveBeenCalled();
   });
 
   it('returns to the same local material preview after a successful sign-in', async () => {
