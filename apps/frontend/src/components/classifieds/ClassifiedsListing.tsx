@@ -57,6 +57,17 @@ const tabs = [
 const FORM_ID = 'classifieds-filters';
 const PUBLISH_PATH = '/clasificados/nuevo';
 const MY_NOTICES_PATH = '/profile/me#mis-envios';
+const noticeFilterKeys = [
+  'q',
+  'category',
+  'intent',
+  'tag',
+  'facultyId',
+  'subjectId',
+  'modality',
+  'availability',
+  'maxPrice',
+];
 const href = (params: URLSearchParams) =>
   params.size ? `/clasificados?${params}` : '/clasificados';
 
@@ -143,6 +154,8 @@ export function ClassifiedsListing() {
   const { faculties, facultyStatus, retryFaculties } = useFacultyOptions();
   const query = params.toString();
   const tab = params.get('tab') ?? '';
+  const hasNoticeFilters = noticeFilterKeys.some((name) => params.has(name));
+  const clearFiltersHref = href(new URLSearchParams(tab ? { tab } : {}));
   const tutoring = tab === 'tutoring';
   const { subjects, subjectStatus, retrySubjects } = useClassifiedSubjects(tutoring);
   const saved = params.get('saved') === 'true';
@@ -667,7 +680,7 @@ export function ClassifiedsListing() {
                   context={
                     saved
                       ? 'MIS GUARDADOS'
-                      : params.size
+                      : hasNoticeFilters
                         ? 'CLASIFICADOS · CON FILTROS'
                         : 'CLASIFICADOS'
                   }
@@ -675,15 +688,21 @@ export function ClassifiedsListing() {
                     <div className="flex flex-wrap justify-center gap-3">
                       <Link
                         className={primaryAction}
-                        href={!saved && !params.size ? publishHref : href(new URLSearchParams())}
+                        href={
+                          saved
+                            ? '/clasificados'
+                            : hasNoticeFilters
+                              ? clearFiltersHref
+                              : publishHref
+                        }
                       >
                         {saved
                           ? 'Explorar avisos'
-                          : params.size
+                          : hasNoticeFilters
                             ? 'Quitar filtros'
                             : 'Publicar algo'}
                       </Link>
-                      {params.size || saved ? (
+                      {hasNoticeFilters || saved ? (
                         <Button asChild variant="outline">
                           <Link href={publishHref}>Publicar algo</Link>
                         </Button>
