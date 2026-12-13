@@ -132,6 +132,19 @@ export function validate(config: Record<string, unknown>) {
         `  - RATE_LIMIT_SECRET: at least ${RATE_LIMIT_SECRET_MIN} characters, not the development one`,
       );
     }
+
+    for (const name of [
+      'SMTP_HOST',
+      'SMTP_PORT',
+      'SMTP_USER',
+      'SMTP_PASS',
+      'FROM_EMAIL',
+    ]) {
+      const value = config[name];
+      if (typeof value !== 'string' || !value.trim()) {
+        messages.push(`  - ${name}: required in production`);
+      }
+    }
   }
 
   // «Primera camada» needs its whole window; half of one is a mistake.
