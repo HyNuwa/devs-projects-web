@@ -22,10 +22,11 @@ export function FollowedSubjects() {
     setLater({ status: 'loading' });
     try {
       const data = await getFollowedSubjects(next);
-      setPage(next);
       setLater({ status: 'ready', data });
     } catch {
       setLater({ status: 'error' });
+    } finally {
+      setPage(next);
     }
   };
   const unfollow = async (id: string) => {
