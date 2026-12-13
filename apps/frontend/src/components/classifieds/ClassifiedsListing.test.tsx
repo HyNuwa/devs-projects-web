@@ -203,6 +203,7 @@ it('associates reserved catalog feedback with the control while loading and afte
 });
 
 it('gives a filtered empty a primary filter reset and a real secondary publishing action', async () => {
+  nav.params = new URLSearchParams('q=libro');
   mockEmptyResponses();
   render(<ClassifiedsListing />);
   const empty = (await screen.findByText('No hay avisos con estos filtros.')).closest('section')!;
@@ -222,6 +223,32 @@ it('does not offer a meaningless filter reset when no filters are applied', asyn
   const empty = (await screen.findByText('No hay avisos con estos filtros.')).closest('section')!;
   expect(within(empty).queryByRole('link', { name: 'Quitar filtros' })).not.toBeInTheDocument();
   expect(within(empty).getByRole('link', { name: 'Publicar algo' })).toHaveClass('bg-primary');
+});
+
+it.each(['tab=tutoring', 'tab=tutoring&offset=24&utm_source=campus'])(
+  'does not treat view, pagination, or unrelated URL parameters as filters (%s)',
+  async (query) => {
+    nav.params = new URLSearchParams(query);
+    mockEmptyResponses();
+    render(<ClassifiedsListing />);
+
+    const empty = (await screen.findByText('No hay avisos con estos filtros.')).closest('section')!;
+    expect(within(empty).queryByRole('link', { name: 'Quitar filtros' })).not.toBeInTheDocument();
+    expect(within(empty).getByRole('link', { name: 'Publicar algo' })).toHaveClass('bg-primary');
+    expect(screen.getByRole('link', { name: 'Tutorías' })).toHaveAttribute('aria-current', 'true');
+  },
+);
+
+it('clears empty tutoring results without leaving the tutoring tab', async () => {
+  nav.params = new URLSearchParams('tab=tutoring&intent=OFFER_TUTORING&q=álgebra&offset=24');
+  mockEmptyResponses();
+  render(<ClassifiedsListing />);
+
+  const empty = (await screen.findByText('No hay avisos con estos filtros.')).closest('section')!;
+  expect(within(empty).getByRole('link', { name: 'Quitar filtros' })).toHaveAttribute(
+    'href',
+    '/clasificados?tab=tutoring',
+  );
 });
 
 function mockFailedNoticeList() {
