@@ -1,5 +1,7 @@
 # Protocolo de validación: descubrimiento y confianza Pixel Notebook
 
+> Protocolo histórico: el prototipo fue retirado y la ruta ya no está disponible.
+
 ## Objetivo y alcance
 
 Validar si participantes representativos de FI-UNJU pueden completar los recorridos inicio → resultados y Materiales → carrera → año → materia → categoría → archivo sin ayuda, y si comprenden las señales comunitarias disponibles. Esta sesión evalúa arquitectura de información y comportamiento; no evalúa contenido académico real ni fidelidad del backend.
