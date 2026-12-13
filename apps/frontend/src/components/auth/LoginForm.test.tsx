@@ -39,6 +39,7 @@ const student: User = {
 
 describe('LoginForm', () => {
   const login = vi.fn();
+  const checkAuth = vi.fn();
 
   it('offers no sign-in provider the backend does not support', () => {
     render(<LoginForm />);
@@ -76,14 +77,18 @@ describe('LoginForm', () => {
     navigation.searchParams = new URLSearchParams(
       'redirect=%2Fmateriales%2Fingenieria-informatica%3Farchivo%3Dmaterial-2',
     );
-    useAuthStore.setState({ login, user: null, isLoading: true });
+    checkAuth.mockReset();
+    checkAuth.mockImplementation(async () =>
+      useAuthStore.setState({ user: null, isLoading: false }),
+    );
+    useAuthStore.setState({ login, checkAuth, user: null, isLoading: true });
   });
 
-  it('returns a session restored on load to its return path instead of asking for credentials', async () => {
+  it('returns a session the sign-in page renews to its return path instead of asking for credentials', async () => {
+    checkAuth.mockImplementation(async () =>
+      useAuthStore.setState({ user: student, isLoading: false }),
+    );
     render(<LoginForm />);
-    expect(navigation.replace).not.toHaveBeenCalled();
-
-    act(() => useAuthStore.setState({ user: student, isLoading: false }));
 
     await waitFor(() =>
       expect(navigation.replace).toHaveBeenCalledWith(
@@ -92,20 +97,30 @@ describe('LoginForm', () => {
     );
   });
 
-  it('keeps the form when the session check finds no session', () => {
+  it('ignores a user left in memory when the session check finds the session gone', async () => {
+    useAuthStore.setState({ user: student, isLoading: false });
     render(<LoginForm />);
 
-    act(() => useAuthStore.setState({ user: null, isLoading: false }));
+    await waitFor(() => expect(checkAuth).toHaveBeenCalled());
+    await act(async () => {});
+    expect(navigation.replace).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Iniciar sesión' })).toBeInTheDocument();
+  });
 
+  it('keeps the form when the session check finds no session', async () => {
+    render(<LoginForm />);
+
+    await waitFor(() => expect(checkAuth).toHaveBeenCalled());
+    await act(async () => {});
     expect(navigation.replace).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Iniciar sesión' })).toBeInTheDocument();
   });
 
   it('navigates once after signing in with credentials', async () => {
     login.mockImplementation(async () => useAuthStore.setState({ user: student }));
-    useAuthStore.setState({ isLoading: false });
     const user = userEvent.setup();
     render(<LoginForm />);
+    await waitFor(() => expect(checkAuth).toHaveBeenCalled());
 
     await user.type(screen.getByLabelText('Email'), 'estudiante@example.com');
     await user.type(screen.getByLabelText('Contraseña'), 'segura');

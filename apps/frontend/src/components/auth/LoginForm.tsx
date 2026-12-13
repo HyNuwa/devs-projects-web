@@ -24,7 +24,7 @@ export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const login = useAuthStore((state) => state.login);
-  const sessionRestored = useAuthStore((state) => !state.isLoading && state.user !== null);
+  const checkAuth = useAuthStore((state) => state.checkAuth);
   const redirect = searchParams.get('redirect');
   const [serverError, setServerError] = useState<string | null>(null);
   const [suspension, setSuspension] = useState<{
@@ -35,18 +35,22 @@ export function LoginForm() {
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting, isSubmitted },
+    formState: { errors, isSubmitting },
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
   });
 
   // The /admin proxy guard cannot see the refresh cookie, so an expired session lands
-  // here and the shell's session check renews it: send it back without credentials.
+  // here. Check it on this page, which renews it, and send it back without credentials.
   useEffect(() => {
-    if (sessionRestored && !isSubmitting && !isSubmitted) {
-      router.replace(safeReturnPath(redirect));
-    }
-  }, [sessionRestored, isSubmitting, isSubmitted, redirect, router]);
+    let active = true;
+    void checkAuth().then(() => {
+      if (active && useAuthStore.getState().user) router.replace(safeReturnPath(redirect));
+    });
+    return () => {
+      active = false;
+    };
+  }, [checkAuth, redirect, router]);
 
   const onSubmit = async (data: LoginFormData) => {
     setServerError(null);
