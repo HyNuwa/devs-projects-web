@@ -99,6 +99,139 @@ describe('api 401 interceptor', () => {
   });
 });
 
+type Session = { refreshes: number; refreshFails?: boolean; authorized: boolean };
+
+/** The API as the browser sees it: a 401 until /auth/refresh rotates the cookies. */
+const sessionApi =
+  (session: Session): AxiosAdapter =>
+  async (config: InternalAxiosRequestConfig) => {
+    if (config.url === '/auth/refresh') {
+      session.refreshes += 1;
+      if (session.refreshFails) return unauthorized(config);
+      session.authorized = true;
+      return {
+        config,
+        data: { user: { id: 'user-1' } },
+        headers: {},
+        status: 200,
+        statusText: 'OK',
+      };
+    }
+    if (!session.authorized) return unauthorized(config);
+    return { config, data: { url: config.url }, headers: {}, status: 200, statusText: 'OK' };
+  };
+
+describe('api expired-session refresh', () => {
+  const defaultAdapter = api.defaults.adapter;
+
+  beforeEach(() => {
+    vi.mocked(redirectToLogin).mockReset();
+    window.history.pushState({}, '', '/mi-espacio');
+  });
+
+  afterEach(() => {
+    api.defaults.adapter = defaultAdapter;
+    window.history.pushState({}, '', '/');
+  });
+
+  it('refreshes an expired access token and replays the request instead of logging out', async () => {
+    const session: Session = { refreshes: 0, authorized: false };
+
+    api.defaults.adapter = sessionApi(session);
+
+    const response = await api.get('/mochila/news');
+
+    expect(response.data).toEqual({ url: '/mochila/news' });
+    expect(session.refreshes).toBe(1);
+    expect(redirectToLogin).not.toHaveBeenCalled();
+  });
+
+  it('keeps the session on load: the /auth/me probe refreshes too', async () => {
+    const session: Session = { refreshes: 0, authorized: false };
+
+    api.defaults.adapter = sessionApi(session);
+
+    const response = await api.get('/auth/me');
+
+    expect(response.status).toBe(200);
+    expect(session.refreshes).toBe(1);
+  });
+
+  it('shares one refresh between requests that expire together', async () => {
+    const session: Session = { refreshes: 0, authorized: false };
+    api.defaults.adapter = sessionApi(session);
+
+    const responses = await Promise.all([
+      api.get('/mochila/news'),
+      api.get('/materials/material-1/viewer-state'),
+      api.put('/materials/material-1/helpfulness', { isHelpful: true }),
+    ]);
+
+    expect(responses.map((r) => r.status)).toEqual([200, 200, 200]);
+    expect(session.refreshes).toBe(1);
+  });
+
+  it('sends the user to login once when the refresh token is gone too', async () => {
+    const session: Session = { refreshes: 0, refreshFails: true, authorized: false };
+
+    api.defaults.adapter = sessionApi(session);
+
+    await expect(
+      api.put('/materials/material-1/helpfulness', { isHelpful: true }),
+    ).rejects.toMatchObject({ response: { status: 401 } });
+
+    expect(session.refreshes).toBe(1);
+    expect(redirectToLogin).toHaveBeenCalledTimes(1);
+    expect(redirectToLogin).toHaveBeenCalledWith(true);
+  });
+
+  it('refreshes background reads but keeps them off the login redirect when that fails', async () => {
+    const session: Session = { refreshes: 0, refreshFails: true, authorized: false };
+
+    api.defaults.adapter = sessionApi(session);
+
+    await expect(api.get('/mochila/news', { skipAuthRedirect: true })).rejects.toMatchObject({
+      response: { status: 401 },
+    });
+
+    expect(session.refreshes).toBe(1);
+    expect(redirectToLogin).not.toHaveBeenCalled();
+  });
+
+  it('does not refresh when the credentials themselves are rejected', async () => {
+    const session: Session = { refreshes: 0, authorized: false };
+
+    api.defaults.adapter = sessionApi(session);
+
+    await expect(
+      api.post('/auth/login', { email: 'a@b.c', password: 'wrong' }),
+    ).rejects.toMatchObject({ response: { status: 401 } });
+
+    expect(session.refreshes).toBe(0);
+  });
+
+  it('replays a request at most once', async () => {
+    let calls = 0;
+    let refreshes = 0;
+    api.defaults.adapter = async (config) => {
+      if (config.url === '/auth/refresh') {
+        refreshes += 1;
+        return { config, data: {}, headers: {}, status: 200, statusText: 'OK' };
+      }
+      calls += 1;
+      return unauthorized(config);
+    };
+
+    await expect(api.get('/mochila/news')).rejects.toMatchObject({
+      response: { status: 401 },
+    });
+
+    expect(calls).toBe(2);
+    expect(refreshes).toBe(1);
+    expect(redirectToLogin).toHaveBeenCalledTimes(1);
+  });
+});
+
 const forbidden =
   (code: string): AxiosAdapter =>
   async (config: InternalAxiosRequestConfig) => {

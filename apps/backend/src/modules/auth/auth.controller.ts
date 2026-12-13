@@ -6,6 +6,7 @@ import {
   UseGuards,
   Request,
   Res,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { Response } from 'express';
 import {
@@ -154,7 +155,7 @@ export class AuthController {
     const refreshToken = getRefreshTokenFromCookies(req);
 
     if (!refreshToken) {
-      return { statusCode: 401, message: 'Refresh token no encontrado' };
+      throw new UnauthorizedException('Refresh token no encontrado');
     }
 
     const {

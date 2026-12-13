@@ -10,6 +10,8 @@ declare module 'axios' {
      * User-initiated mutations leave it unset and still send the visitor to login.
      */
     skipAuthRedirect?: boolean;
+    /** Marks the replay after a session refresh, so a second 401 ends the session. */
+    retriedAfterRefresh?: boolean;
   }
 }
 
@@ -21,10 +23,40 @@ const api = axios.create({
   },
 });
 
+// A 401 from these means wrong credentials, not an expired access token.
+const credentialPaths = ['/auth/login', '/auth/register', '/auth/refresh'];
+
+let pendingRefresh: Promise<boolean> | null = null;
+
+/** Rotates the session cookies once for every request that expired together. */
+function refreshSession(): Promise<boolean> {
+  pendingRefresh ??= api
+    .post('/auth/refresh', undefined, { skipAuthRedirect: true })
+    .then(
+      () => true,
+      () => false,
+    )
+    .finally(() => {
+      pendingRefresh = null;
+    });
+  return pendingRefresh;
+}
+
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
-    const requestPath = typeof error.config?.url === 'string' ? error.config.url : '';
+  async (error) => {
+    const config = error.config;
+    const requestPath = typeof config?.url === 'string' ? config.url : '';
+    if (
+      error.response?.status === 401 &&
+      config &&
+      config.retriedAfterRefresh !== true &&
+      typeof window !== 'undefined' &&
+      !credentialPaths.includes(requestPath) &&
+      (await refreshSession())
+    ) {
+      return api.request({ ...config, retriedAfterRefresh: true });
+    }
     if (
       error.response?.status === 401 &&
       error.config?.skipAuthRedirect !== true &&
