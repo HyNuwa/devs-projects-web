@@ -106,6 +106,7 @@ export function EditEventForm({ id }: { id: string }) {
   const isAuthLoading = useAuthStore((state) => state.isLoading);
   const { faculties, retryFaculties } = useFacultyOptions();
   const [loaded, setLoaded] = useState<{ key: string; state: LoadState } | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [refusal, setRefusal] = useState<EventRefusal | null>(null);
   const [pendingReason, setPendingReason] = useState<EventReviewReason | null>(null);
   const userId = user?.id;
@@ -129,7 +130,7 @@ export function EditEventForm({ id }: { id: string }) {
     return () => {
       current = false;
     };
-  }, [id, loadKey]);
+  }, [attempt, id, loadKey]);
 
   if (isAuthLoading) return <SessionLoading />;
 
@@ -191,7 +192,21 @@ export function EditEventForm({ id }: { id: string }) {
             heading="Evento no encontrado"
           />
         ) : (
-          <ErrorState description={state.message} heading="No pudimos cargar el evento" />
+          <ErrorState
+            action={
+              <Button
+                onClick={() => {
+                  setLoaded(null);
+                  setAttempt((value) => value + 1);
+                }}
+                variant="outline"
+              >
+                Reintentar
+              </Button>
+            }
+            description={state.message}
+            heading="No pudimos cargar el evento"
+          />
         )}
       </div>
     );

@@ -509,6 +509,26 @@ describe('EditEventForm', () => {
     expect(screen.queryByRole('form')).not.toBeInTheDocument();
   });
 
+  it('reloads the editable event after a failed load when the author retries', async () => {
+    editRead = vi
+      .fn()
+      .mockRejectedValueOnce(refusal(500))
+      .mockResolvedValueOnce({ data: editable });
+    const user = userEvent.setup();
+    renderPage();
+
+    const error = await screen.findByRole('alert');
+    expect(
+      within(error).getByRole('heading', { name: 'No pudimos cargar el evento' }),
+    ).toBeVisible();
+    expect(editRead).toHaveBeenCalledTimes(1);
+    await user.click(within(error).getByRole('button', { name: 'Reintentar' }));
+
+    expect(await screen.findByRole('form', { name: 'Editar evento' })).toBeVisible();
+    expect(screen.getByLabelText('Nombre del evento')).toHaveValue(editable.title);
+    expect(editRead).toHaveBeenCalledTimes(2);
+  });
+
   it('says a REMOVED evento cannot be edited, without the form', async () => {
     editRead = () => Promise.resolve({ data: { ...editable, status: 'REMOVED' } });
     renderPage();
