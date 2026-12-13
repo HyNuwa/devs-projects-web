@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
@@ -670,4 +670,56 @@ it('sends signed-out visitors to login for «Ver mis publicaciones»', () => {
     'href',
     '/auth/login?redirect=%2Fprofile%2Fme',
   );
+});
+
+it.each([
+  ['1e3', '1000'],
+  ['1.5e3', '1500'],
+  ['00000000001', '1'],
+  ['1000.0', '1000'],
+])('normalizes %s in Precio máximo to %s when applying filters', async (raw, expected) => {
+  mockEmptyResponses();
+  nav.params = new URLSearchParams('');
+  const user = userEvent.setup();
+  render(<ClassifiedsListing />);
+
+  await user.click(screen.getByRole('button', { name: 'Mostrar filtros' }));
+  const input = screen.getByLabelText<HTMLInputElement>('Precio máximo');
+  fireEvent.change(input, { target: { value: raw } });
+  expect(input.value).toBe(raw);
+  await user.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
+
+  expect(nav.push).toHaveBeenCalledWith(`/clasificados?maxPrice=${expected}`);
+});
+
+it('normalizes an existing maxPrice query param before requesting /classifieds', async () => {
+  mockEmptyResponses();
+  nav.params = new URLSearchParams('maxPrice=1e3');
+  render(<ClassifiedsListing />);
+
+  await vi.waitFor(() => {
+    expect(api.get).toHaveBeenCalledWith(
+      '/classifieds',
+      expect.objectContaining({
+        params: expect.any(URLSearchParams),
+      }),
+    );
+  });
+
+  const call = vi.mocked(api.get).mock.calls.find(([path]) => path === '/classifieds');
+  const sentParams = (call?.[1] as { params: URLSearchParams }).params;
+  expect(sentParams.get('maxPrice')).toBe('1000');
+});
+
+it('keeps a normalized maxPrice from the URL in the input when searching', async () => {
+  mockEmptyResponses();
+  nav.params = new URLSearchParams('maxPrice=+1000');
+  const user = userEvent.setup();
+  render(<ClassifiedsListing />);
+
+  expect(screen.getByLabelText<HTMLInputElement>('Precio máximo')).toHaveValue(1000);
+  await user.type(screen.getByRole('searchbox', { name: 'Buscar avisos' }), 'libro');
+  await user.click(screen.getByRole('button', { name: 'Buscar' }));
+
+  expect(nav.push).toHaveBeenCalledWith('/clasificados?q=libro&maxPrice=1000');
 });

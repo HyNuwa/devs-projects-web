@@ -55,10 +55,20 @@ const tabs = [
   ['tutoring', 'Tutorías'],
 ];
 const FORM_ID = 'classifieds-filters';
+const MAX_PRICE = 2_147_483_647;
+const DECIMAL_NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
 const PUBLISH_PATH = '/clasificados/nuevo';
 const MY_NOTICES_PATH = '/profile/me#mis-envios';
 const href = (params: URLSearchParams) =>
   params.size ? `/clasificados?${params}` : '/clasificados';
+
+function normalizeMaxPrice(value: string) {
+  const trimmed = value.trim();
+  if (!DECIMAL_NUMBER.test(trimmed)) return null;
+  const parsed = Number(trimmed);
+  if (!Number.isInteger(parsed) || parsed < 0 || parsed > MAX_PRICE) return null;
+  return String(parsed);
+}
 
 function CatalogFilter({
   label,
@@ -161,6 +171,11 @@ export function ClassifiedsListing() {
     if (authLoading || !locationReady || (saved && !viewer)) return;
     let active = true;
     const request = new URLSearchParams(query);
+    const maxPrice = request.get('maxPrice');
+    if (maxPrice !== null) {
+      const normalized = normalizeMaxPrice(maxPrice);
+      if (normalized !== null) request.set('maxPrice', normalized);
+    }
     if (preferredFacultyId) request.set('preferredFacultyId', preferredFacultyId);
     void listNotices(request)
       .then((page) => {
@@ -180,7 +195,10 @@ export function ClassifiedsListing() {
     if (tab) next.set('tab', tab);
     if (saved) next.set('saved', 'true');
     for (const [name, value] of new FormData(event.currentTarget)) {
-      if (typeof value === 'string' && value.trim()) next.set(name, value.trim());
+      if (typeof value !== 'string') continue;
+      const trimmed = value.trim();
+      if (!trimmed) continue;
+      next.set(name, name === 'maxPrice' ? (normalizeMaxPrice(trimmed) ?? trimmed) : trimmed);
     }
     if (
       currentResult?.status === 'failed' &&
@@ -220,6 +238,8 @@ export function ClassifiedsListing() {
     ));
   const category = params.get('category') ?? '';
   const tag = params.get('tag') ?? '';
+  const rawMaxPrice = params.get('maxPrice') ?? '';
+  const maxPriceValue = normalizeMaxPrice(rawMaxPrice) ?? rawMaxPrice;
   const facultyId = params.get('facultyId') ?? '';
   const facultyLabel = faculties.find(({ id }) => id === facultyId)?.label;
   const activeChips = [
@@ -541,10 +561,10 @@ export function ClassifiedsListing() {
               </label>
               <input
                 className={control}
-                defaultValue={params.get('maxPrice') ?? ''}
+                defaultValue={maxPriceValue}
                 id="classifieds-max-price"
                 inputMode="numeric"
-                max="2147483647"
+                max={MAX_PRICE}
                 min="0"
                 name="maxPrice"
                 placeholder="Sin límite"
