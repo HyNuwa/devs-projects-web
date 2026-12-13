@@ -68,6 +68,33 @@ it('does not invent counts for a failed read and retries independently', async (
   expect(await screen.findByText('Álgebra')).toBeInTheDocument();
 });
 
+it('retries the failed second page and shows its subjects', async () => {
+  const secondPageFollow = {
+    ...follow,
+    subject: { id: 's2', code: 'FIS', name: 'Física' },
+  };
+  const meta = { page: 1, limit: 6, total: 7, totalPages: 2 };
+  const firstPage = { data: [follow], meta };
+  vi.mocked(getFollowedSubjects)
+    .mockResolvedValueOnce(firstPage)
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockImplementation(async (page) =>
+      page === 2 ? { data: [secondPageFollow], meta: { ...meta, page: 2 } } : firstPage,
+    );
+
+  render(<FollowedSubjects />);
+  expect(await screen.findByText('Álgebra')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos cargar Materias que sigo');
+  expect(getFollowedSubjects).toHaveBeenNthCalledWith(2, 2);
+
+  await userEvent.click(screen.getByRole('button', { name: 'Reintentar Materias que sigo' }));
+  expect(getFollowedSubjects).toHaveBeenNthCalledWith(3, 2);
+  expect(await screen.findByText('Física')).toBeInTheDocument();
+  expect(screen.queryByText('Álgebra')).not.toBeInTheDocument();
+  expect(screen.getByText('2 de 2')).toBeInTheDocument();
+});
+
 it('offers sign-in to signed-out visitors without recording their visits', () => {
   user = null;
   render(<SubjectFollowControl subjectId="s1" code="ALG" />);
