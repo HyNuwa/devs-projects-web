@@ -388,6 +388,32 @@ describe('api cross-tab concurrent refresh', () => {
     expect(resB.status).toBe(200);
     expect(session.refreshes).toBe(2);
   });
+
+  it('still refreshes after a browser clock rollback', async () => {
+    const session: RotatingSession = {
+      authorized: false,
+      refreshToken: 'rt-1',
+      refreshes: 0,
+    };
+    const { tabA, tabB } = await loadTwoTabs(rotatingSessionApi(session, 5));
+
+    const dateNowSpy = vi.spyOn(Date, 'now').mockReturnValue(2_000_000_000_000);
+    try {
+      await Promise.all([tabA.get('/auth/me'), tabB.get('/auth/me')]);
+      expect(session.refreshes).toBe(1);
+
+      // Clock rolls back by 1 hour
+      dateNowSpy.mockReturnValue(2_000_000_000_000 - 3_600_000);
+      session.authorized = false;
+
+      const [resA, resB] = await Promise.all([tabA.get('/auth/me'), tabB.get('/auth/me')]);
+      expect(resA.status).toBe(200);
+      expect(resB.status).toBe(200);
+      expect(session.refreshes).toBe(2);
+    } finally {
+      dateNowSpy.mockRestore();
+    }
+  });
 });
 
 const forbidden =

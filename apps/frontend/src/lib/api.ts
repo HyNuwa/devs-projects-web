@@ -12,8 +12,8 @@ declare module 'axios' {
     skipAuthRedirect?: boolean;
     /** Marks the replay after a session refresh, so a second 401 ends the session. */
     retriedAfterRefresh?: boolean;
-    /** Timestamp when the request left this tab, used to skip redundant cross-tab refreshes. */
-    startedAt?: number;
+    /** Cross-tab refresh generation when the request left this tab. */
+    refreshGeneration?: number;
   }
 }
 
@@ -25,36 +25,37 @@ const api = axios.create({
   },
 });
 
-api.interceptors.request.use((config) => {
-  config.startedAt = Date.now();
-  return config;
-});
-
 // A 401 from these means wrong credentials, not an expired access token.
 const credentialPaths = ['/auth/login', '/auth/register', '/auth/refresh'];
 
 const REFRESH_LOCK_NAME = 'devs-projects-auth-refresh';
-const REFRESH_TIMESTAMP_KEY = 'devs-projects:auth-refreshed-at';
+const REFRESH_GENERATION_KEY = 'devs-projects:auth-refresh-gen';
 
 let pendingRefresh: Promise<boolean> | null = null;
 
-function readLastRefreshedAt(): number {
+function readRefreshGeneration(): number {
+  if (typeof window === 'undefined') return 0;
   try {
-    const raw = window.localStorage.getItem(REFRESH_TIMESTAMP_KEY);
+    const raw = window.localStorage.getItem(REFRESH_GENERATION_KEY);
     const parsed = raw ? Number(raw) : 0;
-    return Number.isFinite(parsed) ? parsed : 0;
+    return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : 0;
   } catch {
     return 0;
   }
 }
 
-function writeLastRefreshedAt(timestamp: number): void {
+function writeRefreshGeneration(generation: number): void {
   try {
-    window.localStorage.setItem(REFRESH_TIMESTAMP_KEY, String(timestamp));
+    window.localStorage.setItem(REFRESH_GENERATION_KEY, String(generation));
   } catch {
     // Storage may be unavailable in restricted contexts; degrade to per-tab refresh.
   }
 }
+
+api.interceptors.request.use((config) => {
+  config.refreshGeneration = readRefreshGeneration();
+  return config;
+});
 
 async function withRefreshLock(task: () => Promise<boolean>): Promise<boolean> {
   if (typeof navigator !== 'undefined' && navigator.locks?.request) {
@@ -64,14 +65,15 @@ async function withRefreshLock(task: () => Promise<boolean>): Promise<boolean> {
 }
 
 /** Rotates the session cookies once across all requests and tabs that expired together. */
-function refreshSession(failedRequestStartedAt: number): Promise<boolean> {
+function refreshSession(failedRequestGeneration: number): Promise<boolean> {
   pendingRefresh ??= withRefreshLock(async () => {
-    if (readLastRefreshedAt() >= failedRequestStartedAt) {
+    const currentGeneration = readRefreshGeneration();
+    if (currentGeneration > failedRequestGeneration) {
       return true;
     }
     try {
       await api.post('/auth/refresh', undefined, { skipAuthRedirect: true });
-      writeLastRefreshedAt(Date.now());
+      writeRefreshGeneration(currentGeneration + 1);
       return true;
     } catch {
       return false;
@@ -93,7 +95,7 @@ api.interceptors.response.use(
       config.retriedAfterRefresh !== true &&
       typeof window !== 'undefined' &&
       !credentialPaths.includes(requestPath) &&
-      (await refreshSession(config.startedAt ?? Date.now()))
+      (await refreshSession(config.refreshGeneration ?? readRefreshGeneration()))
     ) {
       return api.request({ ...config, retriedAfterRefresh: true });
     }
