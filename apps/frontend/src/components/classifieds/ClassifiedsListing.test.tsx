@@ -710,3 +710,16 @@ it('normalizes an existing maxPrice query param before requesting /classifieds',
   const sentParams = (call?.[1] as { params: URLSearchParams }).params;
   expect(sentParams.get('maxPrice')).toBe('1000');
 });
+
+it('keeps a normalized maxPrice from the URL in the input when searching', async () => {
+  mockEmptyResponses();
+  nav.params = new URLSearchParams('maxPrice=+1000');
+  const user = userEvent.setup();
+  render(<ClassifiedsListing />);
+
+  expect(screen.getByLabelText<HTMLInputElement>('Precio máximo')).toHaveValue(1000);
+  await user.type(screen.getByRole('searchbox', { name: 'Buscar avisos' }), 'libro');
+  await user.click(screen.getByRole('button', { name: 'Buscar' }));
+
+  expect(nav.push).toHaveBeenCalledWith('/clasificados?q=libro&maxPrice=1000');
+});

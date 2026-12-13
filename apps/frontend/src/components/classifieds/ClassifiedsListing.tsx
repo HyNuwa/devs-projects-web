@@ -238,6 +238,8 @@ export function ClassifiedsListing() {
     ));
   const category = params.get('category') ?? '';
   const tag = params.get('tag') ?? '';
+  const rawMaxPrice = params.get('maxPrice') ?? '';
+  const maxPriceValue = normalizeMaxPrice(rawMaxPrice) ?? rawMaxPrice;
   const facultyId = params.get('facultyId') ?? '';
   const facultyLabel = faculties.find(({ id }) => id === facultyId)?.label;
   const activeChips = [
@@ -559,7 +561,7 @@ export function ClassifiedsListing() {
               </label>
               <input
                 className={control}
-                defaultValue={params.get('maxPrice') ?? ''}
+                defaultValue={maxPriceValue}
                 id="classifieds-max-price"
                 inputMode="numeric"
                 max={MAX_PRICE}
