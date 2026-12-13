@@ -67,6 +67,8 @@ La retención de datos de moderación (reportes, registros de «Ver autor») est
 
 Las credenciales de producción (`DATABASE_URL`, `JWT_SECRET`, `SMTP_USER`/`SMTP_PASS`, `GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON`) nunca van al repositorio: GitHub Secrets para CI y un `.env` protegido en el servidor.
 
+Con `NODE_ENV=production`, el backend no inicia si falta o está vacía alguna de estas variables: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` y `FROM_EMAIL`. Configuralas con los datos de tu proveedor SMTP antes de desplegar; los valores de `.env.example` son para desarrollo.
+
 ## Orden sugerido
 
 1. ✅ `ci.yml` con las seis verificaciones de CI.

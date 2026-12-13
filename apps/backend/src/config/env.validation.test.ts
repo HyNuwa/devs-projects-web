@@ -4,12 +4,45 @@ import { describe, expect, it } from 'vitest';
 import { validate } from './env.validation';
 
 const base = { DATABASE_URL: 'postgres://db', JWT_SECRET: 'jwt' };
+const smtp = {
+  SMTP_HOST: 'smtp.example.com',
+  SMTP_PORT: '587',
+  SMTP_USER: 'smtp-user',
+  SMTP_PASS: 'smtp-password',
+  FROM_EMAIL: 'noreply@example.com',
+};
 const production = {
   ...base,
+  ...smtp,
   NODE_ENV: 'production',
   REDIS_URL: 'redis://localhost:6379',
   RATE_LIMIT_SECRET: 'b3f1c9a27e584d0c9a1f6e2d7c4b8a90',
 };
+
+describe('validate (production SMTP variables)', () => {
+  it.each(Object.keys(smtp))('requires a non-blank %s', (name) => {
+    const config: Record<string, unknown> = { ...production };
+    delete config[name];
+    const message = `${name}: required in production`;
+
+    expect(() => validate(config)).toThrow(message);
+    expect(() => validate({ ...config, [name]: '' })).toThrow(message);
+    expect(() => validate({ ...config, [name]: '   ' })).toThrow(message);
+  });
+
+  it.each(['development', 'test'])(
+    'keeps the mail defaults in %s without SMTP settings',
+    (NODE_ENV) => {
+      expect(validate({ ...base, NODE_ENV })).toMatchObject({
+        SMTP_HOST: 'localhost',
+        SMTP_PORT: 1025,
+        SMTP_USER: '',
+        SMTP_PASS: '',
+        FROM_EMAIL: 'noreply@devsproject.local',
+      });
+    },
+  );
+});
 
 describe('validate (rate limiting variables)', () => {
   it('runs without Redis in development, with a fixed secret and no proxy', () => {
