@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -24,6 +24,8 @@ export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const login = useAuthStore((state) => state.login);
+  const sessionRestored = useAuthStore((state) => !state.isLoading && state.user !== null);
+  const redirect = searchParams.get('redirect');
   const [serverError, setServerError] = useState<string | null>(null);
   const [suspension, setSuspension] = useState<{
     notice: SuspensionNotice;
@@ -33,16 +35,24 @@ export function LoginForm() {
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isSubmitted },
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
   });
+
+  // The /admin proxy guard cannot see the refresh cookie, so an expired session lands
+  // here and the shell's session check renews it: send it back without credentials.
+  useEffect(() => {
+    if (sessionRestored && !isSubmitting && !isSubmitted) {
+      router.replace(safeReturnPath(redirect));
+    }
+  }, [sessionRestored, isSubmitting, isSubmitted, redirect, router]);
 
   const onSubmit = async (data: LoginFormData) => {
     setServerError(null);
     try {
       await login(data);
-      router.push(safeReturnPath(searchParams.get('redirect')));
+      router.push(safeReturnPath(redirect));
     } catch (err: unknown) {
       const notice = suspensionNoticeOf(err);
       if (notice) {
