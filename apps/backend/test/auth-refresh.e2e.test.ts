@@ -56,4 +56,35 @@ describe('session refresh (e2e)', () => {
       .set('Cookie', refreshCookie)
       .expect(401);
   });
+
+  it('handles concurrent refresh calls with the same cookie atomically without 500s', async () => {
+    const passwordHash = await bcrypt.hash(PASSWORD, 4);
+    const student = await createUser(prisma, 'USER', { passwordHash });
+    const login = await request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .send({ email: student.email, password: PASSWORD })
+      .expect(201);
+    const refreshCookie = cookieNamed(login, 'refresh_token')!;
+
+    const responses = await Promise.all(
+      Array.from({ length: 5 }, () =>
+        request(app.getHttpServer())
+          .post('/api/v1/auth/refresh')
+          .set('Cookie', refreshCookie),
+      ),
+    );
+
+    const statuses = responses.map((r) => r.status).sort();
+    expect(statuses).toEqual([201, 401, 401, 401, 401]);
+
+    const winner = responses.find((r) => r.status === 201)!;
+    const nextRefreshCookie = cookieNamed(winner, 'refresh_token')!;
+    expect(nextRefreshCookie).toBeDefined();
+    expect(nextRefreshCookie).not.toBe(refreshCookie);
+
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/refresh')
+      .set('Cookie', nextRefreshCookie)
+      .expect(201);
+  });
 });

@@ -336,10 +336,13 @@ export class AuthService {
       await assertNotSuspended(this.prisma, storedToken.user);
     }
 
-    // Rotación: eliminar el usado y crear uno nuevo
-    await this.prisma.refreshToken.delete({
+    // Rotación atómica: eliminar el usado y crear uno nuevo
+    const deleted = await this.prisma.refreshToken.deleteMany({
       where: { id: storedToken.id },
     });
+    if (deleted.count === 0) {
+      throw new UnauthorizedException('Refresh token inválido');
+    }
 
     return this.createTokenPair(storedToken.user);
   }
