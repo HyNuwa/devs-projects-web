@@ -84,6 +84,13 @@ type FilterDraft = Pick<
   'subjectId' | 'resourceType' | 'academicYear' | 'professorId'
 >;
 
+const emptyFilterDraft: FilterDraft = {
+  subjectId: undefined,
+  resourceType: undefined,
+  academicYear: undefined,
+  professorId: undefined,
+};
+
 const filterControlClassName =
   'min-h-11 w-full rounded-[10px] border-[1.5px] border-foreground bg-card px-3 font-sans text-sm text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
@@ -401,7 +408,7 @@ function SearchContent({
     router.push(toMaterialSearchHref(nextState));
   };
   const applyFilters = () => updateSearch({ ...state, ...draftFilters, page: 1 });
-  const clearDraftFilters = () => setDraftFilters({});
+  const clearDraftFilters = () => setDraftFilters(emptyFilterDraft);
   const clearFilter = (key: keyof FilterDraft) =>
     updateSearch({ ...state, [key]: undefined, page: 1 });
   const retrySearch = () => {
