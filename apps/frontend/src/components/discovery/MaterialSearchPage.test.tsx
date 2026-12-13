@@ -420,6 +420,23 @@ describe('MaterialSearchPage', () => {
     expect(trigger).toHaveFocus();
   });
 
+  it('drops every filter when the mobile sheet is cleared and applied', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getGroupedSuggestions).mockResolvedValue(suggestions());
+    vi.mocked(getMaterialDiscovery).mockResolvedValue(materialPage([material()]));
+    navigation.searchParams = new URLSearchParams(
+      `q=grafos&subjectId=${subjectId}&resourceType=FINAL&academicYear=2024&professorId=professor&sort=RECENT`,
+    );
+    render(<MaterialSearchPage />);
+
+    await user.click(screen.getByRole('button', { name: 'Mostrar filtros' }));
+    const sheet = screen.getByRole('dialog');
+    await user.click(within(sheet).getByRole('button', { name: 'Limpiar filtros' }));
+    await user.click(within(sheet).getByRole('button', { name: 'Aplicar filtros' }));
+
+    expect(navigation.push).toHaveBeenLastCalledWith('/buscar?q=grafos&sort=RECENT');
+  });
+
   it('switches result groups without dropping filters or refetching resources', async () => {
     navigation.searchParams = new URLSearchParams('q=algebra&resourceType=PARCIAL&sort=RECENT');
     vi.mocked(getGroupedSuggestions).mockResolvedValue(
