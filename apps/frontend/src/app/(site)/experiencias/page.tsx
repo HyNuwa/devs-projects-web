@@ -1,5 +1,6 @@
-import { Suspense } from 'react';
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
+import { Suspense } from 'react';
 
 import { ExperiencesLanding } from '@/components/experiences/ExperiencesLanding';
 
@@ -8,7 +9,8 @@ export const metadata: Metadata = {
   description: 'Reseñas de cursada y experiencias de final escritas por estudiantes.',
 };
 
-export default function ExperienciasPage() {
+export default async function ExperienciasPage() {
+  await connection();
   return (
     <Suspense
       fallback={
