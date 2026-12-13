@@ -116,6 +116,26 @@ describe('LoginForm', () => {
     expect(screen.getByRole('button', { name: 'Iniciar sesión' })).toBeInTheDocument();
   });
 
+  it('holds sign-in until the session check finishes so it cannot race the renewal', async () => {
+    let finishCheck = () => {};
+    checkAuth.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finishCheck = () => {
+            useAuthStore.setState({ user: null, isLoading: false });
+            resolve();
+          };
+        }),
+    );
+    render(<LoginForm />);
+
+    expect(screen.getByRole('button', { name: 'Iniciar sesión' })).toBeDisabled();
+
+    await act(async () => finishCheck());
+
+    expect(screen.getByRole('button', { name: 'Iniciar sesión' })).toBeEnabled();
+  });
+
   it('navigates once after signing in with credentials', async () => {
     login.mockImplementation(async () => useAuthStore.setState({ user: student }));
     const user = userEvent.setup();

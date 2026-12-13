@@ -26,6 +26,7 @@ export function LoginForm() {
   const login = useAuthStore((state) => state.login);
   const checkAuth = useAuthStore((state) => state.checkAuth);
   const redirect = searchParams.get('redirect');
+  const [checkingSession, setCheckingSession] = useState(true);
   const [serverError, setServerError] = useState<string | null>(null);
   const [suspension, setSuspension] = useState<{
     notice: SuspensionNotice;
@@ -42,10 +43,13 @@ export function LoginForm() {
 
   // The /admin proxy guard cannot see the refresh cookie, so an expired session lands
   // here. Check it on this page, which renews it, and send it back without credentials.
+  // Sign-in waits for the check so a renewal cannot overwrite the cookies it sets.
   useEffect(() => {
     let active = true;
     void checkAuth().then(() => {
-      if (active && useAuthStore.getState().user) router.replace(safeReturnPath(redirect));
+      if (!active) return;
+      if (useAuthStore.getState().user) router.replace(safeReturnPath(redirect));
+      else setCheckingSession(false);
     });
     return () => {
       active = false;
@@ -155,7 +159,11 @@ export function LoginForm() {
             )}
           </div>
 
-          <button type="submit" className={styles.submit} disabled={isSubmitting}>
+          <button
+            type="submit"
+            className={styles.submit}
+            disabled={isSubmitting || checkingSession}
+          >
             {isSubmitting ? 'Iniciando sesión...' : 'Iniciar sesión'}
           </button>
 
