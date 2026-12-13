@@ -39,7 +39,6 @@ Aplicación web de DevsProject en `apps/frontend`. Consume la API descrita en [`
 | `/buscar` | Resultados de búsqueda |
 | `/profile/me` | Perfil propio |
 | `/admin` | Panel de administración y moderación |
-| `/validacion/pixel-notebook/*` | Páginas de validación del sistema visual (no son producto) |
 
 **Foro retirado:** sus rutas, componentes y ejemplos de actividad fueron eliminados, sin reemplazo externo. Los enlaces antiguos responden con la página de no encontrado.
 
@@ -84,7 +83,7 @@ El borrador se borra al publicar y al tocar «Cancelar». Si `sessionStorage` no
 
 ## Sistema visual
 
-**En el código hoy: Pixel Notebook.** Tokens `--pn-*` (canvas crema `#fff7eb`, tinta `#1a1932`, cobalto `#0069aa`, naranja `#ff5000`) en `src/styles/pixel-notebook-tokens.css`, alias en `globals.css`. La única fuente web es Press Start 2P (`--font-pixel`); el resto usa pilas nativas. Scripts de verificación: `verify:design-tokens`, `verify:kaomoji`, `verify:assets`, `verify:prototype`.
+Consultá [DESIGN.md](../apps/frontend/DESIGN.md) para los tokens y la tipografía vigentes. Scripts de verificación: `verify:design-tokens`, `verify:kaomoji`, `verify:assets`.
 
 **Hacia dónde va: el rediseño.** El canvas [DevsProject · Home](https://claude.ai/artifact/VwRuyScjfH3AjjpF2SPYaU) tiene todas las pantallas, en escritorio y mobile:
 
